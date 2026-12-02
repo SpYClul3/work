@@ -190,7 +190,7 @@ input,select,textarea,.msel{font-size:16px!important}   /* 16px กัน iPhone
 .ph img{width:100%;height:100%;object-fit:cover}.ph .x{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:#000b;color:#fff;cursor:pointer;font-size:12px;line-height:22px;padding:0}.ph.add{border-style:dashed;font-size:26px}.ph .wt{position:absolute;bottom:0;left:0;right:0;background:#000a;font-size:10px;text-align:center}
 .btn.sc{padding:1px 10px;margin-left:8px;font-size:12px}
 .oldb{margin-top:8px;padding:6px 10px;border:1px dashed #3a5ad8;border-radius:10px;font-size:13px;color:#b9d3ff}.oldb button{margin-left:6px;padding:2px 10px;font-size:12px}
-.pvb{display:grid;gap:10px}.pvb img{width:100%;border-radius:10px;border:1px solid var(--cy)}
+.pvb{display:grid;gap:10px}.zv{position:fixed;inset:0;z-index:9999;background:#000;display:none;user-select:none;-webkit-user-select:none}.zv.show{display:block}.zvbox{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:grab}.zvbox img{max-width:100%;max-height:100%;transform-origin:center;will-change:transform;pointer-events:none}.zvtop{position:absolute;top:0;left:0;right:0;display:flex;gap:12px;align-items:center;justify-content:flex-end;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;color:#fff;background:linear-gradient(#000a,#0000)}.zvtop span{margin-right:auto;font-size:15px}.zvtop span+span{margin-right:0;opacity:.8}.zb{width:48px;height:48px;border-radius:50%;border:1px solid #fff5;background:#0009;color:#fff;font-size:20px;cursor:pointer}.zvbar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:14px;justify-content:center;padding:10px 10px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000a)}.zvl,.zvr{position:absolute;top:50%;margin-top:-24px}.zvl{left:8px}.zvr{right:8px}.pvb img{width:100%;border-radius:10px;border:1px solid var(--cy)}
 .srow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #1b2a6a;font-size:14px}.srow b{font-weight:600}.srow .ok{color:#5cf29a}.srow .no{color:#ffb980}.srow .btn{padding:3px 12px;font-size:12px;white-space:nowrap}
 .sh{margin:14px 0 2px;color:#7fe3ff;font-size:14px}
 .msel{background:#0b1a5a;border:1px solid #2a4aaa;border-radius:7px;padding:6px 8px;width:100%;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msel::after{content:' ▾';opacity:.7}.msel.on{border-color:#7fe3ff;color:#bff3ff}
@@ -327,6 +327,10 @@ window.addEventListener('error',function(e){var m=(e&&e.message)||'ไม่ท�
  <div class="acts"><button class="btn" id="uCancel" onclick="closeMe()">ปิด</button><button class="btn f" onclick="setMe(uIn.value)">ใช้ชื่อนี้</button></div></div></div>
 <div class="modal" id="smodal"><div class="box" style="max-width:560px"><h3 style="margin-bottom:8px">⚙️ ตั้งค่า / ตรวจระบบ</h3><div id="sBody"></div>
  <div class="acts"><button class="btn" onclick="closeSet()">ปิด</button></div></div></div>
+<div id="zv" class="zv"><div id="zvBox" class="zvbox" onpointerdown="zvDown(event)" onpointermove="zvMove(event)" onpointerup="zvUp(event)" onpointercancel="zvUp(event)" onwheel="zvWheel(event)"><img id="zvImg" alt="" draggable="false"></div>
+ <div class="zvtop"><span id="zvN"></span><span id="zvPct">100%</span><button class="zb" onclick="zvClose()" aria-label="ปิด">✕</button></div>
+ <button id="zvPrev" class="zb zvl" onclick="zvGo(-1)" aria-label="รูปก่อน">◀</button><button id="zvNext" class="zb zvr" onclick="zvGo(1)" aria-label="รูปถัดไป">▶</button>
+ <div class="zvbar"><button class="zb" onclick="zvBtn(1/1.4)" aria-label="ซูมออก">➖</button><button class="zb" onclick="zvReset()" aria-label="พอดีจอ">↺</button><button class="zb" onclick="zvBtn(1.4)" aria-label="ซูมเข้า">➕</button><button class="zb" onclick="zvRot()" aria-label="หมุนรูป">⟳</button></div></div>
 <div class="modal" id="pvmodal" onclick="if(event.target===this)closePV()"><div class="box" style="max-width:720px"><h3 id="pvT" style="margin-bottom:8px">📷 รูปถ่าย</h3><div id="pvBody" class="pvb"></div>
  <div class="acts"><button class="btn" onclick="closePV()">ปิด</button></div></div></div>
 
@@ -1779,13 +1783,38 @@ function phDraw(){const box=document.getElementById('fPh');if(!box)return;box.st
  if(n<3)h+='<div class="ph add" onclick="camOpen(\'photo\')" title="ถ่ายรูป">📷<span class="wt">ถ่ายรูป</span></div><div class="ph add" onclick="phIn.click()" title="เลือกจากคลังรูป">🖼️<span class="wt">คลังรูป</span></div>';
  mPh.innerHTML=h;ids.forEach(id=>{if(!PHC[id])phLoad(id,false,()=>{if(modal.classList.contains('show'))phDraw()})})}
 function phAdd(src){if(!src){toast('อ่านรูปไม่ได้',false);return}if(phIds().length+PHN.length>=3){toast('แนบได้ไม่เกิน 3 รูปต่อรายการ',false);return}PHN.push(src);phDraw()}
-function phPicked(inp){const fs=[...(inp.files||[])];inp.value='';fs.slice(0,3).forEach(f=>imgSmall(f,1280,.8,phAdd))}
+function phPicked(inp){const fs=[...(inp.files||[])];inp.value='';fs.slice(0,3).forEach(f=>imgSmall(f,1600,.85,src=>{if(src&&src.length>1900000)imgSmall(f,1280,.8,phAdd);else phAdd(src)}))}   // v47: ละเอียดขึ้น ซูมแล้วอ่านเลขได้
 function phQueue(kd,id,list){list.forEach((src,i)=>enqueue({t:'photo',kd,go:r=>r.addPhoto(kd,(window.REMAP||{})[id]||id,src.split(',')[1]),
  ok:res=>{const row=res&&res.row;if(row){const a=DB[kd]||[],j=a.findIndex(x=>g(x,'ID')===row.ID);if(j>=0)a[j]['รูป']=row['รูป']}if(res&&res.fileId)PHC[res.fileId]=src;draw();toast('แนบรูปที่ '+(i+1)+' แล้ว')},fail:()=>{},mark:()=>{}}))}
 function phDel(id){if(!EDIT||!confirm('ลบรูปนี้?'))return;const {kd}=EDIT,rid=EDIT.id;
  callApi('delPhoto',[kd,rid,id],res=>{const a=DB[kd]||[],j=a.findIndex(x=>g(x,'ID')===rid);if(j>=0)a[j]['รูป']=res&&res.row?res.row['รูป']:splitL(g(a[j],'รูป')).filter(x=>x!==id).join(', ');phDraw();draw();toast('ลบรูปแล้ว')},e=>toast('ลบรูปไม่ได้: '+(e&&e.message||e),false))}
 function pvShow(title,ids){pvT.textContent=title;pvBody.innerHTML=ids.length?ids.map(id=>`<div id="pv_${esc(id)}" class="dpl">⏳ กำลังโหลดรูป…</div>`).join(''):'<div class="dpl">ไม่มีรูป</div>';pvmodal.classList.add('show');
- ids.forEach(id=>phLoad(id,true,src=>{const el=document.getElementById('pv_'+id);if(el)el.outerHTML=`<img src="${src}" alt="">`}))}
+ PVS=ids.map(()=>'');pvBody.insertAdjacentHTML('beforeend',ids.length?'<div class="dpl">👆 แตะรูปเพื่อดูเต็มจอ ซูมเข้า-ออกได้</div>':'');
+ ids.forEach((id,i)=>phLoad(id,true,src=>{PVS[i]=src;const el=document.getElementById('pv_'+id);if(el)el.outerHTML=`<img src="${src}" alt="" onclick="zvOpen(${i})" style="cursor:zoom-in">`}))}
+// ===== ดูรูปเต็มจอ (v47): ถ่าง/หุบ 2 นิ้ว · แตะ 2 ครั้ง · ลาก · ล้อเมาส์ · ปุ่ม ➕➖↺⟳ · หลายรูปปัดซ้าย-ขวา/◀▶ =====
+let PVS=[];const ZV={i:0,s:1,x:0,y:0,r:0,pt:new Map(),d0:0,s0:1,m0:null,tap:0,sw:null};
+function zvOpen(i){if(!PVS[i])return;ZV.i=i;zvReset();zv.classList.add('show');zvShow()}
+function zvClose(){zv.classList.remove('show');ZV.pt.clear()}
+function zvShow(){const n=PVS.length;zvImg.src=PVS[ZV.i]||'';zvN.textContent=n>1?(ZV.i+1)+' / '+n:'';zvPrev.style.display=zvNext.style.display=n>1?'':'none';zvApply()}
+function zvReset(){ZV.s=1;ZV.x=0;ZV.y=0;ZV.r=0;zvApply&&zv.classList&&zvApply()}
+function zvApply(){if(ZV.s<=1){ZV.s=1;ZV.x=0;ZV.y=0}zvImg.style.transform=`translate(${ZV.x}px,${ZV.y}px) scale(${ZV.s}) rotate(${ZV.r}deg)`;zvPct.textContent=Math.round(ZV.s*100)+'%'}
+function zvZoom(ns,px,py){ns=Math.max(1,Math.min(8,ns));const k=ns/ZV.s;px=px||0;py=py||0;ZV.x=px-(px-ZV.x)*k;ZV.y=py-(py-ZV.y)*k;ZV.s=ns;zvApply()}
+function zvBtn(f){zvZoom(ZV.s*f,0,0)}
+function zvRot(){ZV.r=(ZV.r+90)%360;zvApply()}
+function zvGo(d){const n=PVS.length;if(n<2)return;ZV.i=(ZV.i+d+n)%n;zvReset();zvShow()}
+function zvXY(e){const b=zvBox.getBoundingClientRect();return [e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2]}
+function zvDown(e){try{zvBox.setPointerCapture(e.pointerId)}catch(x){}ZV.pt.set(e.pointerId,zvXY(e));
+ if(ZV.pt.size===2){const [a,b]=[...ZV.pt.values()];ZV.d0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;ZV.s0=ZV.s;ZV.m0=[(a[0]+b[0])/2,(a[1]+b[1])/2];ZV.sw=null}
+ else{ZV.sw=[...zvXY(e),Date.now(),ZV.x,ZV.y]}}
+function zvMove(e){if(!ZV.pt.has(e.pointerId))return;const p=zvXY(e);ZV.pt.set(e.pointerId,p);
+ if(ZV.pt.size===2){const [a,b]=[...ZV.pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];zvZoom(ZV.s0*d/ZV.d0,m[0],m[1]);ZV.s0=ZV.s;ZV.d0=d||1;ZV.x+=m[0]-ZV.m0[0];ZV.y+=m[1]-ZV.m0[1];ZV.m0=m;zvApply()}
+ else if(ZV.sw&&ZV.s>1){ZV.x=ZV.sw[3]+p[0]-ZV.sw[0];ZV.y=ZV.sw[4]+p[1]-ZV.sw[1];zvApply()}}
+function zvUp(e){const p=ZV.pt.get(e.pointerId);ZV.pt.delete(e.pointerId);if(!p||ZV.pt.size)return;const sw=ZV.sw;ZV.sw=null;if(!sw)return;
+ const dx=p[0]-sw[0],dy=p[1]-sw[1],dt=Date.now()-sw[2];
+ if(ZV.s===1&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<700){zvGo(dx<0?1:-1);return}   // ปัดเปลี่ยนรูป (ตอนไม่ได้ซูม)
+ if(Math.abs(dx)<10&&Math.abs(dy)<10&&dt<300){const now=Date.now();if(now-ZV.tap<320){ZV.tap=0;if(ZV.s>1)zvReset();else zvZoom(2.5,p[0],p[1])}else ZV.tap=now}}   // แตะ 2 ครั้ง = ซูม/คืน
+function zvWheel(e){e.preventDefault();const p=zvXY(e);zvZoom(ZV.s*(e.deltaY<0?1.2:1/1.2),p[0],p[1])}
+document.addEventListener('keydown',e=>{if(!zv.classList.contains('show'))return;if(e.key==='Escape')zvClose();else if(e.key==='ArrowRight')zvGo(1);else if(e.key==='ArrowLeft')zvGo(-1);else if(e.key==='+'||e.key==='=')zvBtn(1.4);else if(e.key==='-')zvBtn(1/1.4)});
 function phOpen(id){pvShow('📷 รูปถ่าย',[id])}
 function phView(kd,id){const r=(DB[kd]||[]).find(x=>g(x,'ID')===id);if(!r)return;pvShow('📷 '+(kd==='jobs'?'งาน'+g(r,'ประเภทงาน'):VKN[kd])+' · เครื่อง '+g(r,'เครื่องวัดเลขที่')+(g(r,'บ้านเลขที่')?' บ้าน '+g(r,'บ้านเลขที่'):''),splitL(g(r,'รูป')))}
 function closePV(){pvmodal.classList.remove('show')}
