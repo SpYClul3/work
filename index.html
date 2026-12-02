@@ -80,7 +80,7 @@ tr:hover td{background:#10246e55}td.hl,th.hl{background:#143a9a66}
 .box label{display:block;margin:8px 0 3px}.box .ws{display:flex;flex-wrap:wrap;gap:6px}
 .ws label{margin:0;border:1px solid #2a4aaa;border-radius:16px;padding:3px 10px;cursor:pointer}.ws label:has(input:checked){background:#1e6bff}.ws input{display:none}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-.empty{text-align:center;color:var(--m);padding:16px}.emp{position:sticky;left:12px;width:min(100%,calc(100vw - 72px))}.qh{margin-top:10px;color:var(--t,#cfe0ff);line-height:1.9}.qh .btn{margin:4px 3px 0;padding:6px 12px}
+.empty{text-align:center;color:var(--m);padding:16px}.emp{position:sticky;left:12px;width:min(100%,calc(100vw - 72px))}.qbar{margin:0 0 8px;padding:8px 10px;border:1px solid #2a4aaa;border-radius:10px;background:rgba(30,107,255,.12);line-height:1.9}.qbar .btn{margin:3px 3px 0;padding:5px 12px}.qh{margin-top:10px;color:var(--t,#cfe0ff);line-height:1.9}.qh .btn{margin:4px 3px 0;padding:6px 12px}
 @media(max-width:1100px){.app{grid-template-columns:1fr}.side{display:none}.kpis{grid-template-columns:repeat(3,1fr)}.row1,.grid2,.mid{grid-template-columns:1fr}.slogan{display:none}}
 .art{position:absolute;inset:0 0 0 auto;width:48%;height:100%;pointer-events:none;border-radius:inherit}
 header{position:relative;overflow:hidden}header>*:not(.art){position:relative}
@@ -493,6 +493,7 @@ function cellHit(r,kd,M,q,qd){const x=rowTxt_(r,kd);if(x.s.includes(q)||(qd&&x.d
  return TH[kd].some(h=>{if(!cellDyn_(kd,h))return false;const c=String(cell(r,h,M,kd)).toLowerCase();return c.includes(q)||(qd&&c.replace(/\D/g,'').includes(qd))})}
 // ===== ค้นข้อความ (v46) =====
 // ไม่สนเว้นวรรครอบ / - และในเลขล้วน ("24 / 35" "5512 1852" "081 458 2444") · หลายคำ = ต้องเจอครบทุกคำ (คนละช่องได้)
+// เบอร์ 0xxxxxxxxx ค้นเจอแม้ Sheet ตัดเลข 0 ข้างหน้าทิ้ง (838534449)
 // วันที่ พ.ศ. "25/11/2569" "25/11/69" = 25/11/2026 · ปี 2 หลัก ≥50 = พ.ศ. น้อยกว่า = ค.ศ.
 const qYr_=y=>{const n=+y;return y.length<=2?(n>=50?2500+n-543:2000+n):(n>2400?n-543:n)};
 function qDate_(w){const m=w.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/);return m?P(m[1])+'/'+P(m[2])+'/'+qYr_(m[3]):''}
@@ -500,7 +501,7 @@ let QPC=[null,null];
 function qParse(q){q=String(q||'').trim().toLowerCase();if(QPC[0]===q)return QPC[1];
  const s=q.replace(/\s*([\/\-.:,])\s*/g,'$1');
  const ws=/^[\d\s]+$/.test(s)&&s.replace(/\D/g,'').length>=4?[s.replace(/\s/g,'')]:s.split(/\s+/).filter(Boolean);
- const t=ws.map(w=>{const a=[w],dt=qDate_(w);if(dt&&dt!==w)a.push(dt);const dg=w.replace(/\D/g,'');return {a,d:/^[\d\-]+$/.test(w)&&dg.length>=6?dg:''}});
+ const t=ws.map(w=>{const a=[w],dt=qDate_(w);if(dt&&dt!==w)a.push(dt);const dg=w.replace(/\D/g,'');if(/^[\d\-]+$/.test(w)&&/^0\d{8,9}$/.test(dg))a.push(dg.slice(1));   return {a,d:/^[\d\-]+$/.test(w)&&dg.length>=6?dg:''}});
  QPC=[q,t];return t}
 const qHit=(r,kd,M,T)=>T.every(t=>t.a.some(w=>cellHit(r,kd,M,w,t.d)));
 // คำที่ส่งไปค้นข้อมูลเก่าที่เซิร์ฟเวอร์ (ค้นได้คำเดียว) = คำที่ยาวสุด
@@ -513,11 +514,17 @@ function qFirst(kd,a){if(!F.q)return a;const T=qParse(F.q);if(T.length!==1)retur
 const QPG={jobs:'search',phones:'phones',defer:'defer',mru:'mru',nf:'nf'},QLB={jobs:'🔍 งาน',phones:'📞 เบอร์โทร',defer:'💡 ผ่อนผันค่าไฟ',mru:'📍 MRU',nf:'❓ งานไม่พบข้อมูล'};
 const FLB={trip:'ทริปงาน',mru:'MRU',type:'ประเภทงาน',comp:'บริษัท',rc:'สถานะใส่สาย',photo:'รูปถ่าย',dup:'ลงงานซ้ำ',dp:'ผ่อนผันค่าไฟ',date:'วันที่',worker:'ผู้ปฏิบัติงาน'};
 function qCnt(kd,T,M){const gone=typeof GONE!=='undefined'?GONE:new Set();return (DB[kd]||[]).filter(r=>!(kd==='defer'&&g(r,'ซ่อน'))&&!gone.has(g(r,'ID'))&&qHit(r,kd,M,T)).length}
+const qOth=(kd,T,M)=>Object.keys(QPG).filter(k=>k!==kd).map(k=>[k,qCnt(k,T,M)]).filter(x=>x[1]);
+const qBtns=o=>o.map(([k,n])=>`<button class="btn" onclick="qGo('${k}')">${QLB[k]} ${n} รายการ</button>`).join(' ');
+// ตารางมีผลแล้ว แต่หมวดอื่นก็เจอ → แถบเหนือตาราง "เจอในหมวดอื่นด้วย" (เช่น ค้นเบอร์ในหน้าเบอร์โทร แต่ผ่อนผันก็มี)
+function qBar(tb,kd,has){if(!tb)return;const box=tb.closest('.sc')||tb;let b=box.previousElementSibling;if(!b||!b.classList.contains('qbar')){b=document.createElement('div');b.className='qbar';box.parentNode.insertBefore(b,box)}
+ let h='';if(F.q&&has&&QPG[kd]){const T=qParse(F.q),o=qOth(kd,T,dpm());if(o.length)h=`🔎 “${esc(F.q)}” เจอในหมวดอื่นด้วย: `+qBtns(o)}
+ b.innerHTML=h;b.style.display=h?'':'none'}
 function qHint(kd){if(!F.q||!QPG[kd])return '';const T=qParse(F.q),M=dpm(),own=qCnt(kd,T,M);let h='';
  if(own){const fl=Object.keys(FLB).filter(k=>F[k]).map(k=>FLB[k]+': '+(k==='date'?dlab(F[k]):fLab(F[k]))).concat(Object.keys(typeof CF!=='undefined'?CF:{}).map(k=>k+': '+CF[k]));
   h+=`<div class="qh">🔎 พบ “${esc(F.q)}” ${own} รายการ แต่ถูกตัวกรองซ่อนไว้${fl.length?' ('+esc(fl.join(' · '))+')':''}<br><button class="btn" onclick="qShowAll()">ล้างตัวกรองแล้วดู</button></div>`}
- const oth=Object.keys(QPG).filter(k=>k!==kd).map(k=>[k,qCnt(k,T,M)]).filter(x=>x[1]);
- if(oth.length)h+=`<div class="qh">${own?'':'ไม่พบในหน้านี้ · '}พบ “${esc(F.q)}” ใน<br>`+oth.map(([k,n])=>`<button class="btn" onclick="qGo('${k}')">${QLB[k]} ${n} รายการ</button>`).join(' ')+'</div>';
+ const oth=qOth(kd,T,M);
+ if(oth.length)h+=`<div class="qh">${own?'':'ไม่พบในหน้านี้ · '}พบ “${esc(F.q)}” ใน<br>`+qBtns(oth)+'</div>';
  return h}
 function qClr(){Object.keys(FLB).forEach(k=>F[k]='');try{CF={}}catch(e){}if(tab!=='defer')tab='all';page=p3=p4=p6=p7=p8=1}
 function qShowAll(){qClr();filt();draw()}
@@ -626,7 +633,7 @@ function goto(p){page=p;t2()}
 function t2(){const TC=tabCounts_();tabs_.innerHTML=tabsList().map(([k,l])=>`<button class="tab ${tab===k?'on':''}" onclick="setTabK('${k}')">${l}${TC[k]!=null?`<span class="tc">${TC[k]}</span>`:''}</button>`).join('');
  const ks=Object.keys(CF);cfbar.innerHTML=ks.length?ks.map(h=>`<button class="tab on" onclick="clrCF('${h}')">${h}: ${esc(CF[h]===''?'(ว่าง)':CF[h])} ✕</button>`).join('')+`<button class="tab" onclick="CF={};page=1;t2()">ล้างทั้งหมด</button>`:'';
  const [kd,v]=rowsT2(),per=10,pc=Math.max(1,Math.ceil(v.length/per));if(page>pc)page=pc;const s=v.slice((page-1)*per,page*per);
- dpl.innerHTML=TH[kd].some(h=>dueCols.includes(h))?LEG:'';t2_.innerHTML=tbl(kd,s,(page-1)*per,kd==='jobs'||kd==='defer',true,1);
+ dpl.innerHTML=TH[kd].some(h=>dueCols.includes(h))?LEG:'';t2_.innerHTML=tbl(kd,s,(page-1)*per,kd==='jobs'||kd==='defer',true,1);qBar(t2_,kd,v.length);
  const nd=kd==='jobs'?noDup(v).length:v.length,dn=v.length-nd;info.textContent=!v.length?'ไม่มีรายการ':`แสดง ${(page-1)*per+1}-${(page-1)*per+s.length} จาก ${v.length} `+(dn?`แถว · นับจริง ${nd} รายการ (ลงซ้ำ ${dn} ไม่นับ)`:'รายการ');try{t2cnt.textContent=nd+' รายการ'+(dn?' (+ซ้ำ '+dn+')':'')}catch(e){}   // จำนวนบนหัวตาราง เห็นทันทีไม่ต้องเลื่อนลงไปท้ายตาราง
  let h=`<button onclick="goto(${Math.max(1,page-1)})">‹</button>`;for(let i=Math.max(1,page-2);i<=Math.min(pc,page+2);i++)h+=`<button class="${i===page?'on':''}" onclick="goto(${i})">${i}</button>`;
  pgs.innerHTML=h+`<button onclick="goto(${Math.min(pc,page+1)})">›</button>`}
@@ -642,19 +649,19 @@ function pgr(n,cur,per,infoEl,pgsEl,fn){const pc=Math.max(1,Math.ceil(n/per)),c=
  infoEl.textContent=n?`แสดง ${a+1}-${Math.min(n,a+per)} จาก ${n} รายการ`:'ไม่มีรายการ';
  let h=`<button onclick="${fn}(${Math.max(1,c-1)})">‹</button>`;for(let i=Math.max(1,c-2);i<=Math.min(pc,c+2);i++)h+=`<button class="${i===c?'on':''}" onclick="${fn}(${i})">${i}</button>`;
  pgsEl.innerHTML=h+`<button onclick="${fn}(${Math.min(pc,c+1)})">›</button>`;return[c,a]}
-function drawPhones(){const v=phonesV(),[c,a]=pgr(v.length,p3,10,info3,pgs3,'goP3');p3=c;t3.innerHTML=tbl('phones',v.slice(a,a+10),a,true,0,1)}
+function drawPhones(){const v=phonesV(),[c,a]=pgr(v.length,p3,10,info3,pgs3,'goP3');p3=c;t3.innerHTML=tbl('phones',v.slice(a,a+10),a,true,0,1);qBar(t3,'phones',v.length)}
 function goP3(n){p3=n;drawPhones()}
 function dfSummary(v){const M=dpm();let ok=0,noRec=0,noMru=0;const miss=new Map();
  v.forEach(r=>{if(!g(r,'MRU'))noMru++;else if(cell(r,'ผู้ปฏิบัติงาน',M,'defer'))ok++;else{noRec++;const k=g(r,'MRU')+(g(r,'บริษัท')?' ('+g(r,'บริษัท')+')':'');miss.set(k,1)}});
  dfSum.innerHTML=`ดึงผู้ปฏิบัติงานจาก MRU ได้ <b>${ok}</b> จาก ${v.length} รายการ`+(noRec?` · <span class="warn">⚠️ ยังไม่มีข้อมูล MRU นี้ในแท็บ MRU ${noRec} รายการ</span> <span title="${esc([...miss.keys()].join(', '))}">(${esc([...miss.keys()].slice(0,12).join(', '))}${miss.size>12?' …':''})</span>`:'')+(noMru?` · ไม่ได้ใส่ MRU ${noMru} รายการ`:'')}
-function drawDefer(){dpl4.innerHTML=LEG;dfSummary(deferV());const v=deferSorted(),[c,a]=pgr(v.length,p4,10,info4,pgs4,'goP4');p4=c;t4.innerHTML=tbl('defer',v.slice(a,a+10),a,true,0,1)}
+function drawDefer(){dpl4.innerHTML=LEG;dfSummary(deferV());const v=deferSorted(),[c,a]=pgr(v.length,p4,10,info4,pgs4,'goP4');p4=c;t4.innerHTML=tbl('defer',v.slice(a,a+10),a,true,0,1);qBar(t4,'defer',v.length)}
 function goP4(n){p4=n;drawDefer()}
 const mruV=()=>{const M=dpm();return qFirst('mru',srt((DB.mru||[]).filter(r=>matchF('mru',r,M)).sort((a,b)=>pts(fmtD(g(b,'วันที่')))-pts(fmtD(g(a,'วันที่')))||key(b)-key(a))))};
-function drawMru(){const v=mruV(),[c,a]=pgr(v.length,p6,10,info6,pgs6,'goP6');p6=c;t6.innerHTML=tbl('mru',v.slice(a,a+10),a,true,0,1)}
+function drawMru(){const v=mruV(),[c,a]=pgr(v.length,p6,10,info6,pgs6,'goP6');p6=c;t6.innerHTML=tbl('mru',v.slice(a,a+10),a,true,0,1);qBar(t6,'mru',v.length)}
 function goP6(n){p6=n;drawMru()}
 // ===== หน้า "งานไม่พบข้อมูล" =====
 const nfV=()=>{const M=dpm();return qFirst('nf',srt((DB.nf||[]).filter(r=>matchF('nf',r,M)).sort((a,b)=>jCmp(b,a))))};
-function drawNf(){if(typeof t8==='undefined')return;const v=nfV(),[c,a]=pgr(v.length,p8,10,info8,pgs8,'goP8');p8=c;t8.innerHTML=tbl('nf',v.slice(a,a+10),a,true,0,1)}
+function drawNf(){if(typeof t8==='undefined')return;const v=nfV(),[c,a]=pgr(v.length,p8,10,info8,pgs8,'goP8');p8=c;t8.innerHTML=tbl('nf',v.slice(a,a+10),a,true,0,1);qBar(t8,'nf',v.length)}
 function goP8(n){p8=n;drawNf()}
 // ผู้ปฏิบัติงาน: งานไม่พบข้อมูล ไม่บังคับ -> มีตัวเลือก "ไม่ระบุ"; หัวข้ออื่นบังคับ -> ไม่มีตัวเลือกว่าง
 function workerBlank(k){const has=mWorker.options.length&&mWorker.options[0].value==='';
