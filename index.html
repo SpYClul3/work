@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='35fd29f1b522';
+window.APP_BUILD='fdf5f242245c';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -152,7 +152,6 @@ textarea{background:#0b1a5a;border:1px solid #2a4aaa;border-radius:7px;padding:6
 .dx{display:inline-block;border-radius:6px;padding:1px 9px;font-weight:500;color:#d6dbe6;background:#2c3242;border:1px solid #6b7280}.dw{color:#ffb980;font-size:12px}.mtr{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}.mtr input{width:84px;text-transform:uppercase}.mtr .mtt{width:70px}.rch{color:#ffd27a;font-size:11.5px;line-height:1.35;margin-top:3px;white-space:normal;max-width:240px;cursor:help}
 .tel{display:inline-block;color:#8fd0ff;text-decoration:none;border:1px solid #2a5bd8;border-radius:999px;padding:3px 10px;margin:2px 0;white-space:nowrap;background:rgba(30,107,255,.12)}.tel:active{background:rgba(30,107,255,.35)}.tels{min-width:0}body.cardv .tels{white-space:normal;flex:1 1 auto}.tels .tel{margin-right:4px}
 .pinb{display:inline-block;color:#ffd27a;text-decoration:none;border:1px solid #b8860b;border-radius:999px;padding:3px 10px;margin:2px 0 2px 6px;white-space:nowrap;background:rgba(255,190,60,.12);font-size:13px;line-height:1.5}.pinb:active,.pinb:hover{background:rgba(255,190,60,.32)}.kv+.pinb{margin-left:4px}
-.pinh{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.pinh:empty{display:none}.pinh .pinb{margin-left:0}.pinh .btn{margin:0}.pinbx details{margin:6px 0 10px}.pinbx summary{cursor:pointer;color:#8fd0ff}
 .pinbx{border:1px dashed #b8860b;border-radius:10px;padding:10px 12px;margin:6px 0 10px;background:rgba(255,190,60,.06);font-size:14px;line-height:1.6}.pinbx ol{margin:4px 0 8px;padding-left:22px}.pinbx li{margin:3px 0}.pinbm{display:inline-block;background:#ffb020!important;color:#1a1200!important;font-weight:600;text-decoration:none;border-radius:8px;padding:6px 14px;cursor:grab;border:2px solid #fff3}.pinbx input{width:150px}
 .mhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}.mhead h3{margin:0;flex:1}
 .vmini{border:1px solid var(--cy);background:#0b1a5a;color:#bfe6ff;border-radius:16px;padding:4px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
@@ -275,7 +274,7 @@ window.addEventListener('error',function(e){var m=(e&&e.message)||'ไม่ท�
  <div id="fC"><label>บริษัท</label><select id="mComp" onchange="mruHintDraw()"></select></div>
  <label>ทริปงาน</label><select id="mTrip" onchange="mruHintDraw()"></select>
  <div id="fM"><label id="lblM">MRU</label><input type="text" id="mMru" list="mruList" placeholder="MRU" oninput="mruHintDraw()"><datalist id="mruList"></datalist><div id="mruHint" class="dpl" style="margin:4px 0 0"></div></div>
- <div id="fMH"><label>เครื่องวัดเลขที่ <button type="button" class="btn sc" onclick="scanMeter()" title="ถ่ายรูปใบสั่งงานทั้งใบ (หรือหน้าเครื่องวัด) ให้ AI อ่านและกรอกให้">📷 ถ่ายรูปใบงาน</button></label><input type="text" id="mMeter" inputmode="numeric"><div id="scHint" class="dpl" style="margin:4px 0 0"></div><div id="pinHint" class="dpl pinh"></div>
+ <div id="fMH"><label>เครื่องวัดเลขที่ <button type="button" class="btn sc" onclick="scanMeter()" title="ถ่ายรูปใบสั่งงานทั้งใบ (หรือหน้าเครื่องวัด) ให้ AI อ่านและกรอกให้">📷 ถ่ายรูปใบงาน</button></label><input type="text" id="mMeter" inputmode="numeric"><div id="scHint" class="dpl" style="margin:4px 0 0"></div>
  <label>บ้านเลขที่</label><input type="text" id="mHouse"><div id="rcHint" class="dpl" style="margin:4px 0 0"></div></div>
  <div id="fNB" style="display:none"><label>เครื่องวัดเลขที่ใกล้เคียง 1</label><input type="text" id="mNb1" inputmode="numeric" placeholder="ไม่บังคับ">
  <label>เครื่องวัดเลขที่ใกล้เคียง 2</label><input type="text" id="mNb2" inputmode="numeric" placeholder="ไม่บังคับ"></div>
@@ -736,7 +735,7 @@ function drawTrack(){if(typeof t7==='undefined')return;const all=trackRows(),c={
  v.sort((a,b)=>jCmp(b._o,a._o));srt(v);
  const [cc,a]=pgr(v.length,p7,10,info7,pgs7,'goP7');p7=cc;t7.innerHTML=tbl('track',v.slice(a,a+10),a,false)}
 function goP7(n){p7=n;drawTrack()}
-function rcHintDraw(){if(typeof pinHintDraw==='function'){try{pinHintDraw()}catch(e){}}const el=document.getElementById('rcHint');if(!el)return;
+function rcHintDraw(){const el=document.getElementById('rcHint');if(!el)return;
  if(kind!=='jobs'||!RECON.includes(mType.value)){el.innerHTML='';return}
  const d={'บริษัท':mComp.value,'ทริปงาน':mTrip.value,'เครื่องวัดเลขที่':mMeter.value,'บ้านเลขที่':mHouse.value};
  if(!nrm(d['เครื่องวัดเลขที่'])){el.innerHTML='กรอกเครื่องวัดเลขที่และบ้านเลขที่ เพื่อตรวจหางานปลด/ถอดที่ตรงกัน';return}
@@ -1807,8 +1806,7 @@ function setDraw(st){const ok=(b,y,n)=>`<span class="${b?'ok':'no'}">${b?'✅ '+
   +row('ทดสอบเสียงพูดตอบ','ฟังว่าอ่านถูกไหม',' <button class="btn" onclick="vSayTest()">🔊 ทดสอบ</button>')
   +row('ตำแหน่งสำหรับพยากรณ์อากาศ',VGEO?ok(true,'ใช้ตำแหน่งมือถือ'):'ยังไม่ได้อนุญาต (ใช้กรุงเทพฯ)',VGEO?'':' <button class="btn" onclick="vGeo(()=>openSet())">อนุญาต</button>');
  h+='<div class="sh">📍 หมุดเครื่องวัด / นำทาง</div>'+row('หมุดในแอป','<span id="pinCnt">'+pinMap_().size+'</span> เครื่องวัด'+(pinQGet().length?' · <span class="no">รอส่ง '+pinQGet().length+' หมุด (ส่งเองเมื่อมีเน็ต)</span>':'')+' · แตะ 🧭 นำทาง ข้างเลขเครื่องวัดในตาราง → Google Maps นำทางไปที่หมุด')
-  +row('📍 ปักหมุดจาก GPS มือถือ','ยืนอยู่หน้ามิเตอร์ → เปิดฟอร์มบันทึก ใส่เลขเครื่องวัด → กด <b>📍 ปักหมุดตรงนี้ (GPS)</b> · ไม่มีเน็ตเก็บไว้ส่งให้ทีหลัง')
-  +row('📍 ส่งหมุดจาก GIS MEA (คอม/มือถือ)','ค้นเลขเครื่องวัดใน GIS MEA → กดปุ่มบุ๊กมาร์ก “ส่งหมุด” → แตะ/คลิกที่หมุด → แอปบันทึกหมุดให้เอง (ไม่ต้องใส่รหัส MEA ในแอป)',' <button class="btn" onclick="pinShow()">ตั้งค่าปุ่ม / ลบหมุด</button>')+'<div id="pinBox"></div>';
+  +row('📍 ส่งหมุดจาก GIS MEA (ใช้บนคอมพิวเตอร์)','ค้นเลขเครื่องวัดใน GIS MEA → กดปุ่มบนแถบบุ๊กมาร์ก → คลิกที่ปลายหมุด → แอปบันทึกหมุดให้เอง (ไม่ต้องใส่รหัส MEA ในแอป)',' <button class="btn" onclick="pinShow()">ตั้งค่าปุ่ม / ลบหมุด</button>')+'<div id="pinBox"></div>';
  h+='<div class="sh">🛟 สำรองข้อมูล</div>'+row('สำรองอัตโนมัติทุกคืน 02:00',s?ok(s.backup,'ตั้งเวลาแล้ว','ยังไม่ได้กด setupAll ใน Apps Script'):W)
   +row('สำรองล่าสุด',esc(s&&s.lastBackup||'-'),' <button class="btn" onclick="backupNow_()">สำรองตอนนี้</button>');
  h+='<div class="sh">💬 สรุปงานเข้ากลุ่ม LINE</div>'+row('LINE',s?(s.line?(s.lineBound?ok(true,'ผูกกลุ่มแล้ว · ส่งทุกวัน '+s.hour+':00 น.'):ok(false,'','ยังไม่ได้ผูกกลุ่ม')):ok(false,'','ยังไม่ได้ใส่ LINE_TOKEN')):W,
@@ -1999,7 +1997,7 @@ function upTry(){if(!UPNEW)return;let k=0;try{k=+(sessionStorage.getItem('rb_up_
  const go_=()=>setTimeout(()=>location.reload(),400);fetch(location.href.split('#')[0],{cache:'reload'}).then(go_,go_)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>upCheck(),1500)});
 setTimeout(()=>upCheck(true),8000);setInterval(()=>{if(!document.hidden)upCheck()},15*60000);setInterval(upTry,20000);
-// ---- 9) (v49) หมุดเครื่องวัดจาก GIS MEA → ปุ่ม 🧭 นำทาง (pinA ใน JS1) · (v50) ปักหมุดจาก GPS มือถือ + ปุ่ม GIS ใช้ในมือถือได้ ----
+// ---- 9) (v49) หมุดเครื่องวัดจาก GIS MEA → ปุ่ม 🧭 นำทาง (pinA ใน JS1) · (v51) มือถือแค่ 🧭 นำทาง ปักหมุดทำบนคอมเท่านั้น (เจ้าของงานเลือก ไม่มี GPS) ----
 // ปุ่มบุ๊กมาร์ก (pinBm) บนหน้า GIS MEA เปิดแอปด้วย #pin=เครื่องวัด,ละติจูด,ลองจิจูด ในแท็บชื่อ rb_app (ส่งครั้งต่อไปใช้แท็บเดิม เปลี่ยนแค่ # ไม่โหลดใหม่)
 // แอปบันทึกลงแท็บ Sheet "พิกัดเครื่องวัด" (setPin) แล้วตอบกลับหน้า GIS (postMessage) · ไม่มีรหัส MEA ในระบบเรา
 let PINQ=[],PINBUSY=false;
@@ -2028,52 +2026,18 @@ function pinNext(){if(PINBUSY||!PINQ.length)return;
    pinReply({ok:true,meter:p.meter,old:!!r.old,job});pinNext()},
   e=>{PINBUSY=false;PINQ.shift();const m=(e&&e.message)||String(e);toast('บันทึกหมุดเครื่องวัด '+p.meter+' ไม่สำเร็จ: '+m,false);pinReply({ok:false,meter:p.meter,error:m});pinNext()})}
 // lat=null = ลบ · จำไว้ใน PINLOC (JS1) กันหมุดหายถ้าข้อมูลที่โหลดค้างอยู่ตอบกลับมาทีหลัง · src = ที่มา (GIS MEA / GPS มือถือ ±N ม.)
-function pinPut(meter,lat,lng,who,t,src){PINLOC.set(pinK(meter),[meter,lat,lng,who||'',t||nowStamp(),src||'']);PINX=null;draw();const c=document.getElementById('pinCnt');if(c)c.textContent=pinMap_().size;pinHintDraw()}
+function pinPut(meter,lat,lng,who,t,src){PINLOC.set(pinK(meter),[meter,lat,lng,who||'',t||nowStamp(),src||'']);PINX=null;draw();const c=document.getElementById('pinCnt');if(c)c.textContent=pinMap_().size}
 window.addEventListener('hashchange',pinHash);
-// ---- (v50) ปักหมุดจาก GPS มือถือ: ปุ่ม "📍 ปักหมุดตรงนี้" ใต้ช่องเครื่องวัดในฟอร์มบันทึก (กดเองเท่านั้น แอปไม่เก็บตำแหน่งเอง) ----
-// หาตำแหน่งไม่เกิน 12 วิ เอาค่าที่แม่นสุด (≤15 ม. หยุดทันที) · เกิน 100 ม. ไม่รับ · ถามยืนยันก่อน (บอกความแม่นยำ + หมุดเดิมถ้ามี)
-// ส่งไม่ได้เพราะเน็ต → เก็บใน rb_pinq แล้วส่งเองเมื่อมีเน็ต/กลับมาที่แอป/เปิดแอปครั้งต่อไป (pinQFlush) · แสดง "(รอส่ง)" ระหว่างรอ
-const gpsOk=()=>{if(!navigator.geolocation)return false;try{const pp=document.permissionsPolicy||document.featurePolicy;if(pp&&pp.allowsFeature&&!pp.allowsFeature('geolocation'))return false}catch(e){}
- return !!window.__gpsAlways||!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)};
-let GPSW=null;
-function pinHintDraw(){const b=document.getElementById('pinHint');if(!b)return;if(kind==='mru'){b.innerHTML='';return}
- const m=String(mMeter.value||'').replace(/\s+/g,'').toUpperCase(),p=m.length>=4?pinOf(m):null,busy=!!GPSW;
- b.innerHTML=(p?'<span>📍 มีหมุดแล้ว · '+esc(pinSrc(p))+'</span>'+pinA(m):m.length>=4?'<span>📍 ยังไม่มีหมุด</span>':'')
-  +(gpsOk()?'<button type="button" class="btn sc" id="gpsBtn" onclick="gpsPin()"'+(busy?' disabled':'')+'>'+(busy?'📍 กำลังหาตำแหน่ง…':'📍 '+(p?'ปักใหม่ตรงนี้':'ปักหมุดตรงนี้')+' (GPS)')+'</button>':'')}
-function gpsPin(){if(GPSW)return;const m=String(mMeter.value||'').replace(/\s+/g,'').toUpperCase();
- if(!/^[0-9A-Z-]{4,20}$/.test(m)){toast('ใส่เลขเครื่องวัดก่อน แล้วค่อยกดปักหมุด',false);try{mMeter.focus()}catch(e){}return}
- if(!navigator.geolocation){toast('เครื่องนี้ใช้ GPS ไม่ได้',false);return}
- let best=null;const W={m,id:null,tm:0};GPSW=W;pinHintDraw();
- const stop=()=>{if(GPSW!==W)return false;GPSW=null;try{if(W.id!=null)navigator.geolocation.clearWatch(W.id)}catch(e){}clearTimeout(W.tm);pinHintDraw();return true};
- const fin=()=>{if(!stop())return;
-  if(!best){toast('หาตำแหน่ง GPS ไม่ได้ · เปิดตำแหน่ง (GPS) ในมือถือ แล้วลองใหม่ตรงที่โล่ง ๆ',false);return}
-  const c=best.coords,acc=Math.max(1,Math.round(c.accuracy||0)),la=+c.latitude,lo=+c.longitude;
-  if(acc>100){toast('GPS ยังไม่แม่น (±'+acc+' ม.) · ออกไปที่โล่งหรือรอสักครู่ แล้วกดใหม่',false);return}
-  if(!(la>=5.5&&la<=20.5&&lo>=97.3&&lo<=105.7)){toast('ตำแหน่งที่ได้อยู่นอกประเทศไทย บันทึกไม่ได้',false);return}
-  const old=pinOf(m);
-  if(!confirm('ปักหมุดเครื่องวัด '+m+' ตรงที่ยืนอยู่ตอนนี้?\nความแม่นยำ ±'+acc+' เมตร'+(acc>30?' (ค่อนข้างกว้าง ถ้ารอได้ ลองกดใหม่อีกครั้ง)':'')+(old?'\n\nจะแทนหมุดเดิม: '+pinSrc(old):'')))return;
-  pinGps(m,la,lo,'GPS มือถือ ±'+acc+' ม.')};
- try{W.id=navigator.geolocation.watchPosition(pos=>{if(GPSW!==W||!pos||!pos.coords)return;if(!best||pos.coords.accuracy<best.coords.accuracy)best=pos;
-   const b=document.getElementById('gpsBtn');if(b)b.textContent='📍 กำลังหาตำแหน่ง… ±'+Math.round(best.coords.accuracy)+' ม.';if(best.coords.accuracy<=15)fin()},
-  e=>{if(GPSW!==W)return;if(e&&e.code===1){stop();toast('ยังไม่ได้อนุญาตให้ใช้ตำแหน่ง · Android: Chrome ⋮ → การตั้งค่า → การตั้งค่าเว็บไซต์ → ตำแหน่ง · iPhone: การตั้งค่า → Safari → ตำแหน่ง → อนุญาต',false)}},
-  {enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){stop();toast('ใช้ GPS ไม่ได้: '+((e&&e.message)||e),false);return}
- if(GPSW!==W){try{if(W.id!=null)navigator.geolocation.clearWatch(W.id)}catch(e){}return}
- W.tm=setTimeout(fin,window.__gpsWait||12000)}
+// ---- (v51) หมุดที่ปุ่ม GPS ของ v50 (เลิกใช้แล้ว) เก็บค้างไว้ในเครื่องตอนไม่มีเน็ต (rb_pinq) → ส่งให้หมด · ไม่มีที่เพิ่มคิวใหม่แล้ว (ลบส่วนนี้ได้เมื่อแน่ใจว่าไม่มีค้าง) ----
 const PQK='rb_pinq';
 function pinQGet(){try{const a=JSON.parse(localStorage.getItem(PQK)||'[]');return Array.isArray(a)?a.filter(x=>Array.isArray(x)&&x[0]):[]}catch(e){return []}}
 function pinQSet(a){try{if(a.length)localStorage.setItem(PQK,JSON.stringify(a));else localStorage.removeItem(PQK)}catch(e){}}
 const pinNetErr=e=>navigator.onLine===false||/fetch|network|load failed|timed? ?out|offline|ต่อไม่ได้/i.test(String(e&&e.message||e));
-function pinGps(m,la,lo,src){la=Math.round(la*1e6)/1e6;lo=Math.round(lo*1e6)/1e6;const t=nowStamp();
- const queue=()=>{const q=pinQGet().filter(x=>pinK(x[0])!==pinK(m));q.push([m,la,lo,src,t]);pinQSet(q);pinPut(m,la,lo,meGet(),t,src+' (รอส่ง)')};
- if(!run){toast('แอปนี้ยังไม่ได้ต่อ Google Sheet ปักหมุดไม่ได้',false);return}
- if(navigator.onLine===false){queue();toast('ไม่มีเน็ต · เก็บหมุดเครื่องวัด '+m+' ไว้ในเครื่องแล้ว จะส่งให้เองเมื่อมีเน็ต',false);return}
- callApi('setPin',[m,la,lo,src],r=>{r=r||{};pinPut(r.meter||m,r.lat!=null?r.lat:la,r.lng!=null?r.lng:lo,r.who||meGet(),r.t||t,src);toast('ปักหมุดเครื่องวัด '+m+' แล้ว'+(r.old?' (แทนหมุดเดิม)':'')+' · ทุกเครื่องแตะ 🧭 นำทาง ได้')},
-  e=>{if(pinNetErr(e)){queue();toast('ยังส่งหมุดไม่ได้ (เน็ต) · เก็บไว้ในเครื่องแล้ว จะส่งให้เองเมื่อมีเน็ต',false)}else toast('ปักหมุดไม่สำเร็จ: '+((e&&e.message)||e),false)})}
 let PQB=false;
 function pinQFlush(){if(PQB||!run||!meGet()||navigator.onLine===false)return;const q=pinQGet();if(!q.length)return;const x=q[0];PQB=true;
  const drop=()=>pinQSet(pinQGet().filter(y=>!(pinK(y[0])===pinK(x[0])&&y[4]===x[4])));
  callApi('setPin',[x[0],x[1],x[2],x[3]],r=>{PQB=false;drop();r=r||{};pinPut(r.meter||x[0],r.lat!=null?r.lat:x[1],r.lng!=null?r.lng:x[2],r.who||meGet(),r.t||x[4],x[3]);toast('ส่งหมุดเครื่องวัด '+x[0]+' ที่ค้างไว้แล้ว');pinQFlush()},
-  e=>{PQB=false;if(pinNetErr(e))return;drop();PINLOC.delete(pinK(x[0]));PINX=null;draw();pinHintDraw();toast('หมุดเครื่องวัด '+x[0]+' ที่ค้างไว้ส่งไม่สำเร็จ: '+((e&&e.message)||e),false);pinQFlush()})}
+  e=>{PQB=false;if(pinNetErr(e))return;drop();PINLOC.delete(pinK(x[0]));PINX=null;draw();toast('หมุดเครื่องวัด '+x[0]+' ที่ค้างไว้ส่งไม่สำเร็จ: '+((e&&e.message)||e),false);pinQFlush()})}
 // เปิดแอปใหม่: หมุดที่ยังรอส่งแสดงในเครื่องนี้ก่อน
 function pinQRestore(){pinQGet().forEach(x=>{const k=pinK(x[0]);if(!PINLOC.has(k))PINLOC.set(k,[x[0],x[1],x[2],meGet(),x[4],x[3]+' (รอส่ง)'])});PINX=null}
 // ตั้งค่า: ปุ่มบุ๊กมาร์ก + วิธีใช้ + ลบหมุด
@@ -2082,44 +2046,35 @@ function pinBmUrl(){const app=pinAppUrl();return app?'javascript:'+encodeURIComp
 function pinBmTap(){toast('ลากปุ่มนี้ไปวางบนแถบบุ๊กมาร์ก (ไม่ต้องกด) · ใช้ตอนอยู่หน้า GIS MEA',false);return false}
 let PINBOX=false;
 function pinShow(){const b=document.getElementById('pinBox');if(!b)return;PINBOX=true;const u=pinBmUrl();
- if(!u){b.innerHTML='<div class="pinbx">⚠️ เปิดแอปจากลิงก์ GitHub ของทีม (ไม่ใช่ลิงก์ Apps Script เดิม) แล้วกดปุ่มนี้อีกครั้ง · หรือใช้ <b>📍 ปักหมุดตรงนี้ (GPS)</b> ในฟอร์มบันทึก</div>';return}
- const touch=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const cp='<button type="button" class="btn sc" onclick="pinCopy()">คัดลอกโค้ดปุ่ม</button>';
- const pc='<b>💻 ตั้งค่าครั้งเดียวบนคอมพิวเตอร์ (Chrome / Edge)</b><ol>'
+ if(!u){b.innerHTML='<div class="pinbx">⚠️ เปิดแอปจากลิงก์ GitHub ของทีม (ไม่ใช่ลิงก์ Apps Script เดิม) บนคอมพิวเตอร์ แล้วกดปุ่มนี้อีกครั้ง</div>';return}
+ const touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+ b.innerHTML='<div class="pinbx">'+(touch?'<div class="no">📱 ปุ่มนี้ตั้งค่าบนคอมพิวเตอร์ที่ใช้เปิด GIS MEA (มือถือใช้ 🧭 นำทางได้เลย)</div>':'')
+  +'<b>ตั้งค่าครั้งเดียวบนคอมพิวเตอร์ (Chrome / Edge)</b><ol>'
   +'<li>กด <b>Ctrl + Shift + B</b> ให้แถบบุ๊กมาร์กแสดงใต้ช่องที่อยู่เว็บ</li>'
   +'<li>ลากปุ่มนี้ไปวางบนแถบบุ๊กมาร์ก → <a class="pinbm" href="'+esc(u)+'" onclick="return pinBmTap()">📍 ส่งหมุดเข้าแอป</a></li>'
-  +'<li>ลากไม่ได้? '+cp+' แล้วคลิกขวาที่แถบบุ๊กมาร์ก → <b>เพิ่มหน้า</b> · ชื่อ: ส่งหมุด · URL: วางโค้ดที่คัดลอก</li></ol>';
- const and='<b>📱 Android (Chrome)</b><ol><li>กด '+cp+'</li><li>กด ⋮ (มุมขวาบน) → ☆ บุ๊กมาร์กหน้านี้ → กด <b>แก้ไข</b></li><li>ชื่อ: <b>ส่งหมุด</b> · URL: ลบของเดิม แล้ว<b>วาง</b>โค้ดที่คัดลอก → บันทึก</li></ol>'
-  +'<div class="dpl">ใช้: ในหน้า GIS แตะช่องที่อยู่เว็บ พิมพ์ <b>ส่งหมุด</b> แล้วแตะรายการที่มีรูปดาว ☆ · ถ้า Chrome ในมือถือล็อกอินบัญชีเดียวกับคอมที่ตั้งปุ่มไว้แล้ว ปุ่มจะมาเอง ไม่ต้องตั้งซ้ำ</div>';
- const iph='<b>📱 iPhone (Safari)</b><ol><li>กด '+cp+'</li><li>กดปุ่มแชร์ ⬆️ → <b>เพิ่มบุ๊กมาร์ก</b> → ชื่อ <b>ส่งหมุด</b> → บันทึก</li><li>กดไอคอนหนังสือ 📖 → <b>แก้ไข</b> → แตะ “ส่งหมุด” → ลบที่อยู่เดิม แล้ว<b>วาง</b>โค้ดที่คัดลอก → เสร็จสิ้น</li></ol>'
-  +'<div class="dpl">ใช้: ในหน้า GIS กดไอคอนหนังสือ 📖 → แตะ “ส่งหมุด” · แท็บแอปที่เปิดจาก Safari ครั้งแรกอาจถามรหัสทีม/ชื่อผู้ใช้ (แยกจากแอปบนหน้าจอ)</div>';
- const mob=touch?(ios?iph+'<details><summary>📱 Android</summary>'+and+'</details>':and+'<details><summary>📱 iPhone</summary>'+iph+'</details>'):and+iph;
- const use='<b>วิธีใช้</b><ol><li>เปิด GIS MEA ค้นเลขเครื่องวัดจนเห็นหมุด</li><li>กดปุ่ม <b>📍 ส่งหมุด</b> (บุ๊กมาร์ก) → ดูเลขเครื่องวัดในแถบด้านบนว่าถูก (ผิดกด “เปลี่ยนเลข”)</li>'
-  +'<li>แตะ/คลิกที่ <b>หมุด</b> บนแผนที่ → แท็บแอปเปิดขึ้นและบันทึกหมุดให้เอง (ครั้งแรกอาจถามชื่อผู้ใช้/รหัสทีม)</li><li>แตะ <b>🧭 นำทาง</b> ข้างเลขเครื่องวัด → Google Maps นำทางไปที่หมุด</li></ol>';
- b.innerHTML='<div class="pinbx">'+(touch?mob+'<details><summary>💻 วิธีตั้งบนคอมพิวเตอร์</summary>'+pc+'</details>':pc+'<details><summary>📱 วิธีตั้งในมือถือ (Android / iPhone)</summary>'+mob+'</details>')+use
-  +'<div class="dpl">ยืนอยู่หน้ามิเตอร์? ง่ายกว่า: เปิดฟอร์มบันทึก ใส่เลขเครื่องวัด แล้วกด <b>📍 ปักหมุดตรงนี้ (GPS)</b> · ส่งหมุดเครื่องวัดเดิมซ้ำ = แทนหมุดเก่า · เก็บแค่เลขเครื่องวัดกับพิกัด ไม่เก็บชื่อ/ที่อยู่ลูกค้า (Sheet แท็บ “พิกัดเครื่องวัด”) · ไม่ต้องใส่รหัส MEA ในแอป</div>'
+  +'<li>ลากไม่ได้? <button type="button" class="btn sc" onclick="pinCopy()">คัดลอกโค้ดปุ่ม</button> แล้วคลิกขวาที่แถบบุ๊กมาร์ก → <b>เพิ่มหน้า</b> · ชื่อ: ส่งหมุดเข้าแอป · URL: วางโค้ดที่คัดลอก</li></ol>'
+  +'<b>วิธีใช้</b><ol><li>เปิด GIS MEA ค้นเลขเครื่องวัดจนเห็นหมุด</li><li>กดปุ่ม <b>📍 ส่งหมุดเข้าแอป</b> บนแถบบุ๊กมาร์ก → ดูเลขเครื่องวัดในแถบด้านบนว่าถูก (ผิดกด “เปลี่ยนเลข”)</li>'
+  +'<li>คลิกที่ <b>ปลายหมุด</b> บนแผนที่ → แท็บแอปเปิดขึ้นและบันทึกหมุดให้เอง (ครั้งแรกอาจถามชื่อผู้ใช้/รหัสทีม)</li><li>ในมือถือ: แตะ <b>🧭 นำทาง</b> ข้างเลขเครื่องวัด → Google Maps นำทางไปที่หมุด</li></ol>'
+  +'<div class="dpl">ส่งหมุดเครื่องวัดเดิมซ้ำ = แทนหมุดเก่า · เก็บแค่เลขเครื่องวัดกับพิกัด ไม่เก็บชื่อ/ที่อยู่ลูกค้า (Sheet แท็บ “พิกัดเครื่องวัด”) · ไม่ต้องใส่รหัส MEA ในแอป</div>'
   +'<div style="margin-top:8px">ลบหมุดที่ผิด: <input id="pinDel" placeholder="เลขเครื่องวัด" inputmode="numeric"> <button type="button" class="btn sc" onclick="pinDelGo()">ลบหมุด</button> <span id="pinMsg" class="dpl"></span></div></div>'}
-function pinCopy(){const u=pinBmUrl();if(!u)return;const done=()=>toast('คัดลอกโค้ดปุ่มแล้ว · นำไปวางในช่อง URL (ที่อยู่) ของบุ๊กมาร์ก “ส่งหมุด”');
+function pinCopy(){const u=pinBmUrl();if(!u)return;const done=()=>toast('คัดลอกโค้ดปุ่มแล้ว · คลิกขวาที่แถบบุ๊กมาร์ก → เพิ่มหน้า → วางในช่อง URL');
  try{navigator.clipboard.writeText(u).then(done,()=>{aiqFallback(u);done()})}catch(e){aiqFallback(u);done()}}
 function pinDelGo(){const i=document.getElementById('pinDel'),m=document.getElementById('pinMsg'),v=String(i&&i.value||'').replace(/\s+/g,'').toUpperCase();
  if(!v){if(m)m.textContent='พิมพ์เลขเครื่องวัดก่อน';return}if(!pinOf(v)){if(m)m.textContent='ไม่มีหมุดของเครื่องวัด '+v;return}
  if(!confirm('ลบหมุดเครื่องวัด '+v+' ?'))return;if(m)m.textContent='กำลังลบ…';
  callApi('setPin',[v,'','','ลบในแอป'],()=>{pinQSet(pinQGet().filter(x=>pinK(x[0])!==pinK(v)));pinPut(v,null,null,meGet(),nowStamp());if(m)m.textContent='✅ ลบหมุดเครื่องวัด '+v+' แล้ว';if(i)i.value=''},e=>{if(m)m.textContent='⚠️ '+((e&&e.message)||e)})}
 // โค้ดปุ่มบุ๊กมาร์ก: ทำงานบนหน้า GIS MEA (คนละเว็บกับแอป) → ห้ามใช้ตัวแปร/ฟังก์ชันของแอป และห้ามมีคอมเมนต์ข้างในฟังก์ชัน
-// เลขเครื่องวัด: ช่องค้นหา "ฟขป. 97001375 | Tariff … | MRU…" (ไม่เอาเลข MRU)
-// พิกัด: (v50) แผนที่ของ GIS (app.viewer.map) → เหตุการณ์ click ของแผนที่ (ใช้ได้ทั้งแตะมือถือ/คลิก) เอาจุดของหมุดที่แตะ (graphic) หรือจุดที่แตะ (mapPoint) แปลงตาม wkid
-//   ไม่เจอแผนที่ → แบบเดิม: คลิกบน .esriMapContainer แล้วอ่านตัวเลขมุมขวาล่าง Long/Lat (X/Y = UTM 47N หรือ Webmercator) · ป๊อปอัปถูกบล็อก → ลิงก์ให้แตะเปิดแอปเอง
+// เลขเครื่องวัด: ช่องค้นหา "ฟขป. 97001375 | Tariff … | MRU…" (ไม่เอาเลข MRU) · พิกัด: มุมขวาล่าง Long/Lat (X/Y = UTM 47N หรือ Webmercator แปลงเอง) ตอนคลิกบนแผนที่
+// (v51) ป๊อปอัปถูกบล็อก → ลิงก์ให้คลิกเปิดแท็บแอปเอง · แถบกว้างพอดีข้อความ
 function pinBm(APP){
  var W=window,D=document,old=W.__rbPin;if(old&&old.end)old.end(1);
- var st={on:1},bar=D.createElement('div'),meter='',sent=0,tm=0,hk=null,MP=null;W.__rbPin=st;bar.id='rbPinBar';
- try{MP=W.app&&W.app.viewer&&W.app.viewer.map;if(!(MP&&typeof MP.on==='function'))MP=null}catch(x){MP=null}
+ var st={on:1},bar=D.createElement('div'),meter='',sent=0,tm=0;W.__rbPin=st;bar.id='rbPinBar';
  bar.setAttribute('style','position:fixed;z-index:2147483647;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:94vw;box-sizing:border-box;background:#0b1a5a;color:#fff;font:15px/1.55 Tahoma,Arial,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.45);text-align:center;border:3px solid #ffb020');
  D.body.appendChild(bar);
  function S(x){return String(x==null?'':x)}
  function H(x){return S(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
  function show(h,c){bar.innerHTML=h;bar.style.borderColor=c||'#ffb020'}
  function end(now){st.on=0;D.removeEventListener('click',clk,true);D.removeEventListener('keydown',key,true);W.removeEventListener('message',msg);clearTimeout(tm);
-  if(hk){try{hk.remove()}catch(x){}hk=null}
   setTimeout(function(){if(bar.parentNode)bar.parentNode.removeChild(bar)},now?0:5000)}
  st.end=end;
  function guess(){var a=D.querySelectorAll('input,textarea'),b='',i,v,m;
@@ -2143,40 +2098,30 @@ function pinBm(APP){
   m=t.match(/X\s*:\s*(-?[0-9][0-9.,]*)[\s\S]*?Y\s*:\s*(-?[0-9][0-9.,]*)/);if(!m)return null;x=num(m[1]);y=num(m[2]);
   if(Math.abs(x)>1000000)r=wm(x,y);else if(x>100000&&x<900000&&y>0&&y<9400000)r=utm(x,y);else return null;
   return th(r[0],r[1])}
- function fromPt(p){if(!p)return null;var x=+p.x,y=+p.y,s=p.spatialReference||(MP&&MP.spatialReference)||{},k=+(s.latestWkid||s.wkid)||0,r=null;
-  if(!isFinite(x)||!isFinite(y))return null;
-  if(k===4326||k===4269)r=[y,x];else if(k===32647)r=utm(x,y);else if(k===102100||k===102113||k===3857||k===900913)r=wm(x,y);
-  else if(Math.abs(x)>1000000)r=wm(x,y);else if(x>100000&&x<900000&&y>0&&y<9400000)r=utm(x,y);else if(Math.abs(x)<=180&&Math.abs(y)<=90)r=[y,x];
-  return r?th(r[0],r[1]):null}
  function onMap(el){if(!D.querySelector('.esriMapContainer,.esriMapLayers'))return true;return !!(el&&el.closest&&el.closest('.esriMapContainer,.esriMapLayers'))}
  function ask(){var v=W.prompt('เลขเครื่องวัดของหมุดนี้',meter||'');if(v===null)return false;v=S(v).replace(/\s+/g,'').toUpperCase();
   if(!/^[0-9A-Z-]{4,20}$/.test(v)){W.alert('เลขเครื่องวัด "'+v+'" ไม่ถูกต้อง');return ask()}meter=v;return true}
- function wait(){show('📍 ส่งหมุดเครื่องวัด <b style="font-size:19px;color:#ffd27a">'+H(meter)+'</b> เข้าแอปบันทึกงาน<br>แตะ/คลิกที่ <b>หมุด</b> บนแผนที่ <span style="font-size:13px;opacity:.85">· <a href="#" data-a="m" style="color:#8fd0ff">เปลี่ยนเลข</a> · <a href="#" data-a="x" style="color:#8fd0ff">ยกเลิก</a></span>')}
+ function wait(){show('📍 ส่งหมุดเครื่องวัด <b style="font-size:19px;color:#ffd27a">'+H(meter)+'</b> เข้าแอปบันทึกงาน<br>คลิกที่ <b>ปลายหมุด</b> บนแผนที่ <span style="font-size:13px;opacity:.85">· <a href="#" data-a="m" style="color:#8fd0ff">เปลี่ยนเลข</a> · <a href="#" data-a="x" style="color:#8fd0ff">ยกเลิก</a> (Esc)</span>')}
  function wait2(p){sent=1;show('⏳ ส่งหมุดเครื่องวัด <b>'+H(meter)+'</b> ('+H(p[0])+', '+H(p[1])+') ไปที่แท็บแอปแล้ว รอแอปบันทึก…');
   tm=setTimeout(function(){show('📍 ส่งหมุด <b>'+H(meter)+'</b> ไปที่แท็บแอปแล้ว · ถ้าแอปถามชื่อผู้ใช้/รหัสทีม ให้ตอบที่แท็บนั้น');end()},10000)}
  function go(p){var u=APP+'#pin='+encodeURIComponent(meter)+','+p[0]+','+p[1],w=null;
   try{w=W.open(u,'rb_app')}catch(x){w=null}
   if(w){wait2(p);return}
-  st.p=p;show('⚠️ เบราว์เซอร์บล็อกหน้าต่างใหม่<br><a href="'+H(u)+'" target="rb_app" data-a="o" style="display:inline-block;margin:8px 0 4px;background:#ffb020;color:#1a1200;font-weight:bold;text-decoration:none;border-radius:10px;padding:10px 18px">📍 แตะตรงนี้ เพื่อส่งหมุดเข้าแอป</a><br><span style="font-size:13px">หรืออนุญาตป๊อปอัปให้เว็บนี้ แล้วแตะที่หมุดอีกครั้ง · <a href="#" data-a="x" style="color:#8fd0ff">ยกเลิก</a></span>','#ff6b6b')}
+  st.p=p;show('⚠️ เบราว์เซอร์บล็อกหน้าต่างใหม่<br><a href="'+H(u)+'" target="rb_app" data-a="o" style="display:inline-block;margin:8px 0 4px;background:#ffb020;color:#1a1200;font-weight:bold;text-decoration:none;border-radius:10px;padding:10px 18px">📍 คลิกตรงนี้ เพื่อส่งหมุดเข้าแอป</a><br><span style="font-size:13px">หรือกดอนุญาตป๊อปอัปให้เว็บนี้ (ไอคอนขวาบนช่องที่อยู่เว็บ) แล้วคลิกที่หมุดอีกครั้ง · <a href="#" data-a="x" style="color:#8fd0ff">ยกเลิก</a></span>','#ff6b6b')}
  function clk(e){if(!st.on)return;var t=e.target,a=t&&t.closest?t.closest('[data-a]'):null,k=a&&bar.contains(a)?a.getAttribute('data-a'):'',p;
   if(bar.contains(t)){if(k==='o'){if(!sent){p=st.p||['',''];setTimeout(function(){wait2(p)},0)}return}
    e.preventDefault();e.stopPropagation();if(k==='x')end(1);else if(k==='m'&&!sent){if(ask())wait()}return}
-  if(MP||sent||!onMap(t))return;
+  if(sent||!onMap(t))return;
   e.preventDefault();e.stopPropagation();p=where();
   if(!p){show('⚠️ อ่านพิกัดไม่ได้ · ขยับเมาส์บนแผนที่ให้ตัวเลขพิกัดมุมขวาล่างเปลี่ยน แล้วคลิกที่หมุดอีกครั้ง <span style="font-size:13px">(<a href="#" data-a="x" style="color:#8fd0ff">ยกเลิก</a>)</span>','#ff6b6b');return}
-  go(p)}
- function mclk(e){if(!st.on||sent)return;var g=e&&e.graphic&&e.graphic.geometry,p=fromPt(g&&g.type==='point'?g:e&&e.mapPoint);if(!p)p=where();
-  if(!p){show('⚠️ อ่านพิกัดไม่ได้ · แตะที่หมุดอีกครั้ง <span style="font-size:13px">(<a href="#" data-a="x" style="color:#8fd0ff">ยกเลิก</a>)</span>','#ff6b6b');return}
   go(p)}
  function msg(e){var d=e.data;if(!d||!d.rbPin||!sent)return;clearTimeout(tm);
   if(d.ok)show('✅ บันทึกหมุดเครื่องวัด <b>'+H(d.meter||meter)+'</b> ในแอปแล้ว'+(d.old?' (แทนหมุดเดิม)':'')+(d.job===false?'<br><span style="font-size:13px">ยังไม่มีงานของเครื่องวัดนี้ในแอป เก็บไว้ใช้ภายหลัง</span>':''),'#22c55e');
   else show('⚠️ บันทึกหมุดไม่สำเร็จ: '+H(d.error||'ไม่ทราบสาเหตุ'),'#ff6b6b');end()}
  function key(e){if(e.key==='Escape'){e.stopPropagation();end(1)}}
- if(!MP&&!/Long|X\s*:/.test(txt())){show('⚠️ ใช้ปุ่มนี้ในหน้า GIS MEA (ระบบงานสอบถามข้อมูล GIS) หลังค้นเลขเครื่องวัดจนเห็นหมุด','#ff6b6b');end();return}
+ if(!/Long|X\s*:/.test(txt())){show('⚠️ ใช้ปุ่มนี้ในหน้า GIS MEA (ระบบงานสอบถามข้อมูล GIS) หลังค้นเลขเครื่องวัดจนเห็นหมุด','#ff6b6b');end();return}
  meter=guess();if(!meter&&!ask()){end(1);return}
- D.addEventListener('click',clk,true);D.addEventListener('keydown',key,true);W.addEventListener('message',msg);
- if(MP){try{hk=MP.on('click',mclk)}catch(x){hk=null;MP=null}}
- wait()}
+ D.addEventListener('click',clk,true);D.addEventListener('keydown',key,true);W.addEventListener('message',msg);wait()}
 pinQRestore();setTimeout(pinHash,0);setTimeout(pinQFlush,4000);setInterval(()=>{if(!document.hidden)pinQFlush()},60000);
 window.addEventListener('online',()=>setTimeout(pinQFlush,2000));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pinQFlush,2500)});
 meShow();
