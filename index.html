@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='59999382c6b8';
+window.APP_BUILD='ec2cacdd424f';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -881,6 +881,10 @@ function pump(){if(QB)return;const o=QUE.find(x=>!x.f);if(!o)return;QB=true;o.se
  const ok=res=>{QUE.splice(QUE.indexOf(o),1);QB=false;ARB=0;o.ok&&o.ok(res);persistQ();syncBadge();pump()};
  const bad=e=>{QB=false;o.sent=false;const m=(e&&e.message)||String(e);
   if(o.tries++<2&&/พร้อมกัน|busy|lock/i.test(m)){syncBadge();setTimeout(pump,1500);return}
+  // (v53) แก้รายการที่ไม่มีใน Sheet แล้ว (มีคนลบไป) ส่งซ้ำกี่ครั้งก็ไม่สำเร็จ และค้างคิวจนแอปอัปเดตเองไม่ได้ → ทิ้งคำสั่งนี้แล้วโหลดใหม่
+  // ยกเว้นแถวที่ยังรอคำสั่งเพิ่ม (เพิ่มยังส่งไม่ขึ้น แก้เลยหาไม่เจอ) ต้องเก็บไว้ส่งตามหลังเหมือนเดิม
+  if(o.t==='upd'&&/ไม่พบรายการนี้/.test(m)&&!QUE.some(q=>q.t==='add'&&((q.d&&g(q.d,'ID')===o.id)||(q.list&&q.list.some(x=>g(x,'ID')===o.id))))){
+   QUE.splice(QUE.indexOf(o),1);(DB[o.kd]||[]).forEach(r=>{if(g(r,'ID')===o.id){delete r._p;delete r._f}});persistQ();syncBadge();toast('รายการที่แก้ไม่มีใน Sheet แล้ว (อาจมีคนลบไป) · โหลดข้อมูลใหม่',false);load(true);pump();return}
   if(o.t==='del'){QUE.splice(QUE.indexOf(o),1)}else{o.f=1;o.err=m}   // เพิ่ม/แก้ไข: เก็บไว้ให้ส่งใหม่ ไม่ย้อนค่า
   o.fail&&o.fail(m);persistQ();syncBadge();if(!o.auto)toast('ส่งขึ้น Sheet ไม่สำเร็จ: '+m+' · ข้อมูลยังอยู่ในเครื่อง ระบบจะส่งให้เองเมื่อเน็ตกลับมา (หรือกดป้ายมุมขวาบน)',false);pump()};
  o.go(run.withSuccessHandler(ok).withFailureHandler(bad))}
@@ -1147,9 +1151,14 @@ function ckDraw(){const b=document.getElementById('ckBody');if(!b)return;CKL=ckF
    +(c==='future'?'<div class="ckr"><div class="ckt dpl">ลงเช้าวันที่ 1 แล้วแตะเลขวันในปฏิทินผิดเดือน ทำให้ได้วันที่ยังไม่ถึง · แนะนำวันเดียวกันของเดือนก่อน</div><div class="cka"><button type="button" class="btn f" onclick="ckFixAll()">แก้ทั้งหมดตามที่แนะนำ ('+a.length+')</button></div></div>':'');
   a.slice(0,80).forEach(x=>{const i=x.i,r=x.r,p=x.p;let t=ckRow(x.kd,r),acts='';
    if(c==='future'){t+='<div class="dpl">แนะนำ: <b>'+esc(fmtD(x.sug))+'</b></div>';acts=ckBtn(i,'fix','เปลี่ยนเป็น '+esc(fmtD(x.sug)),1)+ckBtn(i,'edit','แก้เอง')}
-   else if(c==='house'){t+='<div class="dpl">งาน'+esc(g(p,'ประเภทงาน'))+' เครื่องเดียวกัน บ้าน <b>'+esc(g(p,'บ้านเลขที่')||'(ว่าง)')+'</b> ('+esc(wkName(g(p,'ผู้ปฏิบัติงาน'))||'-')+' '+esc(fmtD(g(p,'วันที่ปฏิบัติงาน')))+')</div>';
-    acts=ckBtn(i,'hr','ใช้บ้าน '+esc(g(p,'บ้านเลขที่')||'(ว่าง)')+' กับงานนี้',1)+ckBtn(i,'hp','ใช้บ้าน '+esc(g(r,'บ้านเลขที่')||'(ว่าง)')+' กับงาน'+esc(g(p,'ประเภทงาน')))+ckBtn(i,'edit','แก้เอง')}
-   else if(c==='dup'||c==='nfdup'){t+='<div class="dpl">ซ้ำกับรายการที่บันทึกเมื่อ '+esc(g(p,'เวลาบันทึก')||'-')+' (ระบบนับรายการล่าสุด)</div>';acts=ckBtn(i,'del','ลบรายการนี้')}
+   else if(c==='house'){const G=ckGrp(x),hp=g(p,'บ้านเลขที่'),hr=g(r,'บ้านเลขที่'),hv=h=>esc(h||'(ว่าง)');
+    t+='<div class="dpl">งาน'+esc(g(p,'ประเภทงาน'))+' เครื่องเดียวกัน บ้าน <b>'+hv(hp)+'</b> ('+esc(wkName(g(p,'ผู้ปฏิบัติงาน'))||'-')+' '+esc(fmtD(g(p,'วันที่ปฏิบัติงาน')))+')</div>';
+    if(G.length>2){const n=h=>G.filter(j=>hnrm(g(j,'บ้านเลขที่'))!==hnrm(h)).length;
+     t+='<div class="dpl ckg">เครื่องนี้มี <b>'+G.length+'</b> งานที่ลงบ้านเลขที่ 2 แบบ: '+G.map(j=>esc(g(j,'ประเภทงาน'))+' <b>'+hv(g(j,'บ้านเลขที่'))+'</b> ('+esc(wkName(g(j,'ผู้ปฏิบัติงาน'))||'-')+' '+esc(fmtD(g(j,'วันที่ปฏิบัติงาน')))+')').join(' · ')+' — เลือกบ้านที่ถูก ระบบแก้ให้ทุกงานของเครื่องนี้พร้อมกัน</div>';
+     acts=ckBtn(i,'hr','ใช้บ้าน '+hv(hp)+' ทุกงาน (แก้ '+n(hp)+' งาน)',1)+ckBtn(i,'hp','ใช้บ้าน '+hv(hr)+' ทุกงาน (แก้ '+n(hr)+' งาน)')+ckBtn(i,'edit','แก้เอง')}
+    else acts=ckBtn(i,'hr','ใช้บ้าน '+hv(hp)+' กับงานนี้',1)+ckBtn(i,'hp','ใช้บ้าน '+hv(hr)+' กับงาน'+esc(g(p,'ประเภทงาน')))+ckBtn(i,'edit','แก้เอง')}
+   else if(c==='dup'||c==='nfdup'){const df=ckDiff(x.kd,r,p);
+    t+='<div class="dpl">ซ้ำกับรายการที่บันทึกเมื่อ '+esc(g(p,'เวลาบันทึก')||'-')+' (ระบบนับรายการล่าสุด)</div><div class="dpl ckg">'+(df.length?'ต่างกันที่ '+df.map(([k,a,b])=>esc(k)+' <b>'+esc(a)+'</b> · รายการล่าสุด <b>'+esc(b)+'</b>').join(' · ')+' — ดูให้แน่ใจก่อนลบ':'✓ ข้อมูลเหมือนรายการล่าสุดทุกช่อง ลบได้เลย')+'</div>';acts=ckBtn(i,'del','ลบรายการนี้')}
    else{if(c==='phone')t+='<div class="dpl">เบอร์ <b>'+esc(x.b)+'</b> มี '+digs(x.b).length+' หลัก</div>';acts=ckBtn(i,'edit','แก้',1)}
    h+='<div class="ckr"><div class="ckt">'+t+'</div><div class="cka">'+acts+'</div></div>'});
   if(a.length>80)h+='<div class="dpl">และอีก '+(a.length-80)+' รายการ (แก้ชุดนี้ก่อน แล้วรายการที่เหลือจะขึ้นมา)</div>';
@@ -1158,15 +1167,30 @@ function ckDraw(){const b=document.getElementById('ckBody');if(!b)return;CKL=ckF
  b.innerHTML=h}
 function ckOpen(){const m=document.getElementById('ckModal');if(!m)return;m.classList.add('show');syncLock();ckDraw()}
 function ckClose(){const m=document.getElementById('ckModal');if(m)m.classList.remove('show');syncLock()}
+// (v53) งานทุกรายการของเครื่องนี้ที่ลงบ้านเลขที่ 2 แบบนี้ (จับคู่แบบเดียวกับ rcMap: เลขเครื่องวัดตรงตัว)
+// เครื่องที่มีหลายงาน แก้ทีละคู่แล้วคู่อื่นกลับไม่ตรงแทน รายการเดิมกลับมาพร้อมค่าตรงข้าม (ใช้จริง 4/12 กดสลับไปมา 137 ครั้ง) → แก้ทั้งกลุ่มพร้อมกัน
+function ckGrp(x){const m=nrm(g(x.r,'เครื่องวัดเลขที่')),hs=[hnrm(g(x.r,'บ้านเลขที่')),hnrm(g(x.p,'บ้านเลขที่'))];
+ return (DB.jobs||[]).filter(j=>nrm(g(j,'เครื่องวัดเลขที่'))===m&&hs.includes(hnrm(g(j,'บ้านเลขที่')))).sort(jCmp)}
+// (v53) งานซ้ำ: ช่องที่ต่างจากรายการล่าสุด (ช่องที่ใช้ตัดสินว่าซ้ำตรงกันอยู่แล้ว) · รูปบอกเป็นจำนวน
+function ckDiff(kd,r,p){const F=kd==='nf'?['บ้านเลขที่','เครื่องวัดใกล้เคียง 1','เครื่องวัดใกล้เคียง 2','ผู้ปฏิบัติงาน','ทริปงาน','บริษัท','หมายเหตุ','รูป']:['บ้านเลขที่','ผู้ปฏิบัติงาน','ทริปงาน','บริษัท','หมายเหตุ'];
+ const pc=o=>splitL(g(o,'รูป')).length,v=(o,k)=>k==='รูป'?(pc(o)?pc(o)+' รูป':'ไม่มีรูป'):k==='ผู้ปฏิบัติงาน'?(wkName(g(o,k))||'(ว่าง)'):(g(o,k)||'(ว่าง)');
+ return F.filter(k=>k==='รูป'?g(r,k)!==g(p,k):nrm(g(r,k))!==nrm(g(p,k))).map(k=>{const a=v(r,k),b=v(p,k);return [k,k==='รูป'&&a===b?a+' (คนละรูป)':a,b]})}
 // แก้รายการ (ไม่ต้องเปิดฟอร์ม): แถวที่ยังรอส่งแก้ในคำสั่งเดิม · quiet = ไม่ขึ้น "แก้ไขสำเร็จ" ทีละรายการ
 function rowUpd(kd,id,ch,quiet){const rec=(DB[kd]||[]).find(x=>g(x,'ID')===id);if(!rec)return false;Object.assign(rec,ch);
  const op=QUE.find(o=>o.t==='add'&&!o.sent&&((o.d&&g(o.d,'ID')===id)||(o.list&&o.list.some(x=>g(x,'ID')===id)))),tgt=op&&(o=>o.d&&g(o.d,'ID')===id?o.d:o.list.find(x=>g(x,'ID')===id))(op);
  if(tgt){Object.assign(tgt,ch);persistQ();return true}
+ // (v53) มีคำสั่งแก้แถวนี้ที่ยังไม่ได้ส่ง → รวมเป็นคำสั่งเดียว (กดซ้ำ/สลับไปมา ไม่ส่งขึ้น Sheet ทีละครั้ง)
+ const u=QUE.find(o=>o.t==='upd'&&o.kd===kd&&o.id===id&&!o.sent);
+ if(u){Object.assign(u.ch,ch);rec._p=1;if(u.f){u.f=0;u.tries=0;u.mark&&u.mark('p')}persistQ();syncBadge();pump();return true}
  rec._p=1;enqueue(opUpd(kd,id,ch,quiet));return true}
+// (v53) กันแตะรัว: หลังแก้ หน้าวาดใหม่ทันที แตะครั้งที่สองจะไปโดนรายการถัดไปที่เลื่อนขึ้นมาแทน
+let CKT=0;
 function ckAct(i,a){const x=CKL[i];if(!x)return;const id=g(x.r,'ID');
+ if(a!=='edit'){const n=Date.now();if(n-CKT<450)return;CKT=n}
  if(a==='edit'){CKBACK=true;ckClose();editRow(x.kd,id);return}
  if(a==='fix'){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}rowUpd(x.kd,id,{[ckDF(x.kd)]:x.sug});filt();draw();ckDraw();toast('เปลี่ยนวันที่เป็น '+fmtD(x.sug)+' แล้ว · กำลังส่งขึ้น Sheet…');return}
- if(a==='hr'||a==='hp'){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}const to=a==='hr'?x.r:x.p,H=g(a==='hr'?x.p:x.r,'บ้านเลขที่');rowUpd('jobs',g(to,'ID'),{'บ้านเลขที่':H});filt();draw();ckDraw();toast('แก้บ้านเลขที่เป็น '+(H||'(ว่าง)')+' แล้ว · กำลังส่งขึ้น Sheet…');return}
+ if(a==='hr'||a==='hp'){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}const H=g(a==='hr'?x.p:x.r,'บ้านเลขที่'),hh=hnrm(H),L=ckGrp(x).filter(j=>hnrm(g(j,'บ้านเลขที่'))!==hh);
+  L.forEach(j=>rowUpd('jobs',g(j,'ID'),{'บ้านเลขที่':H},L.length>1));filt();draw();ckDraw();toast('แก้บ้านเลขที่เป็น '+(H||'(ว่าง)')+(L.length>1?' ('+L.length+' งาน)':'')+' แล้ว · กำลังส่งขึ้น Sheet…');return}
  if(a==='del'){const n=(DB[x.kd]||[]).length;del(x.kd,id);if((DB[x.kd]||[]).length<n)ckDraw()}}
 function ckFixAll(){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}const a=ckFind().filter(x=>x.cat==='future');if(!a.length)return;
  const grp=new Map();a.forEach(x=>{const k=fmtD(g(x.r,ckDF(x.kd)))+' → '+fmtD(x.sug);grp.set(k,(grp.get(k)||0)+1)});
