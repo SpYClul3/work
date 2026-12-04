@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='d345730c76be';
+window.APP_BUILD='372b2d680d68';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -151,6 +151,8 @@ textarea{background:#0b1a5a;border:1px solid #2a4aaa;border-radius:7px;padding:6
 .box label.rchk{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}.rchk input{width:auto}
 .dx{display:inline-block;border-radius:6px;padding:1px 9px;font-weight:500;color:#d6dbe6;background:#2c3242;border:1px solid #6b7280}.dw{color:#ffb980;font-size:12px}.mtr{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}.mtr input{width:84px;text-transform:uppercase}.mtr .mtt{width:70px}.rch{color:#ffd27a;font-size:11.5px;line-height:1.35;margin-top:3px;white-space:normal;max-width:240px;cursor:help}
 .tel{display:inline-block;color:#8fd0ff;text-decoration:none;border:1px solid #2a5bd8;border-radius:999px;padding:3px 10px;margin:2px 0;white-space:nowrap;background:rgba(30,107,255,.12)}.tel:active{background:rgba(30,107,255,.35)}.tels{min-width:0}body.cardv .tels{white-space:normal;flex:1 1 auto}.tels .tel{margin-right:4px}
+.pinb{display:inline-block;color:#ffd27a;text-decoration:none;border:1px solid #b8860b;border-radius:999px;padding:3px 10px;margin:2px 0 2px 6px;white-space:nowrap;background:rgba(255,190,60,.12);font-size:13px;line-height:1.5}.pinb:active,.pinb:hover{background:rgba(255,190,60,.32)}.kv+.pinb{margin-left:4px}
+.pinbx{border:1px dashed #b8860b;border-radius:10px;padding:10px 12px;margin:6px 0 10px;background:rgba(255,190,60,.06);font-size:14px;line-height:1.6}.pinbx ol{margin:4px 0 8px;padding-left:22px}.pinbx li{margin:3px 0}.pinbm{display:inline-block;background:#ffb020!important;color:#1a1200!important;font-weight:600;text-decoration:none;border-radius:8px;padding:6px 14px;cursor:grab;border:2px solid #fff3}.pinbx input{width:150px}
 .mhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}.mhead h3{margin:0;flex:1}
 .vmini{border:1px solid var(--cy);background:#0b1a5a;color:#bfe6ff;border-radius:16px;padding:4px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
 .vfab{position:fixed;right:16px;bottom:16px;z-index:57;width:56px;height:56px;border-radius:50%;border:1px solid #2b8cff;background:linear-gradient(135deg,#1e6bff,#2b8cff);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 6px 20px #1e6bff88}
@@ -345,7 +347,7 @@ window.IMG={side:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgw
 <script>
 (window.__loaded=window.__loaded||[]).push("JS1");
 (function(){var b=document.getElementById('boot');if(b)b.style.display='none'})();
-const CLIENT_VER=24;
+const CLIENT_VER=25;
 const COL=['#1e90ff','#22d36b','#ffb02e','#9b5bff','#22b8ff','#e84aa8','#ff5a6e','#ff8a1e','#18c0a0','#c0d63a'];
 const P=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -401,6 +403,19 @@ function phEach(v,f,o){return String(v==null?'':v).replace(PHRX,t=>{const n=phNu
 const phFmt=v=>phEach(v,n=>phDash(n),p=>p);
 // ลิงก์แตะโทร (ตาราง/การ์ด): ข้อความอื่นยัง esc เหมือนเดิม
 function phHtml(v){const s=String(v==null?'':v);let out='',i=0;s.replace(PHRX,(t,at)=>{out+=esc(s.slice(i,at));i=at+t.length;out+=phEach(t,n=>`<a class="tel" href="tel:${n}" onclick="event.stopPropagation()" title="แตะเพื่อโทร">📞 ${phDash(n)}</a>`,p=>esc(p));return t});return out+esc(s.slice(i))}
+// ===== (v49) หมุดเครื่องวัด → ปุ่ม 🧭 นำทาง (Google Maps) =====
+// DB._pins = [[เครื่องวัด, ละติจูด, ลองจิจูด, ผู้บันทึก, เวลา]] จาก getAll (แท็บ "พิกัดเครื่องวัด") · ส่งหมุดจาก GIS MEA ด้วยปุ่มบุ๊กมาร์ก (JS5 pinBm)
+// PINLOC = หมุดที่เพิ่งส่ง/ลบในเครื่องนี้ (กันหายตอน getAll ที่ออกไปก่อนตอบกลับมาทีหลัง) · ใช้ของใหม่กว่าตามเวลาบันทึก
+const pinK=s=>mnrm(String(s==null?'':s).replace(/\s+/g,''));
+let PINX=null;const PINLOC=new Map();
+function pinMap_(){const a=DB._pins||[];if(PINX&&PINX.src===a&&PINX.n===a.length)return PINX.m;const m=new Map();
+ a.forEach(p=>{if(Array.isArray(p)&&p[0]&&Number.isFinite(p[1])&&Number.isFinite(p[2]))m.set(pinK(p[0]),p)});   // isFinite(null) = true จึงใช้ Number.isFinite
+ PINLOC.forEach((p,k)=>{const s=m.get(k);if(s&&pts(s[4])>pts(p[4]))return;if(p[1]==null)m.delete(k);else m.set(k,p)});
+ PINX={src:a,n:a.length,m};return m}
+const pinOf=meter=>{const k=pinK(meter);return k?pinMap_().get(k)||null:null};
+const navUrl=(la,lo)=>'https:'+'/'+'/'+'www.google.com/maps/dir/?api=1&destination='+(+la)+','+(+lo);
+function pinA(meter){const p=pinOf(meter);if(!p)return '';
+ return `<a class="pinb" href="${navUrl(p[1],p[2])}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="นำทางด้วย Google Maps · หมุดจาก ${esc(p[3]||'-')} ${esc(p[4]||'')}">🧭 นำทาง</a>`}
 // (v48) จำผลแปลงวันที่ไว้ (ถูกเรียกหลายพันครั้งทุกครั้งที่วาด/เรียง · เดิมกินเวลาวาด ~1/4)
 const PTSC=new Map();
 const pts=s=>{const k=String(s||'');let v=PTSC.get(k);if(v!==undefined)return v;const m=k.match(/(\d+)\/(\d+)\/(\d+)(?:,?\s*(\d+):(\d+)(?::(\d+))?)?/);
@@ -626,13 +641,13 @@ function mselSet(v,keep){F[MSK]=v;page=p3=p4=p6=p7=p8=1;syncTabFromType();const 
 function mselClose(){const p=document.getElementById('mpop');if(p)p.style.display='none';MSK=''}
 document.addEventListener('click',e=>{const p=document.getElementById('mpop');if(p&&p.style.display==='block'&&e.target.isConnected&&!p.contains(e.target))mselClose()});
 function tbl(kd,rows,start,del,cf,hk){const H=TH[kd],dp=dpm();return '<tr><th>#'+H.map(h=>cf?`<th class="hd${CF[h]!==undefined?' act':''}" onclick="openCF(event,'${h}')">${h} ${CF[h]!==undefined?'●':'▾'}`:'<th>'+h).join('')+(del?'<th>จัดการ':'')+'</tr>'+(rows.length?rows.map((r,i)=>'<tr'+(r._f?' class="rf" title="ส่งขึ้น Sheet ไม่สำเร็จ — ข้อมูลยังอยู่ กดป้ายมุมขวาบนเพื่อส่งอีกครั้ง"':r._p?' class="rp"':kd==='jobs'&&isDupOld(r)?' class="rdup"':'')+'><td class="no">'+(start+i+1)+(kd==='jobs'?dupTag(r):'')+(g(r,'รูป')?`<button class="ic" title="ดูรูป" onclick="phView('${kd}','${esc(g(r,'ID'))}')">📷</button>`:'')+H.map(h=>{const v=cell(r,h,dp,kd),nod=kd==='defer'&&h==='ผู้ปฏิบัติงาน'&&!v;   // data-l = ชื่อช่อง (มุมมองการ์ดบนมือถือ) · data-e = ช่องว่าง (การ์ดซ่อนไว้)
-  return '<td data-l="'+h+'"'+(h==='หมายเหตุ'?' class="tn"':'')+(!nod&&String(v==null?'':v).trim()===''?' data-e="1"':'')+'>'+(nod?(g(r,'MRU')?'<span class="nodata" title="ยังไม่มี MRU นี้ในแท็บ MRU">ยังไม่มีใน MRU</span>':'<span class="nodata">ไม่ได้ใส่ MRU</span>'):(TELC.includes(h)?'<span class="tels">'+phHtml(v)+'</span>':dc(h,v))+(kd==='jobs'&&h==='สถานะใส่สาย'?rcHint(r):''))}).join('')+(del?`<td class="act"><button class="ic e" title="แก้ไข" onclick="editRow('${kd}','${esc(g(r,'ID'))}')">✎</button><button class="ic d" title="ลบ" onclick="del('${kd}','${esc(g(r,'ID'))}')">🗑</button>`:'')+'</tr>').join(''):'<tr><td colspan="9" class="empty"><div class="emp">ไม่พบข้อมูล'+(hk?qHint(kd):'')+'</div></td></tr>')}
+  return '<td data-l="'+h+'"'+(h==='หมายเหตุ'?' class="tn"':'')+(!nod&&String(v==null?'':v).trim()===''?' data-e="1"':'')+'>'+(nod?(g(r,'MRU')?'<span class="nodata" title="ยังไม่มี MRU นี้ในแท็บ MRU">ยังไม่มีใน MRU</span>':'<span class="nodata">ไม่ได้ใส่ MRU</span>'):(TELC.includes(h)?'<span class="tels">'+phHtml(v)+'</span>':dc(h,v))+(h==='เครื่องวัดเลขที่'?pinA(v):'')+(kd==='jobs'&&h==='สถานะใส่สาย'?rcHint(r):''))}).join('')+(del?`<td class="act"><button class="ic e" title="แก้ไข" onclick="editRow('${kd}','${esc(g(r,'ID'))}')">✎</button><button class="ic d" title="ลบ" onclick="del('${kd}','${esc(g(r,'ID'))}')">🗑</button>`:'')+'</tr>').join(''):'<tr><td colspan="9" class="empty"><div class="emp">ไม่พบข้อมูล'+(hk?qHint(kd):'')+'</div></td></tr>')}
 function t1(){t1_.innerHTML=tbl('phones',phonesV().slice(0,8),0,false)}
 const RB={'MRU':'#d4a017','ปลด':'#e8731e','ถอด':'#18a85a','ใส่สาย':'#d63a8a','ต่อกลับ':'#7a4bff','เลิกใช้':'#6b7280','ไม่พบข้อมูล':'#b45309','เบอร์โทร':'#1a9fd8','ผ่อนผัน':'#c9a010'};
 function whenL(ts){const t=pts(ts);if(!t)return['',''];const d=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),df=Math.round((day(n)-day(d))/864e5);
  const m=String(ts).match(/(\d{1,2}):(\d{2})/),hm=m?P(m[1])+':'+m[2]:'',dl=df===0?'วันนี้':df===1?'เมื่อวาน':fmtD(String(ts).split(',')[0]);return[dl,hm]}
 function rec(){const L=(l,v)=>`<span class="kv"><i>${l}</i> ${esc(v)}</span>`,   // ป้าย+ค่า ไม่ถูกตัดกลางคำ (เดิม "บ้านเลข / ที่")
- mh=r=>L('เครื่องวัดเลขที่',g(r,'เครื่องวัดเลขที่'))+' · '+L('บ้านเลขที่',g(r,'บ้านเลขที่')||'-'),tp=r=>(g(r,'ทริปงาน')?' · '+L('ทริปงาน',g(r,'ทริปงาน')):'')+(g(r,'MRU')?' · '+L('MRU',g(r,'MRU')):'');
+ mh=r=>L('เครื่องวัดเลขที่',g(r,'เครื่องวัดเลขที่'))+pinA(g(r,'เครื่องวัดเลขที่'))+' · '+L('บ้านเลขที่',g(r,'บ้านเลขที่')||'-'),tp=r=>(g(r,'ทริปงาน')?' · '+L('ทริปงาน',g(r,'ทริปงาน')):'')+(g(r,'MRU')?' · '+L('MRU',g(r,'MRU')):'');
  const ev=[...DB.jobs.map(r=>({k:key(r),b:g(r,'ประเภทงาน')||'งาน',c:'ประเภทงาน',m:mh(r),s:L('ผู้ปฏิบัติงาน',g(r,'ผู้ปฏิบัติงาน')||'-')+(g(r,'บริษัท')?' · '+L('บริษัท',g(r,'บริษัท')):'')+tp(r),t:g(r,'เวลาบันทึก')||g(r,'วันที่ปฏิบัติงาน')})),
  ...DB.phones.map(r=>({k:key(r),b:'เบอร์โทร',c:'',m:mh(r),s:(g(r,'เบอร์โทร')&&g(r,'เบอร์โทร')!=='0'?L('เบอร์โทร',phFmt(g(r,'เบอร์โทร')))+' · ':'')+L('ผู้ปฏิบัติงาน',g(r,'ผู้ปฏิบัติงาน')||'-')+tp(r),t:g(r,'เวลาบันทึก')})),
  ...DB.defer.filter(r=>!g(r,'ซ่อน')).map(r=>({k:key(r),b:'ผ่อนผัน',c:'',m:mh(r),s:L('วันที่นัดชำระ',fmtD(g(r,'วันที่นัดชำระ')))+tp(r),t:g(r,'เวลาบันทึก')})),...(DB.mru||[]).map(r=>({k:key(r),b:'MRU',c:'',m:L('MRU',g(r,'MRU')),s:L('ผู้ปฏิบัติงาน',g(r,'ผู้ปฏิบัติงาน')||'-')+' · '+L('วันที่',fmtD(g(r,'วันที่')))+(g(r,'บริษัท')?' · '+L('บริษัท',g(r,'บริษัท')):'')+(g(r,'ทริปงาน')?' · '+L('ทริปงาน',g(r,'ทริปงาน')):''),t:g(r,'เวลาบันทึก')})),...(DB.nf||[]).map(r=>({k:key(r),b:'ไม่พบข้อมูล',c:'',m:mh(r),s:([g(r,'เครื่องวัดใกล้เคียง 1'),g(r,'เครื่องวัดใกล้เคียง 2')].filter(Boolean).length?L('ใกล้เคียง',[g(r,'เครื่องวัดใกล้เคียง 1'),g(r,'เครื่องวัดใกล้เคียง 2')].filter(Boolean).join(', '))+' · ':'')+L('ผู้ปฏิบัติงาน',g(r,'ผู้ปฏิบัติงาน')||'-')+tp(r),t:g(r,'เวลาบันทึก')}))].sort((a,b)=>b.k-a.k).slice(0,5);
@@ -1725,7 +1740,7 @@ function pickMe(force){const cur=meGet(),ws=wk();
  uList.innerHTML=(cur?`<button type="button" class="on cont" onclick="setMe(meGet())">▶ ใช้ต่อ: ${esc(cur)}</button>`:'')+(ws.length?ws.filter(n=>n!==cur).map(n=>`<button type="button" onclick="setMe(wk()[${ws.indexOf(n)}])">${esc(n)}</button>`).join(''):'<div class="dpl">ยังไม่มีรายชื่อผู้ปฏิบัติงาน — พิมพ์ชื่อด้านล่าง</div>');
  uIn.value=cur&&!ws.includes(cur)?cur:'';uCancel.style.display=force===true?'none':'';umodal.classList.add('show')}
 function closeMe(){umodal.classList.remove('show')}
-function setMe(v){v=String(v||'').trim();if(!v){uIn.focus();return}meSet_(v);meShow();closeMe();toast('เครื่องนี้ใช้โดย '+v)}
+function setMe(v){v=String(v||'').trim();if(!v){uIn.focus();return}meSet_(v);meShow();closeMe();toast('เครื่องนี้ใช้โดย '+v);if(PINQ.length)setTimeout(pinNext,300)}   // มีหมุดจาก GIS รอชื่อผู้ใช้อยู่ → บันทึกต่อ
 function meDefault(){const n=meGet();if(n&&[...mWorker.options].some(o=>o.value===n))mWorker.value=n}
 let ME_ASKED=false;   // ถามชื่อทุกครั้งที่เปิดแอป (กดรีเฟรชข้อมูลในแอปไม่ถาม)
 function onLoaded(){meShow();oldDraw();if(run&&!ME_ASKED&&!window.__noPick){ME_ASKED=true;if(!umodal.classList.contains('show'))pickMe(true)}}
@@ -1788,6 +1803,8 @@ function setDraw(st){const ok=(b,y,n)=>`<span class="${b?'ok':'no'}">${b?'✅ '+
   +row('เสียงสัญญาณ (ติ๊ง)','เริ่มฟัง / ได้ยินแล้ว / มีปัญหา',` <label><input type="checkbox" id="sBeep"${VBEEP?' checked':''} onchange="vToneSet(this.checked);if(this.checked)vTone('ok')"> เปิด</label>`)
   +row('ทดสอบเสียงพูดตอบ','ฟังว่าอ่านถูกไหม',' <button class="btn" onclick="vSayTest()">🔊 ทดสอบ</button>')
   +row('ตำแหน่งสำหรับพยากรณ์อากาศ',VGEO?ok(true,'ใช้ตำแหน่งมือถือ'):'ยังไม่ได้อนุญาต (ใช้กรุงเทพฯ)',VGEO?'':' <button class="btn" onclick="vGeo(()=>openSet())">อนุญาต</button>');
+ h+='<div class="sh">📍 หมุดเครื่องวัด / นำทาง</div>'+row('หมุดในแอป','<span id="pinCnt">'+pinMap_().size+'</span> เครื่องวัด · แตะ 🧭 นำทาง ข้างเลขเครื่องวัดในตาราง → Google Maps นำทางไปที่หมุด')
+  +row('📍 ส่งหมุดจาก GIS MEA (ใช้บนคอมพิวเตอร์)','ค้นเลขเครื่องวัดใน GIS MEA → กดปุ่มบนแถบบุ๊กมาร์ก → คลิกที่ปลายหมุด → แอปบันทึกหมุดให้เอง (ไม่ต้องใส่รหัส MEA ในแอป)',' <button class="btn" onclick="pinShow()">ตั้งค่าปุ่ม / ลบหมุด</button>')+'<div id="pinBox"></div>';
  h+='<div class="sh">🛟 สำรองข้อมูล</div>'+row('สำรองอัตโนมัติทุกคืน 02:00',s?ok(s.backup,'ตั้งเวลาแล้ว','ยังไม่ได้กด setupAll ใน Apps Script'):W)
   +row('สำรองล่าสุด',esc(s&&s.lastBackup||'-'),' <button class="btn" onclick="backupNow_()">สำรองตอนนี้</button>');
  h+='<div class="sh">💬 สรุปงานเข้ากลุ่ม LINE</div>'+row('LINE',s?(s.line?(s.lineBound?ok(true,'ผูกกลุ่มแล้ว · ส่งทุกวัน '+s.hour+':00 น.'):ok(false,'','ยังไม่ได้ผูกกลุ่ม')):ok(false,'','ยังไม่ได้ใส่ LINE_TOKEN')):W,
@@ -1977,6 +1994,115 @@ function upTry(){if(!UPNEW)return;let k=0;try{k=+(sessionStorage.getItem('rb_up_
  const go_=()=>setTimeout(()=>location.reload(),400);fetch(location.href.split('#')[0],{cache:'reload'}).then(go_,go_)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>upCheck(),1500)});
 setTimeout(()=>upCheck(true),8000);setInterval(()=>{if(!document.hidden)upCheck()},15*60000);setInterval(upTry,20000);
+// ---- 9) (v49) หมุดเครื่องวัดจาก GIS MEA → ปุ่ม 🧭 นำทาง (pinA ใน JS1) ----
+// ปุ่มบุ๊กมาร์ก (pinBm) บนหน้า GIS MEA เปิดแอปด้วย #pin=เครื่องวัด,ละติจูด,ลองจิจูด ในแท็บชื่อ rb_app (ส่งครั้งต่อไปใช้แท็บเดิม เปลี่ยนแค่ # ไม่โหลดใหม่)
+// แอปบันทึกลงแท็บ Sheet "พิกัดเครื่องวัด" (setPin) แล้วตอบกลับหน้า GIS (postMessage) · ไม่มีรหัส MEA ในระบบเรา
+let PINQ=[],PINBUSY=false;
+function pinParse(h){const m=String(h||'').match(/[#&]pin=([^&]*)/);if(!m)return null;let s=m[1];try{s=decodeURIComponent(s)}catch(e){}
+ const a=s.split(',').map(x=>x.trim());if(a.length<3)return {bad:'ข้อมูลหมุดไม่ครบ'};
+ const meter=a[0].replace(/\s+/g,'').toUpperCase(),la=parseFloat(a[1]),lo=parseFloat(a[2]);
+ if(!/^[0-9A-Z-]{4,20}$/.test(meter))return {bad:'เลขเครื่องวัด “'+a[0].slice(0,30)+'” ไม่ถูกต้อง'};
+ if(!(la>=5.5&&la<=20.5&&lo>=97.3&&lo<=105.7))return {bad:'พิกัด '+a[1]+', '+a[2]+' ไม่อยู่ในประเทศไทย'};
+ return {meter,lat:Math.round(la*1e6)/1e6,lng:Math.round(lo*1e6)/1e6}}
+function pinReply(o){try{if(window.opener&&window.opener!==window)window.opener.postMessage(Object.assign({rbPin:1},o),'*')}catch(e){}}
+// รับเฉพาะแท็บที่หน้า GIS MEA เปิด (document.referrer = *.mea.or.th) กันเว็บอื่นเปิดแอปพร้อม #pin= ปลอม
+const pinRefOk=()=>{if(window.__pinRefOk)return true;try{return /(^|\.)mea\.or\.th$/i.test(new URL(document.referrer).hostname)}catch(e){return false}};
+function pinHash(){if(!/[#&]pin=/.test(location.hash))return;const p=pinParse(location.hash);
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ if(!p)return;if(!pinRefOk()){const m='รับหมุดได้เฉพาะแท็บที่เปิดจากหน้า GIS MEA · ปิดแท็บแอปบันทึกงาน แล้วกดส่งหมุดจากหน้า GIS อีกครั้ง';toast(m,false);pinReply({ok:false,error:m});return}
+ if(p.bad){toast('หมุดจาก GIS: '+p.bad,false);pinReply({ok:false,error:p.bad});return}
+ PINQ.push(p);pinNext()}
+function pinNext(){if(PINBUSY||!PINQ.length)return;
+ if(!run){const p=PINQ.shift();toast('แอปนี้ยังไม่ได้ต่อ Google Sheet บันทึกหมุดไม่ได้',false);pinReply({ok:false,meter:p.meter,error:'แอปยังไม่ได้ต่อ Google Sheet'});return}
+ if(!meGet()){toast('เลือกชื่อผู้ใช้ก่อน แล้วแอปจะบันทึกหมุดจาก GIS ให้เอง',false);if(!umodal.classList.contains('show'))pickMe(true);return}
+ const p=PINQ[0];PINBUSY=true;
+ callApi('setPin',[p.meter,p.lat,p.lng,'GIS MEA'],r=>{PINBUSY=false;PINQ.shift();r=r||{};
+   pinPut(r.meter||p.meter,r.lat!=null?r.lat:p.lat,r.lng!=null?r.lng:p.lng,r.who||meGet(),r.t||nowStamp());
+   const job=DB._v==null?null:[...(DB.jobs||[]),...(DB.defer||[]),...(DB.nf||[]),...(DB.phones||[])].some(x=>pinK(g(x,'เครื่องวัดเลขที่'))===pinK(p.meter));   // null = ข้อมูลยังไม่โหลด (ไม่บอกว่ามีงานไหม)
+   toast('บันทึกหมุดเครื่องวัด '+p.meter+' แล้ว'+(r.old?' (แทนหมุดเดิม)':'')+(job?' · แตะ 🧭 นำทาง ข้างเลขเครื่องวัดได้เลย':job===false?' · ยังไม่มีงานของเครื่องวัดนี้ในแอป เก็บหมุดไว้ใช้ภายหลัง':''));
+   pinReply({ok:true,meter:p.meter,old:!!r.old,job});pinNext()},
+  e=>{PINBUSY=false;PINQ.shift();const m=(e&&e.message)||String(e);toast('บันทึกหมุดเครื่องวัด '+p.meter+' ไม่สำเร็จ: '+m,false);pinReply({ok:false,meter:p.meter,error:m});pinNext()})}
+// lat=null = ลบ · จำไว้ใน PINLOC (JS1) กันหมุดหายถ้าข้อมูลที่โหลดค้างอยู่ตอบกลับมาทีหลัง
+function pinPut(meter,lat,lng,who,t){PINLOC.set(pinK(meter),[meter,lat,lng,who||'',t||nowStamp()]);PINX=null;draw();const c=document.getElementById('pinCnt');if(c)c.textContent=pinMap_().size}
+window.addEventListener('hashchange',pinHash);
+// ตั้งค่า: ปุ่มบุ๊กมาร์ก + วิธีใช้ + ลบหมุด
+const pinAppUrl=()=>window.__pinApp||(API&&/^https?:$/.test(location.protocol)?location.origin+location.pathname:'');
+function pinBmUrl(){const app=pinAppUrl();return app?'javascript:'+encodeURIComponent('('+pinBm.toString()+')('+JSON.stringify(app)+');void 0'):''}
+function pinBmTap(){toast('ลากปุ่มนี้ไปวางบนแถบบุ๊กมาร์ก (ไม่ต้องกด) · ใช้ตอนอยู่หน้า GIS MEA',false);return false}
+function pinShow(){const b=document.getElementById('pinBox');if(!b)return;const u=pinBmUrl();
+ if(!u){b.innerHTML='<div class="pinbx">⚠️ เปิดแอปจากลิงก์ GitHub ของทีม (ไม่ใช่ลิงก์ Apps Script เดิม) บนคอมพิวเตอร์ แล้วกดปุ่มนี้อีกครั้ง</div>';return}
+ const touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+ b.innerHTML='<div class="pinbx">'+(touch?'<div class="no">📱 ปุ่มนี้ตั้งค่าบนคอมพิวเตอร์ที่ใช้เปิด GIS MEA (มือถือใช้ 🧭 นำทางได้เลย)</div>':'')
+  +'<b>ตั้งค่าครั้งเดียวบนคอมพิวเตอร์ (Chrome / Edge)</b><ol>'
+  +'<li>กด <b>Ctrl + Shift + B</b> ให้แถบบุ๊กมาร์กแสดงใต้ช่องที่อยู่เว็บ</li>'
+  +'<li>ลากปุ่มนี้ไปวางบนแถบบุ๊กมาร์ก → <a class="pinbm" href="'+esc(u)+'" onclick="return pinBmTap()">📍 ส่งหมุดเข้าแอป</a></li>'
+  +'<li>ลากไม่ได้? <button type="button" class="btn sc" onclick="pinCopy()">คัดลอกโค้ดปุ่ม</button> แล้วคลิกขวาที่แถบบุ๊กมาร์ก → <b>เพิ่มหน้า</b> · ชื่อ: ส่งหมุดเข้าแอป · URL: วางโค้ดที่คัดลอก</li></ol>'
+  +'<b>วิธีใช้</b><ol><li>เปิด GIS MEA ค้นเลขเครื่องวัดจนเห็นหมุด</li><li>กดปุ่ม <b>📍 ส่งหมุดเข้าแอป</b> บนแถบบุ๊กมาร์ก → ดูเลขเครื่องวัดในแถบด้านบนว่าถูก (ผิดกด “เปลี่ยนเลข”)</li>'
+  +'<li>คลิกที่ <b>ปลายหมุด</b> บนแผนที่ → แท็บแอปเปิดขึ้นและบันทึกหมุดให้เอง (ครั้งแรกอาจถามชื่อผู้ใช้/รหัสทีม)</li><li>ในมือถือ: แตะ <b>🧭 นำทาง</b> ข้างเลขเครื่องวัด → Google Maps นำทางไปที่หมุด</li></ol>'
+  +'<div class="dpl">ส่งหมุดเครื่องวัดเดิมซ้ำ = แทนหมุดเก่า · เก็บแค่เลขเครื่องวัดกับพิกัด ไม่เก็บชื่อ/ที่อยู่ลูกค้า (Sheet แท็บ “พิกัดเครื่องวัด”) · ไม่ต้องใส่รหัส MEA ในแอป</div>'
+  +'<div style="margin-top:8px">ลบหมุดที่ผิด: <input id="pinDel" placeholder="เลขเครื่องวัด" inputmode="numeric"> <button type="button" class="btn sc" onclick="pinDelGo()">ลบหมุด</button> <span id="pinMsg" class="dpl"></span></div></div>'}
+function pinCopy(){const u=pinBmUrl();if(!u)return;const done=()=>toast('คัดลอกโค้ดปุ่มแล้ว · คลิกขวาที่แถบบุ๊กมาร์ก → เพิ่มหน้า → วางในช่อง URL');
+ try{navigator.clipboard.writeText(u).then(done,()=>{aiqFallback(u);done()})}catch(e){aiqFallback(u);done()}}
+function pinDelGo(){const i=document.getElementById('pinDel'),m=document.getElementById('pinMsg'),v=String(i&&i.value||'').replace(/\s+/g,'').toUpperCase();
+ if(!v){if(m)m.textContent='พิมพ์เลขเครื่องวัดก่อน';return}if(!pinOf(v)){if(m)m.textContent='ไม่มีหมุดของเครื่องวัด '+v;return}
+ if(!confirm('ลบหมุดเครื่องวัด '+v+' ?'))return;if(m)m.textContent='กำลังลบ…';
+ callApi('setPin',[v,'','','ลบในแอป'],()=>{pinPut(v,null,null,meGet(),nowStamp());if(m)m.textContent='✅ ลบหมุดเครื่องวัด '+v+' แล้ว';if(i)i.value=''},e=>{if(m)m.textContent='⚠️ '+((e&&e.message)||e)})}
+// โค้ดปุ่มบุ๊กมาร์ก: ทำงานบนหน้า GIS MEA (คนละเว็บกับแอป) → ห้ามใช้ตัวแปร/ฟังก์ชันของแอป และห้ามมีคอมเมนต์ข้างในฟังก์ชัน
+// เลขเครื่องวัด: ช่องค้นหา "ฟขป. 97001375 | Tariff … | MRU…" (ไม่เอาเลข MRU) · พิกัด: มุมขวาล่าง Long/Lat (X/Y = UTM 47N หรือ Webmercator แปลงเอง) ตอนคลิกบนแผนที่
+function pinBm(APP){
+ var W=window,D=document,old=W.__rbPin;if(old&&old.end)old.end(1);
+ var st={on:1},bar=D.createElement('div'),meter='',sent=0,tm=0;W.__rbPin=st;bar.id='rbPinBar';
+ bar.setAttribute('style','position:fixed;z-index:2147483647;left:50%;top:10px;transform:translateX(-50%);background:#0b1a5a;color:#fff;font:15px/1.55 Tahoma,Arial,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.45);max-width:92vw;text-align:center;border:3px solid #ffb020');
+ D.body.appendChild(bar);
+ function S(x){return String(x==null?'':x)}
+ function H(x){return S(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function show(h,c){bar.innerHTML=h;bar.style.borderColor=c||'#ffb020'}
+ function end(now){st.on=0;D.removeEventListener('click',clk,true);D.removeEventListener('keydown',key,true);W.removeEventListener('message',msg);clearTimeout(tm);
+  setTimeout(function(){if(bar.parentNode)bar.parentNode.removeChild(bar)},now?0:5000)}
+ st.end=end;
+ function guess(){var a=D.querySelectorAll('input,textarea'),b='',i,v,m;
+  for(i=0;i<a.length;i++){v=S(a[i].value);if(!v||a[i].type==='password'||a[i].type==='hidden')continue;
+   m=v.match(/ฟขป\.?\s*([0-9A-Z]{6,12})/i);if(m)return m[1].toUpperCase();
+   m=v.replace(/MRU\s*[0-9A-Z]+/gi,' ').match(/(^|[^0-9A-Za-z.])([0-9]{7,10})(?![0-9.])/);if(m&&!b)b=m[2]}
+  return b}
+ function txt(){var e=D.querySelector('.app-mapCoordinate')||D.querySelector('.coordinate');return e?S(e.innerText||e.textContent):''}
+ function num(x){return parseFloat(S(x).replace(/,/g,''))}
+ function utm(E,N){var a=6378137,f=1/298.257223563,k=0.9996,e2=f*(2-f),ep=e2/(1-e2),M=N/k,P=Math.pow,
+   mu=M/(a*(1-e2/4-3*e2*e2/64-5*e2*e2*e2/256)),e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2)),
+   p=mu+(3*e1/2-27*P(e1,3)/32)*Math.sin(2*mu)+(21*e1*e1/16-55*P(e1,4)/32)*Math.sin(4*mu)+(151*P(e1,3)/96)*Math.sin(6*mu)+(1097*P(e1,4)/512)*Math.sin(8*mu),
+   sp=Math.sin(p),cp=Math.cos(p),tp=Math.tan(p),n1=a/Math.sqrt(1-e2*sp*sp),t1=tp*tp,c1=ep*cp*cp,r1=a*(1-e2)/P(1-e2*sp*sp,1.5),d=(E-500000)/(n1*k),
+   la=p-(n1*tp/r1)*(d*d/2-(5+3*t1+10*c1-4*c1*c1-9*ep)*P(d,4)/24+(61+90*t1+298*c1+45*t1*t1-252*ep-3*c1*c1)*P(d,6)/720),
+   lo=(d-(1+2*t1+c1)*P(d,3)/6+(5-2*c1+28*t1-3*c1*c1+8*ep+24*t1*t1)*P(d,5)/120)/cp;
+  return [la*180/Math.PI,99+lo*180/Math.PI]}
+ function wm(x,y){return [(2*Math.atan(Math.exp(y/6378137))-Math.PI/2)*180/Math.PI,x/6378137*180/Math.PI]}
+ function where(){var t=txt(),m=t.match(/Long\s*:\s*(-?[0-9][0-9.,]*)[\s\S]*?Lat\s*:\s*(-?[0-9][0-9.,]*)/),la,lo,r,x,y;
+  if(m){lo=num(m[1]);la=num(m[2])}
+  else{m=t.match(/X\s*:\s*(-?[0-9][0-9.,]*)[\s\S]*?Y\s*:\s*(-?[0-9][0-9.,]*)/);if(!m)return null;x=num(m[1]);y=num(m[2]);
+   if(Math.abs(x)>1000000)r=wm(x,y);else if(x>100000&&x<900000&&y>0&&y<9400000)r=utm(x,y);else return null;la=r[0];lo=r[1]}
+  if(!(la>=5.5&&la<=20.5&&lo>=97.3&&lo<=105.7))return null;
+  return [Math.round(la*1e6)/1e6,Math.round(lo*1e6)/1e6]}
+ function onMap(el){if(!D.querySelector('.esriMapContainer,.esriMapLayers'))return true;return !!(el&&el.closest&&el.closest('.esriMapContainer,.esriMapLayers'))}
+ function ask(){var v=W.prompt('เลขเครื่องวัดของหมุดนี้',meter||'');if(v===null)return false;v=S(v).replace(/\s+/g,'').toUpperCase();
+  if(!/^[0-9A-Z-]{4,20}$/.test(v)){W.alert('เลขเครื่องวัด "'+v+'" ไม่ถูกต้อง');return ask()}meter=v;return true}
+ function wait(){show('📍 ส่งหมุดเครื่องวัด <b style="font-size:19px;color:#ffd27a">'+H(meter)+'</b> เข้าแอปบันทึกงาน<br>คลิกที่ <b>ปลายหมุด</b> บนแผนที่ <span style="font-size:13px;opacity:.85">· <a href="#" data-a="m" style="color:#8fd0ff">เปลี่ยนเลข</a> · <a href="#" data-a="x" style="color:#8fd0ff">ยกเลิก</a> (Esc)</span>')}
+ function clk(e){if(!st.on)return;var t=e.target,a=t&&t.getAttribute?t.getAttribute('data-a'):'';
+  if(bar.contains(t)){e.preventDefault();e.stopPropagation();if(a==='x')end(1);else if(a==='m'&&!sent){if(ask())wait()}return}
+  if(sent||!onMap(t))return;
+  e.preventDefault();e.stopPropagation();var p=where();
+  if(!p){show('⚠️ อ่านพิกัดไม่ได้ · ขยับเมาส์บนแผนที่ให้ตัวเลขพิกัดมุมขวาล่างเปลี่ยน แล้วคลิกที่หมุดอีกครั้ง <span style="font-size:13px">(<a href="#" data-a="x" style="color:#8fd0ff">ยกเลิก</a>)</span>','#ff6b6b');return}
+  var u=APP+'#pin='+encodeURIComponent(meter)+','+p[0]+','+p[1],w=null;
+  try{w=W.open(u,'rb_app')}catch(x){w=null}
+  if(!w){show('⚠️ เบราว์เซอร์บล็อกหน้าต่างใหม่ · กดอนุญาตป๊อปอัปให้เว็บนี้ (ไอคอนขวาบนช่องที่อยู่เว็บ) แล้วคลิกที่หมุดอีกครั้ง','#ff6b6b');return}
+  sent=1;show('⏳ ส่งหมุดเครื่องวัด <b>'+H(meter)+'</b> ('+p[0]+', '+p[1]+') ไปที่แท็บแอปแล้ว รอแอปบันทึก…');
+  tm=setTimeout(function(){show('📍 ส่งหมุด <b>'+H(meter)+'</b> ไปที่แท็บแอปแล้ว · ถ้าแอปถามชื่อผู้ใช้/รหัสทีม ให้ตอบที่แท็บนั้น');end()},10000)}
+ function msg(e){var d=e.data;if(!d||!d.rbPin||!sent)return;clearTimeout(tm);
+  if(d.ok)show('✅ บันทึกหมุดเครื่องวัด <b>'+H(d.meter||meter)+'</b> ในแอปแล้ว'+(d.old?' (แทนหมุดเดิม)':'')+(d.job===false?'<br><span style="font-size:13px">ยังไม่มีงานของเครื่องวัดนี้ในแอป เก็บไว้ใช้ภายหลัง</span>':''),'#22c55e');
+  else show('⚠️ บันทึกหมุดไม่สำเร็จ: '+H(d.error||'ไม่ทราบสาเหตุ'),'#ff6b6b');end()}
+ function key(e){if(e.key==='Escape'){e.stopPropagation();end(1)}}
+ if(!/Long|X\s*:/.test(txt())){show('⚠️ ใช้ปุ่มนี้ในหน้า GIS MEA (ระบบงานสอบถามข้อมูล GIS) หลังค้นเลขเครื่องวัดจนเห็นหมุด','#ff6b6b');end();return}
+ meter=guess();if(!meter&&!ask()){end(1);return}
+ D.addEventListener('click',clk,true);D.addEventListener('keydown',key,true);W.addEventListener('message',msg);wait()}
+setTimeout(pinHash,0);
 meShow();
 </script>
 
