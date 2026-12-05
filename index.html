@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='6aa966f01a5d';
+window.APP_BUILD='5f4b8e258ab3';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -1212,6 +1212,9 @@ function saveChecks(d,o0){const ch=k=>!o0||String(g(o0,k)).trim()!==String(d[k]=
   if(v&&ch(k)&&bad)return saveBlock('⛔ เลขเครื่องวัดใกล้เคียงต้องมี 8 หลัก',k+' <b>'+esc(v)+'</b> มีเลข '+bad.length+' หลัก','เลข'+k+' มี '+bad.length+' หลัก ต้องมี 8 หลัก',el)}
  for(const k of TELC){if(!(k in d)||!ch(k))continue;const s=phScan(d[k]);
   if(s.bad.length)return saveBlock('⛔ เบอร์โทรไม่ถูกต้อง','เบอร์ <b>'+esc(s.bad[0])+'</b> มี '+digs(s.bad[0]).length+' หลัก<div class="dpl">มือถือต้องมี 10 หลัก ขึ้นต้น 06 / 08 / 09 · เบอร์บ้านกรุงเทพฯ ขึ้นต้น 02 (9 หลัก)</div>','เบอร์ '+s.bad[0]+' มี '+digs(s.bad[0]).length+' หลัก มือถือต้องมี 10 หลัก',mPhone);
+  if(kind==='phones'&&k==='เบอร์โทร'&&!s.ok.length&&EDIT&&!window.__askVoice){const id=EDIT.id;   // (v58) แก้รายการเดิม: ไม่ทราบเบอร์จริง → ลบรายการแทนการเดาเบอร์
+   askBox({title:'⛔ ยังไม่ได้กรอกเบอร์โทร',html:'ฟอร์มบันทึกเบอร์โทรต้องมีเบอร์อย่างน้อย 1 เบอร์ (มือถือ 10 หลัก หรือเบอร์บ้าน 02)<div class="dpl">ไม่ทราบเบอร์จริง → ลบรายการนี้แทน อย่าเดาเบอร์ใส่ (ทีมจะโทรผิดคน)</div>',
+    alt:[{t:'ไม่ทราบเบอร์ — ลบรายการนี้',f:()=>{closeM();del('phones',id)}}],no:'กลับไปแก้',onNo:()=>{SAVE_OK={};try{mPhone.focus()}catch(e){}}});return false}
   if(kind==='phones'&&k==='เบอร์โทร'&&!s.ok.length)return saveBlock('⛔ ยังไม่ได้กรอกเบอร์โทร','ฟอร์มบันทึกเบอร์โทรต้องมีเบอร์อย่างน้อย 1 เบอร์ (มือถือ 10 หลัก หรือเบอร์บ้าน 02)','ยังไม่ได้กรอกเบอร์โทร',mPhone)}
  if(m&&!SAVE_OK.meter&&ch('เครื่องวัดเลขที่')&&mOdd(m)){const why=mWhy(m);return saveAsk('meter','⚠️ เลขเครื่องวัดดูไม่ถูกต้อง','เลขเครื่องวัด <b>'+esc(m)+'</b> '+esc(why)+'<div class="dpl">ตรวจกับใบงาน/หน้าเครื่องอีกครั้ง — พิมพ์ตกหรือเกิน 1 ตัว ระบบจะจับคู่งานปลดกับงานใส่สายไม่ได้</div>','บันทึกตามนี้','เลขเครื่องวัด '+m+' '+why.replace(/\(|\)/g,''))}
  if(kind==='nf'&&!SAVE_OK.nb){const n1=d['เครื่องวัดใกล้เคียง 1'],n2=d['เครื่องวัดใกล้เคียง 2'],same=[n1,n2].find(x=>x&&mkey(x)===mkey(m));
@@ -1279,7 +1282,7 @@ if(kind==='mru'){saveMru(d);return}
 // ===== (v52) หน้าตรวจข้อมูล 🧹: รวมรายการที่ควรแก้จากข้อมูลที่โหลดในแอป · แตะแก้ได้เลย (แก้เสร็จกลับมาหน้านี้เอง) =====
 // หมวด: วันที่ยังไม่ถึง (แนะนำวันเดียวกันของเดือนก่อน) · บ้านไม่ตรงคู่ปลด↔ใส่สาย · เลขเครื่องวัด/บ้าน/เบอร์ผิดรูป · งานซ้ำ · ไม่พบข้อมูลซ้ำ · เครื่องใกล้เคียงซ้ำ
 let CKBACK=false,CKL=[],CKF=null;
-const CKCAT=[['future','📅 วันที่ยังไม่ถึง (น่าจะเลือกผิดเดือน)'],['house','🏠 บ้านเลขที่ไม่ตรงกันระหว่างงานปลด/ถอด กับ ใส่สาย/ต่อกลับ (เครื่องวัดเดียวกัน)'],['m1','🔢 ใส่สาย/ต่อกลับที่เลขเครื่องวัดอาจพิมพ์ผิด (บ้านเดียวกับงานปลดที่ค้าง แต่เลขต่างกัน 1 ตัว)'],['tc','🧾 ทริป/บริษัทไม่ตรงกับงานปลด (เครื่องวัด+บ้านตรงกัน นับว่าใส่สายแล้ว)'],['meter','🔢 เลขเครื่องวัดผิดรูป (ไม่ใช่ 8 หลัก)'],['hnum','🏠 บ้านเลขที่เป็นเลขยาว (เลขเครื่องวัดผิดช่อง หรือเลขโฉนด)'],['phone','📞 เบอร์โทรผิดรูป'],['dup','🔁 งานลงซ้ำ (รายการเก่า)'],['nfdup','❓ งานไม่พบข้อมูลลงซ้ำ (รายการเก่า)'],['nb','❓ เครื่องใกล้เคียงซ้ำกับเครื่องหลัก']];
+const CKCAT=[['future','📅 วันที่ยังไม่ถึง (น่าจะเลือกผิดเดือน)'],['house','🏠 บ้านเลขที่ไม่ตรงกันระหว่างงานปลด/ถอด กับ ใส่สาย/ต่อกลับ (เครื่องวัดเดียวกัน)'],['m1','🔢 ใส่สาย/ต่อกลับที่เลขเครื่องวัดอาจพิมพ์ผิด (บ้านเดียวกับงานปลดที่ค้าง แต่เลขต่างกัน 1 ตัว)'],['tc','🧾 ทริป/บริษัทไม่ตรงกับงานปลด (เครื่องวัด+บ้านตรงกัน นับว่าใส่สายแล้ว)'],['meter','🔢 เลขเครื่องวัดผิดรูป (ไม่ใช่ 8 หลัก)'],['hnum','🏠 บ้านเลขที่เป็นเลขยาว (เลขเครื่องวัดผิดช่อง หรือเลขโฉนด)'],['phone','📞 เบอร์โทรผิดรูป / ไม่มีเบอร์ / อาจไม่ใช่เบอร์จริง'],['dup','🔁 งานลงซ้ำ (รายการเก่า)'],['nfdup','❓ งานไม่พบข้อมูลลงซ้ำ (รายการเก่า)'],['nb','❓ เครื่องใกล้เคียงซ้ำกับเครื่องหลัก']];
 const ckDF=kd=>kd==='mru'?'วันที่':'วันที่ปฏิบัติงาน';
 const ckMax=kd=>kd==='mru'?isoDay(1):isoDay(0);
 // วันที่แนะนำ: วันเดียวกันของเดือนก่อน ถ้าไม่เกินวันที่บันทึก (30/12 บันทึก 1/12 → 30/11) ไม่งั้นใช้วันที่บันทึก
@@ -1309,12 +1312,17 @@ function ckFind(){const L=[],add=(cat,kd,r,x)=>L.push(Object.assign({cat,kd,r},x
    const d=ckDay(r)||'9999-99-99',h=g(r,'บ้านเลขที่'),c=W.filter(w=>near1(digs(g(w,'เครื่องวัดเลขที่')),m)&&hSame(g(w,'บ้านเลขที่'),h)&&(ckDay(w)||'0000-00-00')<=d),hx=w=>hnrm(g(w,'บ้านเลขที่'))&&hnrm(h)?1:0;
    if(c.length){c.sort((a,b)=>(hx(b)-hx(a))||jCmp(b,a));add('m1','jobs',r,{p:c[0],c:c.slice(0,2)})}})}
  ['jobs','phones','defer','nf'].forEach(kd=>(DB[kd]||[]).forEach(r=>{const m=g(r,'เครื่องวัดเลขที่');if(m&&mOdd(m))add('meter',kd,r);if(hOdd(g(r,'บ้านเลขที่')))add('hnum',kd,r)}));
- [['phones','เบอร์โทร'],['defer','เบอร์โทรศัพท์']].forEach(([kd,f])=>(DB[kd]||[]).forEach(r=>{const b=phOdd(g(r,f));if(b)add('phone',kd,r,{b})}));
+ // (v58) เบอร์: ผิดรูป · มีเลขเครื่องวัดของรายการนี้อยู่ข้างใน (5/12 แจ็คเติม 08 หน้าเลขเครื่องวัดให้ผ่านกติกา 55083547 → 0855083547) · รายการเบอร์โทรที่ไม่มีเบอร์
+ [['phones','เบอร์โทร'],['defer','เบอร์โทรศัพท์']].forEach(([kd,f])=>(DB[kd]||[]).forEach(r=>{const s=phScan(g(r,f)),m7=digs(g(r,'เครื่องวัดเลขที่')).slice(-7);
+  if(s.bad.length)return add('phone',kd,r,{b:s.bad[0],f,why:'bad'});const mi=m7.length===7&&s.ok.find(t=>digs(t).includes(m7));if(mi)return add('phone',kd,r,{b:mi,f,why:'meter'});
+  if(kd==='phones'&&!s.ok.length)add('phone',kd,r,{b:'',f,why:'none'})}));
  const I=dupInfo();(DB.jobs||[]).forEach(r=>{if(I.old.has(r))add('dup','jobs',r,{p:I.last.get(r)})});
  const G=new Map();(DB.nf||[]).forEach(r=>{const k=mkey(g(r,'เครื่องวัดเลขที่'))+'|'+dkey(g(r,'วันที่ปฏิบัติงาน'));if(!k.startsWith('|'))(G.get(k)||G.set(k,[]).get(k)).push(r)});
  G.forEach(a=>{if(a.length<2)return;a.sort((x,y)=>pts(g(x,'เวลาบันทึก'))-pts(g(y,'เวลาบันทึก')));a.slice(0,-1).forEach(r=>add('nfdup','nf',r,{p:a[a.length-1]}))});
  (DB.nf||[]).forEach(r=>{const m=mkey(g(r,'เครื่องวัดเลขที่')),n1=g(r,'เครื่องวัดใกล้เคียง 1'),n2=g(r,'เครื่องวัดใกล้เคียง 2');if(m&&([n1,n2].some(x=>x&&mkey(x)===m)||(n1&&n2&&mkey(n1)===mkey(n2))))add('nb','nf',r)});
  return L}
+const ckPhRest=(v,b)=>{const s=String(v==null?'':v);if(!b)return s.trim();const i=s.indexOf(b);if(i<0)return s.trim();
+ return (s.slice(0,i)+' '+s.slice(i+b.length)).replace(/\s*[,;\/]\s*(?=[,;\/]|$)/g,'').replace(/^\s*[,;\/]\s*/,'').replace(/\s+/g,' ').trim()};
 const ckKind=(kd,r)=>kd==='jobs'?'งาน'+esc(g(r,'ประเภทงาน')||''):kd==='phones'?'เบอร์โทร':kd==='defer'?'ผ่อนผัน':kd==='nf'?'ไม่พบข้อมูล':'MRU '+esc(g(r,'MRU'));
 function ckRow(kd,r){return '<b>'+ckKind(kd,r)+'</b>'+[g(r,'เครื่องวัดเลขที่')?'เครื่อง <b>'+esc(g(r,'เครื่องวัดเลขที่'))+'</b>':'',g(r,'บ้านเลขที่')?'บ้าน <b>'+esc(g(r,'บ้านเลขที่'))+'</b>':'',
   g(r,'ผู้ปฏิบัติงาน')?esc(wkName(g(r,'ผู้ปฏิบัติงาน'))):'',g(r,ckDF(kd))?'วันที่ '+esc(fmtD(g(r,ckDF(kd)))):''].filter(Boolean).map(x=>' · '+x).join('')+'<div class="dpl">บันทึกเมื่อ '+esc(g(r,'เวลาบันทึก')||'-')+'</div>'}
@@ -1347,7 +1355,11 @@ function ckDraw(){const b=document.getElementById('ckBody');if(!b)return;CKL=ckF
     t+='<div class="dpl">ซ้ำกับรายการที่บันทึกเมื่อ '+esc(g(p,'เวลาบันทึก')||'-')+' (ระบบนับรายการล่าสุด)</div><div class="dpl ckg">'+(df.length?'ต่างกันที่ '+df.map(([k,a,b])=>esc(k)+' <b>'+esc(a)+'</b> · รายการล่าสุด <b>'+esc(b)+'</b>').join(' · ')+' — ดูให้แน่ใจก่อนลบ':'✓ ข้อมูลเหมือนรายการล่าสุดทุกช่อง ลบได้เลย')+'</div>';acts=ckBtn(i,'del','ลบรายการนี้')}
    else if(c==='hnum'){const n=digs(g(r,'บ้านเลขที่')),G=ckHGrp(x),rep=mLike(n),lab=rep?'ติดตั้งแทน':'เป็นเลขโฉนด';t+='<div class="dpl">ถ้าเป็น'+(rep?'เลขเครื่องวัดที่ติดตั้งแทน':'เลขโฉนด')+' (ที่ยังไม่มีบ้านเลขที่) แตะปุ่ม → “'+esc(hFmt('เฝ้าทรัพย์ '+n))+'”'+(G.length>1?' · แก้ '+G.length+' รายการของเครื่องนี้ที่ลงบ้านเดียวกันพร้อมกัน':'')+'</div>';
     acts=ckBtn(i,'dw',lab+' · เฝ้าทรัพย์',1)+ckBtn(i,'dc',lab+' · ก่อสร้าง')+ckBtn(i,'edit','แก้เอง')}
-   else{if(c==='phone')t+='<div class="dpl">เบอร์ <b>'+esc(x.b)+'</b> มี '+digs(x.b).length+' หลัก</div>';acts=ckBtn(i,'edit','แก้',1)}
+   else if(c==='phone'){const v=g(r,x.f),ok=phScan(ckPhRest(v,x.b)).ok.length;
+    t+='<div class="dpl">'+(x.why==='none'?'ไม่มีเบอร์โทร'+(v?' (ช่องเบอร์: <b>'+esc(v)+'</b>)':'')+' — รายการเบอร์โทรต้องมีเบอร์':x.why==='meter'?'เบอร์ <b>'+esc(x.b)+'</b> มีเลขเครื่องวัดของรายการนี้อยู่ข้างใน — อาจไม่ใช่เบอร์จริง':'เบอร์ <b>'+esc(x.b)+'</b> มี '+digs(x.b).length+' หลัก')+'</div>'
+     +'<div class="dpl ckg">รู้เบอร์จริง → แตะ “แก้” · ไม่ทราบเบอร์ อย่าเดาเบอร์ใส่ (ทีมจะโทรผิดคน) → '+(x.kd==='phones'&&!ok?'ลบรายการนี้':'ลบเฉพาะเบอร์นี้ออก')+'</div>';
+    acts=ckBtn(i,'edit','แก้',1)+(x.kd==='phones'&&!ok?ckBtn(i,'del','ไม่ทราบเบอร์ — ลบรายการนี้'):ckBtn(i,'pd','ไม่ทราบเบอร์ — ลบเบอร์ '+esc(x.b)+' ออก'))}
+   else acts=ckBtn(i,'edit','แก้',1)
    h+='<div class="ckr"><div class="ckt">'+t+'</div><div class="cka">'+acts+'</div></div>'});
   if(a.length>80)h+='<div class="dpl">และอีก '+(a.length-80)+' รายการ (แก้ชุดนี้ก่อน แล้วรายการที่เหลือจะขึ้นมา)</div>';
   h+='</div></details>'});
@@ -1394,6 +1406,8 @@ function ckAct(i,a){const x=CKL[i];if(!x)return;const id=g(x.r,'ID');
   const N=g(a==='mp'?x.r:w,'เครื่องวัดเลขที่'),L=a==='mp'?[w]:ckMGrp(g(x.r,'เครื่องวัดเลขที่'),g(x.r,'บ้านเลขที่')),H=a==='mp'?'':g(w,'บ้านเลขที่');
   L.forEach(j=>rowUpd('jobs',g(j,'ID'),Object.assign({'เครื่องวัดเลขที่':N},H&&!hnrm(g(j,'บ้านเลขที่'))?{'บ้านเลขที่':H}:{}),L.length>1));filt();draw();ckDraw();
   toast('แก้เลขเครื่องวัดเป็น '+N+(L.length>1?' ('+L.length+' งาน)':'')+' แล้ว · กำลังส่งขึ้น Sheet…');return}
+ // (v58) ไม่ทราบเบอร์: ลบเฉพาะเบอร์ที่ผิดออก (เก็บเบอร์อื่น/ชื่อไว้)
+ if(a==='pd'){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}const v=ckPhRest(g(x.r,x.f),x.b);rowUpd(x.kd,id,{[x.f]:v});filt();draw();ckDraw();toast('ลบเบอร์ '+x.b+' ออกแล้ว'+(v?' · เหลือ '+v:'')+' · กำลังส่งขึ้น Sheet…');return}
  if(a==='del'){const n=(DB[x.kd]||[]).length;del(x.kd,id);if((DB[x.kd]||[]).length<n)ckDraw()}}
 function ckFixAll(){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}const a=ckFind().filter(x=>x.cat==='future');if(!a.length)return;
  const grp=new Map();a.forEach(x=>{const k=fmtD(g(x.r,ckDF(x.kd)))+' → '+fmtD(x.sug);grp.set(k,(grp.get(k)||0)+1)});
@@ -1500,7 +1514,7 @@ const VST=[['ยังไม่ได้ใส่สาย','rc',RC_WAIT],['ย�
 const VTYPES=['ใส่สาย','ต่อกลับ','เลิกใช้','ปลด','ถอด'];
 const VKIND=[['งานนัดหมาย','defer'],['นัดหมาย','defer'],['นัดชำระ','defer'],['งานไม่พบข้อมูล','nf'],['ไม่พบข้อมูล','nf'],['หาไม่เจอ','nf'],['หาไม่พบ','nf'],['ผ่อนผันค่าไฟ','defer'],['ผ่อนผัน','defer']];
 const VPAGES=[['หน้าหลัก','home'],['หน้าแรก','home'],['ค้นหางาน','search'],['เบอร์โทรศัพท์','phones'],['เบอร์โทร','phones'],['ผ่อนผันค่าไฟ','defer'],['ผ่อนผัน','defer'],
- ['ติดตามใส่สาย','track'],['ติดตาม','track'],['งานไม่พบข้อมูล','nf'],['ไม่พบข้อมูล','nf'],['เอ็มอาร์ยู','mru'],['mru','mru'],['รายงาน','report'],['จัดการรายชื่อ','workers'],['รายชื่อ','workers'],['จัดการผู้ปฏิบัติงาน','workers'],['ผู้ปฏิบัติงาน','workers'],['เพิ่มชื่อผู้ปฏิบัติงาน','workers'],['เพิ่มรายชื่อ','workers'],['เพิ่มชื่อ','workers'],['จัดการworkers','workers'],['workers','workers'],['ประวัติการแก้ไข','log'],['ประวัติ','log'],['ใครแก้','log'],['ตั้งค่า','settings'],['ตรวจระบบ','settings']];
+ ['ติดตามใส่สาย','track'],['ติดตาม','track'],['งานไม่พบข้อมูล','nf'],['ไม่พบข้อมูล','nf'],['เอ็มอาร์ยู','mru'],['mru','mru'],['รายงาน','report'],['จัดการรายชื่อ','workers'],['รายชื่อ','workers'],['จัดการผู้ปฏิบัติงาน','workers'],['ผู้ปฏิบัติงาน','workers'],['เพิ่มชื่อผู้ปฏิบัติงาน','workers'],['เพิ่มรายชื่อ','workers'],['เพิ่มชื่อ','workers'],['จัดการworkers','workers'],['workers','workers'],['ประวัติการแก้ไข','log'],['ประวัติ','log'],['ใครแก้','log'],['ตั้งค่า','settings'],['ตรวจระบบ','settings'],['ตรวจข้อมูล','check'],['ตรวจสอบข้อมูล','check'],['เช็คข้อมูล','check'],['เช็กข้อมูล','check'],['ข้อมูลที่ต้องแก้','check']];   // (v58) check = หน้าตรวจข้อมูล 🧹 (ckOpen)
 const vStrip=s=>String(s).replace(/[่้๊๋์็ํ]/g,'');
 function vLev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
@@ -1860,7 +1874,7 @@ function vExec(o,note,quiet){let msg='',sp='',bad=false,listen=false,sg=null;con
   else if(c==='backup'){backupNow_();msg=sp='กำลังสำรองข้อมูล'}
   else if(c==='me'){vCloseAll();pickMe();msg=sp='เลือกชื่อผู้ใช้เครื่องนี้'}
   else{msg=sp='ไม่เข้าใจคำสั่ง';bad=true}}
- else if(it==='nav'){vCloseAll();if(o.page==='report')openR();else if(o.page==='workers')openW();else if(o.page==='log')openLog();else if(o.page==='settings')openSet();else go(o.page);const nm=({report:'รายงาน',workers:'จัดการรายชื่อ',log:'ประวัติการแก้ไข',settings:'ตั้งค่า'}[o.page]||((document.querySelector(`.side .nav[data-k="${o.page}"]`)||{}).textContent||o.page).trim());msg='📄 เปิด '+nm;sp='เปิด'+nm.replace(/^[^฀-๿a-zA-Z]+/,'')}
+ else if(it==='nav'){vCloseAll();if(o.page==='report')openR();else if(o.page==='workers')openW();else if(o.page==='log')openLog();else if(o.page==='settings')openSet();else if(o.page==='check')ckOpen();else go(o.page);const nm=({report:'รายงาน',workers:'จัดการรายชื่อ',log:'ประวัติการแก้ไข',settings:'ตั้งค่า',check:'หน้าตรวจข้อมูล'}[o.page]||((document.querySelector(`.side .nav[data-k="${o.page}"]`)||{}).textContent||o.page).trim());msg='📄 เปิด '+nm;sp='เปิด'+nm.replace(/^[^฀-๿a-zA-Z]+/,'')}
  else if(it==='search'&&o.check){const r=vCheck(o);msg=r.msg;sp=r.sp}
  else if(it==='search'&&o.all){const r=searchAll(o.free||o.fields.meter||o.fields.house||o.fields.phone||o.fields.worker||'');msg=r.msg;sp=r.sp}
  else if(it==='search'){const r=vSearch(o),n=vNum(r.count);msg='🔍 '+(r.txt||'ค้นหา')+(r.count?' → '+r.count:'');sp=n===null?(o.say||'ค้นหาแล้ว'):(r.say?r.say+' ':'')+(n?(o.count?'มี ':'พบ ')+n+' รายการ':'ไม่พบข้อมูล');
@@ -1904,7 +1918,7 @@ const VASK=/(แก้|เปลี่ยน|ลบ|เพิ่มชื่อ|
 const VFILL=/(เฉพาะ|คนเดียว|อย่างเดียว|แทน|แบ่งเป็น|แยกเป็น|วันที่นัด|นัด|อ่าน|บอก|นับ|รายละเอียด|รายการ|ทุกคน|ทุกๆคน|เช็ค|เช็ก|เชค|ตรวจสอบ|ตรวจดู|ตรวจ|กรอก|ใส่ข้อมูล|ยกเว้น|ไม่เอา|ไม่รวม|นอกจาก|เว้นแต่|หรือ|เรียง|ลำดับ|ใหม่|เก่า|ไป|มา|สรุป|ยอด|แยก|ตาม|ราย|ใคร|เยอะ|มาก|น้อย|สุด|ทุกหมวด|ทุกที่|ทุกหัวข้อ|ทั้งระบบ|ประเภท|ค้นหา|ค้น|หา|ดู|แสดง|เปิด|งาน|ของ|ที่|ให้|หน่อย|บ้าง|ทั้งหมด|ครับ|ค่ะ|คะ|นะ|จ้า|จ้ะ|มี|ไป|กี่|เท่าไร|เท่าไหร่|จำนวน|รายการ|อัน|ได้|แล้ว|อะไร|ช่วย|ขอ|เอา|วัน|คน|ทำ|ไหม|มั้ย|ทุก|อยู่|กับ|และ|ใน|ช่วง|ตอน|เมื่อ|บันทึก|ข้อมูล|เลขที่|เลข|เครื่องวัด|เครื่อง|ผู้ปฏิบัติงาน|ช่าง|โดย|บ้าน|ทริป|บริษัท|เบอร์|โทร|ถึง|ตั้งแต่|จาก|เดือน|สัปดาห์|อาทิตย์|นี้|ที่แล้ว|ก่อน|ผ่านมา|ล่าสุด|ปี|ซ้ำ|กัน|คน|ลง|หน้า|แท็บ|เรียก|ไฟล์|วิ่ง|เป็นคน)/g;
 function vLeft(o,names){let t=vCanon(String(o.heard||'').split(/หมายเหตุ|โน้ต|โน๊ต/)[0]).toLowerCase().replace(/ทุก\s*ๆ?\s*คน|ทั้งทีม|(แยก\s*)?(ตาม|ราย)\s*(คน|ช่าง)|(ไม่มี|ไม่ได้แนบ|ยังไม่มี|มีแนบ|มี|แนบ)?\s*(ไฟล์)?\s*(รูปถ่าย|รูปภาพ|รูป|ภาพ)/g,' ');   // ตัดก่อน (ไม่งั้นชื่อเดือนย่อ "กค" ตัดกลางคำ)
  const kill=w=>{if(w)t=t.split(String(w).toLowerCase()).join(' ')};
- names.slice().sort((a,b)=>b.length-a.length).forEach(kill);TYPES.forEach(kill);VTYPES.forEach(kill);VREL.forEach(x=>kill(x[0]));VKIND.forEach(x=>kill(x[0]));VST.forEach(x=>kill(x[0]));VPAGES.forEach(x=>kill(x[0]));VMON.flat().forEach(kill);
+ names.slice().sort((a,b)=>b.length-a.length).forEach(kill);VST.forEach(x=>kill(x[0]));TYPES.forEach(kill);VTYPES.forEach(kill);VREL.forEach(x=>kill(x[0]));VKIND.forEach(x=>kill(x[0]));VPAGES.forEach(x=>kill(x[0]));VMON.flat().forEach(kill);
  VK.forEach(([f,ws])=>ws.forEach(kill));['เอ็มอาร์ยู','ไม่พบข้อมูล','ผ่อนผัน','ค่าไฟ','ใกล้เคียง'].forEach(kill);
  if(o.fields&&o.fields.comp)kill(o.fields.comp);
  return t.replace(VFILL,' ').replace(/[\d\/\-.,:a-z]+/g,' ').replace(/[่้๊๋์็ํ]/g,'').replace(/\s+/g,'').trim()}
@@ -1935,7 +1949,7 @@ function vFromAI(x,raw,names,ctx){if(!x||typeof x!=='object'||Array.isArray(x))r
  if(iso(f.date))F2.date=iso(f.date);if(iso(f.dateTo)&&F2.date&&o.intent==='search')F2.dateTo=iso(f.dateTo);if(iso(f.due))F2.due=iso(f.due);if(str(f.note))F2.note=str(f.note);
  for(const w of [Array.isArray(f.worker)?(MA.worker[0]||str(f.worker[0])):str(f.worker),str(x.unknownName)])if(w&&!F2.worker){const n=vName(w,names);if(n){F2.worker=n;o.unknownName=''}else o.unknownName=w}
  const fl=x.filters||{},RC={wait:RC_WAIT,done:RC_DONE,none:RC_NONE};if(RC[fl.rc])o.filters.rc=RC[fl.rc];if(['ครบกำหนด','ยังไม่ครบกำหนด'].includes(str(fl.dp)))o.filters.dp=str(fl.dp);if(str(fl.q))o.free=str(fl.q);
- if(o.intent==='nav'&&!['home','search','phones','defer','mru','track','nf','report','workers','log','settings'].includes(o.page))o.intent='none';
+ if(o.intent==='nav'&&!['home','search','phones','defer','mru','track','nf','report','workers','log','settings','check'].includes(o.page))o.intent='none';
  if(o.intent==='cmd'&&!o.cmd)o.intent='none';
  if(o.intent==='edit'||o.intent==='delete'){const t=o.target;t.meter=digs(str(t.meter));t.house=str(t.house);if(!VKN[t.kind])t.kind=o.kind||'jobs'}
  return o}
