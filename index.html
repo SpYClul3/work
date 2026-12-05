@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='73f72593b89d';
+window.APP_BUILD='6aa966f01a5d';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -76,7 +76,7 @@ tr:hover td{background:#10246e55}td.hl,th.hl{background:#143a9a66}
 .tab{border:1px solid #2a4aaa;background:#0b1a5a;border-radius:7px;padding:5px 14px;cursor:pointer;color:#cfe0ff}.tab.on{background:#1e6bff;border-color:#2b8cff;color:#fff}
 .pg{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--m);flex-wrap:wrap;gap:8px}
 .pg button{width:32px;height:30px;border:1px solid #2a4aaa;background:#0b1a5a;border-radius:6px;cursor:pointer;margin-left:6px}.pg button.on{background:#1e6bff}
-.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9;padding:12px}.modal.show{display:grid}.ckban{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(255,107,107,.12);border:1px solid #ff6b6b;border-radius:12px;padding:10px 14px;margin:0 0 12px;color:#ffd6d6}.ckban .btn{margin-left:auto}.cks{border:1px solid #2a4aaa;border-radius:10px;margin:8px 0;background:#0b1a5a}.cks>summary{cursor:pointer;padding:10px 12px;font-weight:600;line-height:1.5}.cks .ckn{display:inline-block;background:#ff6b6b;color:#fff;border-radius:999px;padding:0 9px;font-size:13px;margin-left:6px}.ckd{padding:0 12px 8px}.ckr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #1d3a8a;padding:8px 0}.ckt{flex:1 1 260px;min-width:0;line-height:1.55}.cka{display:flex;gap:6px;flex-wrap:wrap}.cka .btn{padding:4px 10px;font-size:13px}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9;padding:12px}.modal.show{display:grid}.ckban{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(255,107,107,.12);border:1px solid #ff6b6b;border-radius:12px;padding:10px 14px;margin:0 0 12px;color:#ffd6d6}.ckban .btn{margin-left:auto}.cks{border:1px solid #2a4aaa;border-radius:10px;margin:8px 0;background:#0b1a5a}.cks>summary{cursor:pointer;padding:10px 12px;font-weight:600;line-height:1.5}.cks .ckn{display:inline-block;background:#ff6b6b;color:#fff;border-radius:999px;padding:0 9px;font-size:13px;margin-left:6px}.ckd{padding:0 12px 8px}.ckr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #1d3a8a;padding:8px 0}.ckt{flex:1 1 260px;min-width:0;line-height:1.55}.cka{display:flex;gap:6px;flex-wrap:wrap}.cka .btn{padding:4px 10px;font-size:13px}.ckx{color:#ffd23f;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .modal.ask{z-index:60}.modal.ask .box{width:min(420px,100%);border-color:#ffb020}.modal.ask h3{margin:0 0 10px;color:#ffd27a}.askb{line-height:1.6}.askb .askr{margin:4px 0}.modal.ask .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.modal.ask .btn.f{font-weight:600}
 .box{background:#0a1646;border:1px solid var(--cy);border-radius:14px;padding:18px;width:min(460px,100%);max-height:94vh;overflow:auto;box-shadow:0 0 30px #1e6bff66}
 .box label{display:block;margin:8px 0 3px}.box .ws{display:flex;flex-wrap:wrap;gap:6px}
@@ -828,7 +828,7 @@ function rcHintDraw(){const el=document.getElementById('rcHint');if(!el)return [
  const why=m.length>=7?mWhy(mMeter.value):'';if(why)out.push('<span class="warn">⚠️ เลขเครื่องวัด'+esc(why)+'</span>');
  const MI=m.length>=7?vMeters():null,info=MI&&MI.get(m);
  // เลขที่ไม่เคยมีในระบบ แต่มีเลขต่างกัน 1 ตัว (พิมพ์ตก/เกิน/สลับ) → ให้แตะเลือก
- const sim=()=>{if(!MI||info)return;const H=mHouse.value,hs=x=>hnrm(H)&&hSame(x.house,H)?1:0,c=[...MI.values()].filter(x=>near1(x.m,m)).sort((a,b)=>hs(b)-hs(a)||b.t-a.t).slice(0,2);
+ const sim=()=>{if(!MI||info)return;const H=mHouse.value,hs=x=>hnrm(H)&&hSame(x.house,H)?1:0,c=[...MI.values()].filter(x=>near1(x.m,m)&&hSame(x.house,H)).sort((a,b)=>hs(b)-hs(a)||b.t-a.t).slice(0,2);   // (v57) กรอกบ้านแล้ว: ไม่เสนอเลขของบ้านอื่น (บ้านข้างกันเลขเครื่องเรียงกัน)
   if(c.length)out.push('❓ ไม่เคยมีเครื่อง '+esc(m)+' ในระบบ · หมายถึง '+c.map(x=>{MIC.push({v:{meter:x.m}});return miBtn(esc(x.m)+(x.house?' บ้าน '+esc(x.house):'')+(x.src?' ('+esc(x.src)+' '+esc(x.date||'')+')':''),MIC.length-1)}).join(' ')+' ไหม?')};
  if(kind==='jobs'){const ty=mType.value,d={'บริษัท':mComp.value,'ทริปงาน':mTrip.value,'เครื่องวัดเลขที่':mMeter.value,'บ้านเลขที่':mHouse.value};
   const lim=iso(mDate)?dkey(iso(mDate)):'9999-99-99',M=nrm(mMeter.value);
@@ -1245,7 +1245,7 @@ function reconAsk(d,m,h){const ty=String(d['ประเภทงาน']||'').t
   if(window.__houseVoice){window.__houseVoice(msg,H,h);return false}
   askBox({title:'⚠️ บ้านเลขที่ไม่ตรงกับงาน'+esc(g(p,'ประเภทงาน')),html:'เครื่อง <b>'+esc(m)+'</b> มีงาน'+dd(p)+' ที่บ้าน <b>'+esc(H||'(ว่าง)')+'</b><div class="dpl">แต่กรอกบ้าน <b>'+esc(h||'(ว่าง)')+'</b> — ใช้บ้านเดียวกับงาน'+esc(g(p,'ประเภทงาน'))+' หน้าติดตามจะขึ้น "ใส่สายแล้ว"</div>',
    alt:[{t:'ใช้บ้าน '+(H||'(ว่าง)'),f:again(()=>{mHouse.value=H})}],yes:'บันทึกตามที่กรอก',no:'กลับไปแก้',onYes:again(()=>{}),onNo:()=>{SAVE_OK={};try{mHouse.focus()}catch(e){}}});return false}
- const md=digs(m),cand=md.length===8?DB.jobs.filter(r=>DISC.includes(g(r,'ประเภทงาน'))&&rcOf(r)===RC_WAIT&&!(rcMap().get(r)||{}).sup&&near1(digs(g(r,'เครื่องวัดเลขที่')),md)&&dOf(r)<=dt).sort(jCmp).reverse().slice(0,2):[];
+ const md=digs(m),cand=md.length===8?DB.jobs.filter(r=>DISC.includes(g(r,'ประเภทงาน'))&&rcOf(r)===RC_WAIT&&!(rcMap().get(r)||{}).sup&&near1(digs(g(r,'เครื่องวัดเลขที่')),md)&&hSame(g(r,'บ้านเลขที่'),h)&&dOf(r)<=dt).sort(jCmp).reverse().slice(0,2):[];   // (v57) บ้านไม่ตรง = บ้านข้างกัน (เลขเครื่องเรียงกัน) ไม่เสนอ
  const vmsg='ไม่พบงานปลดหรือถอดของเครื่อง '+m+(cand.length?' แต่มีงานปลดค้างที่เครื่อง '+cand.map(r=>g(r,'เครื่องวัดเลขที่')).join(' หรือ ')+' ซึ่งต่างกันแค่ 1 ตัว':'');
  if(window.__askVoice){window.__askVoice(vmsg,'rc');return false}
  askBox({title:'⚠️ ไม่พบงานปลด/ถอดของเครื่องนี้',html:'ยังไม่มีงานปลด/ถอดของเครื่อง <b>'+esc(m)+'</b>'+(h?' บ้าน <b>'+esc(h)+'</b>':'')+' ในระบบ'
@@ -1279,7 +1279,7 @@ if(kind==='mru'){saveMru(d);return}
 // ===== (v52) หน้าตรวจข้อมูล 🧹: รวมรายการที่ควรแก้จากข้อมูลที่โหลดในแอป · แตะแก้ได้เลย (แก้เสร็จกลับมาหน้านี้เอง) =====
 // หมวด: วันที่ยังไม่ถึง (แนะนำวันเดียวกันของเดือนก่อน) · บ้านไม่ตรงคู่ปลด↔ใส่สาย · เลขเครื่องวัด/บ้าน/เบอร์ผิดรูป · งานซ้ำ · ไม่พบข้อมูลซ้ำ · เครื่องใกล้เคียงซ้ำ
 let CKBACK=false,CKL=[],CKF=null;
-const CKCAT=[['future','📅 วันที่ยังไม่ถึง (น่าจะเลือกผิดเดือน)'],['house','🏠 บ้านเลขที่ไม่ตรงกันระหว่างงานปลด/ถอด กับ ใส่สาย/ต่อกลับ (เครื่องวัดเดียวกัน)'],['tc','🧾 ทริป/บริษัทไม่ตรงกับงานปลด (เครื่องวัด+บ้านตรงกัน นับว่าใส่สายแล้ว)'],['meter','🔢 เลขเครื่องวัดผิดรูป (ไม่ใช่ 8 หลัก)'],['hnum','🏠 บ้านเลขที่เป็นเลขยาว (เลขเครื่องวัดผิดช่อง หรือเลขโฉนด)'],['phone','📞 เบอร์โทรผิดรูป'],['dup','🔁 งานลงซ้ำ (รายการเก่า)'],['nfdup','❓ งานไม่พบข้อมูลลงซ้ำ (รายการเก่า)'],['nb','❓ เครื่องใกล้เคียงซ้ำกับเครื่องหลัก']];
+const CKCAT=[['future','📅 วันที่ยังไม่ถึง (น่าจะเลือกผิดเดือน)'],['house','🏠 บ้านเลขที่ไม่ตรงกันระหว่างงานปลด/ถอด กับ ใส่สาย/ต่อกลับ (เครื่องวัดเดียวกัน)'],['m1','🔢 ใส่สาย/ต่อกลับที่เลขเครื่องวัดอาจพิมพ์ผิด (บ้านเดียวกับงานปลดที่ค้าง แต่เลขต่างกัน 1 ตัว)'],['tc','🧾 ทริป/บริษัทไม่ตรงกับงานปลด (เครื่องวัด+บ้านตรงกัน นับว่าใส่สายแล้ว)'],['meter','🔢 เลขเครื่องวัดผิดรูป (ไม่ใช่ 8 หลัก)'],['hnum','🏠 บ้านเลขที่เป็นเลขยาว (เลขเครื่องวัดผิดช่อง หรือเลขโฉนด)'],['phone','📞 เบอร์โทรผิดรูป'],['dup','🔁 งานลงซ้ำ (รายการเก่า)'],['nfdup','❓ งานไม่พบข้อมูลลงซ้ำ (รายการเก่า)'],['nb','❓ เครื่องใกล้เคียงซ้ำกับเครื่องหลัก']];
 const ckDF=kd=>kd==='mru'?'วันที่':'วันที่ปฏิบัติงาน';
 const ckMax=kd=>kd==='mru'?isoDay(1):isoDay(0);
 // วันที่แนะนำ: วันเดียวกันของเดือนก่อน ถ้าไม่เกินวันที่บันทึก (30/12 บันทึก 1/12 → 30/11) ไม่งั้นใช้วันที่บันทึก
@@ -1287,6 +1287,12 @@ function ckSug(kd,r){const d=dkey(g(r,ckDF(kd))),t=pts(g(r,'เวลาบั�
  const m=d.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m){const p=new Date(+m[1],+m[2]-2,+m[3]),ps=isoOf(p.getFullYear(),p.getMonth(),p.getDate());if(p.getDate()===+m[3]&&ps<=rec&&ps<=mx)return ps}
  return rec<=mx?rec:mx}
 const ckIso=x=>/^\d{4}-\d{2}-\d{2}$/.test(x)?x:dkey(x);   // วันที่ส่วนใหญ่เก็บแบบ yyyy-mm-dd อยู่แล้ว (เร็ว)
+const ckDay=r=>ckIso(g(r,'วันที่ปฏิบัติงาน'))||dkey(g(r,'เวลาบันทึก'));   // วันที่ปฏิบัติงาน (ไม่มี = วันที่บันทึก) แบบเดียวกับ reconAsk
+// (v57) เลขเครื่องวัดพิมพ์ผิด: งานทุกงานของเลข+บ้านนี้ (แก้พร้อมกัน) · ไฮไลต์ตัวที่ต่าง · เลขนี้มีในหมวดอื่นไหม (ช่วยตัดสินว่าฝั่งไหนถูก)
+const ckMGrp=(m,h)=>(DB.jobs||[]).filter(j=>nrm(g(j,'เครื่องวัดเลขที่'))===nrm(m)&&hSame(g(j,'บ้านเลขที่'),h)).sort(jCmp);
+function ckMk(a,b){a=String(a);b=String(b);let p=0,s=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;while(s<a.length-p&&s<b.length-p&&a[a.length-1-s]===b[b.length-1-s])s++;
+ return esc(a.slice(0,p))+'<span class="ckx">'+esc(a.slice(p,a.length-s))+'</span>'+esc(a.slice(a.length-s))}
+const ckUse=m=>[['phones','เบอร์โทร'],['defer','ผ่อนผัน'],['nf','ไม่พบข้อมูล']].map(([kd,t])=>[t,(DB[kd]||[]).filter(r=>mkey(g(r,'เครื่องวัดเลขที่'))===mkey(m)).length]).filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · ');
 function ckFuture(){const a=DB.jobs||[],n=DB.nf||[],m=DB.mru||[];if(CKF&&CKF.a===a&&CKF.n===a.length+n.length+m.length&&CKF.d===isoDay(0))return CKF;const L=[];   // CKF ล้างทุก draw
  [['jobs',a],['nf',n],['mru',m]].forEach(([kd,rows])=>{const mx=ckMax(kd),f=ckDF(kd);rows.forEach(r=>{const d=ckIso(g(r,f));if(d&&d>mx)L.push(r)})});
  return CKF={a,n:a.length+n.length+m.length,d:isoDay(0),L}}
@@ -1295,6 +1301,13 @@ function ckFind(){const L=[],add=(cat,kd,r,x)=>L.push(Object.assign({cat,kd,r},x
  const M=rcMap();(DB.jobs||[]).forEach(r=>{const x=M.get(r);if(x&&x.st===RC_NONE&&x.near)add('house','jobs',r,{p:x.near});if(x&&x.dj&&x.tc&&x.tc.length)add('tc','jobs',r,{p:x.dj,ks:x.tc})});
  // (v56) งานปลด/ถอดที่ค้าง เพราะบ้านไม่ตรงกับงานใส่สาย/ต่อกลับหลังจากนั้น (งานใส่สายจับคู่กับงานอื่นไปแล้ว เดิมไม่ขึ้นในหน้านี้ เช่น 55188935 ปลด 938/18 · ต่อกลับ 935/18)
  const hl=new Set(L.filter(x=>x.cat==='house').map(x=>x.r));(DB.jobs||[]).forEach(r=>{const x=M.get(r);if(x&&DISC.includes(g(r,'ประเภทงาน'))&&x.st===RC_WAIT&&!x.sup&&x.near&&!hl.has(x.near))add('house','jobs',r,{p:x.near})});
+ // (v57) ใส่สาย/ต่อกลับที่เลขนี้ไม่เคยมีงานปลด/ถอดเลย แต่มีงานปลด/ถอดค้าง (วันที่ไม่หลังงานนี้) บ้านเดียวกัน ที่เลขต่างกันแค่ 1 ตัว (near1: ผิด/สลับ/ตก/เกิน) → พิมพ์ผิดฝั่งใดฝั่งหนึ่ง
+ // บ้านไม่ตรง = ไม่นับ: ข้อมูลจริง 5/12 เลขเครื่องวัดบ้านข้างกันเรียงต่อกัน (78/827=96678324 · 78/829=96678326) ไม่ใช่พิมพ์ผิด · บ้านว่าง = เทียบไม่ได้ นับด้วย
+ const W=(DB.jobs||[]).filter(r=>{const x=M.get(r);return x&&DISC.includes(g(r,'ประเภทงาน'))&&x.st===RC_WAIT&&!x.sup&&digs(g(r,'เครื่องวัดเลขที่')).length===8});
+ if(W.length){const dk=new Set((DB.jobs||[]).filter(r=>DISC.includes(g(r,'ประเภทงาน'))).map(r=>nrm(g(r,'เครื่องวัดเลขที่'))));
+  (DB.jobs||[]).forEach(r=>{const x=M.get(r);if(!x||x.st!==RC_NONE||x.near||dk.has(nrm(g(r,'เครื่องวัดเลขที่'))))return;const m=digs(g(r,'เครื่องวัดเลขที่'));if(m.length!==8)return;
+   const d=ckDay(r)||'9999-99-99',h=g(r,'บ้านเลขที่'),c=W.filter(w=>near1(digs(g(w,'เครื่องวัดเลขที่')),m)&&hSame(g(w,'บ้านเลขที่'),h)&&(ckDay(w)||'0000-00-00')<=d),hx=w=>hnrm(g(w,'บ้านเลขที่'))&&hnrm(h)?1:0;
+   if(c.length){c.sort((a,b)=>(hx(b)-hx(a))||jCmp(b,a));add('m1','jobs',r,{p:c[0],c:c.slice(0,2)})}})}
  ['jobs','phones','defer','nf'].forEach(kd=>(DB[kd]||[]).forEach(r=>{const m=g(r,'เครื่องวัดเลขที่');if(m&&mOdd(m))add('meter',kd,r);if(hOdd(g(r,'บ้านเลขที่')))add('hnum',kd,r)}));
  [['phones','เบอร์โทร'],['defer','เบอร์โทรศัพท์']].forEach(([kd,f])=>(DB[kd]||[]).forEach(r=>{const b=phOdd(g(r,f));if(b)add('phone',kd,r,{b})}));
  const I=dupInfo();(DB.jobs||[]).forEach(r=>{if(I.old.has(r))add('dup','jobs',r,{p:I.last.get(r)})});
@@ -1310,7 +1323,8 @@ function ckDraw(){const b=document.getElementById('ckBody');if(!b)return;CKL=ckF
  let h='<div class="dpl">ตรวจจากข้อมูลที่โหลดในแอป'+(DB._partial&&!LOADALL?' (ย้อนหลัง '+LOAD_M+' เดือน)':'')+' · พบ <b>'+CKL.length+'</b> รายการ</div>';
  CKCAT.forEach(([c,lab])=>{const a=by[c]||[];if(!a.length)return;
   h+='<details class="cks" open><summary>'+lab+' <span class="ckn">'+a.length+'</span></summary><div class="ckd">'
-   +(c==='future'?'<div class="ckr"><div class="ckt dpl">ลงเช้าวันที่ 1 แล้วแตะเลขวันในปฏิทินผิดเดือน ทำให้ได้วันที่ยังไม่ถึง · แนะนำวันเดียวกันของเดือนก่อน</div><div class="cka"><button type="button" class="btn f" onclick="ckFixAll()">แก้ทั้งหมดตามที่แนะนำ ('+a.length+')</button></div></div>':'');
+   +(c==='future'?'<div class="ckr"><div class="ckt dpl">ลงเช้าวันที่ 1 แล้วแตะเลขวันในปฏิทินผิดเดือน ทำให้ได้วันที่ยังไม่ถึง · แนะนำวันเดียวกันของเดือนก่อน</div><div class="cka"><button type="button" class="btn f" onclick="ckFixAll()">แก้ทั้งหมดตามที่แนะนำ ('+a.length+')</button></div></div>':'')
+   +(c==='m1'?'<div class="ckr"><div class="ckt dpl">บ้านเดียวกันแต่เลขเครื่องวัดต่างกันแค่ 1 ตัว (พิมพ์ผิด สลับกัน ตก หรือเกิน) · ดูเลขในใบงาน/หน้าเครื่องก่อนแตะแก้ · แก้แล้วงานจะจับคู่กัน หน้าติดตามขึ้น “ใส่สายแล้ว” · บ้านคนละหลังไม่นับ (บ้านข้างกันเลขเครื่องมักเรียงกัน)</div></div>':'');
   a.slice(0,80).forEach(x=>{const i=x.i,r=x.r,p=x.p;let t=ckRow(x.kd,r),acts='';
    if(c==='future'){t+='<div class="dpl">แนะนำ: <b>'+esc(fmtD(x.sug))+'</b></div>';acts=ckBtn(i,'fix','เปลี่ยนเป็น '+esc(fmtD(x.sug)),1)+ckBtn(i,'edit','แก้เอง')}
    else if(c==='house'){const G=ckGrp(x),hp=g(p,'บ้านเลขที่'),hr=g(r,'บ้านเลขที่'),hv=h=>esc(h||'(ว่าง)');
@@ -1319,6 +1333,13 @@ function ckDraw(){const b=document.getElementById('ckBody');if(!b)return;CKL=ckF
      t+='<div class="dpl ckg">เครื่องนี้มี <b>'+G.length+'</b> งานที่ลงบ้านเลขที่ '+new Set(G.map(j=>hnrm(g(j,'บ้านเลขที่')))).size+' แบบ: '+G.map(j=>esc(g(j,'ประเภทงาน'))+' <b>'+hv(g(j,'บ้านเลขที่'))+'</b> ('+esc(wkName(g(j,'ผู้ปฏิบัติงาน'))||'-')+' '+esc(fmtD(g(j,'วันที่ปฏิบัติงาน')))+')').join(' · ')+' — เลือกบ้านที่ถูก ระบบแก้ให้ทุกงานของเครื่องนี้พร้อมกัน</div>';
      acts=ckBtn(i,'hr','ใช้บ้าน '+hv(hp)+' ทุกงาน (แก้ '+n(hp)+' งาน)',1)+ckBtn(i,'hp','ใช้บ้าน '+hv(hr)+' ทุกงาน (แก้ '+n(hr)+' งาน)')+ckBtn(i,'edit','แก้เอง')}
     else acts=ckBtn(i,'hr','ใช้บ้าน '+hv(hp)+' กับงานนี้',1)+ckBtn(i,'hp','ใช้บ้าน '+hv(hr)+' กับงาน'+esc(g(p,'ประเภทงาน')))+ckBtn(i,'edit','แก้เอง')}
+   else if(c==='m1'){const m=g(r,'เครื่องวัดเลขที่'),hr=g(r,'บ้านเลขที่'),G=ckMGrp(m,hr),u=ckUse(m),one=x.c.length===1&&(DB.jobs||[]).filter(j=>nrm(g(j,'เครื่องวัดเลขที่'))===nrm(g(p,'เครื่องวัดเลขที่'))).length===1;
+    t+='<div class="dpl">ยังไม่มีงานปลด/ถอดของเลข <b>'+ckMk(m,g(p,'เครื่องวัดเลขที่'))+'</b> · มีงานค้างที่เลขต่างกันแค่ 1 ตัว:</div>'
+     +x.c.map(w=>{const wm=g(w,'เครื่องวัดเลขที่'),wu=ckUse(wm);return '<div class="dpl ckm">งาน'+esc(g(w,'ประเภทงาน'))+' เครื่อง <b>'+ckMk(wm,m)+'</b> บ้าน <b>'+esc(g(w,'บ้านเลขที่')||'(ว่าง)')+'</b> '
+      +(hnrm(g(w,'บ้านเลขที่'))&&hnrm(hr)?'<span class="okc">✓ บ้านตรงกัน</span>':'(บ้านว่าง เทียบไม่ได้)')+' ('+esc(wkName(g(w,'ผู้ปฏิบัติงาน'))||'-')+' '+esc(fmtD(g(w,'วันที่ปฏิบัติงาน')))+')'+(wu?' · เลขนี้มีใน'+esc(wu):'')+'</div>'}).join('')
+     +(u?'<div class="dpl">เลข <b>'+esc(m)+'</b> มีใน'+esc(u)+'</div>':'')+(G.length>1?'<div class="dpl ckg">เลข '+esc(m)+' บ้านนี้มี <b>'+G.length+'</b> งาน: '+G.map(j=>esc(g(j,'ประเภทงาน'))+' ('+esc(wkName(g(j,'ผู้ปฏิบัติงาน'))||'-')+' '+esc(fmtD(g(j,'วันที่ปฏิบัติงาน')))+')').join(' · ')+' — แก้ให้ทุกงานพร้อมกัน</div>':'');
+    acts=x.c.map((w,k)=>ckBtn(i,'mr'+k,'ใช้เลข '+esc(g(w,'เครื่องวัดเลขที่'))+(!hnrm(hr)&&g(w,'บ้านเลขที่')?' บ้าน '+esc(g(w,'บ้านเลขที่')):'')+(G.length>1?' ทุกงาน ('+G.length+')':' กับงานนี้'),!k)).join('')
+     +(one?ckBtn(i,'mp','ใช้เลข '+esc(m)+' กับงาน'+esc(g(p,'ประเภทงาน'))):'')+ckBtn(i,'edit','แก้เอง')}
    else if(c==='tc'){const G=ckTcGrp(x),n=w=>G.filter(j=>x.ks.some(k=>nrm(g(j,k))!==nrm(g(w,k)))).length,v=w=>x.ks.map(k=>(k==='ทริปงาน'?'ทริป ':'บริษัท ')+esc(g(w,k))).join(' · ');
     t+='<div class="dpl">งาน'+esc(g(p,'ประเภทงาน'))+' '+esc(fmtD(g(p,'วันที่ปฏิบัติงาน')))+' ('+esc(wkName(g(p,'ผู้ปฏิบัติงาน'))||'-')+') ลง <b>'+v(p)+'</b> · งานนี้ลง <b>'+v(r)+'</b></div>';
     acts=ckBtn(i,'tr','ใช้ '+v(p)+(n(p)>1?' ทุกงาน ('+n(p)+')':' กับงานนี้'),1)+ckBtn(i,'tp','ใช้ '+v(r)+(n(r)>1?' ทุกงาน ('+n(r)+')':' กับงาน'+esc(g(p,'ประเภทงาน'))))+ckBtn(i,'edit','แก้เอง')}
@@ -1368,6 +1389,11 @@ function ckAct(i,a){const x=CKL[i];if(!x)return;const id=g(x.r,'ID');
   filt();draw();ckDraw();toast('แก้'+x.ks.map(k=>k==='ทริปงาน'?'ทริป':'บริษัท').join('/')+' '+(L.length>1?L.length+' งาน':'')+'แล้ว · กำลังส่งขึ้น Sheet…');return}
  if(a==='dw'||a==='dc'){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}const H=hFmt((a==='dw'?'เฝ้าทรัพย์':'ก่อสร้าง')+' โฉนด '+digs(g(x.r,'บ้านเลขที่'))),L=ckHGrp(x);
   L.forEach(([kd,j])=>rowUpd(kd,g(j,'ID'),{'บ้านเลขที่':H},L.length>1));filt();draw();ckDraw();toast('แก้บ้านเลขที่เป็น '+H+(L.length>1?' ('+L.length+' รายการ)':'')+' แล้ว · กำลังส่งขึ้น Sheet…');return}
+ // (v57) เลขเครื่องวัดพิมพ์ผิด: mr0/mr1 = ใช้เลขงานปลดกับงานนี้ (ทุกงานของเลข+บ้านนี้) · mp = ใช้เลขงานนี้กับงานปลด (เฉพาะเลขงานปลดที่มีงานเดียว)
+ if(/^mr\d$/.test(a)||a==='mp'){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}const w=a==='mp'?x.p:(x.c||[])[+a.slice(2)];if(!w)return;
+  const N=g(a==='mp'?x.r:w,'เครื่องวัดเลขที่'),L=a==='mp'?[w]:ckMGrp(g(x.r,'เครื่องวัดเลขที่'),g(x.r,'บ้านเลขที่')),H=a==='mp'?'':g(w,'บ้านเลขที่');
+  L.forEach(j=>rowUpd('jobs',g(j,'ID'),Object.assign({'เครื่องวัดเลขที่':N},H&&!hnrm(g(j,'บ้านเลขที่'))?{'บ้านเลขที่':H}:{}),L.length>1));filt();draw();ckDraw();
+  toast('แก้เลขเครื่องวัดเป็น '+N+(L.length>1?' ('+L.length+' งาน)':'')+' แล้ว · กำลังส่งขึ้น Sheet…');return}
  if(a==='del'){const n=(DB[x.kd]||[]).length;del(x.kd,id);if((DB[x.kd]||[]).length<n)ckDraw()}}
 function ckFixAll(){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}const a=ckFind().filter(x=>x.cat==='future');if(!a.length)return;
  const grp=new Map();a.forEach(x=>{const k=fmtD(g(x.r,ckDF(x.kd)))+' → '+fmtD(x.sug);grp.set(k,(grp.get(k)||0)+1)});
@@ -1728,7 +1754,7 @@ function vSuggest(o){const S=[];if(o.intent!=='save'&&o.intent!=='search')return
  if(f.meter&&/^\d{5,}$/.test(f.meter)){const ex=MI.get(f.meter);
   if(ex){if(o.intent==='save'&&kind!=='mru'){const miss=[];if(ex.house&&f.house!==ex.house)miss.push(['house',ex.house]);if(ex.comp&&!f.comp&&kind!=='phones')miss.push(['comp',ex.comp]);if(ex.trip&&!f.trip)miss.push(['trip',ex.trip]);
     if(miss.length)S.push({g:'m',lab:'📋 ใช้ข้อมูลเดิมของเครื่อง '+ex.m+': '+miss.map(([k,v])=>VLAB[k]+' '+v).join(' · '),fn:()=>vApply(Object.fromEntries(miss))})}}
-  else [...MI.values()].filter(x=>near1(x.m,f.meter)).sort((a,b)=>b.t-a.t).slice(0,3).forEach(x=>S.push({g:'m',lab:'🔢 หมายถึง '+x.m+(x.house?' บ้าน '+x.house:'')+(x.src?' ('+x.src+(x.date?' '+x.date:'')+')':'')+' ใช่ไหม?',
+  else [...MI.values()].filter(x=>near1(x.m,f.meter)&&hSame(x.house,f.house||'')).sort((a,b)=>b.t-a.t).slice(0,3).forEach(x=>S.push({g:'m',lab:'🔢 หมายถึง '+x.m+(x.house?' บ้าน '+x.house:'')+(x.src?' ('+x.src+(x.date?' '+x.date:'')+')':'')+' ใช่ไหม?',
    fn:()=>{if(o.intent==='search'){vSearch({fields:{meter:x.m},filters:{},kind:o.kind})}else vApply(Object.assign({meter:x.m},x.house?{house:x.house}:{},(!f.comp&&x.comp)?{comp:x.comp}:{},(!f.trip&&x.trip)?{trip:x.trip}:{}))}}))}
  if(f.trip){const T=tripOpts();if(!T.includes(f.trip))T.filter(t=>t.length===f.trip.length&&near1(t,f.trip)).slice(0,3).forEach(t=>S.push({g:'t',lab:'🧭 ทริป '+t+' ใช่ไหม?',fn:()=>{if(o.intent==='search'){F.trip=t;filt();draw()}else vApply({trip:t})}}))}
  return S}
@@ -2274,7 +2300,7 @@ function scShow(r){let m=r&&r.meter||'',alt=(r&&r.others)||[];
  if(!m&&!alt.length){scHint.innerHTML='⚠️ อ่านเลขไม่ได้'+(r&&r.note?': '+esc(r.note):'')+' — ลองถ่ายใหม่ให้ชัด ไม่มีแสงสะท้อน';vSay('อ่านเลขไม่ได้ ลองถ่ายใหม่');return}
  const MI=vMeters(),cand=[m,...alt].filter(Boolean),known=cand.find(x=>MI.has(x)),pick=known||m||alt[0],ex=MI.get(pick);
  vSet(mMeter,pick);window.__miNo=1;try{rcHintDraw()}catch(e){}finally{window.__miNo=0}
- const near=!known?[...MI.values()].filter(x=>near1(x.m,pick)).sort((a,b)=>b.t-a.t).slice(0,2):[];
+ const near=!known?[...MI.values()].filter(x=>near1(x.m,pick)&&hSame(x.house,mHouse.value)).sort((a,b)=>b.t-a.t).slice(0,2):[];
  const B=(lab,js)=>`<button type="button" class="btn sc" onclick="${js}">${lab}</button>`;
  const chips=[...cand.filter(x=>x!==pick).map(x=>B(esc(x),`vSet(mMeter,'${x}');rcHintDraw()`)),...near.map(x=>B(`${x.m}${x.house?' บ้าน '+esc(x.house):''} (มีในระบบ)`,`vApply({meter:'${x.m}',house:'${esc(x.house)}'})`))];
  if(ex&&(ex.house&&!mHouse.value.trim()))chips.unshift(B('📋 ใช้ข้อมูลเดิม: บ้าน '+esc(ex.house)+(ex.trip?' · ทริป '+esc(ex.trip):''),`vApply({house:'${esc(ex.house)}',trip:'${esc(ex.trip)}',comp:'${esc(ex.comp)}'})`));
