@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='fe7fa1862fed';
+window.APP_BUILD='7fe1239a63e7';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -1517,7 +1517,7 @@ const VST=[['ยังไม่ได้ใส่สาย','rc',RC_WAIT],['ย�
  ['ยังไม่ครบกำหนด','dp','ยังไม่ครบกำหนด'],['ครบกำหนด','dp','ครบกำหนด']];
 const VTYPES=['ใส่สาย','ต่อกลับ','เลิกใช้','ปลด','ถอด'];
 const VKIND=[['งานนัดหมาย','defer'],['นัดหมาย','defer'],['นัดชำระ','defer'],['งานไม่พบข้อมูล','nf'],['ไม่พบข้อมูล','nf'],['หาไม่เจอ','nf'],['หาไม่พบ','nf'],['ผ่อนผันค่าไฟ','defer'],['ผ่อนผัน','defer']];
-const VPAGES=[['หน้าหลัก','home'],['หน้าแรก','home'],['ค้นหางาน','search'],['เบอร์โทรศัพท์','phones'],['เบอร์โทร','phones'],['ผ่อนผันค่าไฟ','defer'],['ผ่อนผัน','defer'],
+const VPAGES=[['หน้าหลัก','home'],['หน้าแรก','home'],['ค้นหางาน','search'],['หน้าค้นหา','search'],['เบอร์โทรศัพท์','phones'],['เบอร์โทร','phones'],['ผ่อนผันค่าไฟ','defer'],['ผ่อนผัน','defer'],
  ['ติดตามใส่สาย','track'],['ติดตาม','track'],['งานไม่พบข้อมูล','nf'],['ไม่พบข้อมูล','nf'],['เอ็มอาร์ยู','mru'],['mru','mru'],['รายงาน','report'],['จัดการรายชื่อ','workers'],['รายชื่อ','workers'],['จัดการผู้ปฏิบัติงาน','workers'],['ผู้ปฏิบัติงาน','workers'],['เพิ่มชื่อผู้ปฏิบัติงาน','workers'],['เพิ่มรายชื่อ','workers'],['เพิ่มชื่อ','workers'],['จัดการworkers','workers'],['workers','workers'],['ประวัติการแก้ไข','log'],['ประวัติ','log'],['ใครแก้','log'],['ตั้งค่า','settings'],['ตรวจระบบ','settings'],['ตรวจข้อมูล','check'],['ตรวจสอบข้อมูล','check'],['เช็คข้อมูล','check'],['เช็กข้อมูล','check'],['ข้อมูลที่ต้องแก้','check']];   // (v58) check = หน้าตรวจข้อมูล 🧹 (ckOpen)
 const vStrip=s=>String(s).replace(/[่้๊๋์็ํ]/g,'');
 function vLev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
@@ -1597,7 +1597,7 @@ function vParse(raw,names,ctx){names=(names||[]).slice().sort((a,b)=>b.length-a.
  if(!t){o.intent='none';return o}
  const low=t.toLowerCase().replace(/\s/g,'');
  // คำสั่งสั้น
- const CMDS=[[/^(บันทึก|ยืนยัน|ตกลง|เซฟ|save)(เลย|ข้อมูล)?(ครับ|ค่ะ|คะ)?$/,'save'],[/^(ล้างค่า|ล้างข้อมูล|ล้างตัวกรอง|ล้างการค้นหา|ล้าง|รีเซ็ต|รีเซต|รีเซ็ท|reset|เคลียร์|เคลียร์ค่า)(ตัวกรอง|ค่า|การค้นหา)?(ทั้งหมด|ทุกอย่าง|หมด|ให้หมด)?(เลย)?(ครับ|ค่ะ)?$/,'clear'],[/^(รีเฟรช|รีเฟรชข้อมูล|โหลดใหม่)(ครับ|ค่ะ)?$/,'refresh'],[/^(ยกเลิก|ปิดหน้าต่าง)(ครับ|ค่ะ)?$/,'close'],[/^(ปิด|ปิดหน้า|ปิดรายการ|ปิดงาน|จบงาน|ปิดข้อมูล|ปิดหน้าข้อมูล|ปิดระบบ|ปิดผล|ปิดผลค้นหา|ปิดตาราง|ออกจากหน้า)(นี้|นี่|เลย|ก่อน|ไป|ด้วย|ให้หน่อย|หน่อย)*(ครับ|ค่ะ|คะ)?$/,'closepage'],[/^(บันทึกใหม่|เพิ่มข้อมูล|บันทึกข้อมูลใหม่|บันทึกงาน|บันทึกงานใหม่|เพิ่มงาน|เพิ่มงานใหม่|เพิ่มข้อมูลใหม่|(เปิด|ไป|ไปที่|ขอ)?(หน้า|ฟอร์ม|หน้าฟอร์ม)?(บันทึก|กรอก)(งาน|ข้อมูล)?(ใหม่)?)(ให้หน่อย|หน่อย)?(ครับ|ค่ะ|คะ)?$/,'new'],[/^(ใช่|ใช่แล้ว|ถูกต้อง|ถูก|yes|เลือกอันแรก|เอาเลย|ลบเลย|ได้เลย)(ครับ|ค่ะ|คะ)?$/,'yes'],[/^(ไม่|ไม่ใช่|ไม่เอา|ไม่ต้อง|no)(ครับ|ค่ะ|คะ)?$/,'no'],
+ const CMDS=[[/^(บันทึก|ยืนยัน|ตกลง|เซฟ|save)(เลย|ข้อมูล)?(ครับ|ค่ะ|คะ)?$/,'save'],[/^(ล้างค่า|ล้างข้อมูล|ล้างตัวกรอง|ล้างการค้นหา|ล้าง|รีเซ็ต|รีเซต|รีเซ็ท|reset|เคลียร์|เคลียร์ค่า)(ตัวกรอง|ค่า|การค้นหา)?(ทั้งหมด|ทุกอย่าง|หมด|ให้หมด)?(เลย)?(ครับ|ค่ะ)?$/,'clear'],[/^(รีเฟรช|รีเฟรชข้อมูล|โหลดใหม่)(ครับ|ค่ะ)?$/,'refresh'],[/^(ยกเลิก|ปิดหน้าต่าง)(ครับ|ค่ะ)?$/,'close'],[/^(ปิด|ปิดหน้า|ปิดรายการ|ปิดงาน|จบงาน|ปิดข้อมูล|ปิดหน้าข้อมูล|ปิดระบบ|ปิดผล|ปิดผลค้นหา|ปิดตาราง|ออกจากหน้า)(แท็บ|หน้าต่าง)?(ตั้งค่า|ตรวจระบบ|ตรวจข้อมูล|ตรวจสอบข้อมูล|ประวัติการแก้ไข|ประวัติ|รายงาน|รูปภาพ|รูป|กล้อง)?(นี้|นี่|เลย|ก่อน|ไป|ด้วย|ให้หน่อย|หน่อย)*(ครับ|ค่ะ|คะ)?$/,'closepage'],[/^(บันทึกใหม่|เพิ่มข้อมูล|บันทึกข้อมูลใหม่|บันทึกงาน|บันทึกงานใหม่|เพิ่มงาน|เพิ่มงานใหม่|เพิ่มข้อมูลใหม่|(เปิด|ไป|ไปที่|ขอ)?(หน้า|ฟอร์ม|หน้าฟอร์ม)?(บันทึก|กรอก)(งาน|ข้อมูล)?(ใหม่)?)(ให้หน่อย|หน่อย)?(ครับ|ค่ะ|คะ)?$/,'new'],[/^(ใช่|ใช่แล้ว|ถูกต้อง|ถูก|yes|เลือกอันแรก|เอาเลย|ลบเลย|ได้เลย)(ครับ|ค่ะ|คะ)?$/,'yes'],[/^(ไม่|ไม่ใช่|ไม่เอา|ไม่ต้อง|no)(ครับ|ค่ะ|คะ)?$/,'no'],
   [/^(หน้าถัดไป|ถัดไป|หน้าต่อไป|next)(ครับ|ค่ะ)?$/,'next'],[/^(หน้าก่อน|หน้าที่แล้ว|ก่อนหน้า|ย้อนกลับ)(ครับ|ค่ะ)?$/,'prev'],[/^(ปิดเสียง|ปิดเสียงตอบ|เงียบ)(ครับ|ค่ะ)?$/,'mute'],[/^(เปิดเสียง|เปิดเสียงตอบ)(ครับ|ค่ะ)?$/,'unmute'],
   [/^(ดาวน์โหลด|ดาวโหลด|โหลดไฟล์|ดาวน์โหลดเลย|download)(ครับ|ค่ะ)?$/,'download'],[/^(ช่วยด้วย|วิธีใช้|ทำอะไรได้บ้าง|สั่งอะไรได้บ้าง|help)(ครับ|ค่ะ)?$/,'help'],[/^(หยุด|หยุดฟัง|พอแล้ว|เลิกฟัง|พอก่อน|แค่นี้ก่อน)(ครับ|ค่ะ)?$/,'stop'],[/^(ล้างบทสนทนา|เริ่มคุยใหม่|ลืมที่คุย|ลืมที่คุยกัน)(ครับ|ค่ะ)?$/,'reset'],
   [/^(สแกน|สแกนเลข|สแกนเลขเครื่อง|สแกนเลขเครื่องวัด|สแกนมิเตอร์|ถ่ายรูปเลขเครื่อง|อ่านเลขจากรูป)(ครับ|ค่ะ)?$/,'scan'],[/^(ถ่ายรูป|แนบรูป|ถ่ายรูปแนบ|เพิ่มรูป)(ครับ|ค่ะ)?$/,'photo'],
@@ -1606,7 +1606,7 @@ function vParse(raw,names,ctx){names=(names||[]).slice().sort((a,b)=>b.length-a.
  const mm=t.match(/^(ฉันคือ|ผมคือ|หนูคือ|เปลี่ยนผู้ใช้เป็น|ผู้ใช้เครื่องนี้คือ|ผู้ใช้)\s*(.+?)(ครับ|ค่ะ|คะ)?$/);if(mm){o.intent='me';o.name=mm[2].trim();return o}
  // เปิดหน้า
  const rest=low.replace(/(ครับ|ค่ะ|คะ)$/,'').replace(/^(ไปที่หน้า|ไปที่|ไปหน้า|กลับไปหน้า|กลับไป|เปิดหน้า|เปิด|ไป|กลับ|ดู|แสดง)/,'');
- const cand=[rest,rest.replace(/^หน้า/,''),'หน้า'+rest];
+ const cand=[rest,rest.replace(/^(หน้า|แท็บ)/,''),'หน้า'+rest.replace(/^แท็บ/,'')];   // (v60) แท็บตั้งค่า = หน้าตั้งค่า
  const pg=VPAGES.find(([w])=>cand.includes(w.toLowerCase().replace(/\s/g,'')));if(pg){o.intent='nav';o.page=pg[1];return o}
  // ค้นหา หรือ บันทึก
  // ค่าเริ่มต้น = ค้นหา · จะบันทึกต้องขึ้นต้นด้วย "บันทึกงาน / บันทึกข้อมูล / บันทึก…" (หรือพูดตอนฟอร์มบันทึกเปิดอยู่)
@@ -1688,7 +1688,10 @@ if(o.photoQ&&!o.kind){o.kind=vk&&vk!=='mru'?vk:'jobs';o.keep=!!vk&&vk!=='mru'}
 const VLAB={type:'ประเภทงาน',comp:'บริษัท',trip:'ทริปงาน',meter:'เครื่องวัดเลขที่',house:'บ้านเลขที่',phone:'เบอร์โทร',mru:'MRU',nb:'เครื่องวัดใกล้เคียง',worker:'ผู้ปฏิบัติงาน',date:'วันที่',due:'วันนัดชำระ',note:'หมายเหตุ'};
 const VKN={jobs:'งาน',phones:'เบอร์โทรศัพท์',defer:'ผ่อนผันค่าไฟ',mru:'MRU',nf:'งานไม่พบข้อมูล'};
 const anyModal=()=>[modal,wmodal,kmodal,rmodal].some(m=>m&&m.classList.contains('show'));
-function vCloseAll(){try{if(modal.classList.contains('show'))closeM();if(wmodal.classList.contains('show'))closeW();if(kmodal.classList.contains('show'))closeK();if(rmodal.classList.contains('show'))closeR()}catch(e){}}
+function vCloseAll(){try{if(modal.classList.contains('show'))closeM();if(wmodal.classList.contains('show'))closeW();if(kmodal.classList.contains('show'))closeK();if(rmodal.classList.contains('show'))closeR()}catch(e){}
+ VWINX().forEach(([el,f])=>{try{if(el&&el.classList.contains('show'))f()}catch(e){}})}   // (v60) + ตั้งค่า/หน้าตรวจข้อมูล/ดูรูป/รูปเต็มจอ/กล้อง
+const VWINX=()=>[[window.smodal,()=>closeSet()],[document.getElementById('ckModal'),()=>ckClose()],[window.zv,()=>zvClose()],[window.pvmodal,()=>closePV()],[window.cmodal,()=>camClose()]];
+const vWinOpen=()=>[modal,wmodal,kmodal,rmodal].concat(VWINX().map(x=>x[0])).some(m=>m&&m.classList.contains('show'));
 function vSet(el,val){if(!el)return;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===val)){const op=document.createElement('option');op.textContent=val;op.value=val;el.appendChild(op)}
  el.value=val;el.classList.remove('vfill');void el.offsetWidth;el.classList.add('vfill');setTimeout(()=>el.classList.remove('vfill'),1800)}
 function vFill(o){const f=o.fields,done=[];
@@ -1863,7 +1866,7 @@ function vExec(o,note,quiet){let msg='',sp='',bad=false,listen=false,sg=null;con
   else if(c==='clear'){clearF();msg='🧹 ล้างตัวกรองแล้ว';sp='ล้างตัวกรองแล้ว'}
   else if(c==='refresh'){load();msg='🔄 กำลังโหลดข้อมูลใหม่';sp='กำลังโหลดข้อมูลใหม่'}
   else if(c==='closepage'&&VPEND){VPEND=null;msg=sp='ยกเลิกแล้ว'}
-  else if(c==='closepage'){const open=[modal,wmodal,kmodal,rmodal].some(m=>m&&m.classList.contains('show'));vCloseAll();if(open){msg=sp='ปิดแล้ว'}else if(view!=='home'){clearF();go('home');draw();msg='📄 ปิดหน้าข้อมูล กลับหน้าหลัก';sp='ปิดหน้าข้อมูลแล้ว กลับหน้าหลัก'}else msg=sp='อยู่หน้าหลักแล้ว'}   // "ปิดหน้านี้/ปิดรายการ/จบงาน/ปิดงาน" = ปิดหน้าข้อมูลที่เปิดอยู่
+  else if(c==='closepage'){const open=vWinOpen();vCloseAll();if(open){msg=sp='ปิดแล้ว'}else if(view!=='home'){clearF();go('home');draw();msg='📄 ปิดหน้าข้อมูล กลับหน้าหลัก';sp='ปิดหน้าข้อมูลแล้ว กลับหน้าหลัก'}else msg=sp='อยู่หน้าหลักแล้ว'}   // "ปิดหน้านี้/ปิดรายการ/จบงาน/ปิดงาน" = ปิดหน้าข้อมูลที่เปิดอยู่
   else if(c==='close'||c==='no'){vCloseAll();msg=sp='ปิดแล้ว'}
   else if(c==='new'){vCloseAll();openM();msg='📝 เปิดฟอร์มบันทึกข้อมูลใหม่';sp='เปิดฟอร์มแล้ว พูดข้อมูลได้เลย';listen=true}
   else if(c==='next'||c==='prev'){const ok=vPage(c==='next'?1:-1);msg=sp=ok?(c==='next'?'หน้าถัดไป':'หน้าก่อนหน้า'):'หน้านี้ไม่มีหลายหน้า'}
