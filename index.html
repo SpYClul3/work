@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='d2e3d4bd840d';
+window.APP_BUILD='6894f21e5cbb';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -575,6 +575,12 @@ const stOf=v=>{const t=pts(fmtD(v));if(!t)return'';const n=new Date();return t<n
 // แสดงวันที่เป็น ว/ด/ป (dd/mm/yyyy ค.ศ. ตามที่ Sheet ใช้) — ข้อมูลใน Sheet ไม่ถูกเปลี่ยน
 const fmtD=s=>{s=String(s==null?'':s).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return P(m[3])+'/'+P(m[2])+'/'+m[1];
  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(.*)$/);if(m)return P(m[1])+'/'+P(m[2])+'/'+(m[3].length<4?+m[3]+1957:m[3])+m[4];return s};
+// (v62) วันที่สำหรับเสียงพูด "วันที่ 3 ธันวาคม" · ปีนี้ไม่บอกปี ปีอื่นบอก พ.ศ. (เจ้าของงานเลือก 6/12) · หน้าจอยังใช้ fmtD (03/12/2026)
+const THMON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function sayYMD(y,mo,d){y=+y;mo=+mo;d=+d;if(!(y>1900&&mo>=1&&mo<=12&&d>=1&&d<=31))return '';if(y>2400)y-=543;return d+' '+THMON[mo-1]+(y===new Date().getFullYear()?'':' '+(y+543))}
+const sayDM=x=>{const m=dkey(x).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?sayYMD(m[1],m[2],m[3]):''};
+const sayD=x=>{const t=sayDM(x);return t?'วันที่ '+t:''};
+function sayDR(a,b){const A=sayDM(a),B=sayDM(b);if(!A||!B)return A?'วันที่ '+A:B?'วันที่ '+B:'';if(A===B)return 'วันที่ '+A;const i=A.indexOf(' '),j=B.indexOf(' ');return 'ช่วงวันที่ '+(A.slice(i)===B.slice(j)?A.slice(0,i):A)+' ถึง '+B}
 const DC=['วันที่ปฏิบัติงาน','วันที่นัดชำระ','วันที่','เวลาบันทึก','นัดชำระ','วันที่ปลด/ถอด','วันที่คืนไฟ'];
 const dueCols=['วันที่นัดชำระ','นัดชำระ'];
 const LEG='<span class="dr">แดง</span> = ครบกำหนด (วันนัดชำระ &lt; วันนี้) &nbsp; <span class="dg">เขียว</span> = ยังไม่ครบกำหนด (วันนัดชำระ ≥ วันนี้)';
@@ -1246,7 +1252,7 @@ function reconAsk(d,m,h){const ty=String(d['ประเภทงาน']||'').t
  if(disc.some(r=>sameJob(d,r)))return true;
  const dd=r=>esc(g(r,'ประเภทงาน'))+' '+esc(fmtD(g(r,'วันที่ปฏิบัติงาน')))+' ('+esc(wkName(g(r,'ผู้ปฏิบัติงาน'))||'-')+')';
  const again=f=>()=>{f();SAVE_OK.rc=1;save()};
- if(disc.length){const p=disc.filter(r=>rcOf(r)===RC_WAIT).pop()||disc[disc.length-1],H=g(p,'บ้านเลขที่'),msg='เครื่อง '+m+' มีงาน'+g(p,'ประเภทงาน')+'ค้างอยู่ที่บ้าน '+H+' ('+(g(p,'ผู้ปฏิบัติงาน')||'-')+' '+fmtD(g(p,'วันที่ปฏิบัติงาน'))+') แต่กรอกบ้าน '+(h||'(ว่าง)');
+ if(disc.length){const p=disc.filter(r=>rcOf(r)===RC_WAIT).pop()||disc[disc.length-1],H=g(p,'บ้านเลขที่'),msg='เครื่อง '+m+' มีงาน'+g(p,'ประเภทงาน')+'ค้างอยู่ที่บ้าน '+H+' ('+(g(p,'ผู้ปฏิบัติงาน')||'-')+' '+sayD(g(p,'วันที่ปฏิบัติงาน'))+') แต่กรอกบ้าน '+(h||'(ว่าง)');
   if(window.__houseVoice){window.__houseVoice(msg,H,h);return false}
   askBox({title:'⚠️ บ้านเลขที่ไม่ตรงกับงาน'+esc(g(p,'ประเภทงาน')),html:'เครื่อง <b>'+esc(m)+'</b> มีงาน'+dd(p)+' ที่บ้าน <b>'+esc(H||'(ว่าง)')+'</b><div class="dpl">แต่กรอกบ้าน <b>'+esc(h||'(ว่าง)')+'</b> — ใช้บ้านเดียวกับงาน'+esc(g(p,'ประเภทงาน'))+' หน้าติดตามจะขึ้น "ใส่สายแล้ว"</div>',
    alt:[{t:'ใช้บ้าน '+(H||'(ว่าง)'),f:again(()=>{mHouse.value=H})}],yes:'บันทึกตามที่กรอก',no:'กลับไปแก้',onYes:again(()=>{}),onNo:()=>{SAVE_OK={};try{mHouse.focus()}catch(e){}}});return false}
@@ -1697,7 +1703,7 @@ function vSet(el,val){if(!el)return;if(el.tagName==='SELECT'&&![...el.options].s
 function vFill(o){const f=o.fields,done=[];
  let k=o.kind;if(!modal.classList.contains('show')){k=k||(view==='phones'?'phones':view==='defer'?'defer':view==='mru'?'mru':view==='nf'?'nf':'jobs');vCloseAll();kind=k;window.__vOpen=1;try{openM()}finally{window.__vOpen=0}}
  else if(k&&k!==kind&&!EDIT)setKind(k);
- k=kind;const put=(key,el,val,label)=>{if(val===undefined||val==='')return;vSet(el,val);done.push((label||VLAB[key])+' '+(Array.isArray(val)?val.join(' '):key==='date'||key==='due'?fmtD(val):val))};
+ k=kind;const put=(key,el,val,label)=>{if(val===undefined||val==='')return;vSet(el,val);done.push((label||VLAB[key])+' '+(Array.isArray(val)?val.join(' '):key==='date'||key==='due'?(sayDM(val)||fmtD(val)):val))};
  if(f.type&&k==='jobs')put('type',mType,f.type);
  if(f.comp&&k!=='phones')put('comp',mComp,f.comp);
  put('trip',mTrip,f.trip);
@@ -1706,7 +1712,7 @@ function vFill(o){const f=o.fields,done=[];
  if(f.mru&&(k==='mru'||k==='defer'))put('mru',mMru,k==='mru'?f.mru.join(' '):f.mru[0]);
  if(f.nb&&k==='nf'){if(f.nb[0])put('nb',mNb1,f.nb[0],'เครื่องใกล้เคียง 1');if(f.nb[1])put('nb',mNb2,f.nb[1],'เครื่องใกล้เคียง 2')}
  if(f.worker&&k!=='defer'){if([...mWorker.options].some(x=>x.value===f.worker))put('worker',mWorker,f.worker);else o.unknownName=f.worker}
- const dd=k==='defer'?(f.due||f.date):(f.date||'');if(dd){const el=k==='defer'?mDue:mDate;setDP(el,dd);el.classList.add('vfill');setTimeout(()=>el.classList.remove('vfill'),1800);done.push((k==='defer'?'วันนัดชำระ ':'วันที่ ')+fmtD(dd))}
+ const dd=k==='defer'?(f.due||f.date):(f.date||'');if(dd){const el=k==='defer'?mDue:mDate;setDP(el,dd);el.classList.add('vfill');setTimeout(()=>el.classList.remove('vfill'),1800);done.push((k==='defer'?'วันนัดชำระ ':'วันที่ ')+(sayDM(dd)||fmtD(dd)))}
  if(f.note)put('note',mNote,f.note);
  window.__miNo=1;try{rcHintDraw();mruHintDraw()}catch(e){}finally{window.__miNo=0}
  return {k,done}}
@@ -1724,7 +1730,7 @@ function vSearch(o){vCloseAll();const f=o.fields,fl=o.filters,set={},keepF=o.kee
  if(keepF)Object.keys(keepF).forEach(k=>{if(keepF[k]&&!(k in set))set[k]=keepF[k]});
  if(pg==='track'&&set.type&&set.type.split('|').every(t=>RECON.includes(t))){delete set.type;if(o.multi)o.multi.type=[]}   // (v61) หน้าติดตามแสดงงานปลด/ถอด ตัวกรองใส่สาย/ต่อกลับ = 0 เสมอ (AI เคยแปล "ใส่สายที่ยังไม่เสร็จ" แบบนี้)
  const td=isoD(new Date()),yd=isoD(new Date(Date.now()-864e5)),PGN={phones:'เบอร์โทร',defer:'ผ่อนผัน',mru:'MRU',nf:'งานไม่พบข้อมูล',track:'ติดตามใส่สาย'},and=v=>fLab(v).replace(/, /g,' และ ');
- const dsay=v=>v===td?'วันนี้':v===yd?'เมื่อวาน':v.startsWith('r:')?dlab(v).replace(/^\S+\s/,''):'วันที่ '+fmtD(v);
+ const dsay=vDateSay;   // (v62) พูดเป็นวันที่เสมอ "วันที่ 5 ธันวาคม" (เจ้าของงานเลือก แทน วันนี้/เมื่อวาน)
  const base=pg==='track'?(set.type?'งาน'+and(set.type):'งาน')+(set.worker?'ของ'+and(set.worker):'')+({wait:'ที่ยังไม่ใส่สาย',done:'ที่ใส่สายแล้ว',end:'ที่เลิกใช้'}[TT]||''):(set.type?'งาน'+and(set.type):PGN[pg]||'งาน')+(set.worker?'ของ'+and(set.worker):''),rest=[set.trip?'ทริป '+and(set.trip):'',set.comp?'บริษัท '+and(set.comp):'',set.mru?'MRU '+set.mru:'',set.date?dsay(set.date):'',set.q?(/\d/.test(set.q)?'เลข ':'คำว่า ')+set.q:'',set.dup?'ที่ลงซ้ำ':'',set.photo?(set.photo==='มีรูป'?'ที่มีรูป':'ที่ไม่มีรูป'):''].filter(Boolean);
  const say=(rest.length||set.type||set.worker||PGN[pg]?base:'งานทั้งหมด')+(rest.length?' '+rest.join(' '):'');   // คำบอกว่าค้นอะไร ให้คำตอบเสียงฟังรู้เรื่อง เช่น "งานปลดของบาส เมื่อวาน มี 3 รายการ"
  Object.assign(F,set);if(pg==='search'){tab='all';syncTabFromType()}page=p3=p4=p6=p7=p8=1;
@@ -1734,8 +1740,9 @@ function vSearch(o){vCloseAll();const f=o.fields,fl=o.filters,set={},keepF=o.kee
  return{pg,txt:Object.keys(set).map(k=>lab[k]+' '+(k==='date'?dlab(set[k]).replace(/^📅 /,''):['trip','comp','worker','type','mru'].includes(k)?fLab(set[k]):set[k])).join(' · ')+(o.sort?' · เรียง'+(SORTD==='old'?'เก่า→ใหม่':'ใหม่→เก่า'):'')+(fl.rc&&pg==='track'?(Object.keys(set).length?' · ':'')+fl.rc:''),count:el?el.textContent:'',say}}
 // ---- 4.05) ตอบแยกแต่ละค่า / สรุปแยกตามคน-วัน-ประเภท ----
 const THM=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-const vDSay=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return '';const y=+m[1]+543;return (+m[3])+' '+THM[+m[2]-1]+(+m[1]===new Date().getFullYear()?'':' '+y)};
-function vWhen(){if(!F.date)return '';if(F.date.startsWith('r:')){const l=dlab(F.date).replace(/^📅 /,'');return /สัปดาห์|เดือน|วัน/.test(l)?l:'ช่วง '+F.date.slice(2).split(':').map(vDSay).join(' ถึง ')}return 'วันที่ '+vDSay(F.date)}
+const vDSay=d=>sayDM(d);   // (v62) กติกาเดียวกับ sayD (JS1)
+const vDateSay=v=>{v=String(v||'');if(!v.startsWith('r:'))return sayD(v);const hit=DPRES().find(p=>p[0]===v);return hit?hit[1]:sayDR(...v.slice(2).split(':'))};   // ช่วงที่ตั้งไว้ = ชื่อช่วง (สัปดาห์นี้/เดือนนี้…) · ช่วงอื่น "ช่วงวันที่ 1 ถึง 3 ธันวาคม"
+function vWhen(){return F.date?vDateSay(F.date):''}
 // ตรวจจับคู่: งานใส่สาย/ต่อกลับ ตรงกับงานปลด/ถอดไหม (ตามวันที่/คน/ทริปที่พูด) + งานลงซ้ำ → แสดงรายการที่ไม่ตรง
 function vCheck(o){const r=vSearch(Object.assign({},o,{kind:'jobs',check:false,summary:null}));const rows=jobsV(),nd=noDup(rows),M=rcMap();
  const rec=nd.filter(x=>RECON.includes(g(x,'ประเภทงาน'))),dis=nd.filter(x=>DISC.includes(g(x,'ประเภทงาน')));
@@ -1759,14 +1766,14 @@ function vSummary(o,pg){const by=o.summary.by||'worker',rows=vRowsNow(pg),G={},T
  try{kQ.value='';kDraw();kmodal.classList.add('show');syncLock();kSc.scrollTop=0}catch(e){}
  if(!ks.length)return {msg:'📊 ไม่มีข้อมูลให้สรุป',sp:'ไม่เจอข้อมูลให้สรุป'};
  if(o.summary.top){const k2=o.summary.top==='min'?ks[ks.length-1]:ks[0];return {msg:'📊 '+(o.summary.top==='min'?'น้อยที่สุด':'มากที่สุด')+': '+lab(k2)+' '+G[k2].n+' รายการ'+(w?' · '+w:''),sp:(w?w+' ':'')+lab(k2)+(o.summary.top==='min'?'ทำน้อยที่สุด ':'ทำเยอะที่สุด ')+G[k2].n+' รายการ'}}
- const top=ks.slice(0,by==='date'?7:5).map(v=>(by==='date'?vDSay(v):v)+' '+G[v].n);
+ const top=ks.slice(0,by==='date'?7:5).map(v=>(by==='date'?(sayD(v)||'ไม่ระบุวันที่'):v)+' '+G[v].n);
  return {msg:'📊 สรุปแยกตาม'+nm+': '+ks.slice(0,8).map(v=>lab(v)+' '+G[v].n).join(' · ')+' · รวม '+rows.length,sp:(w?w+' ':'')+(o.summary.n?'ผู้ปฏิบัติงาน '+ks.filter(v=>v!=='ไม่ระบุชื่อ').length+' คน ':'')+top.join(' ')+(ks.length>top.length?' และอื่น ๆ':'')+' รวม '+rows.length+' รายการ'}}
 
 // ---- 4.1) เทียบกับข้อมูลที่มีในระบบ: เลขเครื่องวัดที่เคยบันทึก / ทริป ----
 let VMI=null,VMK='';
 function vMeters(){const ks=['jobs','phones','defer','nf'],k=ks.map(x=>(DB[x]||[]).length).join(',');if(VMI&&VMK===k)return VMI;VMK=k;VMI=new Map();
  ks.forEach(kd=>(DB[kd]||[]).forEach(r=>{const m=digs(g(r,'เครื่องวัดเลขที่'));if(m.length<5)return;const t=key(r)||0,cur=VMI.get(m);
-  if(!cur||t>=cur.t)VMI.set(m,{m,house:g(r,'บ้านเลขที่'),comp:g(r,'บริษัท'),trip:g(r,'ทริปงาน'),t,src:kd==='jobs'?g(r,'ประเภทงาน'):VKN[kd],date:(()=>{try{return fmtD(PDATE[kd](r)).slice(0,10)}catch(e){return ''}})()})}));return VMI}
+  if(!cur||t>=cur.t)VMI.set(m,{m,house:g(r,'บ้านเลขที่'),comp:g(r,'บริษัท'),trip:g(r,'ทริปงาน'),t,src:kd==='jobs'?g(r,'ประเภทงาน'):VKN[kd],date:(()=>{try{return sayD(PDATE[kd](r))}catch(e){return ''}})()})}));return VMI}
 function near1(a,b){if(a===b)return false;const la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return false;
  if(la===lb){const df=[];for(let i=0;i<la;i++)if(a[i]!==b[i])df.push(i);return df.length===1||df.length===2&&df[1]===df[0]+1&&a[df[0]]===b[df[1]]&&a[df[1]]===b[df[0]]}  // ผิด 1 ตัว หรือสลับกัน 2 ตัวติดกัน
  const [x,y]=la>lb?[a,b]:[b,a];for(let i=0;i<x.length;i++)if(x.slice(0,i)+x.slice(i+1)===y)return true;return false}
@@ -1802,7 +1809,10 @@ function vTone(kind){if(!VBEEP)return;try{VAC=VAC||new (window.AudioContext||win
  N.forEach(([f,at,d])=>{const o=VAC.createOscillator(),gn=VAC.createGain();o.type='sine';o.frequency.value=f;gn.gain.setValueAtTime(0,t0+at);gn.gain.linearRampToValueAtTime(.07,t0+at+.012);gn.gain.exponentialRampToValueAtTime(.0008,t0+at+d);o.connect(gn).connect(VAC.destination);o.start(t0+at);o.stop(t0+at+d+.02)})}catch(e){}}
 if(VTTS){vPickVoice();try{VTTS.addEventListener('voiceschanged',vPickVoice)}catch(e){}}
 // ปรับคำให้เสียงอ่านถูก: คำสั้นอย่าง “พบ” บางเครื่องสะกดทีละตัว (พ พาน บ ใบไม้) → ใช้ “เจอ” · เลขยาวอ่านทีละตัว · 24/35 อ่าน “ทับ”
-const VPRON=[[/ศิวภัทร/g,'สิวะพัด'],[/(\d{1,2})\/(\d{1,2})\/(\d{4})/g,(m,d,mo,y)=>(+mo>=1&&+mo<=12?(+d)+' '+THM[+mo-1]+' '+y:m)],[/ไม่พบ/g,'ไม่เจอ'],[/พบ/g,'เจอ'],[/(\d+)\s*\/\s*(\d+)/g,'$1 ทับ $2'],[/\d{7,}/g,m=>m.split('').join(' ')],[/\bST\b/g,'เอส ที'],[/\bSP\b/g,'เอส พี'],[/\bMRU\b/gi,'เอ็ม อา ยู'],[/Excel/gi,'เอ็กเซล']];
+const vDW=(t,m,o,s)=>t?(/วัน\S*\s*$/.test(s.slice(Math.max(0,o-20),o))?'':'วันที่ ')+t:m;   // (v62) ตัวเลขวันที่ที่หลุดมา → "วันที่ 3 ธันวาคม" (มีคำว่า วันที่/วันนัด… อยู่หน้าแล้ว = ไม่เติมซ้ำ)
+const VPRD=[[/(\d{4})-(\d{2})-(\d{2})/g,(m,y,mo,d,o,s)=>vDW(sayYMD(y,mo,d),m,o,s)],[/(\d{1,2})\/(\d{1,2})\/(\d{4})/g,(m,d,mo,y,o,s)=>vDW(sayYMD(y,mo,d),m,o,s)]];
+const vDateTxt=t=>VPRD.reduce((x,[a,b])=>x.replace(a,b),String(t||''));
+const VPRON=[[/ศิวภัทร/g,'สิวะพัด'],...VPRD,[/ไม่พบ/g,'ไม่เจอ'],[/พบ/g,'เจอ'],[/(\d+)\s*\/\s*(\d+)/g,'$1 ทับ $2'],[/\d{7,}/g,m=>m.split('').join(' ')],[/\bST\b/g,'เอส ที'],[/\bSP\b/g,'เอส พี'],[/\bMRU\b/gi,'เอ็ม อา ยู'],[/Excel/gi,'เอ็กเซล']];
 const vPron=t=>VPRON.reduce((x,[a,b])=>x.replace(a,b),String(t||''));
 let VSAYN=0,VFILLON=0;
 let VSAIDL=[];function vSaidAdd(t){t=String(t||'').trim();if(t){VSAIDL.push([Date.now(),t]);if(VSAIDL.length>8)VSAIDL.shift()}}
@@ -1829,7 +1839,7 @@ function vChatDraw(){const el=document.getElementById('vChat');if(!el)return;con
 function vFind(tg){tg=tg||{};const kd=VKN[tg.kind]?tg.kind:'jobs',m=digs(tg.meter||''),h=String(tg.house||'').trim();if(!m&&!h)return {kd,n:0};
  const rs=(DB[kd]||[]).filter(r=>!GONE.has(g(r,'ID'))&&(!m||digs(g(r,'เครื่องวัดเลขที่'))===m)&&(!h||hnrm(g(r,'บ้านเลขที่'))===hnrm(h))&&(!tg.type||kd!=='jobs'||g(r,'ประเภทงาน')===tg.type)).sort(byNew);
  if(tg.which==='oldest')rs.reverse();return {kd,r:rs[0],n:rs.length}}
-function vDesc(kd,r){let d='';try{d=String(fmtD(PDATE[kd](r))).slice(0,10)}catch(e){}return (kd==='jobs'?'งาน'+g(r,'ประเภทงาน'):VKN[kd])+' เครื่อง '+g(r,'เครื่องวัดเลขที่')+(g(r,'บ้านเลขที่')?' บ้าน '+g(r,'บ้านเลขที่'):'')+(d?' วันที่ '+d:'')}
+function vDesc(kd,r){let d='';try{d=sayDM(PDATE[kd](r))}catch(e){}return (kd==='jobs'?'งาน'+g(r,'ประเภทงาน'):VKN[kd])+' เครื่อง '+g(r,'เครื่องวัดเลขที่')+(g(r,'บ้านเลขที่')?' บ้าน '+g(r,'บ้านเลขที่'):'')+(d?' วันที่ '+d:'')}
 function vNoConfirm(fn){const c=window.confirm;window.confirm=()=>true;try{fn()}finally{window.confirm=c}}   // ผู้ใช้พูด "ยืนยัน" แล้ว ไม่ต้องถามซ้ำ
 function vQuiet(fn){const a=window.alert;let said='';window.alert=m=>{said=String(m)};try{fn()}finally{window.alert=a}return said}   // เก็บข้อความเตือนมาพูดแทนป๊อปอัป
 function vPage(d){const fns={search:['goto','page'],phones:['goP3','p3'],defer:['goP4','p4'],mru:['goP6','p6'],track:['goP7','p7'],nf:['goP8','p8']}[view];if(!fns)return false;
@@ -2639,7 +2649,7 @@ function lvMsg(t){let m;try{m=JSON.parse(t)}catch(e){return}
 function lvText(t){t=String(t||'').trim();if(!t||!LV.on)return;lvFlush();LV.heard=t;lvSend({realtimeInput:{text:t}});lvIdle()}   // พิมพ์แทนพูด
 // ---- ผู้ช่วยสั่งงานแอป (ทำทีละคำสั่ง ส่งผลกลับเมื่อเสร็จครบ) ----
 function lvState(){const {names,ctx}=vEnv(),c=vCtx(names,ctx,[]),o={view:c.view};if(c.formOpen){o.formOpen=true;o.form=c.form;if(c.editing)o.editing=true}if(c.pending)o.pending=c.pending;return o}   // ส่งเท่าที่จำเป็น (ผู้ช่วยอ่านไว ตอบไว)
-const lvClean=t=>String(t||'').replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,'').replace(/\s+/g,' ').trim();
+const lvClean=t=>{t=String(t||'').replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,'').replace(/\s+/g,' ').trim();return typeof vDateTxt==='function'?vDateTxt(t):t};   // (v62) วันที่เป็นคำพูด "วันที่ 3 ธันวาคม"
 function lvTools(calls){if(LV.wake&&!LV.awake){lvSend({toolResponse:{functionResponses:calls.map(c=>({id:c.id,name:c.name,response:{result:'ไม่มีใครเรียกชื่อคุณ ห้ามทำคำสั่ง เงียบไว้',ok:false}}))}});return}   // ยังไม่ถูกเรียกชื่อ → ไม่ทำอะไรเลย
  const ws=LV.ws,out=new Array(calls.length),t0=lvNow();let left=calls.length;vThink(true);
  if(LV.callWait&&calls.some(c=>c.name==='do_command')){LV.callWait=false;lvStat('call',t0-LV.tEnd)}   // พูดจบ → ผู้ช่วยสั่งแอป
