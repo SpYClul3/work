@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='5f4b8e258ab3';
+window.APP_BUILD='fe7fa1862fed';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -143,7 +143,7 @@ input[type=date]{background:#0b1a5a;border:1px solid #2a4aaa;border-radius:7px;p
 @media(max-width:1100px){.sc th,.sc td{white-space:nowrap}#kChips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}}
 .syncb{position:fixed;top:10px;right:12px;z-index:55;padding:6px 14px;border-radius:20px;border:1px solid var(--cy);background:#0a1646ee;color:#bfe6ff;font-size:13px;display:flex;align-items:center;box-shadow:0 4px 16px #0008;cursor:default}
 .syncb.bad{border-color:#e8334a;background:#4a1018;color:#ffc2ca;cursor:pointer}
-tr.rp td{opacity:.6;font-style:italic}tr.rdup td{opacity:.5;text-decoration:line-through;text-decoration-color:#ff8a8a88}tr.rdup td.no,tr.rdup td.act{opacity:1;text-decoration:none}.dupb,.dupl{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;font-size:11px;line-height:17px;font-style:normal;vertical-align:middle;cursor:help}.dupb{background:#c0392b;color:#fff}.dupl{background:#1e8e4e;color:#fff}tr.rf td{background:#4a101899}
+tr.rp td{opacity:.6;font-style:italic}tr.rarch td{opacity:.75}tr.rarch td.act{opacity:1}.arch{font-size:11.5px;color:#ffd27a;white-space:nowrap}tr.rdup td{opacity:.5;text-decoration:line-through;text-decoration-color:#ff8a8a88}tr.rdup td.no,tr.rdup td.act{opacity:1;text-decoration:none}.dupb,.dupl{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;font-size:11px;line-height:17px;font-style:normal;vertical-align:middle;cursor:help}.dupb{background:#c0392b;color:#fff}.dupl{background:#1e8e4e;color:#fff}tr.rf td{background:#4a101899}
 textarea{background:#0b1a5a;border:1px solid #2a4aaa;border-radius:7px;padding:6px 8px;width:100%;resize:vertical;font:inherit;color:inherit}
 .dph select{width:auto;padding:2px 4px;font-size:13px}.dph{gap:4px}
 #kTabs .tab{padding:5px 9px;font-size:13px}
@@ -351,7 +351,7 @@ window.IMG={side:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgw
 <script>
 (window.__loaded=window.__loaded||[]).push("JS1");
 (function(){var b=document.getElementById('boot');if(b)b.style.display='none'})();
-const CLIENT_VER=25;
+const CLIENT_VER=26;
 const COL=['#1e90ff','#22d36b','#ffb02e','#9b5bff','#22b8ff','#e84aa8','#ff5a6e','#ff8a1e','#18c0a0','#c0d63a'];
 const P=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -704,8 +704,8 @@ function mselTap(i){const o=mpop._o[i],vs=fvs(F[MSK]);let nv;if(vs.includes(o))n
 function mselSet(v,keep){F[MSK]=v;page=p3=p4=p6=p7=p8=1;syncTabFromType();const k=MSK;filt();draw();if(keep){MSK=k;mselDraw()}else mselClose()}
 function mselClose(){const p=document.getElementById('mpop');if(p)p.style.display='none';MSK=''}
 document.addEventListener('click',e=>{const p=document.getElementById('mpop');if(p&&p.style.display==='block'&&e.target.isConnected&&!p.contains(e.target))mselClose()});
-function tbl(kd,rows,start,del,cf,hk){const H=TH[kd],dp=dpm();return '<tr><th>#'+H.map(h=>cf?`<th class="hd${CF[h]!==undefined?' act':''}" onclick="openCF(event,'${h}')">${h} ${CF[h]!==undefined?'●':'▾'}`:'<th>'+h).join('')+(del?'<th>จัดการ':'')+'</tr>'+(rows.length?rows.map((r,i)=>'<tr'+(r._f?' class="rf" title="ส่งขึ้น Sheet ไม่สำเร็จ — ข้อมูลยังอยู่ กดป้ายมุมขวาบนเพื่อส่งอีกครั้ง"':r._p?' class="rp"':kd==='jobs'&&isDupOld(r)?' class="rdup"':'')+'><td class="no">'+(start+i+1)+(kd==='jobs'?dupTag(r):'')+(g(r,'รูป')?`<button class="ic" title="ดูรูป" onclick="phView('${kd}','${esc(g(r,'ID'))}')">📷</button>`:'')+H.map(h=>{const v=cell(r,h,dp,kd),nod=kd==='defer'&&h==='ผู้ปฏิบัติงาน'&&!v;   // data-l = ชื่อช่อง (มุมมองการ์ดบนมือถือ) · data-e = ช่องว่าง (การ์ดซ่อนไว้)
-  return '<td data-l="'+h+'"'+(h==='หมายเหตุ'?' class="tn"':'')+(!nod&&String(v==null?'':v).trim()===''?' data-e="1"':'')+'>'+(nod?(g(r,'MRU')?'<span class="nodata" title="ยังไม่มี MRU นี้ในแท็บ MRU">ยังไม่มีใน MRU</span>':'<span class="nodata">ไม่ได้ใส่ MRU</span>'):(TELC.includes(h)?'<span class="tels">'+phHtml(v)+'</span>':dc(h,v))+(h==='เครื่องวัดเลขที่'?pinA(v):'')+(kd==='jobs'&&h==='สถานะใส่สาย'?rcHint(r):''))}).join('')+(del?`<td class="act"><button class="ic e" title="แก้ไข" onclick="editRow('${kd}','${esc(g(r,'ID'))}')">✎</button><button class="ic d" title="ลบ" onclick="del('${kd}','${esc(g(r,'ID'))}')">🗑</button>`:'')+'</tr>').join(''):'<tr><td colspan="9" class="empty"><div class="emp">ไม่พบข้อมูล'+(hk?qHint(kd):'')+'</div></td></tr>')}
+function tbl(kd,rows,start,del,cf,hk){const H=TH[kd],dp=dpm();return '<tr><th>#'+H.map(h=>cf?`<th class="hd${CF[h]!==undefined?' act':''}" onclick="openCF(event,'${h}')">${h} ${CF[h]!==undefined?'●':'▾'}`:'<th>'+h).join('')+(del?'<th>จัดการ':'')+'</tr>'+(rows.length?rows.map((r,i)=>'<tr'+(r._f?' class="rf" title="ส่งขึ้น Sheet ไม่สำเร็จ — ข้อมูลยังอยู่ กดป้ายมุมขวาบนเพื่อส่งอีกครั้ง"':r._p?' class="rp"':r._arch?' class="rarch"':kd==='jobs'&&isDupOld(r)?' class="rdup"':'')+'><td class="no">'+(start+i+1)+(kd==='jobs'?dupTag(r):'')+(g(r,'รูป')?`<button class="ic" title="ดูรูป" onclick="phView('${kd}','${esc(g(r,'ID'))}')">📷</button>`:'')+H.map(h=>{const v=cell(r,h,dp,kd),nod=kd==='defer'&&h==='ผู้ปฏิบัติงาน'&&!v;   // data-l = ชื่อช่อง (มุมมองการ์ดบนมือถือ) · data-e = ช่องว่าง (การ์ดซ่อนไว้)
+  return '<td data-l="'+h+'"'+(h==='หมายเหตุ'?' class="tn"':'')+(!nod&&String(v==null?'':v).trim()===''?' data-e="1"':'')+'>'+(nod?(g(r,'MRU')?'<span class="nodata" title="ยังไม่มี MRU นี้ในแท็บ MRU">ยังไม่มีใน MRU</span>':'<span class="nodata">ไม่ได้ใส่ MRU</span>'):(TELC.includes(h)?'<span class="tels">'+phHtml(v)+'</span>':dc(h,v))+(h==='เครื่องวัดเลขที่'?pinA(v):'')+(kd==='jobs'&&h==='สถานะใส่สาย'?rcHint(r):''))}).join('')+(del?(r._arch?`<td class="act"><span class="arch" title="ข้อมูลปี ${esc(r._arch)} (เก็บถาวร) ดูได้อย่างเดียว">📦 ปี ${esc(r._arch)}</span>`:`<td class="act"><button class="ic e" title="แก้ไข" onclick="editRow('${kd}','${esc(g(r,'ID'))}')">✎</button><button class="ic d" title="ลบ" onclick="del('${kd}','${esc(g(r,'ID'))}')">🗑</button>`):'')+'</tr>').join(''):'<tr><td colspan="9" class="empty"><div class="emp">ไม่พบข้อมูล'+(hk?qHint(kd):'')+'</div></td></tr>')}
 function t1(){t1_.innerHTML=tbl('phones',phonesV().slice(0,8),0,false)}
 const RB={'MRU':'#d4a017','ปลด':'#e8731e','ถอด':'#18a85a','ใส่สาย':'#d63a8a','ต่อกลับ':'#7a4bff','เลิกใช้':'#6b7280','ไม่พบข้อมูล':'#b45309','เบอร์โทร':'#1a9fd8','ผ่อนผัน':'#c9a010'};
 function whenL(ts){const t=pts(ts);if(!t)return['',''];const d=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),df=Math.round((day(n)-day(d))/864e5);
@@ -1154,7 +1154,9 @@ function mergePhoneRec(old,d){const np=String(d['เบอร์โทร']||'')
  const nw=String(d['ผู้ปฏิบัติงาน']||'').trim();if(nw)old['ผู้ปฏิบัติงาน']=[nw,...splitL(old['ผู้ปฏิบัติงาน']).filter(x=>x!==nw)].join(', ');
  const nt=String(d['หมายเหตุ']||'').trim();if(nt)old['หมายเหตุ']=nt;
  old['เวลาบันทึก']=nowStamp()}
-function editRow(kd,id){const r=(DB[kd]||[]).find(x=>g(x,'ID')===id);if(r)openM(r,kd)}
+// (v59) ข้อมูลปีเก่า (ค้นเจอในไฟล์เก็บถาวร) ดูได้อย่างเดียว
+const archMsg=r=>toast('ข้อมูลปี '+r._arch+' (เก็บถาวร) — ดูได้อย่างเดียว แก้/ลบไม่ได้',false);
+function editRow(kd,id){const r=(DB[kd]||[]).find(x=>g(x,'ID')===id);if(r&&r._arch){archMsg(r);return}if(r)openM(r,kd)}
 function fillEdit(r,kd){EDIT={kd,id:g(r,'ID')};mTitle.textContent='แก้ไขข้อมูล';kTabs.style.display='none';btnS.textContent='บันทึกการแก้ไข';
  const w=g(r,'ผู้ปฏิบัติงาน');if(w&&!wk().includes(w))mWorker.innerHTML+=`<option>${esc(w)}</option>`;
  mTrip.value=g(r,'ทริปงาน');mMeter.value=g(r,'เครื่องวัดเลขที่');mHouse.value=g(r,'บ้านเลขที่');mMru.value=g(r,'MRU');mNote.value=g(r,'หมายเหตุ');
@@ -1252,7 +1254,8 @@ function reconAsk(d,m,h){const ty=String(d['ประเภทงาน']||'').t
  const vmsg='ไม่พบงานปลดหรือถอดของเครื่อง '+m+(cand.length?' แต่มีงานปลดค้างที่เครื่อง '+cand.map(r=>g(r,'เครื่องวัดเลขที่')).join(' หรือ ')+' ซึ่งต่างกันแค่ 1 ตัว':'');
  if(window.__askVoice){window.__askVoice(vmsg,'rc');return false}
  askBox({title:'⚠️ ไม่พบงานปลด/ถอดของเครื่องนี้',html:'ยังไม่มีงานปลด/ถอดของเครื่อง <b>'+esc(m)+'</b>'+(h?' บ้าน <b>'+esc(h)+'</b>':'')+' ในระบบ'
-   +(cand.length?'<div class="dpl">แต่มีงานปลดค้างที่เลขเครื่องต่างกันแค่ 1 ตัว: '+cand.map(r=>'<b>'+esc(g(r,'เครื่องวัดเลขที่'))+'</b> บ้าน '+esc(g(r,'บ้านเลขที่')||'(ว่าง)')+' · '+dd(r)).join(' / ')+' — พิมพ์เลขผิดหรือเปล่า?</div>':'<div class="dpl">ตรวจเลขเครื่องวัดกับใบงานอีกครั้ง ถ้าถูกแล้ว (เช่น งานปลดทำก่อนมีระบบ/ทีมอื่นปลด) กดบันทึกตามนี้</div>'),
+   +(cand.length?'<div class="dpl">แต่มีงานปลดค้างที่เลขเครื่องต่างกันแค่ 1 ตัว: '+cand.map(r=>'<b>'+esc(g(r,'เครื่องวัดเลขที่'))+'</b> บ้าน '+esc(g(r,'บ้านเลขที่')||'(ว่าง)')+' · '+dd(r)).join(' / ')+' — พิมพ์เลขผิดหรือเปล่า?</div>':'<div class="dpl">ตรวจเลขเครื่องวัดกับใบงานอีกครั้ง ถ้าถูกแล้ว (เช่น งานปลดทำก่อนมีระบบ/ทีมอื่นปลด) กดบันทึกตามนี้</div>')
+    +(DB._arch&&DB._arch.length?'<div class="dpl">งานปลด/ถอดที่ค้างก่อนเดือนธันวาคมของปี '+esc(DB._arch[0])+' อยู่ในข้อมูลปีเก่าแล้ว — พิมพ์เลขเครื่องในช่องค้นหาเพื่อดู</div>':''),
   alt:cand.map(r=>({t:'ใช้เครื่อง '+g(r,'เครื่องวัดเลขที่')+(g(r,'บ้านเลขที่')?' บ้าน '+g(r,'บ้านเลขที่'):''),f:()=>{mMeter.value=g(r,'เครื่องวัดเลขที่');if(!hnrm(mHouse.value))mHouse.value=g(r,'บ้านเลขที่');rcHintDraw();save()}})),
   yes:'บันทึกตามนี้ (ไม่มีงานปลดในระบบ)',no:'กลับไปแก้',onYes:again(()=>{}),onNo:()=>{SAVE_OK={};try{mMeter.focus()}catch(e){}}});return false}
 function save(){const m=mMeter.value.trim(),w=mWorker.value;
@@ -1320,7 +1323,7 @@ function ckFind(){const L=[],add=(cat,kd,r,x)=>L.push(Object.assign({cat,kd,r},x
  const G=new Map();(DB.nf||[]).forEach(r=>{const k=mkey(g(r,'เครื่องวัดเลขที่'))+'|'+dkey(g(r,'วันที่ปฏิบัติงาน'));if(!k.startsWith('|'))(G.get(k)||G.set(k,[]).get(k)).push(r)});
  G.forEach(a=>{if(a.length<2)return;a.sort((x,y)=>pts(g(x,'เวลาบันทึก'))-pts(g(y,'เวลาบันทึก')));a.slice(0,-1).forEach(r=>add('nfdup','nf',r,{p:a[a.length-1]}))});
  (DB.nf||[]).forEach(r=>{const m=mkey(g(r,'เครื่องวัดเลขที่')),n1=g(r,'เครื่องวัดใกล้เคียง 1'),n2=g(r,'เครื่องวัดใกล้เคียง 2');if(m&&([n1,n2].some(x=>x&&mkey(x)===m)||(n1&&n2&&mkey(n1)===mkey(n2))))add('nb','nf',r)});
- return L}
+ return L.filter(x=>!x.r._arch)}   // (v59) ข้อมูลปีเก่าที่ค้นเจอแก้ไม่ได้ ไม่ขึ้นในหน้าตรวจ
 const ckPhRest=(v,b)=>{const s=String(v==null?'':v);if(!b)return s.trim();const i=s.indexOf(b);if(i<0)return s.trim();
  return (s.slice(0,i)+' '+s.slice(i+b.length)).replace(/\s*[,;\/]\s*(?=[,;\/]|$)/g,'').replace(/^\s*[,;\/]\s*/,'').replace(/\s+/g,' ').trim()};
 const ckKind=(kd,r)=>kd==='jobs'?'งาน'+esc(g(r,'ประเภทงาน')||''):kd==='phones'?'เบอร์โทร':kd==='defer'?'ผ่อนผัน':kd==='nf'?'ไม่พบข้อมูล':'MRU '+esc(g(r,'MRU'));
@@ -1381,7 +1384,7 @@ function ckDiff(kd,r,p){const F=kd==='nf'?['บ้านเลขที่','เ
  const pc=o=>splitL(g(o,'รูป')).length,v=(o,k)=>k==='รูป'?(pc(o)?pc(o)+' รูป':'ไม่มีรูป'):k==='ผู้ปฏิบัติงาน'?(wkName(g(o,k))||'(ว่าง)'):(g(o,k)||'(ว่าง)');
  return F.filter(k=>k==='รูป'?g(r,k)!==g(p,k):nrm(g(r,k))!==nrm(g(p,k))).map(k=>{const a=v(r,k),b=v(p,k);return [k,k==='รูป'&&a===b?a+' (คนละรูป)':a,b]})}
 // แก้รายการ (ไม่ต้องเปิดฟอร์ม): แถวที่ยังรอส่งแก้ในคำสั่งเดิม · quiet = ไม่ขึ้น "แก้ไขสำเร็จ" ทีละรายการ
-function rowUpd(kd,id,ch,quiet){const rec=(DB[kd]||[]).find(x=>g(x,'ID')===id);if(!rec)return false;Object.assign(rec,ch);
+function rowUpd(kd,id,ch,quiet){const rec=(DB[kd]||[]).find(x=>g(x,'ID')===id);if(!rec||rec._arch)return false;Object.assign(rec,ch);
  const op=QUE.find(o=>o.t==='add'&&!o.sent&&((o.d&&g(o.d,'ID')===id)||(o.list&&o.list.some(x=>g(x,'ID')===id)))),tgt=op&&(o=>o.d&&g(o.d,'ID')===id?o.d:o.list.find(x=>g(x,'ID')===id))(op);
  if(tgt){Object.assign(tgt,ch);persistQ();return true}
  // (v53) มีคำสั่งแก้แถวนี้ที่ยังไม่ได้ส่ง → รวมเป็นคำสั่งเดียว (กดซ้ำ/สลับไปมา ไม่ส่งขึ้น Sheet ทีละครั้ง)
@@ -1418,6 +1421,7 @@ function ckBanDraw(){const b=document.getElementById('ckBan');if(!b)return;const
  if(!L.length){b.style.display='none';return}const ex=dkey(g(L[0],'วันที่ปฏิบัติงาน')||g(L[0],'วันที่'));
  b.innerHTML='<span>⚠️ มี <b>'+L.length+'</b> รายการที่วันที่ยังไม่ถึง (เช่น '+esc(fmtD(ex))+') — น่าจะเลือกผิดเดือน ยอดรายวันจึงยังไม่นับ</span><button type="button" class="btn f" onclick="ckOpen()">ตรวจและแก้</button>';b.style.display='flex'}
 function del(kd,id){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}
+ const ra=(DB[kd]||[]).find(x=>g(x,'ID')===id);if(ra&&ra._arch){archMsg(ra);return}
  if(!confirm('ต้องการลบรายการนี้ออกจาก Google Sheet ใช่หรือไม่?'))return;
  const a=DB[kd]||[],i=a.findIndex(x=>g(x,'ID')===id);if(i<0)return;a.splice(i,1);
  // ถ้าแถวนี้ยังไม่เคยถูกส่งขึ้น Sheet (รอส่ง/ส่งไม่สำเร็จ) ให้ยกเลิกคำสั่งเพิ่ม ไม่งั้นกดส่งใหม่แล้วแถวจะกลับมา
@@ -2112,10 +2116,12 @@ function oldDraw(){const on=!!(DB._partial&&!LOADALL),c=DB._cut?fmtD(DB._cut):''
 function loadAll(){LOADALL=true;toast('กำลังโหลดข้อมูลทั้งหมด…');load()}
 function onOpenR(){oldDraw()}
 const OLDQ=new Set();let OLDT=null;
-function afterDraw(){if(!DB._partial||LOADALL||!run)return;const q=String(F.q||'').trim();if(q.length<4||OLDQ.has(q))return;clearTimeout(OLDT);OLDT=setTimeout(()=>findOld(q),800)}
+// (v59) ค้นข้อมูลเก่า: โหลดไม่ครบ 3 เดือน หรือมีไฟล์ปีเก่า (ค้นได้แม้กดโหลดทั้งหมดแล้ว)
+const oldOn=()=>!!((DB._partial&&!LOADALL)||(DB._arch&&DB._arch.length));
+function afterDraw(){if(!run||!oldOn())return;const q=String(F.q||'').trim();if(q.length<4||OLDQ.has(q))return;clearTimeout(OLDT);OLDT=setTimeout(()=>findOld(q),800)}
 function findOld(q){if(OLDQ.has(q)||String(F.q||'').trim()!==q)return;OLDQ.add(q);
- callApi('findOld',[qOld(q)],res=>{let n=0;['jobs','defer','nf'].forEach(k=>{const a=DB[k]||(DB[k]=[]),ids=new Set(a.map(r=>g(r,'ID')));(res&&res[k]||[]).forEach(r=>{const id=g(r,'ID');if(!ids.has(id)&&!GONE.has(id)){a.push(r);ids.add(id);n++}})});
-  if(n){toast('พบข้อมูลเก่ากว่า '+LOAD_M+' เดือนเพิ่ม '+n+' รายการ');const a=document.activeElement;if(!(a&&a.id==='f_q'))filt();draw()}},()=>OLDQ.delete(q))}
+ callApi('findOld',[qOld(q),!(DB._partial&&!LOADALL)],res=>{let n=0,na=0;const ys=new Set();['jobs','defer','nf','mru'].forEach(k=>{const a=DB[k]||(DB[k]=[]),ids=new Set(a.map(r=>g(r,'ID')));(res&&res[k]||[]).forEach(r=>{const id=g(r,'ID');if(!ids.has(id)&&!GONE.has(id)){a.push(r);ids.add(id);if(r._arch){na++;ys.add(r._arch)}else n++}})});
+  if(n||na){toast([n?'พบข้อมูลเก่ากว่า '+LOAD_M+' เดือนเพิ่ม '+n+' รายการ':'',na?'พบในข้อมูลปี '+[...ys].join(', ')+' อีก '+na+' รายการ (ดูได้อย่างเดียว)':''].filter(Boolean).join(' · '));const a=document.activeElement;if(!(a&&a.id==='f_q'))filt();draw()}},()=>OLDQ.delete(q))}
 
 // ---- 3) ประวัติการแก้ไข (ใคร ทำอะไร เมื่อไร) ----
 function openLog(){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}flashNav('log');toast('กำลังโหลดประวัติการแก้ไข…');
@@ -2336,7 +2342,7 @@ function searchAll(q){q=String(q||'').trim();if(!q){toast('พิมพ์หร
  const {out,cnt}=saFind(q),txt=Object.keys(cnt).map(k=>k+' '+cnt[k]).join(' · ');
  KT='';KOV={t:'🔎 ค้นทุกหมวด: “'+q+'” ('+out.length+' รายการ)',h:['หมวด','รายละเอียด','เครื่องวัดเลขที่','บ้านเลขที่','ทริปงาน','ผู้ปฏิบัติงาน','วันที่'],r:out.map(x=>x.row)};
  kQ.value='';kDraw();kmodal.classList.add('show');syncLock();kSc.scrollTop=0;
- if(DB._partial&&!LOADALL&&q.length>=4&&run)findOld(q);
+ if(oldOn()&&q.length>=4&&run)findOld(q);
  return {msg:'🔎 ค้นทุกหมวด “'+q+'”: '+(out.length?txt+' · รวม '+out.length:'ไม่เจอ'),sp:out.length?'เจอ '+txt.replace(/ · /g,' ')+' รวม '+out.length+' รายการ':'ไม่เจอในทุกหมวด',n:out.length,cnt}}
 
 // ---- 7) ติดตั้งเป็นแอป (เฉพาะหน้าเว็บ GitHub) ----
