@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='7fe1239a63e7';
+window.APP_BUILD='d2e3d4bd840d';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -1467,7 +1467,7 @@ function vNorm(s){s=String(s||'');
  s=s.replace(TNRE,m=>thaiNum(m));
  s=s.replace(/\s*(?:ทับ|สแลช|slash)\s*/gi,'/').replace(/\s*\/\s*/g,'/');
  {const ni=s.search(/หมายเหตุ|โน้ต|โน๊ต/),hd=ni<0?s:s.slice(0,ni),tl=ni<0?'':s.slice(ni);   // แก้คำเพี้ยนเฉพาะส่วนคำสั่ง ไม่แตะข้อความหมายเหตุ
-  s=hd.replace(/(?:ทิพย์|ทิพ|ทิป|ทริบ|ทิบ|ตริป|ทรีป)\s*(?=\d)/g,'ทริป ').replace(/ตัด(?:สาย|ไฟ|มิเตอร์|มิเตอ)?(?!สิน|ใจ|ทอน|กัน|ออก)/g,'ปลด')+tl}   // ภาษาพูด: ตัดสาย/ตัดไฟ = ปลด
+  s=hd.replace(/(?:งาน)?(?:ใส่สาย|ต่อกลับ)(?:\s*(?:และ|กับ|หรือ|\/)?\s*(?:ใส่สาย|ต่อกลับ))?\s*(?:ที่)?\s*(?:ยังไม่เสร็จ|ยังไม่ได้ทำ|ยังไม่ทำ)/g,'งานยังไม่ใส่สาย').replace(/(?:ทิพย์|ทิพ|ทิป|ทริบ|ทิบ|ตริป|ทรีป)\s*(?=\d)/g,'ทริป ').replace(/ตัด(?:สาย|ไฟ|มิเตอร์|มิเตอ)?(?!สิน|ใจ|ทอน|กัน|ออก)/g,'ปลด')+tl}   // ภาษาพูด: ตัดสาย/ตัดไฟ = ปลด
  s=s.replace(/\s+/g,' ').trim();
  return s.replace(/\s*(?:ครับ|ค่ะ|คะ|นะ)?\s*ว่า$/,'').trim()}
 
@@ -1722,9 +1722,10 @@ function vSearch(o){vCloseAll();const f=o.fields,fl=o.filters,set={},keepF=o.kee
  let pg=o.kind==='phones'||f.phone?'phones':o.kind==='defer'?'defer':o.kind==='mru'||(f.mru&&!o.kind)?'mru':o.kind==='nf'?'nf':'search';
  if(fl.rc&&fl.rc!==RC_NONE){pg='track';TT=fl.rc===RC_WAIT?'wait':fl.rc===RC_DONE?'done':'end'}else if(fl.rc)set.rc=fl.rc;
  if(keepF)Object.keys(keepF).forEach(k=>{if(keepF[k]&&!(k in set))set[k]=keepF[k]});
+ if(pg==='track'&&set.type&&set.type.split('|').every(t=>RECON.includes(t))){delete set.type;if(o.multi)o.multi.type=[]}   // (v61) หน้าติดตามแสดงงานปลด/ถอด ตัวกรองใส่สาย/ต่อกลับ = 0 เสมอ (AI เคยแปล "ใส่สายที่ยังไม่เสร็จ" แบบนี้)
  const td=isoD(new Date()),yd=isoD(new Date(Date.now()-864e5)),PGN={phones:'เบอร์โทร',defer:'ผ่อนผัน',mru:'MRU',nf:'งานไม่พบข้อมูล',track:'ติดตามใส่สาย'},and=v=>fLab(v).replace(/, /g,' และ ');
  const dsay=v=>v===td?'วันนี้':v===yd?'เมื่อวาน':v.startsWith('r:')?dlab(v).replace(/^\S+\s/,''):'วันที่ '+fmtD(v);
- const base=(set.type?'งาน'+and(set.type):PGN[pg]||'งาน')+(set.worker?'ของ'+and(set.worker):''),rest=[set.trip?'ทริป '+and(set.trip):'',set.comp?'บริษัท '+and(set.comp):'',set.mru?'MRU '+set.mru:'',set.date?dsay(set.date):'',set.q?(/\d/.test(set.q)?'เลข ':'คำว่า ')+set.q:'',set.dup?'ที่ลงซ้ำ':'',set.photo?(set.photo==='มีรูป'?'ที่มีรูป':'ที่ไม่มีรูป'):''].filter(Boolean);
+ const base=pg==='track'?(set.type?'งาน'+and(set.type):'งาน')+(set.worker?'ของ'+and(set.worker):'')+({wait:'ที่ยังไม่ใส่สาย',done:'ที่ใส่สายแล้ว',end:'ที่เลิกใช้'}[TT]||''):(set.type?'งาน'+and(set.type):PGN[pg]||'งาน')+(set.worker?'ของ'+and(set.worker):''),rest=[set.trip?'ทริป '+and(set.trip):'',set.comp?'บริษัท '+and(set.comp):'',set.mru?'MRU '+set.mru:'',set.date?dsay(set.date):'',set.q?(/\d/.test(set.q)?'เลข ':'คำว่า ')+set.q:'',set.dup?'ที่ลงซ้ำ':'',set.photo?(set.photo==='มีรูป'?'ที่มีรูป':'ที่ไม่มีรูป'):''].filter(Boolean);
  const say=(rest.length||set.type||set.worker||PGN[pg]?base:'งานทั้งหมด')+(rest.length?' '+rest.join(' '):'');   // คำบอกว่าค้นอะไร ให้คำตอบเสียงฟังรู้เรื่อง เช่น "งานปลดของบาส เมื่อวาน มี 3 รายการ"
  Object.assign(F,set);if(pg==='search'){tab='all';syncTabFromType()}page=p3=p4=p6=p7=p8=1;
  go(pg);filt();draw();vScrollRes(pg);
@@ -1744,7 +1745,7 @@ function vCheck(o){const r=vSearch(Object.assign({},o,{kind:'jobs',check:false,s
  const sp=(when?when+' ':'')+'ใส่สายและต่อกลับ '+rec.length+' งาน ตรงกับงานปลดหรือถอด '+ok+' งาน'+(none.length?' ไม่พบงานปลดหรือถอด '+none.length+' งาน'+(near?' ในนี้บ้านเลขที่ไม่ตรง '+near+' งาน':''):(rec.length?' ครบทุกงาน':''))+(dup?' มีงานลงซ้ำ '+dup+' รายการ':' ไม่มีงานลงซ้ำ')+' · งานปลดถอด '+dis.length+' งาน ยังไม่ใส่สาย '+wait+' งาน';
  return {msg:'🔗 '+sp+(none.length?' — แสดงรายการที่ไม่ตรง':''),sp:sp.replace(/ · /g,' ')}}
 function vRowsNow(pg){const a=vRowsAll(pg);return pg==='track'||(pg==='search'&&tab!=='defer')?noDup(a):a}
-function vRowsAll(pg){return pg==='phones'?phonesV():pg==='defer'?deferV():pg==='mru'?mruV():pg==='nf'?nfV():pg==='track'?trackRows().map(x=>x._o):(tab==='defer'?deferV():tab==='all'?jobsV():jobsV().filter(r=>g(r,'ประเภทงาน')===tab))}
+function vRowsAll(pg){return pg==='phones'?phonesV():pg==='defer'?deferV():pg==='mru'?mruV():pg==='nf'?nfV():pg==='track'?trackRows().filter(x=>TT==='all'||x['สถานะใส่สาย']===TRK[TT]).map(x=>x._o):(tab==='defer'?deferV():tab==='all'?jobsV():jobsV().filter(r=>g(r,'ประเภทงาน')===tab))}
 const VBYF={type:r=>[g(r,'ประเภทงาน')||'-'],worker:r=>{const w=splitL(g(r,'ผู้ปฏิบัติงาน')).map(x=>NOWK.includes(x)?'ไม่ระบุชื่อ':x);return w.length?w:['ไม่ระบุชื่อ']},trip:r=>[g(r,'ทริปงาน')||'-'],comp:r=>[g(r,'บริษัท')||'-'],date:r=>[dkey(g(r,'วันที่นัดชำระ')||PDATE.jobs(r))||'-']};
 function vBreak(o,pg){const k=['type','worker','trip','comp'].find(x=>o.multi&&(o.multi[x]||[]).length>=2);if(!k)return null;const rows=vRowsNow(pg),c={};o.multi[k].forEach(v=>c[v]=0);
  rows.forEach(r=>VBYF[k](r).forEach(v=>{if(v in c)c[v]++}));const parts=o.multi[k].map(v=>v+' '+c[v]),w=vWhen();
@@ -1966,8 +1967,12 @@ function vGeo(cb){if(VGEO&&Date.now()-VGEOT<30*60000||!navigator.geolocation){cb
  try{navigator.geolocation.getCurrentPosition(p=>{VGEO={lat:Math.round(p.coords.latitude*100)/100,lon:Math.round(p.coords.longitude*100)/100};VGEOT=Date.now();fin()},()=>fin(),{timeout:4500,maximumAge:30*60000,enableHighAccuracy:false})}catch(e){fin()}}
 const VLIVE=/(อากาศ|ฝน|พายุ|ข่าว|ราคา|ทอง|น้ำมัน|ค่าเงิน|ดอลลาร์|หุ้น|บอล|ฟุตบอล|ผลการแข่ง|สกอร์|หวย|ลอตเตอรี่|รถติด|จราจร|ล่าสุด|ตอนนี้|วันนี้)/;
 // ---- 4.6) หลายคำสั่งในประโยคเดียว: “ไปหน้าเบอร์โทร ค้นหาบาส” / “บันทึกงานปลด … บันทึกเลย” ----
-const VSPLIT=/\s+(?=(?:ไปที่หน้า|ไปหน้า|กลับไปหน้า|เปิดหน้า|ค้นหา|บันทึกงาน|บันทึกข้อมูล|บันทึกเลย|ดาวน์โหลด|โหลดรายงาน|สรุปงาน))|\s*(?:และ|แล้วก็|แล้ว)\s*(?=กลับ(?:ไป)?หน้า|ไป(?:ที่)?หน้า|ปิด(?:หน้า|รายการ|ระบบ|งาน|ข้อมูล))|\s*(?:แล้วก็|แล้ว|จากนั้น|ต่อด้วย)\s*(?=(?:ไป|เปิด|ค้น|หา|ดู|บันทึก|ลบ|แก้|โหลด|ดาวน์โหลด|สรุป))/;
-function vSplit(raw){return vNorm(raw).replace(/^(ล้างค่า|ล้างข้อมูล|ล้างตัวกรอง|ล้างการค้นหา|เคลียร์|รีเซ็ต)(ทั้งหมด)?\s*(?=กลับ|ไป(ที่)?หน้า|ปิด)/,'$1$2 และ ').split(VSPLIT).map(x=>x.trim()).filter(Boolean)}
+const VSPLIT=/\s+(?=(?:ไปที่หน้า|ไปหน้า|กลับไปหน้า|เปิดหน้า|ค้นหา|บันทึกงาน|บันทึกข้อมูล|บันทึกเลย|ดาวน์โหลด|โหลดรายงาน|สรุปงาน))|\s+(?=(?:ล้างค่า|ล้างข้อมูล|ล้างตัวกรอง|ล้างการค้นหา|เคลียร์|รีเซ็ต)(?:ทั้งหมด)?(?:\s|$)|กลับ(?:ไป)?หน้า(?:หลัก|แรก)(?:\s|$)|ปิด(?:รายการ|ตั้งค่า|หน้านี้|หน้าตั้งค่า|หน้าตรวจข้อมูล|ระบบ|งาน|ข้อมูล)(?:\s|$))|\s*(?:และ|แล้วก็|แล้ว)\s*(?=กลับ(?:ไป)?หน้า|ไป(?:ที่)?หน้า|ปิด(?:หน้า|รายการ|ระบบ|งาน|ข้อมูล))|\s*(?:แล้วก็|แล้ว|จากนั้น|ต่อด้วย)\s*(?=(?:ไป|เปิด|ค้น|หา|ดู|บันทึก|ลบ|แก้|โหลด|ดาวน์โหลด|สรุป))/;
+function vSplit(raw){const t=vNorm(raw),ni=t.search(/หมายเหตุ|โน้ต|โน๊ต/);let hd=t,tl='',af='';
+ if(ni>=0){hd=t.slice(0,ni);tl=t.slice(ni);const k=tl.search(/\s(?=บันทึกเลย)/);if(k>=0){af=tl.slice(k);tl=tl.slice(0,k)}tl=tl.trim()}   // (v61) ข้อความหมายเหตุไม่แยก ต่อท้ายคำสั่งสุดท้าย · "บันทึกเลย" หลังหมายเหตุยังเป็นคำสั่ง
+ const sp=x=>x.replace(/^(ล้างค่า|ล้างข้อมูล|ล้างตัวกรอง|ล้างการค้นหา|เคลียร์|รีเซ็ต)(ทั้งหมด)?\s*(?=กลับ|ไป(ที่)?หน้า|ปิด)/,'$1$2 และ ').split(VSPLIT).map(x=>x.trim()).filter(Boolean),ps=sp(hd);
+ if(tl){if(ps.length)ps[ps.length-1]+=' '+tl;else ps.push(tl)}
+ return ps.concat(af?sp(af):[])}
 const VPK={phones:'phones',defer:'defer',mru:'mru',nf:'nf',search:'jobs'};
 function vChain(list,raw){const out=[];let last=null;
  list.forEach(o=>{if(o.intent==='search'&&!o.kind&&last&&last.intent==='nav'&&VPK[last.page])o.kind=VPK[last.page];out.push(vExec(o,'',true));last=o});
