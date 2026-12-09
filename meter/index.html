@@ -524,7 +524,7 @@ async function reload(manual){
   await applyList(d);
   if(manual)toast('โหลดข้อมูลล่าสุดแล้ว ('+DATA.filter(x=>!x._q).length+' รายการ)','ok');
   flush();
- }catch(e){pill(true);if(!keyErr(e))toast(e.server?'โหลดข้อมูลไม่ได้: '+e.message:'📴 โหลดข้อมูลไม่ได้ · แสดงข้อมูลที่จำไว้','err')}
+ }catch(e){pill(!e.server);if(!keyErr(e))toast(e.server?'โหลดข้อมูลไม่ได้: '+e.message:'📴 โหลดข้อมูลไม่ได้ · แสดงข้อมูลที่จำไว้','err')}
 }
 async function mergeQueue(){
  const q=await iGetAll('queue').catch(()=>[]);
@@ -1007,7 +1007,7 @@ async function saveConn(){
  if(!u){$('connMsg').textContent='ใช้โหมดทดลอง (เก็บในเครื่องนี้)';reload();return}
  $('connMsg').textContent='⏳ กำลังทดสอบ…';
  try{const d=await call('list',{});await applyList(d);$('connMsg').textContent='✅ เชื่อมต่อสำเร็จ · มีข้อมูล '+DATA.length+' รายการ'+(SRV.ver===1?' (เซิร์ฟเวอร์เวอร์ชันเก่า ควรอัปเดต)':'');flush()}
- catch(e){$('connMsg').textContent=e.badKey?'🔒 ใส่รหัสทีมในหน้าต่างที่เปิดขึ้น':'❌ '+e.message;pill(true)}
+ catch(e){$('connMsg').textContent=e.badKey?'🔒 ใส่รหัสทีมในหน้าต่างที่เปิดขึ้น':'❌ '+e.message;pill(!e.server)}
 }
 async function demoClear(){if(!await ask('ลบข้อมูลทดลองทั้งหมด?','ข้อมูลในเครื่องนี้ '+DATA.length+' รายการจะหายทั้งหมด','ลบทั้งหมด','ยกเลิก',true))return;await idb('local','readwrite',s=>s.clear());DATA=[];drawAll();toast('ลบแล้ว','ok')}
 
