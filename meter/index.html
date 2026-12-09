@@ -14,16 +14,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่าง ' ' (หรือใส่ในหน้า ⚙️ ตั้งค่า ของแอปก็ได้) =====
-// ว่างไว้ = โหมดทดลอง (ข้อมูลเก็บในเครื่องนี้เท่านั้น)
+// ว่างไว้ = โหมดทดลอง (ข้อมูลเก็บในเครื่องนี้เท่านั้น) · ห้ามใส่รหัสทีมในไฟล์นี้ (ไฟล์นี้อยู่บน GitHub แบบสาธารณะ)
 window.API_URL = '';
 </script>
 <style>
 /* สีชุดเดียวกับแอปบันทึกงานศิวภัทร */
-:root{--bg:#050b24;--p:#0a1642;--p2:#0f2163;--b:#1d3a8a;--t:#e8eeff;--m:#8fa3d6;--blue:#1e6bff;--cy:#22b8ff;--ok:#2ee66b;--warn:#f59e0b;--bad:#ef4444;--chg:#8a4bff;--new:#18c067}
+:root{--bg:#050b24;--p:#0a1642;--p2:#0f2163;--b:#1d3a8a;--t:#e8eeff;--m:#8fa3d6;--blue:#1e6bff;--cy:#22b8ff;--ok:#2ee66b;--warn:#f59e0b;--bad:#ef4444;--chg:#8a4bff;--new:#18c067;--newbar:#16b862}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--t);font-family:Kanit,'Noto Sans Thai',Thonburi,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
 body{min-height:100vh;background:radial-gradient(1200px 600px at 70% -10%,#1b2a7a55,transparent),var(--bg);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
 /* หัวแอปแบบเดียวกับแอปศิวภัทร: โลโก้บริษัท + รูปเสาไฟฟ้า + ชื่อบริษัท + ตัวอักษรสีทอง */
 .top{max-width:860px;margin:0 auto;padding:12px 14px 0;padding-top:calc(12px + env(safe-area-inset-top))}
 header{display:flex;align-items:center;gap:14px;padding:10px 16px;border:1px solid var(--b);border-radius:14px;background:linear-gradient(90deg,#0a1a5a,#2a1a58 70%,#7a3a5a);flex-wrap:wrap;position:relative;overflow:hidden}
@@ -38,30 +39,39 @@ header h1 small{display:block;font-size:15px;color:#ffd23a;font-weight:500}
 .hchip.demo{border-color:var(--warn);color:#fcd34d}.hchip.off{border-color:var(--bad);color:#fca5a5}
 .on-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-left:5px;box-shadow:0 0 6px var(--ok)}
 .on-dot.demo{background:var(--warn);box-shadow:0 0 6px var(--warn)}.on-dot.off{background:var(--bad);box-shadow:0 0 6px var(--bad)}.on-dot.wait{background:var(--m);box-shadow:none}
-.mnav{display:flex;gap:6px;margin-top:10px;overflow-x:auto}
-.mnav button{flex:none;border:1px solid #2a4aaa;background:#0b1a5a;border-radius:8px;padding:8px 14px;cursor:pointer;color:#cfe0ff;font-size:15px}
+.mnav{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.mnav button{flex:none;border:1px solid #2a4aaa;background:#0b1a5a;border-radius:8px;padding:8px 14px;cursor:pointer;color:#cfe0ff;font-size:15px;position:relative}
+.mnav button i{font-style:normal;margin-right:6px}
+@media(max-width:560px){.mnav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.mnav button{padding:6px 2px 7px;font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2;white-space:nowrap}.mnav button i{margin:0;font-size:19px;line-height:1.15}.mnav .nb{position:absolute;top:3px;right:4px;margin:0;min-width:18px;padding:0 5px;font-size:11.5px;line-height:18px}}
 .mnav button.act{background:linear-gradient(90deg,#1e6bff,#2b8cff);border-color:#2b8cff;color:#fff;box-shadow:0 0 14px #1e6bff88}
+.nb{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:99px;background:var(--warn);color:#1a1300;font-size:12.5px;font-weight:600;line-height:20px;text-align:center}
 main{max-width:860px;margin:0 auto;padding:12px 14px}
 .page{display:none}.page.act{display:block}
 .card{background:linear-gradient(180deg,#0a1646ee,#070f33ee);border:1px solid var(--b);border-radius:14px;padding:16px;margin-bottom:12px}
 .card h2{font-size:18px;font-weight:500;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h3{font-size:16.5px;font-weight:500;margin-bottom:10px}
+.card h3 small{font-size:13px;color:var(--m);font-weight:400}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .full{grid-column:1/-1}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
-label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--m)}
-label.f .req{color:#fca5a5}
+label.f,div.f{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--m)}
+.f .req{color:#fca5a5}
 input,select,textarea{width:100%;background:#071437;border:1px solid var(--b);border-radius:11px;padding:11px 12px;font-size:16px;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px #25c2ff33}
 select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--m) 50%),linear-gradient(135deg,var(--m) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 12px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:32px}
 textarea{min-height:80px;resize:vertical}
-input.bad,select.bad{border-color:var(--bad);box-shadow:0 0 0 3px #ef444433}
+input.bad,select.bad,textarea.bad{border-color:var(--bad);box-shadow:0 0 0 3px #ef444433}
+input.ai,select.ai{border-color:var(--cy);background:#0a2448}
 .hint{font-size:12.5px;color:var(--m);margin-top:2px}
 .hint.w{color:#fcd34d}
-.btn{border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--p2);border:1px solid var(--b);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--p2);border:1px solid var(--b);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--t)}
 .btn.pri{background:linear-gradient(90deg,#1e6bff,#2b8cff);border-color:#2b8cff;color:#fff;font-weight:500;box-shadow:0 0 14px #1e6bff66}
 .btn.dan{background:#3b1220;border-color:#7f1d1d;color:#fecaca}
+.btn.ok{background:#0b3a26;border-color:#15803d;color:#bbf7d0}
 .btn.sm{padding:7px 11px;font-size:14px;border-radius:10px}
 .btn:disabled{opacity:.55;cursor:default}
+.lnk{border:0;background:none;color:var(--cy);text-decoration:underline;cursor:pointer;font-size:inherit;padding:0 2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .save{width:100%;padding:15px;font-size:18px;margin-top:4px}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px}
@@ -71,29 +81,56 @@ input.bad,select.bad{border-color:var(--bad);box-shadow:0 0 0 3px #ef444433}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{padding:6px 12px;border-radius:99px;border:1px solid var(--b);background:#071437;cursor:pointer;font-size:14px;color:var(--m)}
 .chip.act{background:var(--blue);border-color:var(--blue);color:#fff}
+/* สถานะงาน: ปุ่มเลือก + ป้าย (ไอคอน + ข้อความเสมอ ไม่ใช้สีอย่างเดียว) */
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(max-width:520px){.seg{grid-template-columns:1fr 1fr}}
+.seg button{border:1px solid var(--b);background:#071437;border-radius:11px;padding:10px 6px;cursor:pointer;color:var(--m);font-size:15px}
+.seg button.act[data-s="เสร็จแล้ว"]{background:#0b3a26;border-color:#22c55e;color:#dcfce7}
+.seg button.act[data-s="ยังไม่เสร็จ"]{background:#3a2a07;border-color:#f59e0b;color:#fef3c7}
+.seg button.act[data-s="นัดใหม่"]{background:#062c44;border-color:#22b8ff;color:#e0f2fe}
+.seg button.act[data-s="ติดปัญหา"]{background:#3b1220;border-color:#ef4444;color:#fee2e2}
+.st{display:inline-block;font-size:12.5px;padding:3px 9px;border-radius:99px;white-space:nowrap;border:1px solid}
+.st.ok{border-color:#22c55e88;background:#0b3a26;color:#bbf7d0}.st.wait{border-color:#f59e0b88;background:#3a2a07;color:#fde68a}
+.st.appt{border-color:#22b8ff88;background:#062c44;color:#bae6fd}.st.prob{border-color:#ef444488;background:#3b1220;color:#fecaca}
+/* กล่องเลขเครื่องวัด */
+.mbk{border:1px solid var(--b);border-left:5px solid var(--chg);border-radius:12px;padding:12px;display:grid;grid-template-columns:1.3fr 1fr;gap:10px 12px;background:#08123acc}
+.mbk.n{border-left-color:var(--new)}
+.mbk .ttl{grid-column:1/-1;font-size:14.5px;color:#cfe0ff;font-weight:500}
+@media(max-width:400px){.mbk{grid-template-columns:1fr}}
+.scanbox{margin-bottom:14px}
+.btn.scan{width:100%;background:linear-gradient(90deg,#0f86a8,#18a2c6);border-color:var(--cy);color:#fff;font-size:17px;padding:13px;box-shadow:0 0 14px #22b8ff44}
+.scanres{margin-top:8px;font-size:14px;line-height:1.6}
+.scanres .box{background:#06243f;border:1px solid #0e7490;border-radius:12px;padding:10px 12px}
+.scanres .box.err{background:#3a2a07;border-color:#92400e;color:#fde68a}
+.scanres ul{list-style:none;margin:4px 0}
 .sbox{position:relative}
 .sbox input{padding-left:40px;font-size:17px}
 .sbox span{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.7}
 .sbox button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--m);font-size:18px;cursor:pointer;padding:6px}
-.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-@media(max-width:620px){.fgrid{grid-template-columns:1fr 1fr}}
+.fgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+@media(max-width:700px){.fgrid{grid-template-columns:1fr 1fr}}
 .fgrid select,.fgrid input{padding:9px 10px;font-size:15px}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
-.kpi{border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;border:1px solid;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+@media(max-width:640px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;border:1px solid;min-width:0;text-align:left;color:var(--t)}
+button.kpi{cursor:pointer;font:inherit}
 .kpi i{font-style:normal;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:21px;flex:none}
 .kpi b{font-size:26px;font-weight:500;display:block;line-height:1.1}.kpi span{font-size:13px}
 .k1{border-color:#2a74ff;background:linear-gradient(135deg,#0d2a8a,#091a5a)}.k1 i{background:#2a74ff}
 .k2{border-color:#18c067;background:linear-gradient(135deg,#0b4a3a,#08241f)}.k2 i{background:#18c067}
+.k3{border-color:#f59e0b;background:linear-gradient(135deg,#4a3207,#241a05)}.k3 i{background:#f59e0b}
 .k4{border-color:#8a4bff;background:linear-gradient(135deg,#3a1a7a,#1a0f44)}.k4 i{background:#8a4bff}
-@media(max-width:700px){.kpi{padding:10px 8px;gap:6px;flex-direction:column;align-items:flex-start}}
+.k5{border-color:#22c55e;background:linear-gradient(135deg,#0b3a26,#06200f)}.k5 i{background:#16a34a}
 .list{display:flex;flex-direction:column;gap:10px}
 .item{background:linear-gradient(180deg,#0a1646,#081238);border:1px solid var(--b);border-left:5px solid var(--chg);border-radius:14px;padding:12px 14px;cursor:pointer}
 .item.n{border-left-color:var(--new)}
 .item.pend{opacity:.8;border-style:dashed}
 .ih{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.mtr{font-size:20px;font-weight:600;letter-spacing:.5px}
+.mtr{font-size:20px;font-weight:600;letter-spacing:.5px;word-break:break-all}
+.mtr .to{font-size:16px;font-weight:500;color:#cfe0ff}
 .tag{font-size:12px;padding:3px 9px;border-radius:99px;white-space:nowrap}
 .tag.c{background:#8a4bff40;color:#e2d4ff}.tag.n{background:#18c06740;color:#b6f5cf}.tag.q{background:#f59e0b33;color:#fde68a}
+.tags{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .meta{color:var(--m);font-size:14px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px}
 .meta b{color:var(--t);font-weight:400}
 .note{font-size:14px;margin-top:6px;color:#c7d2fe;white-space:pre-wrap;word-break:break-word}
@@ -107,23 +144,25 @@ a.tel{color:var(--cy);text-decoration:none}
 @media(min-width:701px){.modal{align-items:center}.mbox{border-radius:18px}}
 .mbox h3{font-size:19px;font-weight:500;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .x{border:0;background:var(--p2);border-radius:50%;width:34px;height:34px;cursor:pointer;color:var(--t);font-size:17px;flex:none}
-dl{display:grid;grid-template-columns:120px 1fr;gap:7px 10px;font-size:15px}
+dl{display:grid;grid-template-columns:130px 1fr;gap:7px 10px;font-size:15px}
 dt{color:var(--m)}dd{word-break:break-word}
-.zoom{position:fixed;inset:0;background:#000;z-index:60;display:none;align-items:center;justify-content:center}
+dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
+.zoom{position:fixed;inset:0;background:#000;z-index:70;display:none;align-items:center;justify-content:center}
 .zoom.open{display:flex}
 .zoom img{max-width:100%;max-height:100%;object-fit:contain}
 .zoom .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px}
 .zoom .nv{position:absolute;top:50%;transform:translateY(-50%);border:0;background:#fff2;color:#fff;width:44px;height:64px;border-radius:10px;font-size:22px;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#111c44;border:1px solid var(--b);padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:70;pointer-events:none;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#111c44;border:1px solid var(--b);padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:80;pointer-events:none;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .toast.ok{border-color:var(--ok)}.toast.err{border-color:var(--bad)}
 .ban{background:#3a2a07;border:1px solid #92400e;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.ban a{color:#fff;font-weight:500}
 .ban.q{background:#0b2a3d;border-color:#0e7490;color:#a5f3fc}
+.ban.bad{background:#3b1220;border-color:#7f1d1d;color:#fecaca}
 .editbar{background:#25174d;border:1px solid var(--chg);border-radius:12px;padding:9px 12px;margin-bottom:12px;display:none;justify-content:space-between;align-items:center;gap:8px}
 .editbar.on{display:flex}
 .spin{width:18px;height:18px;border:3px solid #fff5;border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
-.recent .item{cursor:pointer}
 .small{font-size:13px;color:var(--m)}
 .modal.c{align-items:center;padding:14px}
 .ubox{background:linear-gradient(180deg,#0a1646,#070f33);border:1px solid #2b8cff;border-radius:16px;box-shadow:0 0 24px #1e6bff55;width:100%;max-width:420px;max-height:94vh;overflow:auto;padding:18px}
@@ -133,6 +172,33 @@ dt{color:var(--m)}dd{word-break:break-word}
 .ugrid button{border:1px solid var(--cy);background:#0b1a5a;border-radius:10px;padding:11px 6px;cursor:pointer;color:var(--t);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ugrid button:active{background:var(--blue)}
 .btn.cont{width:100%;margin-top:10px;background:linear-gradient(90deg,#0f86a8,#18a2c6);border-color:var(--cy);color:#fff;font-size:18px;padding:13px}
+#km{z-index:60}
+.kbox{text-align:center;max-width:380px}
+.kbox input{text-align:center;font-size:20px;letter-spacing:2px;border-color:var(--cy);background:#0b1a5a}
+.kmsg{color:#ff6b7d;min-height:22px;margin:6px 0;font-size:14.5px}
+/* รายชื่อทีม */
+.team{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.team span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--b);background:#071437;border-radius:99px;padding:5px 6px 5px 12px}
+.team button{border:0;background:#ffffff14;color:var(--m);width:24px;height:24px;border-radius:50%;cursor:pointer}
+/* รายงาน: ตาราง + แถบแบ่งสัดส่วน (เปลี่ยนมิเตอร์ / ติดตั้งไฟใหม่) */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--m);margin:8px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.sw.c{background:var(--chg)}.sw.n{background:var(--newbar)}
+.tw{overflow-x:auto;margin:0 -4px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th{font-weight:400;color:var(--m);font-size:13px;text-align:right;padding:6px 6px;border-bottom:1px solid var(--b);white-space:nowrap}
+.tbl td{vertical-align:top;padding:7px 6px;border-bottom:1px solid #1d3a8a66;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:normal}
+.tbl td.nm{width:100%}.tbl td.nm .sbar{margin-top:5px}
+.tbl th .sw{width:9px;height:9px;margin-right:4px;vertical-align:1px}
+.tbl .z{color:var(--m);opacity:.6}
+.tbl tfoot td{font-weight:500;border-bottom:0;border-top:1px solid var(--b)}
+.tbl td.b{font-weight:600}
+.sbar{display:flex;gap:2px;height:8px;align-items:center}
+.sbar i{display:block;height:8px;border-radius:99px;min-width:4px}
+.sbar i.c{background:var(--chg)}.sbar i.n{background:var(--newbar)}
+.rnote{font-size:13px;color:var(--m);margin-top:6px}
 </style>
 </head>
 <body>
@@ -148,44 +214,81 @@ dt{color:var(--m)}dd{word-break:break-word}
  </div>
 </header>
 <nav class="mnav">
- <button data-p="add" class="act" onclick="go('add')">📝 บันทึกงาน</button>
- <button data-p="find" onclick="go('find')">🔍 ค้นหางาน</button>
- <button data-p="set" onclick="go('set')">⚙️ ตั้งค่า</button>
+ <button data-p="add" class="act" onclick="go('add')"><i>📝</i>บันทึกงาน</button>
+ <button data-p="find" onclick="go('find')"><i>🔍</i>ค้นหางาน<span class="nb" id="pendNb" hidden></span></button>
+ <button data-p="rep" onclick="go('rep')"><i>📊</i>รายงาน</button>
+ <button data-p="set" onclick="go('set')"><i>⚙️</i>ตั้งค่า</button>
 </nav>
 </div>
 <main>
+ <div class="ban" id="demoBan" style="display:none">🧪 <b>โหมดทดลอง</b> — ข้อมูลเก็บในเครื่องนี้เท่านั้น · ตั้งค่า Google Sheet เพื่อใช้ร่วมกันทั้งทีม <a href="setup.html">📖 ดูวิธีตั้งค่า ›</a></div>
+ <div class="ban bad" id="srvBan" hidden></div>
+ <div class="ban q" id="qBan" style="display:none"></div>
+
  <!-- ===== หน้าบันทึกงาน ===== -->
  <section class="page act" id="p-add">
-  <div class="ban" id="demoBan" style="display:none">🧪 <b>โหมดทดลอง</b> — ข้อมูลเก็บในเครื่องนี้เท่านั้น · ตั้งค่า Google Sheet เพื่อใช้ร่วมกันทั้งทีม <a href="setup.html" style="color:#fff;font-weight:500">📖 ดูวิธีตั้งค่า ›</a></div>
-  <div class="ban q" id="qBan" style="display:none"></div>
   <div class="editbar" id="editBar"><span>✏️ กำลังแก้ไขรายการ <b id="editMeter"></b></span><button class="btn sm" onclick="resetForm(true)">ยกเลิกแก้ไข</button></div>
   <form class="card" id="frm" autocomplete="off" novalidate onsubmit="event.preventDefault();save()">
    <h2>📝 บันทึกงาน</h2>
+   <div class="scanbox">
+    <button type="button" class="btn scan" id="scanBtn" onclick="scanStart()">📷 สแกนใบสั่งงาน / หน้ามิเตอร์ ด้วย AI</button>
+    <input type="file" id="scanIn" accept="image/*" hidden onchange="scanFile(this)">
+    <div class="scanres" id="scanRes"><p class="small">ถ่ายรูปใบสั่งงานหรือหน้าเครื่องวัด แล้ว AI จะช่วยกรอกช่องที่ยังว่างให้ (ตรวจอีกครั้งก่อนบันทึก)</p></div>
+   </div>
    <div class="grid">
     <label class="f full"><span>ประเภทงาน <span class="req">*</span></span>
-     <select id="f_type" required><option value="">— เลือกประเภทงาน —</option><option>งานเปลี่ยนมิเตอร์</option><option>งานติดตั้งไฟใหม่</option></select></label>
+     <select id="f_type"><option value="">— เลือกประเภทงาน —</option><option>งานเปลี่ยนมิเตอร์</option><option>งานติดตั้งไฟใหม่</option></select></label>
+    <div class="f full"><span>สถานะงาน <span class="req">*</span></span>
+     <div class="seg" id="segSt"><button type="button" data-s="เสร็จแล้ว">✅ เสร็จแล้ว</button><button type="button" data-s="ยังไม่เสร็จ">⏳ ยังไม่เสร็จ</button><button type="button" data-s="นัดใหม่">📅 นัดใหม่</button><button type="button" data-s="ติดปัญหา">⚠️ ติดปัญหา</button></div>
+     <input type="hidden" id="f_status" value="เสร็จแล้ว"></div>
+    <label class="f full" id="apptBox" hidden><span>วันที่นัดเข้าไปใหม่ <span class="req">*</span></span>
+     <input id="f_appt" type="date">
+     <span class="row" style="gap:6px;margin-top:2px"><button type="button" class="chip" onclick="setAppt(1)">พรุ่งนี้</button><button type="button" class="chip" onclick="setAppt(2)">มะรืนนี้</button><button type="button" class="chip" onclick="setAppt(7)">อีก 7 วัน</button></span></label>
     <label class="f"><span>บริษัท <span class="req">*</span></span>
-     <select id="f_company" required><option value="">— เลือกบริษัท —</option><option>ณภัทร</option><option>สุเทพ</option><option>อวจร</option></select></label>
+     <select id="f_company"><option value="">— เลือกบริษัท —</option><option>ณภัทร</option><option>สุเทพ</option><option>อวจร</option></select></label>
     <label class="f"><span>ทริปงาน <span class="req">*</span></span>
-     <select id="f_trip" required><option value="">— เลือกทริป —</option></select></label>
-    <label class="f"><span>เครื่องวัดเลขที่ <span class="req">*</span></span>
-     <input id="f_meter" inputmode="numeric" placeholder="เช่น 55012345" maxlength="40" required>
-     <span class="hint" id="meterHint"></span></label>
+     <select id="f_trip"><option value="">— เลือกทริป —</option></select></label>
+    <label class="f">เลขที่ใบสั่งงาน
+     <input id="f_order" inputmode="numeric" placeholder="ถ้ามี เช่น 440012345678" maxlength="40">
+     <span class="hint" id="orderHint"></span></label>
+    <div class="f">ขนาดมิเตอร์ / ระบบไฟ
+     <div class="two"><select id="f_size"><option value="">— ขนาด —</option><option>5(15)A</option><option>15(45)A</option><option>30(100)A</option><option>50(150)A</option></select>
+     <select id="f_phase"><option value="">— เฟส —</option><option>1 เฟส</option><option>3 เฟส</option></select></div></div>
+    <div class="full mbk" id="mbk1">
+     <div class="ttl" id="m1Title">🔢 เครื่องวัด</div>
+     <label class="f"><span><span id="m1Label">เครื่องวัดเลขที่</span> <span class="req">*</span></span>
+      <input id="f_meter" inputmode="numeric" placeholder="เช่น 55012345" maxlength="40">
+      <span class="hint" id="meterHint"></span></label>
+     <label class="f"><span id="r1Label">หน่วยที่อ่านได้ (kWh)</span>
+      <input id="f_reading" inputmode="decimal" placeholder="เช่น 12345" maxlength="15">
+      <span class="hint" id="r1Hint"></span></label>
+    </div>
+    <div class="full mbk n" id="mbk2" hidden>
+     <div class="ttl">🆕 เครื่องวัดใหม่ที่ติดตั้งแทน</div>
+     <label class="f">เครื่องวัดใหม่เลขที่
+      <input id="f_newMeter" inputmode="numeric" placeholder="เลขเครื่องที่ติดตั้ง" maxlength="40">
+      <span class="hint" id="newMeterHint"></span></label>
+     <label class="f">หน่วยเริ่มต้น (kWh)
+      <input id="f_newReading" inputmode="decimal" placeholder="เช่น 0" maxlength="15"></label>
+    </div>
+    <label class="f">ชื่อผู้ใช้ไฟ
+     <input id="f_customer" placeholder="ชื่อลูกค้า (ถ้ามี)" maxlength="120"></label>
     <label class="f">บ้านเลขที่
      <input id="f_house" placeholder="เช่น 123/45" maxlength="80"></label>
-    <label class="f"><span>ผู้ปฏิบัติงาน <span class="req">*</span></span>
-     <input id="f_worker" list="workers" placeholder="ชื่อผู้ปฏิบัติงาน" maxlength="80" required>
-     <datalist id="workers"></datalist></label>
-    <label class="f"><span>วันที่ปฏิบัติงาน <span class="req">*</span></span>
-     <input id="f_date" type="date" required>
-     <span class="row" style="gap:6px;margin-top:2px"><button type="button" class="chip" onclick="setDay(0)">วันนี้</button><button type="button" class="chip" onclick="setDay(-1)">เมื่อวาน</button></span></label>
     <label class="f">เบอร์โทร
      <input id="f_phone" type="tel" inputmode="tel" placeholder="เช่น 0812345678" maxlength="80">
      <span class="hint" id="phoneHint"></span></label>
-    <label class="f full">หมายเหตุ
+    <label class="f"><span>ผู้ปฏิบัติงาน <span class="req">*</span></span>
+     <select id="f_worker"></select></label>
+    <label class="f"><span>วันที่ปฏิบัติงาน <span class="req">*</span></span>
+     <input id="f_date" type="date">
+     <span class="row" style="gap:6px;margin-top:2px"><button type="button" class="chip" onclick="setDay(0)">วันนี้</button><button type="button" class="chip" onclick="setDay(-1)">เมื่อวาน</button></span></label>
+    <label class="f full"><span>หมายเหตุ <span class="req" id="noteReq" hidden>* (บอกว่าติดปัญหาอะไร)</span></span>
+     <span class="chips" id="probChips" hidden></span>
      <textarea id="f_note" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)" maxlength="1000"></textarea></label>
     <div class="full">
      <div class="row" style="justify-content:space-between"><span style="color:var(--m);font-size:14px">รูปถ่าย (สูงสุด 10 รูป)</span><span class="small" id="phCount"></span></div>
+     <p class="small" id="phTip" style="margin-top:2px"></p>
      <div class="row" style="margin-top:6px">
       <button type="button" class="btn" onclick="$('camIn').click()">📷 ถ่ายรูป</button>
       <button type="button" class="btn" onclick="$('galIn').click()">🖼️ เลือกรูปจากเครื่อง</button>
@@ -197,14 +300,15 @@ dt{color:var(--m)}dd{word-break:break-word}
    </div>
    <button class="btn pri save" id="saveBtn" type="submit">💾 บันทึกงาน</button>
   </form>
-  <div class="card recent"><h2>🕘 บันทึกล่าสุด</h2><div class="list" id="recent"></div></div>
+  <div class="card"><h2>🕘 บันทึกล่าสุด</h2><div class="list" id="recent"></div></div>
  </section>
 
  <!-- ===== หน้าค้นหางาน ===== -->
  <section class="page" id="p-find">
   <div class="card">
-   <div class="sbox"><span>🔎</span><input id="q" type="search" placeholder="ค้นหา เลขเครื่องวัด / บ้านเลขที่ / ชื่อ / เบอร์ / หมายเหตุ" oninput="qType()"><button onclick="$('q').value='';draw()" title="ล้าง">✕</button></div>
+   <div class="sbox"><span>🔎</span><input id="q" type="search" placeholder="ค้นหา เลขเครื่องวัด / ใบสั่งงาน / บ้านเลขที่ / ชื่อ / เบอร์" oninput="qType()"><button onclick="$('q').value='';draw()" title="ล้าง">✕</button></div>
    <div class="fgrid">
+    <select id="s_status" onchange="draw()"><option value="">ทุกสถานะ</option><option value="pending">📌 งานค้างทั้งหมด</option><option value="เสร็จแล้ว">✅ เสร็จแล้ว</option><option value="ยังไม่เสร็จ">⏳ ยังไม่เสร็จ</option><option value="นัดใหม่">📅 นัดใหม่</option><option value="ติดปัญหา">⚠️ ติดปัญหา</option></select>
     <select id="s_type" onchange="draw()"><option value="">ทุกประเภทงาน</option><option>งานเปลี่ยนมิเตอร์</option><option>งานติดตั้งไฟใหม่</option></select>
     <select id="s_company" onchange="draw()"><option value="">ทุกบริษัท</option><option>ณภัทร</option><option>สุเทพ</option><option>อวจร</option></select>
     <select id="s_trip" onchange="draw()"><option value="">ทุกทริป</option></select>
@@ -216,12 +320,37 @@ dt{color:var(--m)}dd{word-break:break-word}
    <div class="row" id="drange" style="display:none;margin-top:8px"><input type="date" id="d1" onchange="draw()" style="flex:1"> ถึง <input type="date" id="d2" onchange="draw()" style="flex:1"></div>
    <div class="kpis" id="stats"></div>
    <div class="row" style="justify-content:space-between;margin-top:8px">
-    <select id="sort" onchange="draw()" style="width:auto;padding:8px 32px 8px 10px;font-size:14px"><option value="new">วันที่ใหม่ → เก่า</option><option value="old">วันที่เก่า → ใหม่</option><option value="meter">เลขเครื่องวัด</option></select>
-    <span class="row"><button class="btn sm" onclick="clearF()">ล้างตัวกรอง</button><button class="btn sm" onclick="exportCsv()">⬇️ ส่งออก Excel (CSV)</button></span>
+    <select id="sort" onchange="draw()" style="width:auto;padding:8px 32px 8px 10px;font-size:14px"><option value="new">วันที่ใหม่ → เก่า</option><option value="old">วันที่เก่า → ใหม่</option><option value="appt">วันนัดใกล้สุดก่อน</option><option value="meter">เลขเครื่องวัด</option></select>
+    <span class="row"><button class="btn sm" onclick="clearF()">ล้างตัวกรอง</button><button class="btn sm" onclick="exportCsv(sorted(filtered()),'งานเปลี่ยนมิเตอร์')">⬇️ ส่งออก Excel (CSV)</button></span>
    </div>
   </div>
   <div class="list" id="res"></div>
   <button class="btn more" id="moreBtn" onclick="SHOW+=50;draw(true)" style="display:none">แสดงเพิ่ม</button>
+ </section>
+
+ <!-- ===== หน้ารายงาน ===== -->
+ <section class="page" id="p-rep">
+  <div class="card">
+   <h2>📊 รายงานสรุปงาน</h2>
+   <div class="chips" id="rchips">
+    <button class="chip act" data-d="month">เดือนนี้</button><button class="chip" data-d="lmonth">เดือนที่แล้ว</button><button class="chip" data-d="week">7 วันล่าสุด</button><button class="chip" data-d="today">วันนี้</button><button class="chip" data-d="all">ทั้งหมด</button><button class="chip" data-d="pick">เลือกช่วง…</button>
+   </div>
+   <div class="row" id="rrange" style="display:none;margin-top:8px"><input type="date" id="r1" onchange="drawReport()" style="flex:1"> ถึง <input type="date" id="r2" onchange="drawReport()" style="flex:1"></div>
+   <div class="row" style="margin-top:10px"><select id="r_company" onchange="drawReport()" style="flex:1"><option value="">ทุกบริษัท</option><option>ณภัทร</option><option>สุเทพ</option><option>อวจร</option></select></div>
+   <p class="rnote" id="rDesc"></p>
+   <div class="kpis" id="rKpi"></div>
+   <div class="legend"><span><i class="sw c"></i>เปลี่ยนมิเตอร์</span><span><i class="sw n"></i>ติดตั้งไฟใหม่</span></div>
+  </div>
+  <div class="card"><h3>🏢 บริษัท × ประเภทงาน <small>(งานที่เสร็จแล้ว)</small></h3><div class="tw" id="rComp"></div></div>
+  <div class="card"><h3>👷 ผู้ปฏิบัติงาน <small>(งานที่เสร็จแล้ว · มากไปน้อย)</small></h3><div class="tw" id="rWork"></div></div>
+  <div class="card"><h3>🚚 ทริปงาน <small>(งานที่เสร็จแล้ว)</small></h3><div class="tw" id="rTrip"></div></div>
+  <div class="card"><h3>📅 รายวัน <small>(งานที่เสร็จแล้ว)</small></h3><div class="tw" id="rDay"></div></div>
+  <div class="card"><h3>📌 สถานะงานในช่วงนี้</h3><div class="tw" id="rStat"></div>
+   <div class="row" style="margin-top:10px"><button class="btn sm" onclick="showPending()">ดูรายการงานค้างทั้งหมด ›</button></div></div>
+  <div class="card row">
+   <button class="btn" onclick="exportReport()">⬇️ ดาวน์โหลดสรุป (CSV)</button>
+   <button class="btn" onclick="exportCsv(repRows(),'รายการงาน')">⬇️ รายการงานในช่วงนี้ (CSV)</button>
+  </div>
  </section>
 
  <!-- ===== หน้าตั้งค่า ===== -->
@@ -232,12 +361,22 @@ dt{color:var(--m)}dd{word-break:break-word}
    <p class="hint">ชื่อนี้ใช้บันทึกว่าใครเป็นคนลงข้อมูล และเป็นค่าเริ่มของช่อง "ผู้ปฏิบัติงาน"</p>
   </div>
   <div class="card">
+   <h2>👥 รายชื่อผู้ปฏิบัติงาน</h2>
+   <div class="team" id="teamList"></div>
+   <div class="row"><input id="teamIn" maxlength="40" placeholder="พิมพ์ชื่อคนใหม่" style="flex:1;min-width:160px"><button class="btn pri" onclick="teamAdd()">➕ เพิ่มชื่อ</button></div>
+   <p class="hint" id="teamHint" style="margin-top:8px"></p>
+  </div>
+  <div class="card">
    <h2>🔗 เชื่อมต่อ Google Sheet</h2>
-   <a class="btn" href="setup.html" style="margin-bottom:12px;text-decoration:none">📖 วิธีตั้งค่าทีละขั้น + ปุ่มคัดลอกโค้ด Apps Script</a>
+   <a class="btn" href="setup.html" style="margin-bottom:12px">📖 วิธีตั้งค่าทีละขั้น + ปุ่มคัดลอกโค้ด Apps Script</a>
    <label class="f">ลิงก์เว็บแอป Apps Script (ลงท้าย /exec)<input id="apiIn" placeholder="https://script.google.com/macros/s/…/exec"></label>
-   <label class="f" style="margin-top:10px">รหัสทีม (ถ้าตั้งไว้)<input id="keyIn" type="password" placeholder="เว้นว่างได้ถ้าไม่ได้ตั้ง"></label>
+   <label class="f" style="margin-top:10px">รหัสทีม<span class="row" style="flex-wrap:nowrap"><input id="keyIn" type="password" placeholder="รหัสทีม" autocomplete="current-password"><button class="btn sm" type="button" onclick="const k=$('keyIn');k.type=k.type==='password'?'text':'password'">👁</button></span></label>
    <div class="row" style="margin-top:12px"><button class="btn pri" onclick="saveConn()">บันทึกและทดสอบ</button><button class="btn" onclick="reload(true)">🔄 โหลดข้อมูลใหม่</button></div>
    <p class="hint" id="connMsg" style="margin-top:8px"></p>
+  </div>
+  <div class="card">
+   <h2>🧩 ความสามารถเสริม</h2>
+   <div id="extras" class="small" style="font-size:14.5px;line-height:1.8"></div>
   </div>
   <div class="card">
    <h2>ℹ️ ข้อมูล</h2>
@@ -247,14 +386,26 @@ dt{color:var(--m)}dd{word-break:break-word}
  </section>
 </main>
 
+<!-- ใส่รหัสทีม (แบบแอปศิวภัทร) -->
+<div class="modal c" id="km"><div class="ubox kbox">
+ <img class="ulogo" src="icon-512.png" alt="โลโก้ บริษัท ศิวภัทร ไฟฟ้า เซอร์วิส จำกัด">
+ <h3>🔒 ใส่รหัสทีม</h3>
+ <p class="small" style="margin-bottom:10px">ใส่ครั้งแรกครั้งเดียว เครื่องนี้จะจำไว้</p>
+ <input id="kIn" type="password" autocomplete="current-password" placeholder="รหัสทีม">
+ <div class="kmsg" id="kMsg"></div>
+ <button class="btn pri" id="kOk" style="width:100%;font-size:17px" onclick="keyOk()">เข้าใช้งาน</button>
+ <p class="small" style="margin-top:10px">ไม่ทราบรหัส? ถามหัวหน้าทีม หรือเจ้าของ Google Sheet<br><button class="lnk" onclick="go('set');$('km').classList.remove('open')">เปลี่ยนลิงก์เชื่อมต่อ</button></p>
+</div></div>
+
+<!-- เลือกชื่อผู้ใช้ (แบบแอปศิวภัทร) -->
 <div class="modal c" id="um"><div class="ubox">
  <img class="ulogo" src="icon-512.png" alt="โลโก้ บริษัท ศิวภัทร ไฟฟ้า เซอร์วิส จำกัด">
  <h3>👤 เครื่องนี้ใช้โดยใคร?</h3>
  <p class="small">แตะชื่อของคุณ · ใช้บันทึกว่าใครเป็นคนลงข้อมูล และตั้งเป็นผู้ปฏิบัติงานในฟอร์มให้อัตโนมัติ</p>
  <div id="uCont"></div>
  <div class="ugrid" id="uList"></div>
- <label class="f" style="margin-top:6px">หรือพิมพ์ชื่อ<input id="uName" maxlength="60" placeholder="ชื่อของคุณ" autocomplete="off"></label>
- <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="uClose" onclick="$('um').classList.remove('open')">ปิด</button><button class="btn pri" onclick="useName($('uName').value)">ใช้ชื่อนี้</button></div>
+ <label class="f" style="margin-top:6px">หรือพิมพ์ชื่อ<input id="uName" maxlength="40" placeholder="ชื่อของคุณ" autocomplete="off"></label>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="uClose" onclick="closePick()">ปิด</button><button class="btn pri" onclick="useName($('uName').value)">ใช้ชื่อนี้</button></div>
 </div></div>
 
 <div class="modal" id="dlg" onclick="if(event.target===this)closeDlg()"><div class="mbox" id="dlgBox"></div></div>
@@ -265,15 +416,22 @@ dt{color:var(--m)}dd{word-break:break-word}
 'use strict';
 const $=id=>document.getElementById(id);
 const TYPES=['งานเปลี่ยนมิเตอร์','งานติดตั้งไฟใหม่'];
+const STATUSES=['เสร็จแล้ว','ยังไม่เสร็จ','นัดใหม่','ติดปัญหา'];
+const ST_ICON={'เสร็จแล้ว':'✅','ยังไม่เสร็จ':'⏳','นัดใหม่':'📅','ติดปัญหา':'⚠️'};
+const ST_CLS={'เสร็จแล้ว':'ok','ยังไม่เสร็จ':'wait','นัดใหม่':'appt','ติดปัญหา':'prob'};
 const COMPANIES=['ณภัทร','สุเทพ','อวจร'];
 const TRIPS=['100','200','300','400','500','600','700','800','900','42','37'];
-const MAXPH=10;
+const DEF_WORKERS=['แจ็ค','บาส','เดียร์','ไมค์','เชษ','ก๊อต','เนส','เปรี้ยว'];
+const PROBLEMS=['ไม่มีคนอยู่บ้าน','ลูกค้าขอเลื่อน','หาบ้านไม่เจอ','เข้าพื้นที่ไม่ได้','ลูกค้าไม่ยินยอม','มิเตอร์/อุปกรณ์ไม่พร้อม','จุดติดตั้งไม่พร้อม','รอการไฟฟ้าตรวจ'];
+const KEYS=['id','type','status','company','trip','order','meter','reading','newMeter','newReading','size','phase','customer','house','phone','worker','date','appt','note','photos','by','at','edited'];
+const MAXPH=10,CHG=TYPES[0],NEW=TYPES[1],DONE=STATUSES[0];
 const LS=k=>localStorage.getItem('mt_'+k)||'';
 const LSset=(k,v)=>localStorage.setItem('mt_'+k,v);
-let DATA=[];          // รายการทั้งหมด {id,type,company,trip,meter,house,worker,date,phone,note,photos[],by,at,edited,_q}
+let DATA=[];          // รายการทั้งหมด (ดู KEYS) + photos[] + v (รหัสเนื้อหาจากเซิร์ฟเวอร์) + _q (รอส่ง)
+let SRV={ver:0,ai:false,line:false,workers:[]};   // ข้อมูลจากเซิร์ฟเวอร์
 let PH=[];            // รูปในฟอร์ม {kind:'old',id} | {kind:'new',data}
 let EDIT=null;        // รายการที่กำลังแก้ไข
-let SHOW=50,BUSY=false,DSEL='all';
+let SHOW=50,BUSY=false,DSEL='all',RSEL='month',SCAN_PH='';
 
 const api=()=>(LS('api')||window.API_URL||'').trim();
 const demo=()=>!api();
@@ -285,8 +443,12 @@ const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);r
 const THM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const thDate=s=>{if(!s)return'';const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?(+m[3])+' '+THM[+m[2]-1]+' '+(+m[1]+543-2500):s};
 const newId=()=>'M'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
+const digits=s=>String(s||'').replace(/\D/g,'');
+const unitOk=s=>!s||/^\d{1,9}(\.\d{1,3})?$/.test(s);
+const isPend=x=>x.status!==DONE;
+const nowStr=()=>{const d=new Date();return ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
 
-function toast(t,k){const e=$('toast');e.textContent=t;e.className='toast show '+(k||'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2600)}
+function toast(t,k){const e=$('toast');e.textContent=t;e.className='toast show '+(k||'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',k==='err'?4200:2600)}
 
 // ---------- IndexedDB (ข้อมูลโหมดทดลอง + คิวรอส่ง + แคช) ----------
 let DBP=null;
@@ -297,39 +459,78 @@ const iPut=(s,k,v)=>idb(s,'readwrite',x=>x.put(v,k));
 const iDel=(s,k)=>idb(s,'readwrite',x=>x.delete(k));
 const iGet=(s,k)=>idb(s,'readonly',x=>x.get(k));
 
+// ---------- รูปแบบข้อมูล ----------
+function norm(x){
+ const r={};KEYS.forEach(k=>r[k]=k==='photos'?x[k]:String(x[k]==null?'':x[k]));
+ r.photos=Array.isArray(r.photos)?r.photos.slice():String(r.photos||'').split(',').filter(Boolean);
+ r.status=STATUSES.includes(r.status)?r.status:DONE;   // ข้อมูลก่อนมีช่องสถานะ = เสร็จแล้ว
+ if(x.v)r.v=String(x.v);if(x._q)r._q=1;
+ return r;
+}
+// เซิร์ฟเวอร์เวอร์ชันแรก (คีย์เป็นชื่อหัวคอลัมน์ภาษาไทย)
+const H1={'ID':'id','ประเภทงาน':'type','บริษัท':'company','ทริปงาน':'trip','เครื่องวัดเลขที่':'meter','บ้านเลขที่':'house','ผู้ปฏิบัติงาน':'worker','วันที่ปฏิบัติงาน':'date','เบอร์โทร':'phone','หมายเหตุ':'note','รูป':'photos','ผู้บันทึก':'by','เวลาบันทึก':'at','แก้ไขล่าสุด':'edited'};
+function fromV1(o){const x={};for(const h in H1)x[H1[h]]=o[h];return norm(x)}
+const fromSrv=o=>o&&o.ID!==undefined&&o.id===undefined?fromV1(o):norm(o);
+const phSrc=(p,big)=>p.startsWith('data:')?p:'https://drive.google.com/thumbnail?id='+encodeURIComponent(p)+'&sz=w'+(big?1600:400);
+
 // ---------- เรียกเซิร์ฟเวอร์ ----------
 async function call(fn,args){
  const r=await fetch(api(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LS('key'),fn,args,who:LS('me')||'ไม่ระบุ'})});
  if(!r.ok)throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ('+r.status+')');
- const j=await r.json();
- if(!j.ok){const e=new Error(j.error||'เกิดข้อผิดพลาด');e.server=true;e.badKey=j.badKey;throw e}
+ let j;try{j=await r.json()}catch(e){const er=new Error('ลิงก์ Apps Script ไม่ถูกต้อง หรือยังไม่ได้ทำให้ใช้งานได้แบบ "ทุกคน"');er.server=true;throw er}
+ if(!j.ok){
+  const e=new Error(j.error||'เกิดข้อผิดพลาด');e.server=true;e.badKey=!!j.badKey;e.noKey=!!j.noKey;e.locked=!!j.locked;
+  if(j.badKey){LSset('key','');askKey(j.needKey?'':j.error)}
+  if(j.noKey||j.locked)srvBan(j.error);
+  throw e;
+ }
  return j.data;
 }
-const H=['ID','ประเภทงาน','บริษัท','ทริปงาน','เครื่องวัดเลขที่','บ้านเลขที่','ผู้ปฏิบัติงาน','วันที่ปฏิบัติงาน','เบอร์โทร','หมายเหตุ','รูป','ผู้บันทึก','เวลาบันทึก','แก้ไขล่าสุด'];
-const fromSrv=o=>({id:o['ID'],type:o['ประเภทงาน'],company:o['บริษัท'],trip:o['ทริปงาน'],meter:o['เครื่องวัดเลขที่'],house:o['บ้านเลขที่'],worker:o['ผู้ปฏิบัติงาน'],date:o['วันที่ปฏิบัติงาน'],phone:o['เบอร์โทร'],note:o['หมายเหตุ'],photos:(o['รูป']||'').split(',').filter(Boolean),by:o['ผู้บันทึก'],at:o['เวลาบันทึก'],edited:o['แก้ไขล่าสุด']});
-const phSrc=(p,big)=>p.startsWith('data:')?p:'https://drive.google.com/thumbnail?id='+encodeURIComponent(p)+'&sz=w'+(big?1600:400);
-const nowStr=()=>{const d=new Date();return ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+const keyErr=e=>e&&(e.badKey||e.noKey||e.locked);
+
+// ---------- รหัสทีม ----------
+function askKey(msg){
+ $('kMsg').textContent=msg||'';$('kOk').disabled=false;$('kOk').textContent='เข้าใช้งาน';
+ if(!$('km').classList.contains('open')){$('kIn').value='';$('km').classList.add('open');setTimeout(()=>$('kIn').focus(),60)}   // เปิดอยู่แล้ว → ไม่ล้างที่พิมพ์ไว้
+}
+async function keyOk(){
+ const v=$('kIn').value.trim();if(!v){$('kMsg').textContent='กรุณาใส่รหัส';return}
+ LSset('key',v);$('kOk').disabled=true;$('kOk').innerHTML='<span class="spin"></span> กำลังตรวจรหัส…';$('kMsg').textContent='';
+ try{const d=await call('list',{});$('km').classList.remove('open');srvBan('');await applyList(d);toast('🔓 เข้าใช้งานได้แล้ว','ok');flush()}
+ catch(e){
+  if(!e.server){$('km').classList.remove('open');toast('📴 ไม่มีเน็ต — จำรหัสไว้แล้ว จะตรวจรหัสเมื่อเน็ตกลับมา','err');pill(true);return}   // ใช้งานแบบออฟไลน์ต่อได้
+  if(!e.badKey)$('kMsg').textContent=e.message;
+  $('kOk').disabled=false;$('kOk').textContent='เข้าใช้งาน';
+ }
+}
+$('kIn').addEventListener('keydown',e=>{if(e.key==='Enter')keyOk()});
+function srvBan(t){const b=$('srvBan');b.hidden=!t;b.innerHTML=t?'⚠️ '+t:''}
 
 // ---------- โหลดข้อมูล ----------
+async function applyList(d){
+ if(Array.isArray(d)){DATA=d.map(fromV1);SRV={ver:1,ai:false,line:false,workers:[]}}   // เซิร์ฟเวอร์เวอร์ชันเก่า
+ else{DATA=(d.rows||[]).map(a=>{const o={};d.cols.forEach((k,i)=>o[k]=a[i]);return norm(o)});SRV={ver:d.ver||2,ai:!!d.ai,line:!!d.line,daily:!!d.daily,hour:d.hour||18,workers:d.workers||[]}}
+ saveCache();await mergeQueue();drawAll();pill();oldSrv();
+}
+const saveCache=()=>iPut('kv','cache_'+api(),{rows:DATA.filter(x=>!x._q),srv:SRV}).catch(()=>{});
+function oldSrv(){if(!demo()&&SRV.ver===1)srvBan('โค้ด Apps Script ยังเป็นเวอร์ชันเก่า — สถานะงาน รหัสทีม รายชื่อทีม และ AI ยังใช้ไม่ได้ · <a href="setup.html#update">ดูวิธีอัปเดต ›</a>')}
 async function reload(manual){
  pill();
- if(demo()){DATA=await iGetAll('local');await mergeQueue();drawAll();if(manual)toast('โหลดแล้ว (โหมดทดลอง)','ok');return}
- if(!DATA.length){const c=await iGet('kv','cache_'+api()).catch(()=>null);if(c){DATA=c;await mergeQueue();drawAll()}}
+ if(demo()){DATA=(await iGetAll('local')).map(norm);SRV={ver:2,ai:false,line:false,workers:localTeam()};await mergeQueue();drawAll();if(manual)toast('โหลดแล้ว (โหมดทดลอง)','ok');return}
+ if(!DATA.length){const c=await iGet('kv','cache_'+api()).catch(()=>null);if(c){if(Array.isArray(c))DATA=c.map(norm);else{DATA=(c.rows||[]).map(norm);SRV=c.srv||SRV}await mergeQueue();drawAll()}}
  try{
   setPill('⏳ กำลังโหลด','wait');
-  const rows=await call('list',{});
-  DATA=rows.map(fromSrv);
-  iPut('kv','cache_'+api(),DATA).catch(()=>{});
-  await mergeQueue();drawAll();pill();
+  const d=await call('list',{});srvBan('');
+  await applyList(d);
   if(manual)toast('โหลดข้อมูลล่าสุดแล้ว ('+DATA.filter(x=>!x._q).length+' รายการ)','ok');
   flush();
- }catch(e){pill(true);if(e.badKey){toast('รหัสทีมไม่ถูกต้อง — ใส่ในหน้าตั้งค่า','err');go('set')}else toast('📴 โหลดข้อมูลไม่ได้ · แสดงข้อมูลที่จำไว้','err')}
+ }catch(e){pill(true);if(!keyErr(e))toast(e.server?'โหลดข้อมูลไม่ได้: '+e.message:'📴 โหลดข้อมูลไม่ได้ · แสดงข้อมูลที่จำไว้','err')}
 }
 async function mergeQueue(){
  const q=await iGetAll('queue').catch(()=>[]);
  q.forEach(it=>{
   if(it.fn==='remove'){DATA=DATA.filter(x=>x.id!==it.args.id);return}
-  const a=it.args;const rec={...a,photos:(a.keep||[]).concat(a.add.map(p=>p.data)),_q:1,by:LS('me'),at:a.at||nowStr()};
+  const a=it.args;const rec=norm({...a,photos:(a.keep||[]).concat((a.add||[]).map(p=>p.data)),_q:1,by:LS('me'),at:a.at||nowStr()});
   const i=DATA.findIndex(x=>x.id===a.id);if(i>=0)DATA[i]={...DATA[i],...rec};else DATA.push(rec);
  });
  qBan(q.length);
@@ -337,17 +538,17 @@ async function mergeQueue(){
 function qBan(n){const b=$('qBan');b.style.display=n?'block':'none';b.innerHTML='📤 มี <b>'+n+'</b> รายการรอส่ง (ไม่มีเน็ต) — ระบบจะส่งให้เองเมื่อเน็ตกลับมา <button class="btn sm" onclick="flush(true)">ส่งตอนนี้</button>'}
 let FLUSHING=false;
 async function flush(manual){
- if(demo()||FLUSHING)return;FLUSHING=true;
+ if(demo()||FLUSHING||$('km').classList.contains('open'))return;FLUSHING=true;   // กำลังรอใส่รหัสทีม → ยังไม่ส่ง
  try{
   const keys=await idb('queue','readonly',s=>s.getAllKeys());
   for(const k of keys||[]){
    const it=await iGet('queue',k);if(!it)continue;
    try{await call(it.fn,it.args);await iDel('queue',k)}
-   catch(e){if(e.server){await iDel('queue',k);toast('ส่งรายการค้างไม่สำเร็จ: '+e.message,'err')}else{if(manual)toast('ยังต่อเน็ตไม่ได้','err');break}}
+   catch(e){if(keyErr(e))break;if(e.server){await iDel('queue',k);toast('ส่งรายการค้างไม่สำเร็จ: '+e.message,'err')}else{if(manual)toast('ยังต่อเน็ตไม่ได้','err');break}}
   }
  }finally{FLUSHING=false}
  const left=(await iGetAll('queue').catch(()=>[])).length;
- if(!left){const had=DATA.some(x=>x._q);if(had||manual){const rows=await call('list',{}).catch(()=>null);if(rows){DATA=rows.map(fromSrv);iPut('kv','cache_'+api(),DATA).catch(()=>{});drawAll();if(had)toast('✅ ส่งรายการค้างครบแล้ว','ok')}}}
+ if(!left){const had=DATA.some(x=>x._q);if(had||manual){const d=await call('list',{}).catch(()=>null);if(d){await applyList(d);if(had)toast('✅ ส่งรายการค้างครบแล้ว','ok')}}}
  qBan(left);
 }
 addEventListener('online',()=>flush());
@@ -361,26 +562,90 @@ function pill(off){
  if(demo())setPill('🧪 โหมดทดลอง','demo');else if(off||!navigator.onLine)setPill('📴 ออฟไลน์','off');else setPill('','on');
 }
 
+// ---------- รายชื่อผู้ปฏิบัติงาน ----------
+function localTeam(){try{const a=JSON.parse(LS('team')||'null');return Array.isArray(a)?a:DEF_WORKERS.slice()}catch(e){return DEF_WORKERS.slice()}}
+function team(){   // รายชื่อทีม (จากแท็บ ผู้ปฏิบัติงาน ใน Google Sheet)
+ if(demo())return localTeam();
+ if(SRV.workers&&SRV.workers.length)return SRV.workers.slice();
+ const s=[];DATA.forEach(x=>x.worker&&!s.includes(x.worker)&&s.push(x.worker));return s.length?s:DEF_WORKERS.slice();
+}
+function allNames(){const s=new Set(team());DATA.forEach(x=>x.worker&&s.add(x.worker.trim()));return[...s].sort((a,b)=>a.localeCompare(b,'th'))}
+async function addWorker(n){
+ n=String(n||'').trim().replace(/\s+/g,' ').slice(0,40);if(!n)return false;
+ if(demo()){const a=localTeam();if(!a.includes(n))a.push(n);LSset('team',JSON.stringify(a));SRV.workers=a;return true}
+ if(SRV.ver===1){toast('ต้องอัปเดตโค้ด Apps Script ก่อน จึงจะเพิ่มชื่อในรายชื่อทีมได้','err');return false}
+ try{SRV.workers=await call('addWorker',{name:n});saveCache();return true}
+ catch(e){toast(e.server?'เพิ่มชื่อไม่สำเร็จ: '+e.message:'ไม่มีเน็ต — ยังเพิ่มเข้ารายชื่อทีมไม่ได้','err');return false}
+}
+function fillWorker(sel){
+ const s=$('f_worker'),cur=sel!=null?sel:s.value,names=team();
+ if(cur&&cur!=='__add'&&!names.includes(cur))names.push(cur);
+ s.innerHTML='<option value="">— เลือกผู้ปฏิบัติงาน —</option>'+names.map(w=>'<option>'+esc(w)+'</option>').join('')+'<option value="__add">➕ เพิ่มชื่อใหม่…</option>';
+ s.value=cur&&cur!=='__add'?cur:'';s.dataset.prev=s.value;
+}
+async function workerPick(){
+ const s=$('f_worker');if(s.value!=='__add'){s.dataset.prev=s.value;s.classList.remove('bad');return}
+ const n=await askText('➕ เพิ่มผู้ปฏิบัติงาน','ชื่อนี้จะเพิ่มเข้ารายชื่อทีม ทุกเครื่องเลือกได้','ชื่อผู้ปฏิบัติงาน');
+ if(!n){fillWorker(s.dataset.prev||'');return}
+ const added=await addWorker(n);fillWorker(n.trim().replace(/\s+/g,' '));drawTeam();
+ if(added)toast('เพิ่มชื่อ '+n+' แล้ว','ok');
+}
+function drawTeam(){
+ const t=team();
+ $('teamList').innerHTML=t.length?t.map(w=>'<span>'+esc(w)+'<button title="ลบชื่อนี้" data-n="'+esc(w)+'">✕</button></span>').join(''):'<span class="small">ยังไม่มีรายชื่อ</span>';
+ $('teamList').querySelectorAll('button').forEach(b=>b.onclick=()=>teamDel(b.dataset.n));
+ $('teamHint').textContent=demo()?'โหมดทดลอง: รายชื่อเก็บในเครื่องนี้':SRV.ver===1?'อัปเดตโค้ด Apps Script ก่อน จึงจะใช้รายชื่อร่วมกันทั้งทีมได้':'ใช้ร่วมกันทั้งทีม (เก็บในแท็บ "ผู้ปฏิบัติงาน" ของ Google Sheet) · ลบชื่อแล้ว งานเดิมของคนนั้นยังอยู่ครบ';
+}
+async function teamAdd(){const n=$('teamIn').value;if(!n.trim()){$('teamIn').focus();return}if(await addWorker(n)){$('teamIn').value='';drawTeam();fillWorker();toast('เพิ่มชื่อแล้ว','ok')}}
+async function teamDel(n){
+ if(!await ask('ลบชื่อ '+esc(n)+' ออกจากรายชื่อ?','งานที่เคยบันทึกไว้ของคนนี้ยังอยู่ครบ แค่จะไม่มีชื่อนี้ให้เลือกในฟอร์ม','ลบชื่อ','ยกเลิก',true))return;
+ if(demo()){LSset('team',JSON.stringify(localTeam().filter(w=>w!==n)));SRV.workers=localTeam()}
+ else{try{SRV.workers=await call('removeWorker',{name:n});saveCache()}catch(e){toast(e.server?'ลบไม่สำเร็จ: '+e.message:'ไม่มีเน็ต — ลองใหม่ภายหลัง','err');return}}
+ drawTeam();fillWorker();toast('ลบชื่อแล้ว','ok');
+}
+
 // ---------- ฟอร์ม ----------
 function fillSelects(){
- $('f_trip').insertAdjacentHTML('beforeend',TRIPS.map(t=>'<option value="'+t+'">ทริป '+t+'</option>').join(''));
- $('s_trip').insertAdjacentHTML('beforeend',TRIPS.map(t=>'<option value="'+t+'">ทริป '+t+'</option>').join(''));
+ const t=TRIPS.map(t=>'<option value="'+t+'">ทริป '+t+'</option>').join('');
+ $('f_trip').insertAdjacentHTML('beforeend',t);$('s_trip').insertAdjacentHTML('beforeend',t);
+ $('probChips').innerHTML=PROBLEMS.map(p=>'<button type="button" class="chip" data-p="'+esc(p)+'">'+esc(p)+'</button>').join('');
+ $('probChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=$('f_note');if(!n.value.includes(b.dataset.p))n.value=(n.value.trim()?n.value.trim()+' · ':'')+b.dataset.p;n.classList.remove('bad')});
+ document.querySelectorAll('#segSt button').forEach(b=>b.onclick=()=>setStatus(b.dataset.s));
 }
-function setDay(n){$('f_date').value=addDays(today(),n)}
-function workers(){const s=new Set();DATA.forEach(x=>x.worker&&s.add(x.worker.trim()));if(LS('me'))s.add(LS('me'));return[...s].sort((a,b)=>a.localeCompare(b,'th'))}
+function setDay(n){$('f_date').value=addDays(today(),n);$('f_date').classList.remove('bad')}
+function setAppt(n){$('f_appt').value=addDays(today(),n);$('f_appt').classList.remove('bad')}
+function setStatus(s){
+ $('f_status').value=s;document.querySelectorAll('#segSt button').forEach(b=>b.classList.toggle('act',b.dataset.s===s));
+ $('apptBox').hidden=s!=='นัดใหม่';$('probChips').hidden=$('noteReq').hidden=s!=='ติดปัญหา';
+ if(s==='นัดใหม่'&&!$('f_appt').value)setAppt(1);
+ if(s!=='ติดปัญหา')$('f_note').classList.remove('bad');
+}
+// ป้ายและช่องเลขเครื่องวัดเปลี่ยนตามประเภทงาน
+function typeUI(){
+ const t=$('f_type').value,chg=t===CHG,nw=t===NEW;
+ $('mbk1').classList.toggle('n',nw);$('mbk2').hidden=!chg;
+ $('m1Title').textContent=chg?'🔁 เครื่องวัดเดิม (ตามใบสั่งงาน)':nw?'🔌 เครื่องวัดที่ติดตั้ง':'🔢 เครื่องวัด';
+ $('m1Label').textContent=chg?'เครื่องวัดเดิมเลขที่':nw?'เครื่องวัดเลขที่ (ที่ติดตั้ง)':'เครื่องวัดเลขที่';
+ $('r1Label').textContent=chg?'หน่วยสุดท้าย (kWh)':nw?'หน่วยเริ่มต้น (kWh)':'หน่วยที่อ่านได้ (kWh)';
+ $('f_reading').placeholder=chg?'เลขหน่วยก่อนถอด':'เช่น 0';
+ $('phTip').textContent=chg?'แนะนำ: รูปเครื่องเดิมเห็นเลขหน่วย · เครื่องใหม่ที่ติดตั้ง · เลขที่บ้าน/ใบสั่งงาน':nw?'แนะนำ: รูปเครื่องที่ติดตั้งเห็นเลขเครื่องและหน่วย · จุดติดตั้ง · เลขที่บ้าน/ใบสั่งงาน':'';
+ chkMeter();
+}
 function resetForm(cancelEdit){
  const keep={type:$('f_type').value,company:$('f_company').value,trip:$('f_trip').value,worker:$('f_worker').value,date:$('f_date').value};
- $('frm').reset();PH=[];EDIT=null;$('editBar').classList.remove('on');$('saveBtn').innerHTML='💾 บันทึกงาน';
+ $('frm').reset();PH=[];EDIT=null;SCAN_PH='';$('editBar').classList.remove('on');$('saveBtn').innerHTML='💾 บันทึกงาน';
+ $('scanRes').innerHTML='<p class="small">ถ่ายรูปใบสั่งงานหรือหน้าเครื่องวัด แล้ว AI จะช่วยกรอกช่องที่ยังว่างให้ (ตรวจอีกครั้งก่อนบันทึก)</p>';
  // จำค่าที่มักซ้ำกัน เพื่อลงงานต่อเนื่องได้เร็ว
  const last=JSON.parse(LS('last')||'{}');
  const src=cancelEdit?last:{...last,...keep};
  $('f_type').value=src.type||'';$('f_company').value=src.company||'';$('f_trip').value=src.trip||'';
- $('f_worker').value=src.worker||LS('me')||'';
+ fillWorker((src.worker&&src.worker!=='__add'?src.worker:'')||LS('me')||'');
  // วันที่: ลงงานต่อเนื่อง = ใช้วันเดิม · เปิดแอปใหม่ = ใช้วันเดิมเฉพาะภายใน 3 ชม. นอกนั้นวันนี้
  const fresh=!cancelEdit||(Date.now()-(last.t||0))<3*3600e3;
  $('f_date').value=(fresh&&src.date&&src.date<=today())?src.date:today();
- document.querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));
- drawPh();chkMeter();chkPhone();
+ $('f_appt').value='';setStatus(DONE);
+ document.querySelectorAll('.bad,.ai').forEach(e=>e.classList.remove('bad','ai'));
+ typeUI();drawPh();chkPhone();chkOrder();
 }
 function drawPh(){
  $('phList').innerHTML=PH.map((p,i)=>'<div class="ph"><img src="'+esc(p.kind==='old'?phSrc(p.id):p.data)+'" onclick="zOpenForm('+i+')" alt=""><button type="button" onclick="PH.splice('+i+',1);drawPh()">✕</button></div>').join('');
@@ -396,56 +661,103 @@ async function addPhotos(inp){
 }
 // ย่อรูปก่อนส่ง (ด้านยาว 1600px, JPEG) — ประหยัดเน็ตและพื้นที่ Drive
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const M=1600;if(Math.max(w,h)>M){const r=M/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1.4e6&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
-const digits=s=>String(s||'').replace(/\D/g,'');
-function chkMeter(){
- const v=$('f_meter').value.trim(),d=digits(v),h=$('meterHint');h.className='hint';h.textContent='';
+// เลขเครื่องวัด: เตือนเลขที่มีในระบบแล้ว (ทั้งเลขเครื่องเดิมและเครื่องใหม่) · ถ้าเป็นงานค้าง ให้เปิดรายการเดิมมาอัปเดตแทนการลงซ้ำ
+function sameMeter(d){return d?DATA.filter(x=>x.id!==(EDIT&&EDIT.id)&&(digits(x.meter)===d||digits(x.newMeter)===d)):[]}
+function chkNum(inp,hint,other){
+ const v=$(inp).value.trim(),d=digits(v),h=$(hint);h.className='hint';h.innerHTML='';
  if(!v)return;
- const same=DATA.filter(x=>x.id!==(EDIT&&EDIT.id)&&digits(x.meter)===d&&d);
- if(same.length){const l=same.sort((a,b)=>b.date.localeCompare(a.date))[0];h.className='hint w';h.innerHTML='⚠️ เลขนี้เคยลงแล้ว '+same.length+' ครั้ง · ล่าสุด '+esc(l.type)+' '+thDate(l.date)+' ('+esc(l.worker)+')';return}
+ if(other&&d&&digits($(other).value)===d){h.className='hint w';h.textContent='⚠️ เลขเดียวกับเครื่องเดิม — ตรวจอีกครั้ง';return}
+ const same=sameMeter(d);
+ if(same.length){
+  const pend=same.find(isPend),l=pend||[...same].sort((a,b)=>b.date.localeCompare(a.date))[0];
+  h.className='hint w';
+  h.innerHTML='⚠️ เลขนี้มีในระบบแล้ว '+same.length+' รายการ · ล่าสุด '+esc(l.type)+' ('+ST_ICON[l.status]+' '+esc(l.status)+') '+thDate(l.date)+' '+esc(l.worker)
+   +(pend?'<br><button type="button" class="lnk" onclick="finishRec(\''+pend.id+'\')">📌 เปิดงานค้างรายการนี้มาอัปเดต (แทนการลงซ้ำ)</button>':'');
+  return}
  if(/^\d+$/.test(v.replace(/\s/g,''))&&d.length!==8){h.className='hint w';h.textContent='เลขเครื่องวัดส่วนใหญ่มี 8 หลัก (ตอนนี้ '+d.length+' หลัก) — ตรวจอีกครั้ง'}
 }
+function chkMeter(){chkNum('f_meter','meterHint');chkNum('f_newMeter','newMeterHint','f_meter')}
+function chkOrder(){
+ const d=digits($('f_order').value),h=$('orderHint');h.className='hint';h.textContent='';if(!d)return;
+ const s=DATA.find(x=>x.id!==(EDIT&&EDIT.id)&&digits(x.order)===d);
+ if(s){h.className='hint w';h.textContent='⚠️ ใบสั่งงานนี้เคยลงแล้ว: เครื่อง '+s.meter+' '+thDate(s.date)+' ('+s.status+')'}
+}
+function chkUnit(id){const v=$(id).value.replace(/[,\s]/g,'');const bad=!unitOk(v);$(id).classList.toggle('bad',bad);return!bad}
 function phOk(v){const d=digits(v.replace(/^\+66/,'0'));return/^0[689]\d{8}$/.test(d)||/^0[2-7]\d{7}$/.test(d)}
 function chkPhone(){const v=$('f_phone').value.trim(),h=$('phoneHint');h.className='hint';h.textContent='';if(!v)return;const parts=v.split(/[,\s/]+|-(?=0)/).filter(p=>digits(p).length>=4);if(parts.some(p=>!phOk(p))){h.className='hint w';h.textContent='รูปแบบเบอร์ไม่ถูกต้อง (มือถือ 10 หลัก ขึ้นต้น 06/08/09)'}}
-function formData(){return{type:$('f_type').value,company:$('f_company').value,trip:$('f_trip').value,meter:$('f_meter').value.trim().replace(/\s+/g,' '),house:$('f_house').value.trim(),worker:$('f_worker').value.trim(),date:$('f_date').value,phone:$('f_phone').value.trim(),note:$('f_note').value.trim()}}
+function formData(){
+ const g=id=>$(id).value.trim(),chg=g('f_type')===CHG,st=g('f_status')||DONE,w=g('f_worker');
+ return{type:g('f_type'),status:st,company:g('f_company'),trip:g('f_trip'),order:g('f_order'),
+  meter:g('f_meter').replace(/\s+/g,' '),reading:g('f_reading').replace(/[,\s]/g,''),
+  newMeter:chg?g('f_newMeter').replace(/\s+/g,' '):'',newReading:chg?g('f_newReading').replace(/[,\s]/g,''):'',
+  size:g('f_size'),phase:g('f_phase'),customer:g('f_customer'),house:g('f_house'),phone:g('f_phone'),
+  worker:w==='__add'?'':w,date:g('f_date'),appt:st==='นัดใหม่'?g('f_appt'):'',note:g('f_note')};
+}
 
 async function save(){
  if(BUSY)return;
- const d=formData();const need=[['f_type',d.type],['f_company',d.company],['f_trip',d.trip],['f_meter',d.meter],['f_worker',d.worker],['f_date',d.date]];
+ const d=formData();
+ const need=[['f_type',d.type],['f_company',d.company],['f_trip',d.trip],['f_meter',d.meter],['f_worker',d.worker],['f_date',d.date]];
+ if(d.status==='นัดใหม่')need.push(['f_appt',d.appt]);
+ if(d.status==='ติดปัญหา')need.push(['f_note',d.note]);
  let first=null;need.forEach(([id,v])=>{$(id).classList.toggle('bad',!v);if(!v&&!first)first=id});
- if(first){$(first).focus();toast('กรุณากรอกช่องที่มี * ให้ครบ','err');return}
+ if(first){$(first).focus();toast(first==='f_note'?'งานติดปัญหา: ใส่หมายเหตุว่าติดอะไร':first==='f_appt'?'งานนัดใหม่: ใส่วันที่นัด':'กรุณากรอกช่องที่มี * ให้ครบ','err');return}
  if(d.date>today()){$('f_date').classList.add('bad');toast('วันที่ปฏิบัติงานต้องไม่เกินวันนี้','err');return}
- const dm=digits(d.meter);
- const dup=DATA.find(x=>x.id!==(EDIT&&EDIT.id)&&digits(x.meter)===dm&&dm&&x.type===d.type);
- if(dup&&!await ask('⚠️ เลขเครื่องวัดนี้เคยลง'+esc(d.type)+'แล้ว','<dl><dt>เครื่องวัด</dt><dd>'+esc(dup.meter)+'</dd><dt>บ้านเลขที่</dt><dd>'+esc(dup.house||'-')+'</dd><dt>วันที่</dt><dd>'+thDate(dup.date)+'</dd><dt>ผู้ปฏิบัติงาน</dt><dd>'+esc(dup.worker)+'</dd></dl><p class="small" style="margin-top:10px">ต้องการบันทึกซ้ำอีกรายการหรือไม่?</p>','บันทึกซ้ำ','ไม่บันทึก'))return;
- if(/^\d+$/.test(d.meter.replace(/\s/g,''))&&dm.length!==8&&!await ask('ตรวจเลขเครื่องวัดอีกครั้ง','เลข <b>'+esc(d.meter)+'</b> มี '+dm.length+' หลัก (ปกติ 8 หลัก) — ถูกต้องหรือไม่?','ถูกต้อง บันทึก','กลับไปแก้'))return;
- const args={...d,id:EDIT?EDIT.id:newId(),isNew:!EDIT,keep:PH.filter(p=>p.kind==='old').map(p=>p.id),add:PH.filter(p=>p.kind==='new').map(p=>({data:p.data})),at:EDIT?EDIT.at:nowStr()};
+ if(d.appt&&d.appt<d.date){$('f_appt').classList.add('bad');toast('วันที่นัดต้องไม่ก่อนวันที่ปฏิบัติงาน','err');return}
+ const chg=d.type===CHG,dm=digits(d.meter),dn=digits(d.newMeter);
+ for(const id of chg?['f_reading','f_newReading']:['f_reading'])if(!chkUnit(id)){$(id).focus();toast('หน่วยต้องเป็นตัวเลข เช่น 12345 หรือ 1234.5','err');return}
+ if(chg&&dn&&dn===dm){$('f_newMeter').classList.add('bad');toast('เลขเครื่องใหม่ซ้ำกับเครื่องเดิม','err');return}
+ for(const [num,lbl] of [[dm,'เลขเครื่องวัด'+(chg?'เดิม':'')],[dn,'เลขเครื่องวัดใหม่']]){
+  if(!num)continue;
+  const same=sameMeter(num);
+  if(same.length){const l=same.find(isPend)||same[0];
+   if(!await ask('⚠️ '+lbl+'นี้มีในระบบแล้ว','<dl><dt>เครื่องวัด</dt><dd>'+esc(num)+'</dd><dt>งาน</dt><dd>'+esc(l.type)+' · '+stTag(l.status)+'</dd><dt>บ้านเลขที่</dt><dd>'+esc(l.house||'-')+'</dd><dt>วันที่</dt><dd>'+thDate(l.date)+'</dd><dt>ผู้ปฏิบัติงาน</dt><dd>'+esc(l.worker)+'</dd></dl><p class="small" style="margin-top:10px">'+(isPend(l)?'ถ้าเป็นงานเดิมที่กลับไปทำ ควรเปิดรายการเดิมมาแก้สถานะแทน · ':'')+'ต้องการบันทึกเป็นอีกรายการหรือไม่?</p>','บันทึกเป็นรายการใหม่','ไม่บันทึก'))return}
+ }
+ for(const [v,lbl] of [[d.meter,'เลขเครื่องวัด'],[d.newMeter,'เลขเครื่องวัดใหม่']]){
+  const n=digits(v);if(v&&/^\d+$/.test(v.replace(/\s/g,''))&&n.length!==8&&!await ask('ตรวจ'+lbl+'อีกครั้ง','เลข <b>'+esc(v)+'</b> มี '+n.length+' หลัก (ปกติ 8 หลัก) — ถูกต้องหรือไม่?','ถูกต้อง บันทึก','กลับไปแก้'))return;
+ }
+ if(chg&&d.status===DONE&&!d.newMeter&&!await ask('ยังไม่ได้ใส่เลขเครื่องวัดใหม่','งานเปลี่ยนมิเตอร์ที่เสร็จแล้วควรมีเลขเครื่องใหม่ที่ติดตั้งแทน (กันมิเตอร์สลับบ้าน และใช้ตรวจย้อนหลัง)','บันทึกเลย','กลับไปใส่')){$('f_newMeter').focus();return}
+ const args={...d,id:EDIT?EDIT.id:newId(),isNew:!EDIT,base:EDIT&&EDIT.v||'',keep:PH.filter(p=>p.kind==='old').map(p=>p.id),add:PH.filter(p=>p.kind==='new').map(p=>({data:p.data})),at:EDIT?EDIT.at:nowStr()};
  BUSY=true;const b=$('saveBtn');b.disabled=true;b.innerHTML='<span class="spin"></span> กำลังบันทึก'+(args.add.length?' (ส่งรูป '+args.add.length+' รูป)':'')+'…';
  let queued=false;
  try{
   if(demo()){
-   const rec={...d,id:args.id,photos:args.keep.concat(args.add.map(p=>p.data)),by:LS('me')||'ไม่ระบุ',at:args.at,edited:EDIT?nowStr():''};
+   const rec=norm({...d,id:args.id,photos:args.keep.concat(args.add.map(p=>p.data)),by:EDIT?EDIT.by:(LS('me')||'ไม่ระบุ'),at:args.at,edited:EDIT?nowStr():''});
    await iPut('local',rec.id,rec);DATA=DATA.filter(x=>x.id!==rec.id).concat(rec);
   }else{
-   try{const r=fromSrv(await call('save',args));DATA=DATA.filter(x=>x.id!==r.id).concat(r);iPut('kv','cache_'+api(),DATA.filter(x=>!x._q)).catch(()=>{})}
-   catch(e){if(e.server)throw e;await iPut('queue',Date.now()+'_'+args.id,{fn:'save',args});await mergeQueue();queued=true}
+   try{const r=fromSrv(await call('save',args));DATA=DATA.filter(x=>x.id!==r.id).concat(r);saveCache()}
+   catch(e){if(e.server)throw e;await iPut('queue',Date.now()+'_'+args.id,{fn:'save',args:{...args,base:''}});await mergeQueue();queued=true}
   }
   LSset('last',JSON.stringify({type:d.type,company:d.company,trip:d.trip,worker:d.worker,date:d.date,t:Date.now()}));
   if(queued)toast('📴 ไม่มีเน็ต — เก็บไว้ในเครื่อง จะส่งให้เองเมื่อเน็ตกลับมา','err');else toast(EDIT?'✅ แก้ไขเรียบร้อย':'✅ บันทึกเรียบร้อย','ok');
   const wasEdit=!!EDIT;resetForm();drawAll();
   if(wasEdit)go('find');else window.scrollTo({top:0,behavior:'smooth'});
- }catch(e){toast('บันทึกไม่สำเร็จ: '+e.message,'err')}
- finally{BUSY=false;b.disabled=false;if(!EDIT)b.innerHTML='💾 บันทึกงาน'}
+ }catch(e){
+  if(/มีคนแก้ไข/.test(e.message)){if(await ask('⚠️ มีคนแก้รายการนี้ไปก่อนแล้ว',esc(e.message)+'<p class="small" style="margin-top:8px">สิ่งที่แก้ในเครื่องนี้ยังไม่ได้บันทึก — โหลดข้อมูลล่าสุดแล้วเปิดแก้ใหม่อีกครั้ง</p>','🔄 โหลดข้อมูลใหม่','ปิด')){resetForm(true);await reload(true);go('find')}}
+  else if(!keyErr(e))toast('บันทึกไม่สำเร็จ: '+e.message,'err');else toast('บันทึกไม่สำเร็จ: '+e.message+' (ข้อมูลในฟอร์มยังอยู่)','err');
+ }
+ finally{BUSY=false;b.disabled=false;b.innerHTML=EDIT?'💾 บันทึกการแก้ไข':'💾 บันทึกงาน'}
 }
 
 function editRec(id){
- const r=DATA.find(x=>x.id===id);if(!r)return;closeDlg();
- if(r._q){toast('รายการนี้ยังรอส่ง — แก้ได้หลังส่งเสร็จ','err');return}
+ const r=DATA.find(x=>x.id===id);if(!r)return false;closeDlg();
+ if(r._q){toast('รายการนี้ยังรอส่ง — แก้ได้หลังส่งเสร็จ','err');return false}
  EDIT=r;go('add');
- $('f_type').value=r.type;$('f_company').value=r.company;$('f_trip').value=r.trip;$('f_meter').value=r.meter;$('f_house').value=r.house||'';$('f_worker').value=r.worker||'';$('f_date').value=r.date;$('f_phone').value=r.phone||'';$('f_note').value=r.note||'';
+ ['type','company','trip','order','meter','reading','newMeter','newReading','size','phase','customer','house','phone','date','appt','note'].forEach(k=>$('f_'+k).value=r[k]||'');
+ fillWorker(r.worker||'');setStatus(r.status);
  PH=(r.photos||[]).map(p=>p.startsWith('data:')?{kind:'new',data:p}:{kind:'old',id:p});
  if(demo())PH=PH.map(p=>p.kind==='new'?{kind:'old',id:p.data}:p);
+ document.querySelectorAll('.bad,.ai').forEach(e=>e.classList.remove('bad','ai'));
  $('editBar').classList.add('on');$('editMeter').textContent=r.meter;$('saveBtn').innerHTML='💾 บันทึกการแก้ไข';
- drawPh();chkMeter();chkPhone();window.scrollTo({top:0,behavior:'smooth'});
+ typeUI();drawPh();chkPhone();chkOrder();window.scrollTo({top:0,behavior:'smooth'});
+ return true;
+}
+// งานค้างที่กลับไปทำเสร็จ: เปิดรายการเดิม ตั้งเป็นเสร็จแล้ว วันที่ปฏิบัติงาน = วันนี้
+function finishRec(id){
+ if(!editRec(id))return;
+ setStatus(DONE);$('f_date').value=today();
+ const f=$('f_type').value===CHG&&!$('f_newMeter').value?'f_newMeter':'f_reading';
+ setTimeout(()=>$(f).focus(),350);toast('ตรวจ/กรอกข้อมูลที่เหลือ แล้วกดบันทึกการแก้ไข','ok');
 }
 async function delRec(id){
  const r=DATA.find(x=>x.id===id);if(!r)return;
@@ -455,70 +767,176 @@ async function delRec(id){
   if(demo())await iDel('local',id);
   else if(r._q){const ks=await idb('queue','readonly',s=>s.getAllKeys());for(const k of ks)if(String(k).endsWith('_'+id))await iDel('queue',k)}
   else{try{await call('remove',{id})}catch(e){if(e.server)throw e;await iPut('queue',Date.now()+'_del_'+id,{fn:'remove',args:{id}})}}
-  DATA=DATA.filter(x=>x.id!==id);drawAll();toast('ลบแล้ว','ok');
+  DATA=DATA.filter(x=>x.id!==id);saveCache();drawAll();toast('ลบแล้ว','ok');
  }catch(e){toast('ลบไม่สำเร็จ: '+e.message,'err')}
+}
+
+// ---------- 📷 สแกนด้วย AI ----------
+const SCAN_LABEL='📷 สแกนใบสั่งงาน / หน้ามิเตอร์ ด้วย AI';
+function scanStart(){
+ if(demo()){ask('📷 สแกนด้วย AI','ต้องเชื่อมต่อ Google Sheet ก่อน (โหมดทดลองใช้ AI ไม่ได้) และเจ้าของ Sheet ต้องตั้งรหัส AI ไว้ <a class="lnk" href="setup.html#ai">ดูวิธี ›</a>','ตกลง','ปิด');return}
+ if(SRV.ver===1){toast('ต้องอัปเดตโค้ด Apps Script ก่อน จึงจะใช้ AI ได้','err');return}
+ if(!SRV.ai){ask('📷 ยังไม่ได้เปิดใช้ AI','เจ้าของ Google Sheet ต้องใส่รหัส AI (GEMINI_KEY) ใน Apps Script ก่อน — ใช้รหัสเดียวกับแอปบันทึกงานศิวภัทรได้<p style="margin-top:8px"><a class="lnk" href="setup.html#ai">ดูวิธีตั้งค่า (ขั้นที่ 9) ›</a></p>','ตกลง','ปิด');return}
+ if(!navigator.onLine){toast('ต้องต่อเน็ตก่อนจึงจะสแกนได้','err');return}
+ $('scanIn').click();
+}
+async function scanFile(inp){
+ const f=inp.files[0];inp.value='';if(!f)return;
+ const btn=$('scanBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> AI กำลังอ่านรูป…';
+ try{SCAN_PH=await shrink(f);applyScan(await call('scan',{data:SCAN_PH}))}
+ catch(e){$('scanRes').innerHTML='<div class="box err">⚠️ '+esc(e.server?e.message:'เชื่อมต่อไม่ได้ — ตรวจอินเทอร์เน็ตแล้วลองใหม่')+'</div>'}
+ finally{btn.disabled=false;btn.innerHTML=SCAN_LABEL}
+}
+// เติมเฉพาะช่องที่ยังว่าง · ช่องที่กรอกไว้แล้วถ้าไม่ตรงกัน ให้กดเลือกเอง
+function applyScan(r){
+ const out=[],nk=s=>String(s).replace(/[\s\-\/.,]/g,'').toLowerCase();
+ const put=(id,label,v)=>{if(!v)return;const el=$(id),cur=el.value.trim();
+  if(!cur){if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))return;el.value=v;el.classList.add('ai');el.classList.remove('bad');out.push(['fill',label,v,id])}
+  else if(nk(cur)===nk(v))out.push(['same',label,v,id]);else out.push(['diff',label,v,id,cur])};
+ const t=$('f_type').value,m1=$('f_meter').value.trim();
+ // รูปหน้าเครื่องวัดของงานเปลี่ยนมิเตอร์ ที่ใส่เครื่องเดิมไว้แล้ว = รูปเครื่องใหม่
+ if(r.kind==='meter'&&t===CHG&&m1&&r.meter&&digits(m1)!==r.meter){put('f_newMeter','เครื่องวัดใหม่',r.meter);put('f_newReading','หน่วยเครื่องใหม่',r.reading)}
+ else{put('f_meter',t===CHG?'เครื่องวัดเดิม':'เครื่องวัด',r.meter);put('f_reading',t===CHG?'หน่วยสุดท้าย':'หน่วย',r.reading)}
+ put('f_order','ใบสั่งงาน',r.order);put('f_customer','ชื่อผู้ใช้ไฟ',r.customer);put('f_house','บ้านเลขที่',r.house);put('f_phone','เบอร์โทร',r.phone);
+ put('f_size','ขนาด',r.size);put('f_phase','เฟส',r.phase);put('f_company','บริษัท',r.company);
+ const li=out.map(([k,l,v,id,cur])=>'<li>'+(k==='fill'?'✨ <b>'+esc(l)+'</b> '+esc(v)+' <span class="small">(เติมให้แล้ว)</span>':k==='same'?'✅ '+esc(l)+' '+esc(v)+' <span class="small">ตรงกับที่กรอก</span>':'⚠️ '+esc(l)+': AI อ่านได้ <b>'+esc(v)+'</b> <span class="small">(ที่กรอกไว้ '+esc(cur)+')</span> <button type="button" class="lnk" data-id="'+id+'" data-v="'+esc(v)+'">ใช้ค่านี้</button>')+'</li>').join('');
+ const oth=(r.others||[]).length?'<div class="small" style="margin-top:4px">เลขอื่นในรูปที่อาจเป็นเลขเครื่อง: '+r.others.map(x=>'<button type="button" class="lnk" data-id="'+(r.kind==='meter'&&t===CHG&&m1&&digits(m1)!==r.meter?'f_newMeter':'f_meter')+'" data-v="'+esc(x)+'">'+esc(x)+'</button>').join(' ')+'</div>':'';
+ $('scanRes').innerHTML='<div class="box"><b>🤖 AI อ่าน'+(r.kind==='meter'?'หน้าเครื่องวัด':'ใบสั่งงาน')+'</b>'+(out.length?'<ul>'+li+'</ul>':'<p>ไม่พบข้อมูลที่อ่านได้ชัด</p>')+oth
+  +(r.note?'<div class="small">หมายเหตุ AI: '+esc(r.note)+'</div>':'')+'<div class="small" style="margin-top:4px">⚠️ ตรวจเลขให้ถูกต้องก่อนบันทึกทุกครั้ง</div>'
+  +'<div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="scanAdd">➕ แนบรูปนี้ในงาน</button><button type="button" class="btn sm" onclick="$(\'scanIn\').click()">📷 สแกนรูปต่อไป</button></div></div>';
+ $('scanRes').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.id);el.value=b.dataset.v;el.classList.add('ai');chkMeter();chkOrder();b.closest('li')&&(b.closest('li').innerHTML='✨ ใช้ '+esc(b.dataset.v)+' แล้ว')});
+ $('scanAdd').onclick=()=>{if(!SCAN_PH)return;if(PH.length>=MAXPH){toast('ใส่รูปได้สูงสุด '+MAXPH+' รูป','err');return}PH.push({kind:'new',data:SCAN_PH});SCAN_PH='';drawPh();$('scanAdd').disabled=true;$('scanAdd').textContent='✅ แนบแล้ว'};
+ chkMeter();chkOrder();chkPhone();
+ toast(out.some(x=>x[0]==='fill')?'🤖 AI กรอกให้แล้ว — ตรวจอีกครั้งก่อนบันทึก':'🤖 AI อ่านรูปเสร็จแล้ว','ok');
 }
 
 // ---------- ค้นหา ----------
 let QT=null;function qType(){clearTimeout(QT);QT=setTimeout(()=>draw(),DATA.length>1500?220:60)}
-document.querySelectorAll('#dchips .chip').forEach(c=>c.onclick=()=>{DSEL=c.dataset.d;document.querySelectorAll('#dchips .chip').forEach(x=>x.classList.toggle('act',x===c));$('drange').style.display=DSEL==='pick'?'flex':'none';draw()});
-function dRange(){
+function rangeOf(sel,a,b){
  const t=today(),d=new Date();
- switch(DSEL){case'today':return[t,t];case'yest':{const y=addDays(t,-1);return[y,y]}case'week':return[addDays(t,-6),t];
+ switch(sel){case'today':return[t,t];case'yest':{const y=addDays(t,-1);return[y,y]}case'week':return[addDays(t,-6),t];
   case'month':return[ymd(new Date(d.getFullYear(),d.getMonth(),1)),t];
   case'lmonth':return[ymd(new Date(d.getFullYear(),d.getMonth()-1,1)),ymd(new Date(d.getFullYear(),d.getMonth(),0))];
-  case'pick':return[$('d1').value||'0000',$('d2').value||'9999'];default:return null}
+  case'pick':return[$(a).value||'0000',$(b).value||'9999'];default:return null}
 }
-const norm=s=>String(s||'').toLowerCase().replace(/[\s\-\/.,]/g,'');
+const norm2=s=>String(s||'').toLowerCase().replace(/[\s\-\/.,]/g,'');
 // ไม่สนเว้นวรรครอบ / - และเว้นวรรคในเลขล้วน ("12 / 3" = "12/3", "081 234 5678" = "0812345678")
 function qWords(){return $('q').value.trim().toLowerCase().replace(/\s*([\/\-.])\s*/g,'$1').replace(/(\d)\s+(?=\d)/g,'$1').split(/\s+/).filter(Boolean)}
-function hay(x){return x._h||(x._h=norm([x.meter,x.house,x.worker,x.phone,x.note,x.type,x.company,'ทริป'+x.trip,x.trip,thDate(x.date),x.date,x.by].join('|')))}
+function hay(x){return x._h||(x._h=norm2([x.meter,x.newMeter,x.order,x.customer,x.house,x.worker,x.phone,x.note,x.type,x.status,x.company,'ทริป'+x.trip,x.trip,x.size,x.phase,thDate(x.date),x.date,x.appt?'นัด'+thDate(x.appt):'',x.by].join('|')))}
 function filtered(){
- const w=qWords().map(norm).filter(Boolean),ty=$('s_type').value,co=$('s_company').value,tr=$('s_trip').value,wk=$('s_worker').value,rg=dRange();
- return DATA.filter(x=>(!ty||x.type===ty)&&(!co||x.company===co)&&(!tr||x.trip===tr)&&(!wk||x.worker===wk)&&(!rg||(x.date>=rg[0]&&x.date<=rg[1]))&&w.every(k=>hay(x).includes(k)));
+ const w=qWords().map(norm2).filter(Boolean),st=$('s_status').value,ty=$('s_type').value,co=$('s_company').value,tr=$('s_trip').value,wk=$('s_worker').value,rg=rangeOf(DSEL,'d1','d2');
+ return DATA.filter(x=>(!st||(st==='pending'?isPend(x):x.status===st))&&(!ty||x.type===ty)&&(!co||x.company===co)&&(!tr||x.trip===tr)&&(!wk||x.worker===wk)&&(!rg||(x.date>=rg[0]&&x.date<=rg[1]))&&w.every(k=>hay(x).includes(k)));
 }
-function sorted(a){const s=$('sort').value;return a.sort((x,y)=>s==='meter'?digits(x.meter).localeCompare(digits(y.meter))||y.date.localeCompare(x.date):s==='old'?x.date.localeCompare(y.date)||String(x.at).localeCompare(String(y.at)):y.date.localeCompare(x.date)||String(y.at).localeCompare(String(x.at)))}
-function hl(s){s=esc(s);const w=qWords().filter(k=>k.length>0);if(!w.length||!s)return s;w.forEach(k=>{const re=new RegExp('('+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');s=s.replace(re,'<mark>$1</mark>')});return s}
-function telHtml(p){if(!p)return'';return p.split(/[,\s/]+|-(?=0)/).filter(Boolean).map(x=>digits(x).length>=9?'<a class="tel" href="tel:'+digits(x)+'" onclick="event.stopPropagation()">📞 '+hl(x)+'</a>':hl(x)).join(' ')}
+function sorted(a){const s=$('sort').value;return a.sort((x,y)=>s==='meter'?digits(x.meter).localeCompare(digits(y.meter))||y.date.localeCompare(x.date):s==='old'?x.date.localeCompare(y.date)||String(x.at).localeCompare(String(y.at)):s==='appt'?(x.appt||'9999').localeCompare(y.appt||'9999')||isPend(y)-isPend(x)||y.date.localeCompare(x.date):y.date.localeCompare(x.date)||String(y.at).localeCompare(String(x.at)))}
+function hl(s){s=esc(s);const w=qWords().filter(k=>k.length>0);if(!w.length||!s)return s;w.forEach(k=>{const re=new RegExp('('+esc(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');s=s.replace(re,'<mark>$1</mark>')});return s}
+function telHtml(p,noHl){if(!p)return'';const f=noHl?esc:hl;return p.split(/[,\s/]+|-(?=0)/).filter(Boolean).map(x=>digits(x).length>=9?'<a class="tel" href="tel:'+digits(x)+'" onclick="event.stopPropagation()">📞 '+f(x)+'</a>':f(x)).join(' ')}
+const stTag=s=>'<span class="st '+ST_CLS[s]+'">'+ST_ICON[s]+' '+esc(s)+'</span>';
 function itemHtml(x,short){
- const n=x.type==='งานติดตั้งไฟใหม่';
- return '<div class="item'+(n?' n':'')+(x._q?' pend':'')+'" onclick="showRec(\''+x.id+'\')"><div class="ih"><div><div class="mtr">'+hl(x.meter)+'</div><div class="meta"><span>🏠 <b>'+(hl(x.house)||'-')+'</b></span><span>🏢 <b>'+hl(x.company)+'</b></span><span>🚚 ทริป <b>'+hl(x.trip)+'</b></span></div></div><div style="text-align:right"><span class="tag '+(n?'n':'c')+'">'+(n?'ติดตั้งไฟใหม่':'เปลี่ยนมิเตอร์')+'</span>'+(x._q?'<div style="margin-top:4px"><span class="tag q">รอส่ง</span></div>':'')+'</div></div>'
- +'<div class="meta"><span>👷 <b>'+hl(x.worker)+'</b></span><span>📅 '+thDate(x.date)+'</span>'+(x.phone?'<span>'+telHtml(x.phone)+'</span>':'')+((x.photos||[]).length?'<span>🖼️ '+x.photos.length+' รูป</span>':'')+'</div>'
+ const n=x.type===NEW,f=short?esc:hl;
+ return '<div class="item'+(n?' n':'')+(x._q?' pend':'')+'" onclick="showRec(\''+x.id+'\')"><div class="ih"><div style="min-width:0"><div class="mtr">'+f(x.meter)+(x.newMeter?' <span class="to">→ '+f(x.newMeter)+'</span>':'')+'</div>'
+ +'<div class="meta"><span>🏠 <b>'+(f(x.house)||'-')+'</b></span><span>🏢 <b>'+f(x.company)+'</b></span><span>🚚 ทริป <b>'+f(x.trip)+'</b></span>'+(x.customer?'<span>👤 '+f(x.customer)+'</span>':'')+'</div></div>'
+ +'<div class="tags"><span class="tag '+(n?'n':'c')+'">'+(n?'ติดตั้งไฟใหม่':'เปลี่ยนมิเตอร์')+'</span>'+stTag(x.status)+(x._q?'<span class="tag q">รอส่ง</span>':'')+'</div></div>'
+ +'<div class="meta"><span>👷 <b>'+f(x.worker)+'</b></span><span>📅 '+thDate(x.date)+'</span>'+(x.status==='นัดใหม่'&&x.appt?'<span>📆 นัด <b>'+thDate(x.appt)+'</b></span>':'')+(x.phone?'<span>'+telHtml(x.phone,short)+'</span>':'')+((x.photos||[]).length?'<span>🖼️ '+x.photos.length+' รูป</span>':'')+'</div>'
  +(x.note&&!short?'<div class="note">📝 '+hl(x.note)+'</div>':'')+'</div>';
 }
 function draw(keepShow){
  if(!keepShow)SHOW=50;
  const all=sorted(filtered());
- const c=TYPES.map(t=>all.filter(x=>x.type===t).length);
- $('stats').innerHTML='<div class="kpi k1"><i>📋</i><div><span>รายการที่พบ</span><b>'+all.length+'</b></div></div><div class="kpi k4"><i>🔁</i><div><span>เปลี่ยนมิเตอร์</span><b>'+c[0]+'</b></div></div><div class="kpi k2"><i>🔌</i><div><span>ติดตั้งไฟใหม่</span><b>'+c[1]+'</b></div></div>';
+ const c=TYPES.map(t=>all.filter(x=>x.type===t).length),p=all.filter(isPend).length;
+ $('stats').innerHTML='<div class="kpi k1"><i>📋</i><div><span>รายการที่พบ</span><b>'+all.length+'</b></div></div><div class="kpi k4"><i>🔁</i><div><span>เปลี่ยนมิเตอร์</span><b>'+c[0]+'</b></div></div><div class="kpi k2"><i>🔌</i><div><span>ติดตั้งไฟใหม่</span><b>'+c[1]+'</b></div></div><button class="kpi k3" onclick="$(\'s_status\').value=\'pending\';draw()" title="แตะเพื่อดูเฉพาะงานค้าง"><i>📌</i><div><span>งานค้าง</span><b>'+p+'</b></div></button>';
  $('res').innerHTML=all.length?all.slice(0,SHOW).map(x=>itemHtml(x)).join(''):'<div class="empty">'+(DATA.length?'ไม่พบรายการที่ตรงกับการค้นหา':'ยังไม่มีข้อมูล — เริ่มจากเมนู 📝 บันทึกงาน')+'</div>';
  $('moreBtn').style.display=all.length>SHOW?'block':'none';$('moreBtn').textContent='แสดงเพิ่ม (เหลืออีก '+(all.length-SHOW)+')';
 }
-function clearF(){$('q').value='';['s_type','s_company','s_trip','s_worker'].forEach(i=>$(i).value='');DSEL='all';document.querySelectorAll('#dchips .chip').forEach(x=>x.classList.toggle('act',x.dataset.d==='all'));$('drange').style.display='none';draw()}
+function clearF(){$('q').value='';['s_status','s_type','s_company','s_trip','s_worker'].forEach(i=>$(i).value='');DSEL='all';document.querySelectorAll('#dchips .chip').forEach(x=>x.classList.toggle('act',x.dataset.d==='all'));$('drange').style.display='none';draw()}
+function showPending(){clearF();$('s_status').value='pending';$('sort').value='appt';go('find')}
 function drawAll(){
  DATA.forEach(x=>delete x._h);
- const ws=workers();$('workers').innerHTML=ws.map(w=>'<option value="'+esc(w)+'">').join('');
- const cur=$('s_worker').value;$('s_worker').innerHTML='<option value="">ผู้ปฏิบัติงานทุกคน</option>'+ws.map(w=>'<option>'+esc(w)+'</option>').join('');$('s_worker').value=ws.includes(cur)?cur:'';
- const rec=[...DATA].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,5);
+ const ws=allNames(),cur=$('s_worker').value;
+ $('s_worker').innerHTML='<option value="">ผู้ปฏิบัติงานทุกคน</option>'+ws.map(w=>'<option>'+esc(w)+'</option>').join('');$('s_worker').value=ws.includes(cur)?cur:'';
+ if(!EDIT)fillWorker();
+ const rec=[...DATA].sort((a,b)=>String(b.edited||b.at).localeCompare(String(a.edited||a.at))).slice(0,5);
  $('recent').innerHTML=rec.length?rec.map(x=>itemHtml(x,true)).join(''):'<div class="empty">ยังไม่มีรายการ</div>';
- draw();info();
+ const pn=DATA.filter(isPend).length;$('pendNb').hidden=!pn;$('pendNb').textContent=pn;
+ draw();info();drawTeam();
+ if($('p-rep').classList.contains('act'))drawReport();
  if($('um').classList.contains('open'))pickNames();
+ chkMeter();chkOrder();
 }
 function info(){
  const n=DATA.filter(x=>!x._q).length;
- $('info').innerHTML='โหมด: <b>'+(demo()?'ทดลอง (เก็บในเครื่องนี้)':'Google Sheet')+'</b><br>จำนวนรายการ: <b>'+n+'</b>';
+ $('info').innerHTML='โหมด: <b>'+(demo()?'ทดลอง (เก็บในเครื่องนี้)':'Google Sheet')+'</b><br>จำนวนรายการ: <b>'+n+'</b>'+(demo()?'':'<br>เซิร์ฟเวอร์: <b>'+(SRV.ver?'เวอร์ชัน '+SRV.ver+(SRV.ver<2?' (ควรอัปเดต)':''):'-')+'</b>');
  $('demoClear').style.display=demo()&&n?'':'none';
+ const off='<a class="lnk" href="setup.html#ai">ดูวิธีเปิดใช้ ›</a>';
+ $('extras').innerHTML=demo()?'ใช้ได้เมื่อเชื่อมต่อ Google Sheet แล้ว':!SRV.ver?'ยังไม่ได้โหลดข้อมูลจากเซิร์ฟเวอร์':SRV.ver<2?'ต้องอัปเดตโค้ด Apps Script ก่อน <a class="lnk" href="setup.html#update">ดูวิธี ›</a>':
+  '🤖 AI สแกนใบสั่งงาน/หน้ามิเตอร์: '+(SRV.ai?'<b style="color:#86efac">พร้อมใช้</b>':'ยังไม่ได้ตั้งรหัส AI '+off)
+  +'<br>💬 สรุปงานเข้า LINE: '+(!SRV.line?'ยังไม่ได้ตั้ง <a class="lnk" href="setup.html#line">ดูวิธี ›</a>':(SRV.daily?'<b style="color:#86efac">ส่งทุกวัน '+(SRV.hour||18)+':00 น.</b>':'ตั้งรหัสแล้ว · ยังไม่ได้เปิดส่งทุกวัน (เรียกใช้ setupDaily ใน Apps Script)')+' <button class="btn sm" onclick="lineNow()">📤 ส่งสรุปวันนี้เข้า LINE</button>');
+}
+async function lineNow(){
+ if(!await ask('ส่งสรุปงานวันนี้เข้ากลุ่ม LINE?','ข้อความจะเข้า LINE ทันที · นับโควตาข้อความตามจำนวนคนในกลุ่ม (ใช้โควตาเดียวกับบอทของแอปศิวภัทร)','ส่งเลย','ยกเลิก'))return;
+ try{await call('lineTest',{});toast('📤 ส่งสรุปเข้า LINE แล้ว','ok')}catch(e){toast('ส่งไม่สำเร็จ: '+e.message,'err')}
+}
+
+// ---------- 📊 รายงาน ----------
+function repRows(){const rg=rangeOf(RSEL,'r1','r2'),co=$('r_company').value;return DATA.filter(x=>(!rg||(x.date>=rg[0]&&x.date<=rg[1]))&&(!co||x.company===co)).sort((a,b)=>a.date.localeCompare(b.date))}
+function tally(rows,keyFn){const m=new Map();rows.forEach(x=>{const k=keyFn(x);if(!m.has(k))m.set(k,{c:0,n:0,p:0});const o=m.get(k);if(isPend(x))o.p++;else if(x.type===NEW)o.n++;else o.c++});return m}
+// ตาราง: ชื่อ | แถบสัดส่วน (เปลี่ยน/ติดตั้ง) | ตัวเลข — ความยาวแถบเทียบกับแถวที่มากที่สุด
+function tbl(m,label,opt){
+ opt=opt||{};const ks=[...m.keys()].filter(k=>opt.all||m.get(k).c+m.get(k).n);
+ if(!ks.length)return'<p class="small">ไม่มีงานที่เสร็จแล้วในช่วงนี้</p>';
+ const mx=Math.max(1,...ks.map(k=>m.get(k).c+m.get(k).n)),T={c:0,n:0,p:0};
+ const tr=ks.map(k=>{const o=m.get(k),s=o.c+o.n,nm=String(opt.fmt?opt.fmt(k):k);T.c+=o.c;T.n+=o.n;T.p+=o.p;
+  return'<tr><td class="nm"><div>'+esc(nm)+'</div><div class="sbar" role="img" aria-label="'+esc(nm)+': เปลี่ยนมิเตอร์ '+o.c+' ติดตั้งไฟใหม่ '+o.n+'">'+(o.c?'<i class="c" style="width:'+(o.c/mx*100).toFixed(1)+'%" title="เปลี่ยนมิเตอร์ '+o.c+' งาน"></i>':'')+(o.n?'<i class="n" style="width:'+(o.n/mx*100).toFixed(1)+'%" title="ติดตั้งไฟใหม่ '+o.n+' งาน"></i>':'')+'</div></td><td>'+nz(o.c)+'</td><td>'+nz(o.n)+'</td><td class="b">'+nz(s)+'</td>'+(opt.pend?'<td>'+nz(o.p)+'</td>':'')+'</tr>'}).join('');
+ return'<table class="tbl"><thead><tr><th>'+label+'</th>'+TH+(opt.pend?'<th>📌ค้าง</th>':'')+'</tr></thead><tbody>'+tr+'</tbody>'
+ +'<tfoot><tr><td>รวม</td><td>'+T.c+'</td><td>'+T.n+'</td><td class="b">'+(T.c+T.n)+'</td>'+(opt.pend?'<td>'+T.p+'</td>':'')+'</tr></tfoot></table>';
+}
+const TH='<th><i class="sw c"></i>เปลี่ยน</th><th><i class="sw n"></i>ติดตั้ง</th><th>รวม</th>',nz=v=>v?v:'<span class="z">0</span>';
+function drawReport(){
+ const rows=repRows(),rg=rangeOf(RSEL,'r1','r2'),done=rows.filter(x=>!isPend(x)),co=$('r_company').value;
+ const dc=done.filter(x=>x.type===CHG).length,dn=done.length-dc,pe=rows.length-done.length;
+ $('rDesc').textContent=(rg?'ช่วง '+thDate(rg[0])+(rg[1]!==rg[0]?' – '+thDate(rg[1]):''):'ข้อมูลทั้งหมด')+(co?' · บริษัท'+co:'')+' · นับตามวันที่ปฏิบัติงาน · '+rows.length+' รายการ';
+ $('rKpi').innerHTML='<div class="kpi k5"><i>✅</i><div><span>งานเสร็จ</span><b>'+done.length+'</b></div></div><div class="kpi k4"><i>🔁</i><div><span>เปลี่ยนมิเตอร์</span><b>'+dc+'</b></div></div><div class="kpi k2"><i>🔌</i><div><span>ติดตั้งไฟใหม่</span><b>'+dn+'</b></div></div><div class="kpi k3"><i>📌</i><div><span>ยังค้าง</span><b>'+pe+'</b></div></div>';
+ const mc=new Map(COMPANIES.map(c=>[c,{c:0,n:0,p:0}]));tally(rows,x=>x.company).forEach((v,k)=>mc.set(k,v));
+ $('rComp').innerHTML=tbl(mc,'บริษัท',{all:true,pend:true});
+ const mw=tally(rows,x=>x.worker||'ไม่ระบุ');
+ $('rWork').innerHTML=tbl(new Map([...mw.entries()].sort((a,b)=>(b[1].c+b[1].n)-(a[1].c+a[1].n)||b[1].p-a[1].p||a[0].localeCompare(b[0],'th'))),'ชื่อ',{pend:true,all:true});
+ const mt=new Map(TRIPS.map(t=>[t,{c:0,n:0,p:0}]));tally(rows,x=>x.trip).forEach((v,k)=>mt.set(k,v));
+ $('rTrip').innerHTML=tbl(mt,'ทริป',{fmt:k=>'ทริป '+k});
+ const md=tally(done,x=>x.date);$('rDay').innerHTML=tbl(new Map([...md.entries()].sort((a,b)=>b[0].localeCompare(a[0]))),'วันที่',{fmt:thDate});
+ const sc=STATUSES.map(s=>[s,rows.filter(x=>x.status===s)]);
+ $('rStat').innerHTML='<table class="tbl"><thead><tr><th>สถานะ</th>'+TH+'</tr></thead><tbody>'+sc.map(([s,a])=>'<tr><td>'+stTag(s)+'</td><td>'+nz(a.filter(x=>x.type===CHG).length)+'</td><td>'+nz(a.filter(x=>x.type===NEW).length)+'</td><td class="b">'+nz(a.length)+'</td></tr>').join('')+'</tbody></table>'
+  +'<p class="rnote">งานค้างทั้งหมดทุกช่วงเวลา: <b>'+DATA.filter(isPend).length+'</b> งาน'+(()=>{const t=addDays(today(),1),n=DATA.filter(x=>x.status==='นัดใหม่'&&x.appt===t).length;return n?' · นัดพรุ่งนี้ <b>'+n+'</b> งาน':''})()+'</p>';
+}
+function exportReport(){
+ const rows=repRows(),rg=rangeOf(RSEL,'r1','r2'),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',L=[];
+ const sec=(title,m,label,fmt)=>{L.push('',q(title));L.push([label,'เปลี่ยนมิเตอร์','ติดตั้งไฟใหม่','รวมเสร็จ','ค้าง'].map(q).join(','));m.forEach((o,k)=>L.push([fmt?fmt(k):k,o.c,o.n,o.c+o.n,o.p].map(q).join(',')))};
+ L.push(q('รายงานงานเปลี่ยนมิเตอร์ / ติดตั้งไฟใหม่'),q('ช่วง: '+(rg?thDate(rg[0])+' – '+thDate(rg[1]):'ทั้งหมด')+($('r_company').value?' · บริษัท'+$('r_company').value:'')),q('ออกรายงาน: '+nowStr()+' โดย '+(LS('me')||'-')));
+ const mc=new Map(COMPANIES.map(c=>[c,{c:0,n:0,p:0}]));tally(rows,x=>x.company).forEach((v,k)=>mc.set(k,v));sec('บริษัท',mc,'บริษัท');
+ sec('ผู้ปฏิบัติงาน',new Map([...tally(rows,x=>x.worker||'ไม่ระบุ').entries()].sort((a,b)=>(b[1].c+b[1].n)-(a[1].c+a[1].n))),'ชื่อ');
+ const mt=new Map(TRIPS.map(t=>[t,{c:0,n:0,p:0}]));tally(rows,x=>x.trip).forEach((v,k)=>mt.set(k,v));sec('ทริปงาน',mt,'ทริป');
+ sec('รายวัน',new Map([...tally(rows,x=>x.date).entries()].sort((a,b)=>a[0].localeCompare(b[0]))),'วันที่',thDate);
+ L.push('',q('สถานะ'),['สถานะ','จำนวน'].map(q).join(','));STATUSES.forEach(s=>L.push([s,rows.filter(x=>x.status===s).length].map(q).join(',')));
+ download(L.join('\r\n'),'สรุปงานมิเตอร์_'+today()+'.csv');toast('ดาวน์โหลดสรุปแล้ว','ok');
 }
 
 // ---------- หน้าต่างรายละเอียด ----------
 function showRec(id){
  const x=DATA.find(r=>r.id===id);if(!x)return;
- const ph=x.photos||[];
- $('dlgBox').innerHTML='<h3><span>'+(x.type==='งานติดตั้งไฟใหม่'?'🔌':'🔁')+' '+esc(x.type)+'</span><button class="x" onclick="closeDlg()">✕</button></h3>'
- +'<dl><dt>เครื่องวัดเลขที่</dt><dd style="font-size:19px;font-weight:600">'+esc(x.meter)+' <button class="btn sm" onclick="copyT(\''+esc(x.meter)+'\')">คัดลอก</button></dd><dt>บ้านเลขที่</dt><dd>'+esc(x.house||'-')+'</dd><dt>บริษัท</dt><dd>'+esc(x.company)+'</dd><dt>ทริปงาน</dt><dd>'+esc(x.trip)+'</dd><dt>ผู้ปฏิบัติงาน</dt><dd>'+esc(x.worker)+'</dd><dt>วันที่ปฏิบัติงาน</dt><dd>'+thDate(x.date)+'</dd><dt>เบอร์โทร</dt><dd>'+(telHtml(x.phone)||'-')+'</dd><dt>หมายเหตุ</dt><dd style="white-space:pre-wrap">'+esc(x.note||'-')+'</dd><dt>ผู้บันทึก</dt><dd class="small">'+esc(x.by||'-')+' · '+esc(x.at||'')+(x.edited?'<br>แก้ไขล่าสุด '+esc(x.edited):'')+'</dd></dl>'
+ const ph=x.photos||[],chg=x.type===CHG,cp=v=>v?' <button class="btn sm" data-c="'+esc(v)+'" onclick="copyT(this.dataset.c)">คัดลอก</button>':'';
+ const dd=(t,v)=>'<dt>'+t+'</dt><dd>'+(v||'-')+'</dd>';
+ $('dlgBox').innerHTML='<h3><span>'+(chg?'🔁':'🔌')+' '+esc(x.type)+'</span><button class="x" onclick="closeDlg()">✕</button></h3>'
+ +'<div class="row" style="margin-bottom:10px">'+stTag(x.status)+(x.status==='นัดใหม่'&&x.appt?'<span class="small">นัดวันที่ <b>'+thDate(x.appt)+'</b></span>':'')+'</div><dl>'
+ +'<dt>'+(chg?'เครื่องวัดเดิม':'เครื่องวัดที่ติดตั้ง')+'</dt><dd style="font-size:19px;font-weight:600">'+esc(x.meter)+cp(x.meter)+'</dd>'
+ +dd(chg?'หน่วยสุดท้าย':'หน่วยเริ่มต้น',esc(x.reading))
+ +(chg?'<dt>เครื่องวัดใหม่</dt><dd style="font-size:19px;font-weight:600">'+(esc(x.newMeter)||'<span class="hint w" style="font-size:14px">ยังไม่ได้ใส่</span>')+cp(x.newMeter)+'</dd>'+dd('หน่วยเริ่มต้นเครื่องใหม่',esc(x.newReading)):'')
+ +dd('ขนาด / เฟส',esc([x.size,x.phase].filter(Boolean).join(' · ')))+dd('เลขที่ใบสั่งงาน',x.order?esc(x.order)+cp(x.order):'')
+ +'<div class="sep"></div>'+dd('ชื่อผู้ใช้ไฟ',esc(x.customer))+dd('บ้านเลขที่',esc(x.house))+dd('เบอร์โทร',telHtml(x.phone,1))
+ +dd('บริษัท',esc(x.company))+dd('ทริปงาน',esc(x.trip))+dd('ผู้ปฏิบัติงาน',esc(x.worker))+dd('วันที่ปฏิบัติงาน',thDate(x.date))
+ +'<dt>หมายเหตุ</dt><dd style="white-space:pre-wrap">'+esc(x.note||'-')+'</dd>'
+ +'<dt>ผู้บันทึก</dt><dd class="small">'+esc(x.by||'-')+' · '+esc(x.at||'')+(x.edited?'<br>แก้ไขล่าสุด '+esc(x.edited):'')+'</dd></dl>'
  +(ph.length?'<div class="photos">'+ph.map((p,i)=>'<div class="ph"><img loading="lazy" src="'+esc(phSrc(p))+'" onclick="zOpen(\''+x.id+'\','+i+')" alt=""></div>').join('')+'</div>':'<p class="small" style="margin-top:10px">ไม่มีรูป</p>')
  +(x._q?'<p class="hint w" style="margin-top:10px">รายการนี้ยังรอส่งขึ้นระบบ</p>':'')
- +'<div class="row" style="margin-top:16px"><button class="btn pri" style="flex:1" onclick="editRec(\''+x.id+'\')">✏️ แก้ไข</button><button class="btn dan" onclick="delRec(\''+x.id+'\')">🗑️ ลบ</button></div>';
+ +(isPend(x)&&!x._q?'<button class="btn ok" style="width:100%;margin-top:14px" onclick="finishRec(\''+x.id+'\')">✅ กลับไปทำแล้ว — อัปเดตเป็นเสร็จแล้ว</button>':'')
+ +'<div class="row" style="margin-top:10px"><button class="btn pri" style="flex:1" onclick="editRec(\''+x.id+'\')">✏️ แก้ไข</button><button class="btn dan" onclick="delRec(\''+x.id+'\')">🗑️ ลบ</button></div>';
  $('dlg').classList.add('open');
 }
 function closeDlg(){$('dlg').classList.remove('open')}
@@ -526,6 +944,11 @@ function copyT(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=
 function ask(title,html,yes,no,danger){return new Promise(ok=>{
  $('dlgBox').innerHTML='<h3><span>'+title+'</span></h3><div>'+html+'</div><div class="row" style="margin-top:16px"><button class="btn pri" style="flex:1" id="askNo">'+no+'</button><button class="btn '+(danger?'dan':'')+'" id="askYes">'+yes+'</button></div>';
  $('dlg').classList.add('open');const done=v=>{closeDlg();ok(v)};$('askNo').onclick=()=>done(false);$('askYes').onclick=()=>done(true);$('dlg').onclick=e=>{if(e.target===$('dlg'))done(false)};$('askNo').focus();
+}).finally(()=>{$('dlg').onclick=e=>{if(e.target===$('dlg'))closeDlg()}})}
+function askText(title,msg,ph){return new Promise(ok=>{
+ $('dlgBox').innerHTML='<h3><span>'+title+'</span></h3><p class="small">'+msg+'</p><input id="askIn" maxlength="40" placeholder="'+esc(ph)+'" style="margin-top:10px"><div class="row" style="margin-top:14px"><button class="btn" id="askNo">ยกเลิก</button><button class="btn pri" style="flex:1" id="askYes">เพิ่ม</button></div>';
+ $('dlg').classList.add('open');const done=v=>{closeDlg();ok(v)};$('askNo').onclick=()=>done('');$('askYes').onclick=()=>{const v=$('askIn').value.trim();if(!v){$('askIn').classList.add('bad');return}done(v)};
+ $('askIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('askYes').click()});$('dlg').onclick=e=>{if(e.target===$('dlg'))done('')};setTimeout(()=>$('askIn').focus(),50);
 }).finally(()=>{$('dlg').onclick=e=>{if(e.target===$('dlg'))closeDlg()}})}
 // ดูรูปเต็มจอ
 let ZL=[],ZI=0;
@@ -535,25 +958,25 @@ function zOpenForm(i){ZL=PH.map(p=>p.kind==='old'?phSrc(p.id,1):p.data);ZI=i;zSh
 function zStep(n){ZI=(ZI+n+ZL.length)%ZL.length;zShow()}
 function zClose(){$('zoom').classList.remove('open')}
 let ZX=null;$('zoom').addEventListener('touchstart',e=>ZX=e.touches[0].clientX,{passive:true});$('zoom').addEventListener('touchend',e=>{if(ZX==null)return;const dx=e.changedTouches[0].clientX-ZX;if(Math.abs(dx)>50&&ZL.length>1)zStep(dx<0?1:-1);ZX=null});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom').classList.contains('open'))zClose();else if($('um').classList.contains('open')){if(LS('me'))$('um').classList.remove('open')}else closeDlg()}if($('zoom').classList.contains('open')){if(e.key==='ArrowRight')zStep(1);if(e.key==='ArrowLeft')zStep(-1)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom').classList.contains('open'))zClose();else if($('dlg').classList.contains('open'))closeDlg();else if($('um').classList.contains('open')&&LS('me'))closePick()}if($('zoom').classList.contains('open')){if(e.key==='ArrowRight')zStep(1);if(e.key==='ArrowLeft')zStep(-1)}});
 
 // ---------- ส่งออก ----------
-function exportCsv(){
- const rows=sorted(filtered());if(!rows.length){toast('ไม่มีรายการให้ส่งออก','err');return}
- const head=['ประเภทงาน','บริษัท','ทริปงาน','เครื่องวัดเลขที่','บ้านเลขที่','ผู้ปฏิบัติงาน','วันที่ปฏิบัติงาน','เบอร์โทร','หมายเหตุ','จำนวนรูป','ลิงก์รูป','ผู้บันทึก','เวลาบันทึก'];
+function download(text,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function exportCsv(rows,name){
+ if(!rows.length){toast('ไม่มีรายการให้ส่งออก','err');return}
+ const head=['ประเภทงาน','สถานะ','บริษัท','ทริปงาน','เลขที่ใบสั่งงาน','เครื่องวัดเลขที่ (เดิม/ที่ติดตั้ง)','หน่วยที่อ่านได้','เครื่องวัดใหม่','หน่วยเครื่องใหม่','ขนาดมิเตอร์','เฟส','ชื่อผู้ใช้ไฟ','บ้านเลขที่','เบอร์โทร','ผู้ปฏิบัติงาน','วันที่ปฏิบัติงาน','วันที่นัด','หมายเหตุ','จำนวนรูป','ลิงก์รูป','ผู้บันทึก','เวลาบันทึก','แก้ไขล่าสุด'];
  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
- const tx=v=>v?'="'+String(v).replace(/"/g,'""')+'"':'';   // กัน Excel ตัด 0 นำหน้า
- const lines=[head.map(q).join(',')].concat(rows.map(x=>[x.type,x.company,x.trip,tx(x.meter),x.house,x.worker,thDate(x.date),tx(x.phone),x.note,(x.photos||[]).length,(x.photos||[]).filter(p=>!p.startsWith('data:')).map(p=>'https://drive.google.com/file/d/'+p+'/view').join(' '),x.by,x.at].map((v,i)=>(i===3||i===7)&&v?v:q(v)).join(',')));
- const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='งานเปลี่ยนมิเตอร์_'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ const tx=v=>v?'="'+String(v).replace(/"/g,'""')+'"':'""';   // กัน Excel ตัด 0 นำหน้า
+ const lines=[head.map(q).join(',')].concat(rows.map(x=>[q(x.type),q(x.status),q(x.company),q(x.trip),tx(x.order),tx(x.meter),tx(x.reading),tx(x.newMeter),tx(x.newReading),q(x.size),q(x.phase),q(x.customer),q(x.house),tx(x.phone),q(x.worker),q(thDate(x.date)),q(thDate(x.appt)),q(x.note),q((x.photos||[]).length),q((x.photos||[]).filter(p=>!p.startsWith('data:')).map(p=>'https://drive.google.com/file/d/'+p+'/view').join(' ')),q(x.by),q(x.at),q(x.edited)].join(',')));
+ download(lines.join('\r\n'),name+'_'+today()+'.csv');
  toast('ส่งออก '+rows.length+' รายการ','ok');
 }
 
-// ---------- ตั้งค่า ----------
-// ---------- เลือกผู้ใช้เครื่องนี้ (แบบแอปศิวภัทร) ----------
-// ปุ่มรายชื่อ (จากชื่อผู้ปฏิบัติงานในข้อมูล) — วาดใหม่เมื่อโหลดข้อมูลเสร็จ ถ้าหน้าต่างเปิดอยู่
+// ---------- เลือกผู้ใช้เครื่องนี้ (แบบแอปศิวภัทร · ถามทุกครั้งที่เปิดแอป) ----------
 function pickNames(){
- const me=LS('me'),ws=workers().filter(w=>w!==me);
+ const me=LS('me'),ws=team().filter(w=>w!==me);
  $('uCont').innerHTML=me?'<button class="btn cont" id="uKeep">▶ ใช้ต่อ: '+esc(me)+'</button>':'';
  if(me)$('uKeep').onclick=()=>useName(me);
  $('uList').innerHTML=ws.map(w=>'<button type="button" data-n="'+esc(w)+'">'+esc(w)+'</button>').join('');
@@ -564,26 +987,27 @@ function pickMe(){
  $('uName').value='';$('uName').classList.remove('bad');$('uClose').style.display=LS('me')?'':'none';
  $('um').classList.add('open');
 }
+function closePick(){$('um').classList.remove('open');sessionStorage.setItem('mt_seen','1')}
 function useName(n){
- n=String(n||'').trim().replace(/\s+/g,' ');
+ n=String(n||'').trim().replace(/\s+/g,' ').slice(0,40);
  if(!n){$('uName').classList.add('bad');$('uName').focus();return}
- const old=LS('me');LSset('me',n);
- if(!EDIT){const w=$('f_worker');if(!w.value||w.value===old)w.value=n}
+ const old=LS('me');LSset('me',n);sessionStorage.setItem('mt_seen','1');
+ if(!EDIT){const w=$('f_worker');if(!w.value||w.value===old)fillWorker(n)}
  $('um').classList.remove('open');meShow();drawAll();
- if(n!==old)toast('สวัสดีครับ คุณ'+n,'ok');
+ toast(n!==old?'สวัสดีครับ คุณ'+n:'สวัสดีครับ คุณ'+n+' 👋','ok');
 }
 function meShow(){$('meChip').textContent=LS('me')||'เลือกผู้ใช้';$('meNow').textContent=LS('me')||'-'}
 $('uName').addEventListener('keydown',e=>{if(e.key==='Enter')useName($('uName').value)});
 // นาฬิกาที่หัวแอป (วันที่แบบ พ.ศ. เหมือนแอปศิวภัทร)
 function clock(){const d=new Date();$('clock').innerHTML='วันที่ '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' <b>'+pad(d.getHours())+':'+pad(d.getMinutes())+' น.</b>';$('f_date').max=today()}
 async function saveConn(){
- const u=$('apiIn').value.trim(),k=$('keyIn').value;
+ const u=$('apiIn').value.trim(),k=$('keyIn').value.trim();
  if(u&&!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){$('connMsg').textContent='❌ ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec';return}
- LSset('api',u);LSset('key',k);DATA=[];
+ LSset('api',u);LSset('key',k);DATA=[];SRV={ver:0,ai:false,line:false,workers:[]};srvBan('');
  if(!u){$('connMsg').textContent='ใช้โหมดทดลอง (เก็บในเครื่องนี้)';reload();return}
  $('connMsg').textContent='⏳ กำลังทดสอบ…';
- try{const r=await call('list',{});$('connMsg').textContent='✅ เชื่อมต่อสำเร็จ · มีข้อมูล '+r.length+' รายการ';reload()}
- catch(e){$('connMsg').textContent='❌ '+e.message;pill(true)}
+ try{const d=await call('list',{});await applyList(d);$('connMsg').textContent='✅ เชื่อมต่อสำเร็จ · มีข้อมูล '+DATA.length+' รายการ'+(SRV.ver===1?' (เซิร์ฟเวอร์เวอร์ชันเก่า ควรอัปเดต)':'');flush()}
+ catch(e){$('connMsg').textContent=e.badKey?'🔒 ใส่รหัสทีมในหน้าต่างที่เปิดขึ้น':'❌ '+e.message;pill(true)}
 }
 async function demoClear(){if(!await ask('ลบข้อมูลทดลองทั้งหมด?','ข้อมูลในเครื่องนี้ '+DATA.length+' รายการจะหายทั้งหมด','ลบทั้งหมด','ยกเลิก',true))return;await idb('local','readwrite',s=>s.clear());DATA=[];drawAll();toast('ลบแล้ว','ok')}
 
@@ -591,17 +1015,25 @@ async function demoClear(){if(!await ask('ลบข้อมูลทดลอ�
 function go(p){
  document.querySelectorAll('.page').forEach(e=>e.classList.toggle('act',e.id==='p-'+p));
  document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('act',e.dataset.p===p));
- if(p==='find')draw();if(p==='set'){meShow();$('apiIn').value=api();$('keyIn').value=LS('key');info()}
+ if(p==='find')draw();if(p==='rep')drawReport();if(p==='set'){meShow();$('apiIn').value=api();$('keyIn').value=LS('key');info();drawTeam()}
  window.scrollTo(0,0);
 }
+function chipGroup(box,set,rangeBox,redraw){document.querySelectorAll('#'+box+' .chip').forEach(c=>c.onclick=()=>{set(c.dataset.d);document.querySelectorAll('#'+box+' .chip').forEach(x=>x.classList.toggle('act',x===c));$(rangeBox).style.display=c.dataset.d==='pick'?'flex':'none';redraw()})}
 
 // ---------- เริ่มต้น ----------
 fillSelects();
-$('f_meter').addEventListener('input',chkMeter);$('f_phone').addEventListener('input',chkPhone);
-['f_type','f_company','f_trip','f_meter','f_worker','f_date'].forEach(i=>$(i).addEventListener('change',()=>$(i).classList.remove('bad')));
+chipGroup('dchips',v=>DSEL=v,'drange',()=>draw());
+chipGroup('rchips',v=>RSEL=v,'rrange',()=>drawReport());
+$('f_type').addEventListener('change',typeUI);
+$('f_worker').addEventListener('change',workerPick);
+['f_meter','f_newMeter'].forEach(i=>$(i).addEventListener('input',chkMeter));
+$('f_order').addEventListener('input',chkOrder);$('f_phone').addEventListener('input',chkPhone);
+['f_reading','f_newReading'].forEach(i=>$(i).addEventListener('change',()=>chkUnit(i)));
+document.querySelectorAll('#frm input,#frm select,#frm textarea').forEach(e=>e.addEventListener('input',()=>e.classList.remove('bad','ai')));
+['f_type','f_company','f_trip','f_date','f_size','f_phase'].forEach(i=>$(i).addEventListener('change',()=>$(i).classList.remove('bad','ai')));
 clock();setInterval(clock,20000);
 resetForm(true);meShow();
-if(!LS('me'))pickMe();   // เปิดครั้งแรก: เลือก/พิมพ์ชื่อก่อน
+if(!sessionStorage.getItem('mt_seen'))pickMe();   // เปิดแอปทุกครั้ง: ยืนยันว่าใครใช้เครื่อง (แตะ "ใช้ต่อ" ได้ทันที)
 reload();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

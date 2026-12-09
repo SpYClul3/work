@@ -12,7 +12,7 @@
 <style>
 :root{--bg:#050b24;--p:#0a1642;--p2:#0f2163;--b:#1d3a8a;--t:#e8eeff;--m:#8fa3d6;--blue:#1e6bff;--cy:#22b8ff;--ok:#2ee66b;--bad:#ef4444}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg)}body{background:radial-gradient(1200px 600px at 70% -10%,#1b2a7a55,transparent),var(--bg);color:var(--t);font-family:Kanit,'Noto Sans Thai',Thonburi,sans-serif;font-size:16px;line-height:1.55}
+html{background:var(--bg);scroll-behavior:smooth}body{background:radial-gradient(1200px 600px at 70% -10%,#1b2a7a55,transparent),var(--bg);color:var(--t);font-family:Kanit,'Noto Sans Thai',Thonburi,sans-serif;font-size:16px;line-height:1.55}
 button,input,textarea{font:inherit;color:inherit}
 .top{max-width:760px;margin:0 auto;padding:12px 14px 0;padding-top:calc(12px + env(safe-area-inset-top))}
 header{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--b);border-radius:14px;background:linear-gradient(90deg,#0a1a5a,#2a1a58 70%,#7a3a5a);position:relative;overflow:hidden}
@@ -22,37 +22,70 @@ header .logo{width:52px;height:52px;flex:none;border-radius:50%;filter:drop-shad
 header h1{flex:1;font-size:19px;font-weight:600;color:#cfe0ff;line-height:1.35}
 header h1 small{display:block;font-size:14px;color:#ffd23a;font-weight:500}
 .back{display:inline-block;margin-top:10px;color:#cfe0ff;text-decoration:none;background:#0b1a5a;border:1px solid #2a4aaa;border-radius:8px;padding:7px 14px;font-size:15px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.toc a{color:#cfe0ff;text-decoration:none;background:#0b1a5a;border:1px solid #2a4aaa;border-radius:99px;padding:4px 12px;font-size:14px}
 main{max-width:760px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom))}
-.card{background:linear-gradient(180deg,#0a1646ee,#070f33ee);border:1px solid var(--b);border-radius:14px;padding:16px;margin-bottom:12px}
+.card{background:linear-gradient(180deg,#0a1646ee,#070f33ee);border:1px solid var(--b);border-radius:14px;padding:16px;margin-bottom:12px;scroll-margin-top:12px}
+.card.upd{border-color:#22b8ff;box-shadow:0 0 18px #22b8ff33}
+.sec{font-size:18px;font-weight:600;margin:22px 2px 10px;color:#cfe0ff;scroll-margin-top:12px}
+.sec small{font-size:14px;font-weight:400;color:var(--m)}
 .step{display:flex;gap:12px}
 .num{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cy));display:grid;place-items:center;font-weight:600}
-.step h2{font-size:17px;font-weight:500;margin:4px 0 6px}
-.step p,.step li{color:#d5defa;font-size:15px}
-.step ol,.step ul{padding-left:20px;margin-top:4px}
-.step li{margin:3px 0}
-.k{background:#071437;border:1px solid var(--b);border-radius:7px;padding:1px 7px;white-space:nowrap;color:#fff}
+.num.o{background:linear-gradient(135deg,#7c3aed,#a855f7)}
+.step h2,.card>h2{font-size:17px;font-weight:500;margin:4px 0 6px}
+.step p,.step li,.card li{color:#d5defa;font-size:15px}
+.step ol,.step ul,.card ol{padding-left:20px;margin-top:4px}
+.step li,.card li{margin:3px 0}
+.k{display:inline-block;max-width:100%;line-height:1.45;background:#071437;border:1px solid var(--b);border-radius:7px;padding:1px 7px;margin:1px 0;color:#fff;overflow-wrap:anywhere}
 .en{color:var(--m);font-size:13px}
 .btn{border:1px solid var(--b);border-radius:12px;padding:11px 16px;cursor:pointer;background:var(--p2);display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--t);margin-top:8px}
 .btn.pri{background:linear-gradient(90deg,#1e6bff,#2b8cff);border-color:#2b8cff;color:#fff;font-weight:500;box-shadow:0 0 14px #1e6bff66}
 .btn.big{width:100%;justify-content:center;font-size:18px;padding:14px}
-.tip{background:#3a2a07;border:1px solid #92400e;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14.5px;margin-bottom:12px}
+.tip{background:#3a2a07;border:1px solid #92400e;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.note{background:#071437;border:1px solid var(--b);border-radius:12px;padding:10px 12px;font-size:14.5px;color:#d5defa;margin-top:10px}
+.log{background:#02081c;border:1px solid var(--b);border-radius:10px;padding:10px 12px;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;white-space:pre-wrap;color:#cfe0ff}
+.log b{color:#ffd23a}
 .ok{color:#86efac}.err{color:#fca5a5}
 textarea{width:100%;height:220px;margin-top:8px;background:#071437;border:1px solid var(--b);border-radius:11px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.45;white-space:pre;resize:vertical}
 input{width:100%;background:#071437;border:1px solid var(--b);border-radius:11px;padding:11px 12px;font-size:16px;margin-top:8px;outline:none}
 input:focus{border-color:var(--cy)}
-details summary{cursor:pointer;color:var(--cy);margin-top:8px}
+details{margin-top:4px}details+details{margin-top:10px}
+details summary{cursor:pointer;color:var(--cy)}
+details>div{margin-top:8px;color:#d5defa;font-size:15px}
 .small{font-size:13.5px;color:var(--m)}
 a{color:var(--cy)}
 </style>
 </head>
 <body>
 <div class="top">
-<header><img class="art" src="hdr.jpg" alt=""><img class="logo" src="icon-192.png" alt="โลโก้ บริษัท ศิวภัทร ไฟฟ้า เซอร์วิส จำกัด"><h1>ตั้งค่า Google Sheet (ทำครั้งเดียว)<small>บันทึกงานเปลี่ยนมิเตอร์ · งานติดตั้งไฟใหม่</small></h1></header>
+<header><img class="art" src="hdr.jpg" alt=""><img class="logo" src="icon-192.png" alt="โลโก้ บริษัท ศิวภัทร ไฟฟ้า เซอร์วิส จำกัด"><h1>ตั้งค่า Google Sheet<small>บันทึกงานเปลี่ยนมิเตอร์ · งานติดตั้งไฟใหม่</small></h1></header>
 <a class="back" href="./">‹ กลับแอป</a>
+<nav class="toc"><a href="#update">🔄 อัปเดตจากเวอร์ชันเก่า</a><a href="#new">🆕 ตั้งค่าครั้งแรก</a><a href="#ai">📷 เปิด AI</a><a href="#line">💬 สรุปเข้า LINE</a><a href="#faq">❓ อื่น ๆ</a></nav>
 </div>
 <main>
  <div class="tip">💻 แนะนำให้ทำ<b>บนคอมพิวเตอร์</b> เพราะหน้า Apps Script ในมือถือใช้ยาก
   (ถ้าจำเป็นต้องใช้มือถือ: เปิดด้วย Chrome → เมนู ⋮ → ติ๊ก <b>เว็บไซต์เวอร์ชันเดสก์ท็อป</b>)</div>
+
+ <!-- ================= อัปเดต ================= -->
+ <div class="card upd" id="update">
+  <h2>🔄 เคยตั้งค่าไว้แล้ว — อัปเดตเป็นเวอร์ชัน 2 <span class="small">(ประมาณ 3 นาที)</span></h2>
+  <p class="small">เวอร์ชันใหม่เพิ่ม: รหัสทีม · สถานะงาน/วันนัด · เลขใบสั่งงาน เครื่องวัดเดิม-ใหม่ และหน่วย · รายชื่อทีม · หน้ารายงาน · AI สแกนใบสั่งงาน · สรุปเข้า LINE</p>
+  <ol>
+   <li>กดปุ่มนี้เพื่อคัดลอกโค้ดใหม่<br><button class="btn pri" data-cp onclick="copyCode('cpMsg0')" disabled>⏳ กำลังโหลดโค้ด…</button><span class="small" id="cpMsg0" style="display:block;margin-top:4px"></span></li>
+   <li>เปิด Google Sheet เดิม → <span class="k">ส่วนขยาย</span> → <span class="k">Apps Script</span> → ลบโค้ดเดิม<b>ทั้งหมด</b> → วางโค้ดใหม่ → กด 💾 <span class="k">บันทึกโปรเจกต์</span></li>
+   <li>ช่องเลือกฟังก์ชันด้านบน เลือก <span class="k">setup</span> → ▶ <span class="k">เรียกใช้</span> <span class="en">(Run)</span><br>
+    ถ้าขึ้นหน้าต่างขอสิทธิ์อีกครั้ง → อนุญาต (เหมือนขั้นที่ 5 ด้านล่าง) — เวอร์ชันใหม่ขอสิทธิ์เพิ่มสำหรับเชื่อมต่อ AI/LINE และตั้งเวลาส่งสรุป</li>
+   <li>ดูที่ <span class="k">บันทึกการดำเนินการ</span> <span class="en">(Execution log)</span> ด้านล่าง จะมี <b>🔒 รหัสทีม</b> → <b>จดไว้</b></li>
+   <li><span class="k">ทำให้ใช้งานได้</span> → <span class="k">จัดการการทำให้ใช้งานได้</span> <span class="en">(Manage deployments)</span> → ✏️ แก้ไข → เวอร์ชัน: <span class="k">เวอร์ชันใหม่</span> <span class="en">(New version)</span> → <span class="k">ทำให้ใช้งานได้</span><br>
+    <span class="small">ลิงก์ /exec เดิมใช้ต่อได้ ไม่ต้องเปลี่ยนในแอป</span></li>
+   <li>เปิดแอป → ใส่รหัสทีม → ส่งรหัสให้ทีม (ทุกเครื่องใส่ครั้งแรกครั้งเดียว)</li>
+  </ol>
+  <div class="note">📦 <b>ข้อมูลเดิมอยู่ครบ</b> — ระบบเพิ่มคอลัมน์ใหม่ (สถานะ, เลขที่ใบสั่งงาน, เครื่องวัดใหม่ …) ต่อท้ายตารางให้เอง และเพิ่มแท็บ <b>ผู้ปฏิบัติงาน</b> · งานเดิมทั้งหมดนับเป็น "เสร็จแล้ว"<br>
+   ⚠️ ถ้ายังไม่ได้ทำ "เวอร์ชันใหม่" (ข้อ 5) แอปจะยังขึ้นแถบ "โค้ด Apps Script ยังเป็นเวอร์ชันเก่า"</div>
+ </div>
+
+ <!-- ================= ตั้งค่าครั้งแรก ================= -->
+ <h2 class="sec" id="new">🆕 ตั้งค่าครั้งแรก <small>(ทำครั้งเดียว ~5 นาที)</small></h2>
 
  <div class="card step"><div class="num">1</div><div>
   <h2>สร้าง Google Sheet ใหม่</h2>
@@ -67,7 +100,7 @@ a{color:var(--cy)}
 
  <div class="card step"><div class="num">3</div><div style="flex:1;min-width:0">
   <h2>คัดลอกโค้ด</h2>
-  <button class="btn pri big" id="cpBtn" onclick="copyCode()" disabled>⏳ กำลังโหลดโค้ด…</button>
+  <button class="btn pri big" data-cp onclick="copyCode('cpMsg')" disabled>⏳ กำลังโหลดโค้ด…</button>
   <p class="small" id="cpMsg" style="margin-top:6px"></p>
   <details><summary>ดูโค้ด / คัดลอกเอง</summary>
    <textarea id="code" readonly spellcheck="false"></textarea>
@@ -84,15 +117,17 @@ a{color:var(--cy)}
   </ol>
  </div></div>
 
- <div class="card step"><div class="num">5</div><div>
-  <h2>กดเรียกใช้ setup (สร้างตารางและโฟลเดอร์รูป)</h2>
+ <div class="card step"><div class="num">5</div><div style="flex:1;min-width:0">
+  <h2>กดเรียกใช้ setup (สร้างตาราง โฟลเดอร์รูป และรหัสทีม)</h2>
   <ol>
    <li>ช่องเลือกฟังก์ชันด้านบน เลือก <span class="k">setup</span> → กด ▶ <span class="k">เรียกใช้</span> <span class="en">(Run)</span></li>
    <li>ขึ้นหน้าต่างขอสิทธิ์ → <span class="k">ตรวจสอบสิทธิ์</span> <span class="en">(Review permissions)</span> → เลือกบัญชีของคุณ</li>
    <li>ถ้าขึ้นว่า <b>"Google ไม่ได้ยืนยันแอปนี้"</b> ไม่ต้องตกใจ (เป็นโค้ดของเราเอง) → กด <span class="k">ขั้นสูง</span> <span class="en">(Advanced)</span> → <span class="k">ไปที่ … (ไม่ปลอดภัย)</span> <span class="en">(Go to …)</span></li>
-   <li>กด <span class="k">อนุญาต</span> <span class="en">(Allow)</span> — ขอสิทธิ์ Google Sheet (เก็บข้อมูล) และ Google Drive (เก็บรูป)</li>
-   <li>ด้านล่างขึ้น <b>"การดำเนินการเสร็จสมบูรณ์"</b> <span class="en">(Execution completed)</span> = เรียบร้อย<br>
-    กลับไปดูใน Google Sheet จะมีแท็บ <b>งานเปลี่ยนมิเตอร์</b> และ <b>ประวัติการแก้ไข</b></li>
+   <li>กด <span class="k">อนุญาต</span> <span class="en">(Allow)</span> — สิทธิ์ที่ขอ: Google Sheet (เก็บข้อมูล) · Google Drive (เก็บรูป) · เชื่อมต่อบริการภายนอก (AI/LINE) · ตั้งเวลาทำงาน (ส่งสรุปรายวัน)</li>
+   <li>ด้านล่างขึ้น <span class="k">บันทึกการดำเนินการ</span> <span class="en">(Execution log)</span> ประมาณนี้ → <b>จดรหัสทีมไว้</b>
+    <div class="log">✅ ตั้งค่าเสร็จแล้ว (เซิร์ฟเวอร์เวอร์ชัน 2)
+<b>🔒 รหัสทีม: 123456</b>   ← สร้างให้ใหม่   (ทุกเครื่องใส่ครั้งแรกครั้งเดียว)</div>
+    <span class="small">ใน Google Sheet จะมีแท็บ <b>งานเปลี่ยนมิเตอร์</b> · <b>ประวัติการแก้ไข</b> · <b>ผู้ปฏิบัติงาน</b> (มีรายชื่อตั้งต้น แก้ในแอปได้)</span></li>
   </ol>
  </div></div>
 
@@ -102,30 +137,77 @@ a{color:var(--cy)}
    <li>มุมขวาบน กด <span class="k">ทำให้ใช้งานได้</span> → <span class="k">การทำให้ใช้งานได้รายการใหม่</span> <span class="en">(Deploy → New deployment)</span></li>
    <li>กดรูปเฟือง ⚙️ ข้าง "เลือกประเภท" → <span class="k">เว็บแอป</span> <span class="en">(Web app)</span></li>
    <li>ดำเนินการในฐานะ: <span class="k">ฉัน</span> <span class="en">(Execute as: Me)</span></li>
-   <li>ผู้ที่มีสิทธิ์เข้าถึง: <span class="k">ทุกคน</span> <span class="en">(Who has access: Anyone)</span></li>
+   <li>ผู้ที่มีสิทธิ์เข้าถึง: <span class="k">ทุกคน</span> <span class="en">(Who has access: Anyone)</span> — คนนอกที่ไม่มีรหัสทีมจะใช้ไม่ได้</li>
    <li>กด <span class="k">ทำให้ใช้งานได้</span> <span class="en">(Deploy)</span> → คัดลอก <b>URL ของเว็บแอป</b> ที่ลงท้ายด้วย <b>/exec</b></li>
   </ol>
  </div></div>
 
  <div class="card step"><div class="num">7</div><div style="flex:1;min-width:0">
-  <h2>วางลิงก์ในแอป</h2>
+  <h2>วางลิงก์ + รหัสทีม แล้วทดสอบ</h2>
   <input id="api" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-  <input id="key" type="password" placeholder="รหัสทีม (เว้นว่างได้ ถ้าไม่ได้ตั้ง)" autocomplete="off">
+  <input id="key" type="password" inputmode="numeric" placeholder="รหัสทีม (จากขั้นที่ 5)" autocomplete="off">
   <button class="btn pri" onclick="saveTest()">บันทึกและทดสอบ</button>
   <p id="tMsg" style="margin-top:8px"></p>
-  <p class="small" style="margin-top:8px">ลิงก์ที่วางตรงนี้ใช้ได้กับ<b>เครื่องนี้</b> · ถ้าอยากให้ทุกเครื่องใช้ได้ทันทีโดยไม่ต้องวางเอง ส่งลิงก์ /exec ให้ Claude ใส่ไว้ในแอปให้</p>
+  <p class="small" style="margin-top:8px">ลิงก์ที่วางตรงนี้ใช้ได้กับ<b>เครื่องนี้</b> · ถ้าอยากให้ทุกเครื่องใช้ได้ทันทีโดยไม่ต้องวางลิงก์เอง ส่งลิงก์ /exec ให้ Claude ใส่ไว้ในแอปให้ (ไม่ต้องส่งรหัสทีม)</p>
  </div></div>
 
- <div class="card">
-  <details><summary>🔒 ตั้งรหัสทีม (ไม่บังคับ)</summary>
-   <p style="margin-top:8px">กันคนนอกที่รู้ลิงก์ส่งข้อมูลเข้ามา: หน้า Apps Script → ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> <span class="en">(Project Settings)</span> → เลื่อนลงล่าง <span class="k">พร็อพเพอร์ตี้ของสคริปต์</span> <span class="en">(Script Properties)</span> → เพิ่ม<br>
-   พร็อพเพอร์ตี้: <span class="k">TEAM_KEY</span> · ค่า: รหัสที่ต้องการ → บันทึก<br>
-   แล้วใส่รหัสเดียวกันในช่อง "รหัสทีม" ของแอปทุกเครื่อง</p>
-  </details>
-  <details><summary>✏️ ถ้าต้องแก้โค้ดภายหลัง</summary>
-   <p style="margin-top:8px">วางโค้ดใหม่ → บันทึก → <span class="k">ทำให้ใช้งานได้</span> → <span class="k">จัดการการทำให้ใช้งานได้</span> <span class="en">(Manage deployments)</span> → ✏️ → เวอร์ชัน: <span class="k">เวอร์ชันใหม่</span> <span class="en">(New version)</span> → ทำให้ใช้งานได้<br>
-   (ลิงก์ /exec เดิมใช้ต่อได้ ไม่ต้องเปลี่ยนในแอป)</p>
-  </details>
+ <div class="card step"><div class="num">8</div><div>
+  <h2>ให้ทีมเริ่มใช้</h2>
+  <ol>
+   <li>ส่งลิงก์แอป <a href="https://spyclul3.github.io/work/meter/">spyclul3.github.io/work/meter</a> และ<b>รหัสทีม</b>ให้ทีม (ทางแชตส่วนตัว/กลุ่มทีม)</li>
+   <li>แต่ละเครื่องเปิดลิงก์ → ใส่รหัสทีมครั้งแรกครั้งเดียว → เลือกชื่อตัวเอง</li>
+   <li>ติดตั้งเป็นแอปบนหน้าจอ: Android (Chrome) เมนู ⋮ → <span class="k">เพิ่มลงในหน้าจอหลัก</span> · iPhone (Safari) ปุ่มแชร์ → <span class="k">เพิ่มไปยังหน้าจอโฮม</span></li>
+  </ol>
+ </div></div>
+
+ <!-- ================= ไม่บังคับ ================= -->
+ <h2 class="sec">✨ ความสามารถเสริม <small>(ไม่บังคับ · ทำเมื่อไรก็ได้ ไม่ต้องทำเวอร์ชันใหม่)</small></h2>
+
+ <div class="card step" id="ai"><div class="num o">9</div><div style="flex:1;min-width:0">
+  <h2>📷 เปิดใช้ AI สแกนใบสั่งงาน / หน้ามิเตอร์</h2>
+  <p>ถ่ายรูปใบสั่งงานหรือหน้าเครื่องวัด แล้ว AI ช่วยกรอกเลขเครื่องวัด หน่วย เลขใบสั่งงาน ชื่อ บ้านเลขที่ เบอร์โทร ให้ (เติมเฉพาะช่องที่ยังว่าง)</p>
+  <ol>
+   <li>หา<b>รหัส AI</b> (เลือกอย่างใดอย่างหนึ่ง)
+    <ul>
+     <li>ใช้รหัสเดียวกับแอปศิวภัทร: เปิด Apps Script ของแอปศิวภัทร → ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> → <span class="k">พร็อพเพอร์ตี้ของสคริปต์</span> → คัดลอกค่าของ <span class="k">KEY_GEMINI_KEY</span></li>
+     <li>หรือสร้างใหม่ (ฟรี) ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> → <span class="k">Create API key</span></li>
+    </ul></li>
+   <li>ใน Apps Script <b>ของแอปนี้</b> → ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> <span class="en">(Project Settings)</span> → เลื่อนลงล่าง <span class="k">พร็อพเพอร์ตี้ของสคริปต์</span> <span class="en">(Script Properties)</span> → <span class="k">เพิ่มพร็อพเพอร์ตี้ของสคริปต์</span><br>
+    พร็อพเพอร์ตี้: <span class="k">GEMINI_KEY</span> · ค่า: รหัสที่ได้ → <span class="k">บันทึกพร็อพเพอร์ตี้ของสคริปต์</span></li>
+   <li>กลับหน้าโค้ด (ไอคอน &lt;&gt; ด้านซ้าย) เลือกฟังก์ชัน <span class="k">testAI</span> → ▶ เรียกใช้ → ขึ้น <b>✅ AI ใช้ได้</b> = เรียบร้อย</li>
+   <li>ในแอป: ⚙️ ตั้งค่า → 🔄 โหลดข้อมูลใหม่ → จะขึ้น "🤖 AI สแกนใบสั่งงาน/หน้ามิเตอร์: พร้อมใช้"</li>
+  </ol>
+  <div class="note">💡 ใช้รหัสเดียวกับแอปศิวภัทร = ใช้โควตาฟรีร่วมกัน · AI อ่านผิดได้ ตรวจทุกครั้งก่อนบันทึก · รูปจะถูกส่งให้ AI ของ Google อ่าน (แบบฟรี Google อาจนำข้อมูลไปปรับปรุงบริการ)</div>
+ </div></div>
+
+ <div class="card step" id="line"><div class="num o">10</div><div style="flex:1;min-width:0">
+  <h2>💬 ส่งสรุปงานเข้า LINE ทุกวัน 18:00 น.</h2>
+  <p>สรุป: งานเสร็จวันนี้ (แยกประเภท/บริษัท/คน) · งานค้าง · นัดพรุ่งนี้ — ใช้บอท LINE ตัวเดียวกับแอปศิวภัทร</p>
+  <div class="tip" style="margin:8px 0">⚠️ <b>โควตาข้อความ LINE:</b> ข้อความที่ส่งเข้ากลุ่มนับตาม<b>จำนวนสมาชิกในกลุ่ม</b> เช่น กลุ่ม 10 คน ส่งวันละครั้ง ≈ 300 ข้อความ/เดือน และใช้โควตาเดียวกับแอปศิวภัทร — ถ้าโควตาไม่พอ แนะนำส่งเข้าแชตส่วนตัวของหัวหน้าแทน (1 ข้อความ/วัน) หรือไม่ต้องเปิด แล้วดูหน้า 📊 รายงาน ในแอปแทน</div>
+  <ol>
+   <li>เปิด Apps Script ของแอปศิวภัทร → ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> → <span class="k">พร็อพเพอร์ตี้ของสคริปต์</span> → คัดลอกค่าของ <span class="k">KEY_LINE_TOKEN</span> และ <span class="k">LINE_TO</span> (รหัสกลุ่ม)</li>
+   <li>ใน Apps Script <b>ของแอปนี้</b> → พร็อพเพอร์ตี้ของสคริปต์ → เพิ่ม 2 ตัว:<br>
+    <span class="k">LINE_TOKEN</span> = ค่าจาก KEY_LINE_TOKEN · <span class="k">LINE_TO</span> = ค่าจาก LINE_TO → บันทึก<br>
+    <span class="small">ส่งเข้าแชตส่วนตัวแทนกลุ่ม: ให้ LINE_TO = <b>Your user ID</b> (ดูได้ที่ <a href="https://developers.line.biz/console/" target="_blank" rel="noopener">LINE Developers Console</a> → ช่องของบอท → Basic settings) และต้องเพิ่มบอทเป็นเพื่อนก่อน</span></li>
+   <li>เลือกฟังก์ชัน <span class="k">testLine</span> → ▶ เรียกใช้ → ข้อความสรุปจะเข้า LINE</li>
+   <li>เลือกฟังก์ชัน <span class="k">setupDaily</span> → ▶ เรียกใช้ → ส่งเองทุกวันประมาณ 18:00 น. (ในแอป หน้า ⚙️ ตั้งค่า จะขึ้น "ส่งทุกวัน 18:00 น.") <span class="small">· หยุดส่ง: เรียกใช้ <span class="k">stopDaily</span></span></li>
+  </ol>
+ </div></div>
+
+ <!-- ================= อื่น ๆ ================= -->
+ <div class="card" id="faq">
+  <h2>❓ อื่น ๆ</h2>
+  <details><summary>🔒 เปลี่ยนรหัสทีม / ลืมรหัสทีม</summary><div>
+   ดูหรือเปลี่ยนได้ที่ Apps Script → ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> → <span class="k">พร็อพเพอร์ตี้ของสคริปต์</span> → <span class="k">TEAM_KEY</span> (หรือกดเรียกใช้ <span class="k">setup</span> แล้วดูรหัสในบันทึกการดำเนินการ)<br>
+   เปลี่ยนรหัสแล้ว ทุกเครื่องจะถูกถามรหัสใหม่ครั้งถัดไป (งานที่ค้างส่งในเครื่องไม่หาย) · ถ้ามีคนใส่รหัสผิดเกิน 20 ครั้ง ระบบพักไว้ 10 นาที</div></details>
+  <details><summary>👥 แก้รายชื่อทีม</summary><div>
+   ในแอป: ⚙️ ตั้งค่า → รายชื่อทีม (เพิ่ม/ลบ) · หรือในหน้าบันทึกงาน ช่องผู้ปฏิบัติงาน → "➕ เพิ่มชื่อใหม่…" · หรือแก้ในแท็บ <b>ผู้ปฏิบัติงาน</b> ของ Google Sheet (คอลัมน์ A ชื่อละ 1 แถว)</div></details>
+  <details><summary>✏️ แก้โค้ดภายหลัง</summary><div>
+   วางโค้ดใหม่ → บันทึก → เรียกใช้ <span class="k">setup</span> → <span class="k">ทำให้ใช้งานได้</span> → <span class="k">จัดการการทำให้ใช้งานได้</span> → ✏️ → เวอร์ชัน: <span class="k">เวอร์ชันใหม่</span> → ทำให้ใช้งานได้ (ลิงก์ /exec เดิมใช้ต่อได้)</div></details>
+  <details><summary>📊 ปรับแต่งตารางใน Google Sheet</summary><div>
+   ย้ายคอลัมน์ หรือเพิ่มคอลัมน์/สูตรของตัวเองได้ แต่<b>อย่าเปลี่ยนชื่อหัวคอลัมน์เดิม</b> (แอปอ่านข้อมูลตามชื่อหัวคอลัมน์) · ประวัติเพิ่ม/แก้/ลบอยู่ในแท็บ <b>ประวัติการแก้ไข</b> · รูปอยู่ในโฟลเดอร์ Drive <b>รูปงานเปลี่ยนมิเตอร์</b></div></details>
+  <details><summary>⚠️ เรื่องความปลอดภัย</summary><div>
+   รหัสทุกตัว (TEAM_KEY, GEMINI_KEY, LINE_TOKEN) ใส่ใน<b>พร็อพเพอร์ตี้ของสคริปต์</b>เท่านั้น ห้ามพิมพ์ใส่ในโค้ด เพราะโค้ดนี้อยู่บน GitHub แบบสาธารณะ</div></details>
  </div>
 </main>
 <script>
@@ -133,29 +215,32 @@ a{color:var(--cy)}
 const $=id=>document.getElementById(id);
 let CODE='';
 fetch('apps-script/Code.gs',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject(new Error(r.status)))
- .then(t=>{CODE=t;$('code').value=t;const b=$('cpBtn');b.disabled=false;b.textContent='📋 คัดลอกโค้ดทั้งหมด ('+t.split('\n').length+' บรรทัด)'})
- .catch(()=>{$('cpBtn').textContent='โหลดโค้ดไม่ได้';$('cpMsg').innerHTML='<span class="err">โหลดโค้ดไม่ได้ (เน็ตหลุด?) — ลองรีเฟรชหน้านี้ หรือเปิด <a href="https://raw.githubusercontent.com/SpYClul3/work/main/meter/apps-script/Code.gs" target="_blank" rel="noopener">โค้ดแบบข้อความล้วน</a></span>'});
-async function copyCode(){
+ .then(t=>{CODE=t;$('code').value=t;document.querySelectorAll('[data-cp]').forEach(b=>{b.disabled=false;b.textContent='📋 คัดลอกโค้ดทั้งหมด ('+t.split('\n').length+' บรรทัด)'})})
+ .catch(()=>{document.querySelectorAll('[data-cp]').forEach(b=>b.textContent='โหลดโค้ดไม่ได้');$('cpMsg').innerHTML='<span class="err">โหลดโค้ดไม่ได้ (เน็ตหลุด?) — ลองรีเฟรชหน้านี้ หรือเปิด <a href="https://raw.githubusercontent.com/SpYClul3/work/main/meter/apps-script/Code.gs" target="_blank" rel="noopener">โค้ดแบบข้อความล้วน</a></span>'});
+async function copyCode(msgId){
  if(!CODE)return;
  let ok=false;
  try{await navigator.clipboard.writeText(CODE);ok=true}catch(e){}
  if(!ok){const ta=$('code');ta.closest('details').open=true;ta.focus();ta.select();ta.setSelectionRange(0,CODE.length);try{ok=document.execCommand('copy')}catch(e){}}
- $('cpMsg').innerHTML=ok?'<span class="ok">✅ คัดลอกแล้ว — ไปวางในหน้า Apps Script ได้เลย (ขั้นที่ 4)</span>':'<span class="err">คัดลอกอัตโนมัติไม่ได้ — โค้ดถูกเลือกไว้ในกล่องด้านล่างแล้ว กดคัดลอกเองได้เลย</span>';
+ $(msgId).innerHTML=ok?'<span class="ok">✅ คัดลอกแล้ว — ไปวางในหน้า Apps Script ได้เลย</span>':'<span class="err">คัดลอกอัตโนมัติไม่ได้ — โค้ดถูกเลือกไว้ในกล่อง "ดูโค้ด" (ขั้นที่ 3) แล้ว กดคัดลอกเองได้เลย</span>';
 }
 const LS=k=>localStorage.getItem('mt_'+k)||'';
 $('api').value=LS('api');$('key').value=LS('key');
 async function saveTest(){
- const u=$('api').value.trim(),k=$('key').value,m=$('tMsg');
+ const u=$('api').value.trim(),k=$('key').value.trim(),m=$('tMsg');
  if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){m.innerHTML='<span class="err">❌ ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้ายด้วย /exec</span>';return}
+ if(!k){m.innerHTML='<span class="err">❌ ใส่รหัสทีมด้วย (ดูได้จากบันทึกการดำเนินการตอนกด setup ในขั้นที่ 5)</span>';$('key').focus();return}
  m.textContent='⏳ กำลังทดสอบ…';
  try{
-  const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:k,fn:'list',args:{},who:LS('me')||'ตั้งค่า'})});
-  const j=await r.json();
+  let r;try{r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:k,fn:'list',args:{},who:LS('me')||'ตั้งค่า'})})}
+  catch(e){throw new Error('ติดต่อลิงก์นี้ไม่ได้ (เน็ตหลุด หรือยังไม่ได้ตั้ง "ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน")')}
+  let j;try{j=await r.json()}catch(e){throw new Error('ลิงก์ไม่ถูกต้อง หรือยังไม่ได้ตั้ง "ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน"')}
   if(!j.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');
+  const d=j.data,old=Array.isArray(d),n=old?d.length:(d.rows||[]).length;
   localStorage.setItem('mt_api',u);localStorage.setItem('mt_key',k);
-  m.innerHTML='<span class="ok">✅ เชื่อมต่อสำเร็จ · มีข้อมูล '+j.data.length+' รายการ</span> <a class="btn" href="./">เปิดแอป ›</a>';
+  m.innerHTML='<span class="ok">✅ เชื่อมต่อสำเร็จ · มีข้อมูล '+n+' รายการ</span>'+(old?'<br><span class="err">⚠️ แต่โค้ด Apps Script ยังเป็นเวอร์ชันเก่า — ทำตามหัวข้อ <a href="#update">อัปเดต</a> ด้านบน</span>':'')+' <a class="btn" href="./">เปิดแอป ›</a>';
  }catch(e){
-  m.innerHTML='<span class="err">❌ เชื่อมต่อไม่ได้: '+String(e.message).replace(/</g,'&lt;')+'</span><br><span class="small">ตรวจว่า: ทำขั้นที่ 5 (กด setup) แล้ว · ขั้นที่ 6 ตั้ง "ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน" · คัดลอกลิงก์ที่ลงท้าย /exec (ไม่ใช่ /dev)</span>';
+  m.innerHTML='<span class="err">❌ เชื่อมต่อไม่ได้: '+String(e.message).replace(/</g,'&lt;')+'</span><br><span class="small">ตรวจว่า: ทำขั้นที่ 5 (กด setup) แล้ว · ขั้นที่ 6 ตั้ง "ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน" · คัดลอกลิงก์ที่ลงท้าย /exec (ไม่ใช่ /dev) · รหัสทีมตรงกับในบันทึกการดำเนินการ</span>';
  }
 }
 </script>

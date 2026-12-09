@@ -1,38 +1,346 @@
 /**
- * บันทึกงานเปลี่ยนมิเตอร์ / งานติดตั้งไฟใหม่ — เซิร์ฟเวอร์ (Google Apps Script)
+ * บันทึกงานเปลี่ยนมิเตอร์ / งานติดตั้งไฟใหม่ — เซิร์ฟเวอร์ (Google Apps Script) · เวอร์ชัน 2
  *
- * วิธีติดตั้ง (ทำครั้งเดียว) ดู meter/README.md
- *  1) สร้าง Google Sheet ใหม่ → ส่วนขยาย → Apps Script → วางโค้ดนี้ทั้งหมด → บันทึก
- *  2) เลือกฟังก์ชัน setup → เรียกใช้ → อนุญาตสิทธิ์
+ * วิธีติดตั้ง / อัปเดต (มีรูปประกอบและปุ่มคัดลอกโค้ด): https://spyclul3.github.io/work/meter/setup.html
+ *  1) Google Sheet → ส่วนขยาย → Apps Script → ลบโค้ดเดิม → วางโค้ดนี้ทั้งหมด → บันทึก
+ *  2) เลือกฟังก์ชัน setup → เรียกใช้ → อนุญาตสิทธิ์ → ดู "รหัสทีม" ในบันทึกการดำเนินการด้านล่าง
  *  3) ทำให้ใช้งานได้ → การทำให้ใช้งานได้รายการใหม่ → เว็บแอป
  *     ดำเนินการในฐานะ: ฉัน · ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน → คัดลอกลิงก์ที่ลงท้าย /exec
- *  4) (ถ้าต้องการรหัสทีม) Script Properties → เพิ่ม TEAM_KEY = รหัสที่ต้องการ
+ *     (อัปเดตโค้ดภายหลัง: กด setup อีกครั้ง แล้ว ทำให้ใช้งานได้ → จัดการการทำให้ใช้งานได้ → ✏️ → เวอร์ชันใหม่)
  *
- * ห้ามใส่รหัสลับในไฟล์นี้ (ไฟล์นี้อยู่บน GitHub แบบสาธารณะ)
+ * รหัสลับทุกตัวเก็บใน ⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์ (Script Properties) เท่านั้น
+ * ห้ามพิมพ์ใส่ในไฟล์นี้ เพราะไฟล์นี้อยู่บน GitHub แบบสาธารณะ
+ *   TEAM_KEY            รหัสทีม (บังคับ · กด setup แล้วระบบสร้างให้ 6 หลัก เปลี่ยนเองได้)
+ *   GEMINI_KEY          (ไม่บังคับ) รหัส AI ของปุ่ม 📷 สแกนใบสั่งงาน/หน้ามิเตอร์ — ใช้รหัสเดียวกับแอปศิวภัทรได้
+ *   LINE_TOKEN, LINE_TO (ไม่บังคับ) ส่งสรุปงานเข้ากลุ่ม LINE ทุกวัน — คัดลอกค่าจากโปรเจกต์แอปศิวภัทรได้ แล้วกด setupDaily
+ *   (ชื่อแบบแอปศิวภัทร KEY_TEAM_KEY / KEY_GEMINI_KEY / KEY_LINE_TOKEN ก็ใช้ได้)
  */
-var SHEET = 'งานเปลี่ยนมิเตอร์';
-var LOG_SHEET = 'ประวัติการแก้ไข';
-var HEAD = ['ID', 'ประเภทงาน', 'บริษัท', 'ทริปงาน', 'เครื่องวัดเลขที่', 'บ้านเลขที่',
-  'ผู้ปฏิบัติงาน', 'วันที่ปฏิบัติงาน', 'เบอร์โทร', 'หมายเหตุ', 'รูป', 'ผู้บันทึก', 'เวลาบันทึก', 'แก้ไขล่าสุด'];
+var VER = 2;
+var TZ = 'Asia/Bangkok';
+var SHEET = 'งานเปลี่ยนมิเตอร์', LOG_SHEET = 'ประวัติการแก้ไข', TEAM_SHEET = 'ผู้ปฏิบัติงาน';
 var TYPES = ['งานเปลี่ยนมิเตอร์', 'งานติดตั้งไฟใหม่'];
+var STATUSES = ['เสร็จแล้ว', 'ยังไม่เสร็จ', 'นัดใหม่', 'ติดปัญหา'];
 var COMPANIES = ['ณภัทร', 'สุเทพ', 'อวจร'];
 var TRIPS = ['100', '200', '300', '400', '500', '600', '700', '800', '900', '42', '37'];
+var SIZES = ['5(15)A', '15(45)A', '30(100)A', '50(150)A'];   // ขนาดเครื่องวัดของการไฟฟ้านครหลวง
+var PHASES = ['1 เฟส', '3 เฟส'];
+var DEFAULT_WORKERS = ['แจ็ค', 'บาส', 'เดียร์', 'ไมค์', 'เชษ', 'ก๊อต', 'เนส', 'เปรี้ยว'];
 var MAX_PHOTOS = 10;
+var SUMMARY_HOUR = 18;   // ส่งสรุปเข้า LINE ทุกวันเวลานี้ (เปลี่ยนแล้วกด setupDaily ใหม่)
 
+// คอลัมน์ในชีต: อ่าน/เขียนตาม "ชื่อหัวคอลัมน์" — ชีตเวอร์ชันเก่าจะถูกเพิ่มคอลัมน์ใหม่ต่อท้ายให้เอง ข้อมูลเดิมไม่หาย
+// (ย้ายคอลัมน์ หรือเพิ่มคอลัมน์ของตัวเองในชีตได้ แต่ห้ามเปลี่ยนชื่อหัวคอลัมน์)
+var COLS = [
+  ['id', 'ID'], ['type', 'ประเภทงาน'], ['status', 'สถานะ'], ['company', 'บริษัท'], ['trip', 'ทริปงาน'],
+  ['order', 'เลขที่ใบสั่งงาน'], ['meter', 'เครื่องวัดเลขที่'], ['reading', 'หน่วยที่อ่านได้'],
+  ['newMeter', 'เครื่องวัดใหม่'], ['newReading', 'หน่วยเครื่องใหม่'], ['size', 'ขนาดมิเตอร์'], ['phase', 'เฟส'],
+  ['customer', 'ชื่อผู้ใช้ไฟ'], ['house', 'บ้านเลขที่'], ['phone', 'เบอร์โทร'], ['worker', 'ผู้ปฏิบัติงาน'],
+  ['date', 'วันที่ปฏิบัติงาน'], ['appt', 'วันที่นัด'], ['note', 'หมายเหตุ'], ['photos', 'รูป'],
+  ['by', 'ผู้บันทึก'], ['at', 'เวลาบันทึก'], ['edited', 'แก้ไขล่าสุด']
+];
+var KEYS = COLS.map(function (c) { return c[0]; });
+var NOTES = {   // คำอธิบายที่หัวคอลัมน์ (เอาเมาส์ชี้ในชีตจะเห็น)
+  status: 'เสร็จแล้ว / ยังไม่เสร็จ / นัดใหม่ / ติดปัญหา\nว่าง = เสร็จแล้ว (ข้อมูลก่อนมีช่องสถานะ)',
+  order: 'เลขที่ใบสั่งงานของการไฟฟ้านครหลวง (ถ้ามี)',
+  meter: 'งานเปลี่ยนมิเตอร์ = เลขเครื่องเดิม (ตามใบสั่งงาน)\nงานติดตั้งไฟใหม่ = เลขเครื่องที่ติดตั้ง',
+  reading: 'งานเปลี่ยนมิเตอร์ = หน่วยสุดท้ายของเครื่องเดิม\nงานติดตั้งไฟใหม่ = หน่วยเริ่มต้นของเครื่องที่ติดตั้ง',
+  newMeter: 'เฉพาะงานเปลี่ยนมิเตอร์: เลขเครื่องที่ติดตั้งแทน',
+  newReading: 'เฉพาะงานเปลี่ยนมิเตอร์: หน่วยเริ่มต้นของเครื่องใหม่',
+  appt: 'วันที่นัดเข้าไปใหม่ (เฉพาะสถานะ นัดใหม่)',
+  photos: 'รหัสไฟล์รูปใน Google Drive (โฟลเดอร์ รูปงานเปลี่ยนมิเตอร์) คั่นด้วย ,'
+};
+
+// ===== กด "เรียกใช้" ฟังก์ชันนี้ในหน้า Apps Script: สร้าง/อัปเดตตาราง + สร้างรหัสทีม + ขอสิทธิ์ =====
 function setup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
-  if (sh.getLastRow() === 0) {
-    sh.appendRow(HEAD);
-    sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold').setBackground('#dbe6ff');
-  }
-  // เก็บทุกช่องเป็นข้อความ (กันเลข 0 นำหน้าหาย เช่น เบอร์โทร / เลขเครื่องวัด)
-  sh.getRange('A:N').setNumberFormat('@');
-  var lg = ss.getSheetByName(LOG_SHEET) || ss.insertSheet(LOG_SHEET);
-  if (lg.getLastRow() === 0) lg.appendRow(['เวลา', 'ผู้ใช้', 'การกระทำ', 'ID', 'รายละเอียด']);
+  HM_ = null;
+  cols_(sheet_());
+  logSheet_();
+  teamSheet_();
   folder_();
-  Logger.log('ตั้งค่าเสร็จแล้ว — ต่อไป: ทำให้ใช้งานได้เป็นเว็บแอป');
+  var key = prop_('TEAM_KEY'), made = false;
+  if (!key) {
+    key = String(100000 + Math.floor(Math.random() * 900000));
+    PropertiesService.getScriptProperties().setProperty('TEAM_KEY', key);
+    made = true;
+  }
+  Logger.log([
+    '✅ ตั้งค่าเสร็จแล้ว (เซิร์ฟเวอร์เวอร์ชัน ' + VER + ')',
+    '🔒 รหัสทีม: ' + key + (made ? '   ← สร้างให้ใหม่' : '') + '   (ทุกเครื่องใส่ครั้งแรกครั้งเดียว)',
+    '    เปลี่ยนรหัส: ⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์ → TEAM_KEY',
+    prop_('GEMINI_KEY') ? '🤖 AI สแกนใบสั่งงาน: มีรหัสแล้ว (กด testAI เพื่อลอง)' : '🤖 AI สแกนใบสั่งงาน: ยังไม่ได้ตั้ง GEMINI_KEY (ไม่บังคับ)',
+    prop_('LINE_TOKEN') && prop_('LINE_TO') ? '💬 LINE: มีรหัสแล้ว — กด setupDaily เพื่อส่งสรุปทุกวัน ' + SUMMARY_HOUR + ':00 น.' : '💬 LINE: ยังไม่ได้ตั้ง LINE_TOKEN / LINE_TO (ไม่บังคับ)',
+    'ขั้นต่อไป: ทำให้ใช้งานได้ → เว็บแอป (ถ้าเคยทำแล้ว: จัดการการทำให้ใช้งานได้ → ✏️ → เวอร์ชันใหม่)'
+  ].join('\n'));
+  return key;
+}
+
+// อ่านรหัสลับจาก Script Properties (รองรับชื่อแบบแอปศิวภัทร KEY_xxx)
+function prop_(name) {
+  var p = PropertiesService.getScriptProperties();
+  return String(p.getProperty(name) || p.getProperty('KEY_' + name) || '').trim();
+}
+
+function doGet() {
+  return out_({ ok: true, data: { app: 'meter', ver: VER } });
+}
+
+// คำสั่งที่หน้าเว็บเรียกได้ (ต้องผ่านรหัสทีมก่อนทุกครั้ง)
+var API_ = { list: list_, save: save_, remove: remove_, addWorker: addWorker_, removeWorker: removeWorker_, scan: scan_, lineTest: lineTest_, status: status_ };
+var WRITE_ = { save: 1, remove: 1, addWorker: 1, removeWorker: 1 };
+
+function doPost(e) {
+  var req;
+  try { req = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'ข้อมูลไม่ถูกต้อง' }); }
+  HM_ = null;
+  var bad = checkKey_(req.key);
+  if (bad) return out_(bad);
+  var fn = API_[req.fn];
+  if (!fn) return out_({ ok: false, error: 'ไม่รู้จักคำสั่ง "' + clean_(req.fn, 30) + '" (โค้ดในแอปกับใน Apps Script อาจคนละเวอร์ชัน)' });
+  var lock = null;
+  try {
+    if (WRITE_[req.fn]) { lock = LockService.getScriptLock(); lock.waitLock(20000); }
+    return out_({ ok: true, data: fn(req.args || {}, clean_(req.who, 60) || 'ไม่ระบุ') });
+  } catch (x) {
+    return out_({ ok: false, error: String(x && x.message || x) });
+  } finally {
+    if (lock) { try { lock.releaseLock(); } catch (x) {} }
+  }
+}
+
+// รหัสทีมบังคับ · ใส่ผิดเกิน 20 ครั้งใน 10 นาที → พักการตรวจรหัส 10 นาที (กันคนนอกสุ่มเดารหัส)
+function checkKey_(k) {
+  var key = prop_('TEAM_KEY');
+  if (!key) return { ok: false, noKey: true, error: 'ยังไม่ได้ตั้งรหัสทีม — เจ้าของ Google Sheet ต้องเปิดหน้า Apps Script แล้วกดเรียกใช้ setup 1 ครั้ง' };
+  var given = String(k == null ? '' : k).trim();
+  if (!given) return { ok: false, badKey: true, needKey: true, error: 'กรุณาใส่รหัสทีม' };  // ยังไม่ได้ใส่ (เปิดแอปครั้งแรก) ไม่นับว่าใส่ผิด
+  var c = CacheService.getScriptCache(), n = Number(c.get('BADKEY') || 0);
+  if (n >= 20) return { ok: false, locked: true, error: 'มีการใส่รหัสทีมผิดหลายครั้ง ระบบพักไว้ 10 นาที — รอสักครู่แล้วลองใหม่' };
+  if (given === key) return null;
+  c.put('BADKEY', String(n + 1), 600);
+  Utilities.sleep(700);
+  return { ok: false, badKey: true, error: 'รหัสทีมไม่ถูกต้อง' };
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ===== ชีตข้อมูล =====
+function sheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SHEET);
+  if (!sh) { sh = ss.insertSheet(SHEET); HM_ = null; }
+  return sh;
+}
+
+// ตำแหน่งคอลัมน์ของแต่ละช่อง (อ่านจากหัวตาราง) + เพิ่มคอลัมน์ที่ยังไม่มีต่อท้าย
+var HM_ = null;
+function cols_(sh) {
+  if (HM_) return HM_;
+  var w = sh.getLastColumn();
+  var head = w ? sh.getRange(1, 1, 1, w).getValues()[0].map(function (h) { return String(h).trim(); }) : [];
+  while (head.length && !head[head.length - 1]) head.pop();
+  var add = COLS.filter(function (c) { return head.indexOf(c[1]) < 0; });
+  if (add.length) {
+    var at = head.length + 1, n = add.length, need = at + n - 1;
+    if (sh.getMaxColumns() < need) sh.insertColumnsAfter(sh.getMaxColumns(), need - sh.getMaxColumns());
+    sh.getRange(1, at, sh.getMaxRows(), n).setNumberFormat('@');   // เก็บเป็นข้อความ (กันเลข 0 นำหน้าหาย)
+    var hr = sh.getRange(1, at, 1, n);
+    hr.setValues([add.map(function (c) { return c[1]; })]);
+    hr.setFontWeight('bold').setBackground('#dbe6ff');
+    hr.setNotes([add.map(function (c) { return NOTES[c[0]] || ''; })]);
+    head = head.concat(add.map(function (c) { return c[1]; }));
+    sh.setFrozenRows(1);
+  }
+  var hm = { n: head.length, runs: [] };
+  COLS.forEach(function (c) { hm[c[0]] = head.indexOf(c[1]); });
+  // กลุ่มคอลัมน์ที่อยู่ติดกัน → เขียนทีละกลุ่ม (ไม่ทับคอลัมน์ที่เพิ่มเองในชีต)
+  COLS.map(function (c) { return [hm[c[0]], c[0]]; }).sort(function (a, b) { return a[0] - b[0]; }).forEach(function (p) {
+    var last = hm.runs[hm.runs.length - 1];
+    if (last && last[0] + last[1].length === p[0]) last[1].push(p[1]); else hm.runs.push([p[0], [p[1]]]);
+  });
+  HM_ = hm;
+  return hm;
+}
+
+function val_(v, k) {
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, (k === 'at' || k === 'edited') ? 'yyyy-MM-dd HH:mm:ss' : 'yyyy-MM-dd');
+  return String(v == null ? '' : v).replace(/^'(?=[=+@])/, '');
+}
+function obj_(hm, r) {
+  var o = {};
+  KEYS.forEach(function (k) { o[k] = hm[k] >= 0 ? val_(r[hm[k]], k) : ''; });
+  return o;
+}
+function writeRow_(sh, hm, at, o) {
+  if (at > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), Math.max(100, at - sh.getMaxRows()));
+  hm.runs.forEach(function (run) {
+    var rg = sh.getRange(at, run[0] + 1, 1, run[1].length);
+    rg.setNumberFormat('@');
+    rg.setValues([run[1].map(function (k) {
+      var s = String(o[k] == null ? '' : o[k]);
+      return /^(=|@|\+(?!\d))/.test(s) ? "'" + s : s;   // ข้อความที่ขึ้นต้นด้วย = ไม่ให้กลายเป็นสูตร
+    })]);
+  });
+}
+function rows_() {
+  var sh = sheet_(), hm = cols_(sh), n = sh.getLastRow(), out = [];
+  if (n > 1) sh.getRange(2, 1, n - 1, hm.n).getValues().forEach(function (r) {
+    if (String(r[hm.id]).trim()) out.push(obj_(hm, r));
+  });
+  return out;
+}
+function findRow_(sh, hm, id) {
+  var n = sh.getLastRow();
+  if (n < 2 || !id) return 0;
+  var ids = sh.getRange(2, hm.id + 1, n - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) if (String(ids[i][0]).trim() === id) return i + 2;
+  return 0;
+}
+
+// ตัดอักขระควบคุมออก (keepNl = เก็บการขึ้นบรรทัดใหม่ไว้ ใช้กับหมายเหตุ)
+function clean_(s, max, keepNl) {
+  s = String(s == null ? '' : s).replace(/\r\n?/g, '\n');
+  s = keepNl ? s.replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ') : s.replace(/[\u0000-\u001f]/g, ' ');
+  return s.trim().slice(0, max || 300);
+}
+function isDate_(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ''))) return false;
+  var d = new Date(s + 'T00:00:00Z');
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+function unit_(v, label) {
+  var s = String(v == null ? '' : v).replace(/[,\s]/g, '');
+  if (!s) return '';
+  if (!/^\d{1,9}(\.\d{1,3})?$/.test(s)) throw new Error(label + 'ต้องเป็นตัวเลข เช่น 12345 หรือ 1234.5');
+  return s;
+}
+function now_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'); }
+
+// ===== คำสั่งจากหน้าเว็บ =====
+// รหัสเนื้อหาของรายการ (เปลี่ยนทุกครั้งที่ข้อมูลเปลี่ยน) ใช้กันแก้ทับกัน
+function ver_(o) {
+  var s = KEYS.map(function (k) { return o[k]; }).join('\u0001'), h = 5381;
+  for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+function withVer_(o) { o.v = ver_(o); return o; }
+
+function list_() {
+  return {
+    ver: VER, cols: KEYS.concat('v'),
+    rows: rows_().map(function (o) { return KEYS.map(function (k) { return o[k]; }).concat(ver_(o)); }),
+    workers: workers_(),
+    ai: !!prop_('GEMINI_KEY'),
+    line: !!(prop_('LINE_TOKEN') && prop_('LINE_TO')),
+    daily: !!PropertiesService.getScriptProperties().getProperty('DAILY_ON'), hour: SUMMARY_HOUR
+  };
+}
+
+// d = {id, isNew, base? (= v ของรายการตอนโหลด), type, status, company, trip, order, meter, reading, newMeter, newReading, size, phase,
+//      customer, house, phone, worker, date, appt, note, keep:[fileId], add:[{data: base64 jpeg}]}
+function save_(d, who) {
+  var type = String(d.type || ''), status = String(d.status || '') || STATUSES[0];
+  if (TYPES.indexOf(type) < 0) throw new Error('กรุณาเลือกประเภทงาน');
+  if (STATUSES.indexOf(status) < 0) throw new Error('สถานะงานไม่ถูกต้อง');
+  if (COMPANIES.indexOf(String(d.company || '')) < 0) throw new Error('กรุณาเลือกบริษัท');
+  if (TRIPS.indexOf(String(d.trip || '')) < 0) throw new Error('กรุณาเลือกทริปงาน');
+  var chg = type === TYPES[0];
+  var meter = clean_(d.meter, 40);
+  if (!meter) throw new Error(chg ? 'กรุณากรอกเลขเครื่องวัดเดิม' : 'กรุณากรอกเลขเครื่องวัดที่ติดตั้ง');
+  var date = String(d.date || '');
+  if (!isDate_(date)) throw new Error('วันที่ปฏิบัติงานไม่ถูกต้อง');
+  var appt = status === 'นัดใหม่' ? String(d.appt || '') : '';
+  if (status === 'นัดใหม่' && !isDate_(appt)) throw new Error('กรุณาใส่วันที่นัด');
+  var note = clean_(d.note, 1000, true);
+  if (status === 'ติดปัญหา' && !note) throw new Error('กรุณาใส่หมายเหตุว่าติดปัญหาอะไร');
+  var size = String(d.size || ''), phase = String(d.phase || '');
+  if (size && SIZES.indexOf(size) < 0) throw new Error('ขนาดมิเตอร์ไม่ถูกต้อง');
+  if (phase && PHASES.indexOf(phase) < 0) throw new Error('เฟสไม่ถูกต้อง');
+  var reading = unit_(d.reading, chg ? 'หน่วยสุดท้ายเครื่องเดิม' : 'หน่วยเริ่มต้น');
+  var newMeter = chg ? clean_(d.newMeter, 40) : '';
+  var newReading = chg ? unit_(d.newReading, 'หน่วยเริ่มต้นเครื่องใหม่') : '';
+  var id = clean_(d.id, 40);
+  if (!/^M[0-9A-Za-z]{6,38}$/.test(id)) throw new Error('รหัสรายการไม่ถูกต้อง');
+
+  var sh = sheet_(), hm = cols_(sh), row = findRow_(sh, hm, id);
+  // รายการใหม่ที่ส่งซ้ำ (เน็ตหลุดแล้วส่งใหม่) → ถือว่าบันทึกแล้ว ไม่เพิ่มแถวซ้ำ
+  if (d.isNew && row) return withVer_(obj_(hm, sh.getRange(row, 1, 1, hm.n).getValues()[0]));
+  if (!d.isNew && !row) throw new Error('ไม่พบรายการนี้ (อาจถูกลบไปแล้ว)');
+  var old = row ? obj_(hm, sh.getRange(row, 1, 1, hm.n).getValues()[0]) : null;
+  // กันแก้ทับกัน: base = รหัสเนื้อหาของรายการตอนที่เครื่องนี้โหลดมา ถ้าไม่ตรง แปลว่ามีคนแก้ไปก่อนแล้ว
+  if (old && d.base && String(d.base) !== ver_(old)) {
+    throw new Error('มีคนแก้ไขรายการนี้ไปก่อนแล้ว (' + (old.edited || old.at) + ') — กด 🔄 โหลดข้อมูลใหม่ แล้วแก้อีกครั้ง');
+  }
+
+  // รูป: เก็บรูปเดิมที่ยังเลือกไว้ + อัปโหลดรูปใหม่ไป Google Drive (รูปที่เอาออกจะลบหลังบันทึกสำเร็จ)
+  var oldIds = old && old.photos ? old.photos.split(',').filter(String) : [];
+  var keep = (d.keep || []).map(String).filter(function (x) { return oldIds.indexOf(x) >= 0; });
+  var add = (d.add || []).slice(0, Math.max(0, MAX_PHOTOS - keep.length));
+  var fol = add.length ? folder_() : null;
+  var newIds = add.map(function (p, i) {
+    var b64 = String(p && p.data || '').replace(/^data:image\/\w+;base64,/, '');
+    if (!b64) return '';
+    var name = meter.replace(/[\\\/:*?"<>|\s]+/g, '-').slice(0, 30) + '_' + id + '_' + (keep.length + i + 1) + '.jpg';
+    var f = fol.createFile(Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', name));
+    try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}   // ให้แอปแสดงรูปได้
+    return f.getId();
+  }).filter(String);
+
+  var now = now_();
+  var o = {
+    id: id, type: type, status: status, company: String(d.company), trip: String(d.trip), order: clean_(d.order, 40),
+    meter: meter, reading: reading, newMeter: newMeter, newReading: newReading, size: size, phase: phase,
+    customer: clean_(d.customer, 120), house: clean_(d.house, 80), phone: clean_(d.phone, 80), worker: clean_(d.worker, 60),
+    date: date, appt: appt, note: note, photos: keep.concat(newIds).join(','),
+    by: old ? (old.by || who) : who, at: old ? (old.at || now) : now, edited: old ? now : ''
+  };
+  writeRow_(sh, hm, row || sh.getLastRow() + 1, o);
+  oldIds.forEach(function (x) { if (keep.indexOf(x) < 0) { try { DriveApp.getFileById(x).setTrashed(true); } catch (e) {} } });
+  log_(who, old ? 'แก้ไข' : 'เพิ่ม', id, old ? diff_(old, o) : desc_(o));
+  return withVer_(o);
+}
+
+function remove_(d, who) {
+  var sh = sheet_(), hm = cols_(sh), row = findRow_(sh, hm, clean_(d.id, 40));
+  if (!row) return { gone: true };
+  var old = obj_(hm, sh.getRange(row, 1, 1, hm.n).getValues()[0]);
+  sh.deleteRow(row);
+  (old.photos || '').split(',').filter(String).forEach(function (x) { try { DriveApp.getFileById(x).setTrashed(true); } catch (e) {} });
+  log_(who, 'ลบ', old.id, desc_(old));
+  return { gone: true };
+}
+
+function desc_(o) {
+  return COLS.filter(function (c) { return ['id', 'photos', 'by', 'at', 'edited'].indexOf(c[0]) < 0 && o[c[0]]; })
+    .map(function (c) { return c[1] + ': ' + o[c[0]]; }).join(' | ') + (o.photos ? ' | รูป ' + o.photos.split(',').length + ' รูป' : '');
+}
+function diff_(old, o) {
+  var ch = [];
+  COLS.forEach(function (c) {
+    var k = c[0];
+    if (['id', 'by', 'at', 'edited'].indexOf(k) >= 0) return;
+    if (String(old[k] || '') !== String(o[k] || '')) ch.push(c[1] + ': ' + (k === 'photos' ? 'เปลี่ยนรูป' : (old[k] || '-') + ' → ' + (o[k] || '-')));
+  });
+  return ch.join(' | ') || 'ไม่เปลี่ยน';
+}
+
+function logSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), lg = ss.getSheetByName(LOG_SHEET);
+  if (!lg) {
+    lg = ss.insertSheet(LOG_SHEET);
+    lg.getRange(1, 1, 1, 5).setValues([['เวลา', 'ผู้ใช้', 'การกระทำ', 'ID', 'รายละเอียด']]).setFontWeight('bold');
+    lg.setFrozenRows(1);
+  }
+  return lg;
+}
+function log_(who, act, id, txt) {
+  try {
+    var lg = logSheet_(), at = lg.getLastRow() + 1;
+    if (at > lg.getMaxRows()) lg.insertRowsAfter(lg.getMaxRows(), 200);
+    var rg = lg.getRange(at, 1, 1, 5);
+    rg.setNumberFormat('@');
+    rg.setValues([[now_(), String(who), String(act), String(id || ''), String(txt).replace(/^(=|@|\+(?!\d))/, "'$1").slice(0, 2000)]]);
+  } catch (e) {}
 }
 
 function folder_() {
@@ -44,135 +352,251 @@ function folder_() {
   return f;
 }
 
-function doGet() {
-  return out_({ ok: true, data: { app: 'meter', ready: true } });
-}
-
-function doPost(e) {
-  var req;
-  try { req = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'ข้อมูลไม่ถูกต้อง' }); }
-  var key = PropertiesService.getScriptProperties().getProperty('TEAM_KEY');
-  if (key && req.key !== key) return out_({ ok: false, error: 'รหัสทีมไม่ถูกต้อง', badKey: true });
-  var fns = { list: list_, save: save_, remove: remove_ };
-  var fn = fns[req.fn];
-  if (!fn) return out_({ ok: false, error: 'ไม่รู้จักคำสั่ง' });
-  var lock = LockService.getScriptLock();
-  try {
-    if (req.fn !== 'list') lock.waitLock(20000);
-    return out_({ ok: true, data: fn(req.args || {}, String(req.who || '').slice(0, 60)) });
-  } catch (x) {
-    return out_({ ok: false, error: String(x && x.message || x) });
-  } finally {
-    try { lock.releaseLock(); } catch (x) {}
+// ===== รายชื่อผู้ปฏิบัติงาน (แท็บ ผู้ปฏิบัติงาน — แก้ในชีตเองก็ได้) =====
+function teamSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(TEAM_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(TEAM_SHEET);
+    sh.getRange(1, 1, 1, 3).setValues([['ชื่อ', 'เพิ่มโดย', 'เวลา']]).setFontWeight('bold').setBackground('#dbe6ff');
+    sh.setFrozenRows(1);
+    var now = now_(), rg = sh.getRange(2, 1, DEFAULT_WORKERS.length, 3);
+    rg.setNumberFormat('@');
+    rg.setValues(DEFAULT_WORKERS.map(function (w) { return [w, 'ค่าเริ่มต้น', now]; }));
   }
-}
-
-function out_(o) {
-  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
-}
-
-function sheet_() {
-  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
-  if (!sh) { setup(); sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET); }
   return sh;
 }
-
-function rowObj_(r) {
-  var o = {};
-  for (var i = 0; i < HEAD.length; i++) {
-    var v = r[i];
-    if (v instanceof Date) v = Utilities.formatDate(v, 'Asia/Bangkok', i === 7 ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm:ss');
-    o[HEAD[i]] = String(v == null ? '' : v);
+function workers_() {
+  var sh = teamSheet_(), n = sh.getLastRow(), out = [];
+  if (n > 1) sh.getRange(2, 1, n - 1, 1).getValues().forEach(function (r) {
+    var w = clean_(r[0], 60).replace(/\s+/g, ' ');
+    if (w && out.indexOf(w) < 0) out.push(w);
+  });
+  return out;
+}
+function addWorker_(d, who) {
+  var w = clean_(d.name, 40).replace(/\s+/g, ' ');
+  if (!w) throw new Error('กรุณาพิมพ์ชื่อ');
+  var list = workers_();
+  if (list.indexOf(w) >= 0) return list;
+  var sh = teamSheet_(), at = sh.getLastRow() + 1;
+  if (at > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 50);
+  var rg = sh.getRange(at, 1, 1, 3);
+  rg.setNumberFormat('@');
+  rg.setValues([[w, who, now_()]]);
+  log_(who, 'เพิ่มผู้ปฏิบัติงาน', '', w);
+  return list.concat(w);
+}
+function removeWorker_(d, who) {
+  var w = clean_(d.name, 60).replace(/\s+/g, ' '), sh = teamSheet_(), n = sh.getLastRow(), gone = 0;
+  if (n > 1) {
+    var v = sh.getRange(2, 1, n - 1, 1).getValues();
+    for (var i = v.length - 1; i >= 0; i--) if (clean_(v[i][0], 60).replace(/\s+/g, ' ') === w) { sh.deleteRow(i + 2); gone++; }
   }
-  return o;
+  if (gone) log_(who, 'ลบผู้ปฏิบัติงาน', '', w + ' (งานเดิมของคนนี้ยังอยู่ครบ)');
+  return workers_();
 }
 
-function list_() {
-  var sh = sheet_();
-  var n = sh.getLastRow();
-  if (n < 2) return [];
-  return sh.getRange(2, 1, n - 1, HEAD.length).getValues()
-    .filter(function (r) { return r[0]; })
-    .map(rowObj_);
+// ===== 📷 สแกนใบสั่งงาน / หน้าเครื่องวัด ด้วย AI (Gemini) — ต้องตั้ง GEMINI_KEY =====
+var GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
+var IMG_MODELS = ['gemini-3.6-flash', 'gemini-3.8-flash'];   // รุ่นที่อ่านรูปเก่งกว่า ลองก่อน
+var VERTEX_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-001'];   // สำหรับรหัสที่ขึ้นต้น AQ.
+var SCAN_PROMPT = [
+  'รูปนี้เป็น "ใบสั่งงาน" ของการไฟฟ้านครหลวง (งานเปลี่ยนเครื่องวัด/มิเตอร์ หรืองานติดตั้งไฟใหม่) หรือรูปถ่ายหน้าเครื่องวัดไฟฟ้า (มิเตอร์) ในประเทศไทย',
+  'รูปอาจถ่ายเอียงหรือหมุนข้าง ให้หมุนอ่านให้ถูก · ใส่เฉพาะค่าที่อ่านเห็นชัด ห้ามเดา ช่องที่ไม่มีให้เว้นว่าง · ตอบเป็น JSON เท่านั้น',
+  '1) kind = "order" ถ้าเป็นใบสั่งงาน/เอกสาร · "meter" ถ้าเป็นรูปหน้าเครื่องวัด',
+  '2) meter = เลขเครื่องวัด: บนใบสั่งงานคือเลขตัวใหญ่ตัวหนา (ปกติ 8 หลัก) ที่อยู่ติดคำว่า "เครื่องวัดเลขที่" · ห้ามใช้เลขใต้บาร์โค้ดของใบสั่งงาน เลขใบสั่งงาน (ขึ้นต้น 4400 ยาว 12 หลัก) เลข MRU หรือ MEA NO. · '
+    + 'บนหน้าเครื่องวัดคือเลขประจำเครื่อง (Serial No. / No. / เลขใต้บาร์โค้ดบนตัวเครื่อง ปกติ 7-12 หลัก) ห้ามตอบหน่วย kWh ปีที่ผลิต แรงดัน กระแส หรือค่าคงที่ (imp/kWh, rev/kWh)',
+  '3) reading = หน่วยไฟฟ้าสะสม (kWh) ที่ตัวนับหรือหน้าจอของเครื่องวัด เป็นตัวเลขล้วน · หลักทศนิยม (ช่องสีแดงหรือหลังจุด) ใส่หลังจุด เช่น 01234.5 · ใบสั่งงานไม่ต้องใส่',
+  '4) size = ขนาดเครื่องวัด เช่น 5(15)A 15(45)A 30(100)A 50(150)A · phase = "1" หรือ "3" (3 เฟส มักเขียน 3x220/380V หรือ 3 phase 4 wire)',
+  '5) ใบสั่งงาน: order = เลขที่ใบสั่งงาน (ขึ้นต้น 4400 ยาว 12 หลัก ถ้ามี) · customer = ชื่อผู้ใช้ไฟฟ้า · address = ข้อความในช่อง "สถานที่ใช้ไฟฟ้า" ทั้งหมด · '
+    + 'house = บ้านเลขที่จากที่อยู่ (เช่น 123/45) · phone = เบอร์โทรผู้ใช้ไฟ (ถ้ามี) · company = ชื่อบริษัทผู้รับจ้าง (ถ้ามี) · doc_type = ชื่อหัวใบ',
+  '{"kind":"","meter":"","others":["เลขอื่นที่อาจเป็นเลขเครื่องวัด"],"reading":"","size":"","phase":"","order":"","customer":"","address":"","house":"","phone":"","company":"","doc_type":"","note":"ถ้าอ่านไม่ได้ บอกเหตุผลสั้น ๆ เช่น รูปเบลอ แสงสะท้อน"}'
+].join('\n');
+
+function scan_(d) {
+  var key = prop_('GEMINI_KEY');
+  if (!key) throw new Error('ยังไม่ได้ตั้งรหัส AI (GEMINI_KEY) ใน Apps Script — ดูวิธีในหน้า วิธีตั้งค่า หัวข้อ AI สแกนใบสั่งงาน');
+  var b64 = String(d.data || '').replace(/^data:image\/\w+;base64,/, '');
+  if (!b64) throw new Error('ไม่มีรูป');
+  if (b64.length > 3000000) throw new Error('รูปใหญ่เกินไป');
+  var r = gem_(key, [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: SCAN_PROMPT }]);
+  var o = r.out || {};
+  var dg = function (x) { return String(x == null ? '' : x).replace(/\D/g, ''); };
+  var tx = function (x, n) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 200); };
+  var meter = dg(o.meter);
+  if (meter.length < 5 || meter.length > 14) meter = '';
+  var unit = String(o.reading == null ? '' : o.reading).replace(/[,\s]/g, '').match(/^\d{1,9}(\.\d{1,3})?$/);
+  var sz = String(o.size || '').replace(/\s/g, '').toUpperCase().match(/^(\d+)\((\d+)\)A?$/);
+  var size = sz ? sz[1] + '(' + sz[2] + ')A' : '';
+  var comp = tx(o.company).replace(/[\s.]/g, '');
+  var order = dg(o.order), phone = dg(o.phone).replace(/^66(?=[689]\d{8}$)/, '0');
+  return {
+    kind: o.kind === 'meter' ? 'meter' : 'order',
+    meter: meter,
+    others: (Array.isArray(o.others) ? o.others : []).map(dg).filter(function (x) { return x.length >= 5 && x.length <= 14 && x !== meter; }).slice(0, 3),
+    reading: unit ? unit[0] : '',
+    size: SIZES.indexOf(size) >= 0 ? size : '',
+    phase: /3/.test(String(o.phase || '')) ? '3 เฟส' : /1/.test(String(o.phase || '')) ? '1 เฟส' : '',
+    order: order.length >= 6 && order.length <= 15 ? order : '',
+    customer: tx(o.customer, 120), house: tx(o.house, 40), address: tx(o.address, 200),
+    phone: /^0\d{8,9}$/.test(phone) ? phone : '',
+    company: COMPANIES.filter(function (c) { return comp && comp.indexOf(c) >= 0; })[0] || '',
+    docType: tx(o.doc_type, 60), note: tx(o.note, 200), model: r.model
+  };
 }
 
-function findRow_(sh, id) {
-  var n = sh.getLastRow();
-  if (n < 2) return 0;
-  var ids = sh.getRange(2, 1, n - 1, 1).getValues();
-  for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) return i + 2;
-  return 0;
+// เรียก Gemini ทีละรุ่นจนกว่าจะได้คำตอบ · จำรุ่นที่โควตาหมดไว้ข้ามชั่วคราว
+function gem_(key, parts) {
+  var img = parts.some(function (p) { return p && p.inline_data; });
+  var models = (img ? IMG_MODELS.concat(GEMINI_MODELS) : GEMINI_MODELS.slice())
+    .concat(/^AQ\./.test(key) ? VERTEX_MODELS.map(function (m) { return 'vx:' + m; }) : []);
+  var st = gemState_(key), now = Date.now(), fails = [], skip = [], authN = 0, quotaN = 0;
+  var list = models.filter(function (m) { var s = st[m]; if (s && s.until > now) { skip.push(m + ' (' + s.why + ')'); return false; } return true; });
+  for (var i = 0; i < list.length; i++) {
+    var m = list[i], vx = m.indexOf('vx:') === 0, name = vx ? m.slice(3) : m;
+    for (var t = 0; t < 2; t++) {
+      var gen = { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 800 };
+      if (t === 0 && !/2\.0/.test(name)) gen.thinkingConfig = /2\.5/.test(name) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' };
+      var url = vx ? 'https://aiplatform.googleapis.com/v1/publishers/google/models/' + name + ':generateContent?key=' + encodeURIComponent(key)
+        : 'https://generativelanguage.googleapis.com/v1beta/models/' + name + ':generateContent';
+      var res = UrlFetchApp.fetch(url, {
+        method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+        headers: vx ? {} : { 'x-goog-api-key': key },
+        payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gen })
+      });
+      var code = res.getResponseCode(), body = res.getContentText();
+      if (code === 200) {
+        var j = JSON.parse(body), c = (j.candidates || [])[0] || {}, ps = (c.content || {}).parts || [];
+        var txt = ps.map(function (p) { return p.text || ''; }).join('').replace(/^\s*```(?:json)?/, '').replace(/```\s*$/, '').trim();
+        try { if (txt) return { model: m, out: JSON.parse(txt) }; } catch (e) {}
+        fails.push(m + ': ตอบไม่ครบ');
+        break;
+      }
+      if ((code === 401 || code === 403) && !vx && !/^AQ\./.test(key)) throw new Error('GEMINI_KEY ไม่ถูกต้อง หรือยังไม่เปิดใช้ (' + code + ') — สร้างรหัสใหม่ที่ aistudio.google.com/apikey');
+      if (code === 401 || code === 403) { gemMark_(key, m, 21600, 'รหัสใช้กับรุ่นนี้ไม่ได้'); fails.push(m + ': รหัสใช้ไม่ได้'); authN++; break; }
+      if (code === 400 && gen.thinkingConfig) continue;   // รุ่นนี้ไม่รับค่าตั้งการคิด → ลองแบบไม่ตั้ง
+      if (code === 429) { var q = quotaWhy_(body); gemMark_(key, m, q.secs, q.text); fails.push(m + ': ' + q.text); quotaN++; break; }
+      if (code === 404) { gemMark_(key, m, 21600, 'ไม่มีรุ่นนี้แล้ว'); fails.push(m + ': ไม่มีรุ่นนี้'); break; }
+      fails.push(m + ': ' + code);
+      break;
+    }
+  }
+  if (authN && authN === list.length) throw new Error('GEMINI_KEY ไม่ถูกต้อง หรือยังไม่เปิดใช้ (สร้างรหัสใหม่ที่ aistudio.google.com/apikey)');
+  if (!list.length || quotaN === list.length) throw new Error('AI ใช้ครบโควตาฟรีแล้ว ลองใหม่ภายหลัง หรือกรอกเองไปก่อน');
+  throw new Error('AI อ่านรูปไม่ได้ตอนนี้ ลองใหม่อีกครั้ง หรือกรอกเอง (' + fails.concat(skip).join(' · ').slice(0, 200) + ')');
 }
-
-// ตัดอักขระควบคุมออก (keepNl = เก็บการขึ้นบรรทัดใหม่ไว้ ใช้กับหมายเหตุ)
-function clean_(s, max, keepNl) {
-  s = String(s == null ? '' : s).replace(/\r\n?/g, '\n');
-  s = keepNl ? s.replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ') : s.replace(/[\u0000-\u001f]/g, ' ');
-  return s.trim().slice(0, max || 300);
+function gemState_(key) {
+  try { return JSON.parse(CacheService.getScriptCache().get('GEM_ST' + key.slice(-6)) || '{}') || {}; } catch (e) { return {}; }
 }
-
-// d = {id?, type, company, trip, meter, house, worker, date, phone, note, keep:[fileId], add:[{name, data(base64 jpeg)}]}
-function save_(d, who) {
-  if (TYPES.indexOf(d.type) < 0) throw new Error('กรุณาเลือกประเภทงาน');
-  if (COMPANIES.indexOf(d.company) < 0) throw new Error('กรุณาเลือกบริษัท');
-  if (TRIPS.indexOf(String(d.trip)) < 0) throw new Error('กรุณาเลือกทริปงาน');
-  if (!clean_(d.meter)) throw new Error('กรุณากรอกเครื่องวัดเลขที่');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.date || ''))) throw new Error('วันที่ปฏิบัติงานไม่ถูกต้อง');
-  var sh = sheet_();
-  var now = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');
-  var id = clean_(d.id, 40);
-  if (!/^M[0-9A-Za-z]{6,38}$/.test(id)) throw new Error('รหัสรายการไม่ถูกต้อง');
-  var row = findRow_(sh, id);
-  // รายการใหม่ที่ส่งซ้ำ (เน็ตหลุดแล้วส่งใหม่) → ถือว่าบันทึกแล้ว ไม่เพิ่มแถวซ้ำ
-  if (d.isNew && row) return rowObj_(sh.getRange(row, 1, 1, HEAD.length).getValues()[0]);
-  if (!d.isNew && !row) throw new Error('ไม่พบรายการนี้ (อาจถูกลบไปแล้ว)');
-  var old = row ? rowObj_(sh.getRange(row, 1, 1, HEAD.length).getValues()[0]) : null;
-
-  // รูป: เก็บรูปเดิมที่ยังเลือกไว้ + อัปโหลดรูปใหม่ไป Google Drive
-  var oldIds = old && old['รูป'] ? old['รูป'].split(',').filter(String) : [];
-  var keep = (d.keep || []).map(String).filter(function (x) { return oldIds.indexOf(x) >= 0; });
-  var add = (d.add || []).slice(0, Math.max(0, MAX_PHOTOS - keep.length));
-  var fol = add.length ? folder_() : null;
-  var newIds = add.map(function (p, i) {
-    var bytes = Utilities.base64Decode(String(p.data).replace(/^data:image\/\w+;base64,/, ''));
-    var name = clean_(d.meter, 30) + '_' + id + '_' + (keep.length + i + 1) + '.jpg';
-    var f = fol.createFile(Utilities.newBlob(bytes, 'image/jpeg', name));
-    try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {} // ให้แอปแสดงรูปได้
-    return f.getId();
+function gemMark_(key, m, secs, why) {
+  var st = gemState_(key), now = Date.now();
+  Object.keys(st).forEach(function (k) { if (!(st[k].until > now)) delete st[k]; });
+  st[m] = { until: now + Math.max(5, secs) * 1000, why: why };
+  CacheService.getScriptCache().put('GEM_ST' + key.slice(-6), JSON.stringify(st), 21600);
+}
+// อ่านเหตุผลจากข้อความ error ของ Google: ต่อนาที / รายวัน (รีเซ็ตเที่ยงคืนเวลาแปซิฟิก ≈ 14:00–15:00 น. ไทย) / ไม่มีโควตาฟรี
+function quotaWhy_(body) {
+  var j = {}; try { j = JSON.parse(body); } catch (e) {}
+  var er = j.error || {}, txt = String(er.message || body), retry = 0, ids = [];
+  (er.details || []).forEach(function (d) {
+    if (/RetryInfo/.test(d['@type'] || '') && d.retryDelay) retry = parseFloat(d.retryDelay) || 0;
+    (d.violations || []).forEach(function (v) { ids.push(String(v.quotaId || v.quotaMetric || '')); });
   });
-  oldIds.forEach(function (x) {
-    if (keep.indexOf(x) < 0) { try { DriveApp.getFileById(x).setTrashed(true); } catch (e) {} }
+  if (/limit:\s*0\b/.test(txt)) return { secs: 21600, text: 'รุ่นนี้ไม่มีโควตาฟรี' };
+  if (/PerDay|per day|daily/i.test(ids.join(' ') + ' ' + txt)) {
+    var t = Utilities.formatDate(new Date(), 'America/Los_Angeles', 'HH:mm:ss').split(':').map(Number);
+    return { secs: Math.min(21600, 86400 - (t[0] * 3600 + t[1] * 60 + t[2]) + 60), text: 'โควตารายวันหมด' };
+  }
+  return { secs: Math.ceil(retry || 60), text: 'โควตาต่อนาทีหมด' };
+}
+// กดเรียกใช้ในหน้า Apps Script เพื่อลองว่า GEMINI_KEY ใช้ได้ (และอนุญาตให้สคริปต์เชื่อมต่อภายนอก)
+function testAI() {
+  var key = prop_('GEMINI_KEY');
+  if (!key) { Logger.log('ยังไม่ได้ตั้ง GEMINI_KEY — ⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์ → เพิ่ม GEMINI_KEY'); return; }
+  try { var r = gem_(key, [{ text: 'ตอบเป็น JSON เท่านั้น: {"ok":true}' }]); Logger.log('✅ AI ใช้ได้ · รุ่น ' + r.model); }
+  catch (e) { Logger.log('⚠️ ' + (e && e.message || e)); }
+}
+// ล้างความจำว่ารุ่นไหนโควตาหมด (ใช้เมื่อเปลี่ยน GEMINI_KEY ใหม่)
+function resetAI() {
+  var key = prop_('GEMINI_KEY');
+  if (key) CacheService.getScriptCache().remove('GEM_ST' + key.slice(-6));
+  Logger.log('ล้างแล้ว');
+}
+
+// ===== 💬 สรุปงานประจำวันเข้ากลุ่ม LINE (ใช้บอท LINE ตัวเดียวกับแอปศิวภัทรได้) =====
+var THM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+function thDate_(s) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+  return m ? +m[3] + ' ' + THM[+m[2] - 1] + ' ' + (+m[1] + 543) : String(s || '');
+}
+function summaryText_(when) {
+  var rows = rows_(), day = Utilities.formatDate(when, TZ, 'yyyy-MM-dd');
+  var tmr = Utilities.formatDate(new Date(when.getTime() + 864e5), TZ, 'yyyy-MM-dd');
+  var st = function (o) { return o.status || STATUSES[0]; };
+  var count = function (list, f) { var m = {}; list.forEach(function (o) { var k = f(o); m[k] = (m[k] || 0) + 1; }); return m; };
+  var join = function (m, order) {
+    var ks = order || Object.keys(m).sort(function (a, b) { return m[b] - m[a]; });
+    return ks.filter(function (k) { return m[k]; }).map(function (k) { return k + ' ' + m[k]; }).join(' · ');
+  };
+  var today = rows.filter(function (o) { return o.date === day; });
+  var done = today.filter(function (o) { return st(o) === STATUSES[0]; });
+  var lines = ['📋 สรุปงานเปลี่ยนมิเตอร์ · ติดตั้งไฟใหม่', '🗓️ วันที่ ' + thDate_(day)];
+  if (!today.length) lines.push('วันนี้ยังไม่มีงานที่บันทึก');
+  else {
+    var ty = count(done, function (o) { return o.type; });
+    lines.push('✅ เสร็จ ' + done.length + ' งาน (🔁 เปลี่ยนมิเตอร์ ' + (ty[TYPES[0]] || 0) + ' · 🔌 ติดตั้งไฟใหม่ ' + (ty[TYPES[1]] || 0) + ')');
+    if (done.length) {
+      lines.push('🏢 ' + join(count(done, function (o) { return o.company; }), COMPANIES));
+      lines.push('👷 ' + join(count(done, function (o) { return o.worker || 'ไม่ระบุ'; })));
+    }
+    var left = today.filter(function (o) { return st(o) !== STATUSES[0]; });
+    if (left.length) lines.push('⏳ ลงวันนี้แต่ยังไม่เสร็จ ' + left.length + ' งาน (' + join(count(left, st), STATUSES) + ')');
+  }
+  var pend = rows.filter(function (o) { return st(o) !== STATUSES[0]; });
+  lines.push('📌 งานค้างทั้งหมด ' + pend.length + ' งาน' + (pend.length ? ' (' + join(count(pend, st), STATUSES) + ')' : ''));
+  var appt = pend.filter(function (o) { return st(o) === 'นัดใหม่' && o.appt === tmr; });
+  if (appt.length) lines.push('📅 นัดพรุ่งนี้ ' + appt.length + ' งาน: ' + appt.slice(0, 8).map(function (o) { return o.house || o.meter; }).join(', ') + (appt.length > 8 ? ' …' : ''));
+  return lines.join('\n');
+}
+function linePush_(text) {
+  var tok = prop_('LINE_TOKEN'), to = prop_('LINE_TO');
+  if (!tok) throw new Error('ยังไม่ได้ตั้ง LINE_TOKEN ใน Apps Script');
+  if (!to) throw new Error('ยังไม่ได้ตั้ง LINE_TO (รหัสกลุ่ม LINE) ใน Apps Script');
+  var r = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + tok },
+    payload: JSON.stringify({ to: to, messages: [{ type: 'text', text: String(text).slice(0, 4900) }] })
   });
-
-  var r = [id, d.type, d.company, String(d.trip), clean_(d.meter, 40), clean_(d.house, 80),
-    clean_(d.worker, 80), d.date, clean_(d.phone, 80), clean_(d.note, 1000, true),
-    keep.concat(newIds).join(','), old ? old['ผู้บันทึก'] : who, old ? old['เวลาบันทึก'] : now, old ? now : ''];
-  if (row) sh.getRange(row, 1, 1, HEAD.length).setValues([r]);
-  else sh.appendRow(r);
-  log_(who, old ? 'แก้ไข' : 'เพิ่ม', id, old ? diff_(old, r) : r[1] + ' ' + r[4]);
-  return rowObj_(r);
+  if (r.getResponseCode() !== 200) throw new Error('LINE ตอบกลับ ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
 }
-
-function remove_(d, who) {
-  var sh = sheet_();
-  var row = findRow_(sh, String(d.id || ''));
-  if (!row) return { gone: true };
-  var old = rowObj_(sh.getRange(row, 1, 1, HEAD.length).getValues()[0]);
-  (old['รูป'] || '').split(',').filter(String).forEach(function (x) {
-    try { DriveApp.getFileById(x).setTrashed(true); } catch (e) {}
-  });
-  sh.deleteRow(row);
-  log_(who, 'ลบ', old.ID, JSON.stringify(old));
-  return { gone: true };
+// ตั้งเวลาให้เรียกเองทุกวัน (ผ่าน setupDaily)
+function dailySummary() {
+  if (!prop_('LINE_TOKEN') || !prop_('LINE_TO')) return;
+  linePush_(summaryText_(new Date()));
 }
-
-function diff_(old, r) {
-  var ch = [];
-  for (var i = 1; i <= 10; i++) if (String(old[HEAD[i]]) !== String(r[i])) ch.push(HEAD[i] + ': ' + (i === 10 ? 'เปลี่ยนรูป' : old[HEAD[i]] + ' → ' + r[i]));
-  return ch.join(' | ') || 'ไม่เปลี่ยน';
+// กดเรียกใช้ 1 ครั้ง: ส่งสรุปเข้า LINE ทุกวันเวลา SUMMARY_HOUR:00 น.
+function setupDaily() {
+  stopDaily(true);
+  ScriptApp.newTrigger('dailySummary').timeBased().everyDays(1).atHour(SUMMARY_HOUR).nearMinute(0).inTimezone(TZ).create();
+  PropertiesService.getScriptProperties().setProperty('DAILY_ON', String(SUMMARY_HOUR));   // ให้แอปรู้ว่าเปิดส่งทุกวันอยู่
+  Logger.log('✅ ตั้งเวลาแล้ว: ส่งสรุปเข้า LINE ทุกวันประมาณ ' + SUMMARY_HOUR + ':00 น.' + (prop_('LINE_TOKEN') && prop_('LINE_TO') ? '' : '\n⚠️ แต่ยังไม่ได้ตั้ง LINE_TOKEN / LINE_TO — ยังไม่ส่งจนกว่าจะตั้ง'));
 }
-
-function log_(who, act, id, txt) {
-  var lg = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LOG_SHEET);
-  if (lg) lg.appendRow([Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss'), who, act, id, String(txt).slice(0, 2000)]);
+function stopDaily(quiet) {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dailySummary') ScriptApp.deleteTrigger(t); });
+  PropertiesService.getScriptProperties().deleteProperty('DAILY_ON');
+  if (quiet !== true) Logger.log('หยุดส่งสรุปเข้า LINE แล้ว');
+}
+// กดเรียกใช้เพื่อดูข้อความสรุปของวันนี้ และส่งเข้า LINE ทันที (ถ้าตั้งไว้)
+function testLine() {
+  var t = summaryText_(new Date());
+  Logger.log(t);
+  try { linePush_(t); Logger.log('✅ ส่งเข้า LINE แล้ว'); } catch (e) { Logger.log('⚠️ ' + (e && e.message || e)); }
+}
+function lineTest_() {
+  linePush_(summaryText_(new Date()));
+  return { sent: true };
+}
+function status_() {
+  var trig = [];
+  try { trig = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }); } catch (e) {}
+  return { ver: VER, ai: !!prop_('GEMINI_KEY'), line: !!(prop_('LINE_TOKEN') && prop_('LINE_TO')), daily: trig.indexOf('dailySummary') >= 0, hour: SUMMARY_HOUR };
 }
