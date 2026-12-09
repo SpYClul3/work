@@ -134,7 +134,7 @@ dt{color:var(--m)}dd{word-break:break-word}
 <main>
  <!-- ===== หน้าบันทึกงาน ===== -->
  <section class="page act" id="p-add">
-  <div class="ban" id="demoBan" style="display:none">🧪 <b>โหมดทดลอง</b> — ข้อมูลเก็บในเครื่องนี้เท่านั้น · ใส่ลิงก์ Apps Script ในหน้า ⚙️ ตั้งค่า เพื่อใช้ร่วมกันทั้งทีม</div>
+  <div class="ban" id="demoBan" style="display:none">🧪 <b>โหมดทดลอง</b> — ข้อมูลเก็บในเครื่องนี้เท่านั้น · ตั้งค่า Google Sheet เพื่อใช้ร่วมกันทั้งทีม <a href="setup.html" style="color:#fff;font-weight:500">📖 ดูวิธีตั้งค่า ›</a></div>
   <div class="ban q" id="qBan" style="display:none"></div>
   <div class="editbar" id="editBar"><span>✏️ กำลังแก้ไขรายการ <b id="editMeter"></b></span><button class="btn sm" onclick="resetForm(true)">ยกเลิกแก้ไข</button></div>
   <form class="card" id="frm" autocomplete="off" novalidate onsubmit="event.preventDefault();save()">
@@ -211,6 +211,7 @@ dt{color:var(--m)}dd{word-break:break-word}
   </div>
   <div class="card">
    <h2>🔗 เชื่อมต่อ Google Sheet</h2>
+   <a class="btn" href="setup.html" style="margin-bottom:12px;text-decoration:none">📖 วิธีตั้งค่าทีละขั้น + ปุ่มคัดลอกโค้ด Apps Script</a>
    <label class="f">ลิงก์เว็บแอป Apps Script (ลงท้าย /exec)<input id="apiIn" placeholder="https://script.google.com/macros/s/…/exec"></label>
    <label class="f" style="margin-top:10px">รหัสทีม (ถ้าตั้งไว้)<input id="keyIn" type="password" placeholder="เว้นว่างได้ถ้าไม่ได้ตั้ง"></label>
    <div class="row" style="margin-top:12px"><button class="btn pri" onclick="saveConn()">บันทึกและทดสอบ</button><button class="btn" onclick="reload(true)">🔄 โหลดข้อมูลใหม่</button></div>

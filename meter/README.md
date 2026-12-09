@@ -12,6 +12,10 @@
 - ยังไม่ตั้งค่า Google Sheet = **โหมดทดลอง** (ข้อมูลอยู่ในเครื่องนั้นเครื่องเดียว)
 
 ## ตั้งค่าให้ทั้งทีมใช้ร่วมกัน (ทำครั้งเดียว ~5 นาที)
+
+**หน้าวิธีตั้งค่าทีละขั้น + ปุ่มคัดลอกโค้ด:** https://spyclul3.github.io/work/meter/setup.html
+(โค้ดแบบข้อความล้วน: https://raw.githubusercontent.com/SpYClul3/work/main/meter/apps-script/Code.gs)
+
 1. สร้าง **Google Sheet ใหม่** (เช่นชื่อ "งานเปลี่ยนมิเตอร์") → เมนู **ส่วนขยาย → Apps Script**
 2. ลบโค้ดเดิม → วางโค้ดทั้งหมดจาก [`apps-script/Code.gs`](apps-script/Code.gs) → กด 💾 บันทึก
 3. เลือกฟังก์ชัน **setup** → **เรียกใช้** → อนุญาตสิทธิ์ (Sheet + Drive สำหรับเก็บรูป)

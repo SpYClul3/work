@@ -104,7 +104,12 @@ function findRow_(sh, id) {
   return 0;
 }
 
-function clean_(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max || 300); }
+// ตัดอักขระควบคุมออก (keepNl = เก็บการขึ้นบรรทัดใหม่ไว้ ใช้กับหมายเหตุ)
+function clean_(s, max, keepNl) {
+  s = String(s == null ? '' : s).replace(/\r\n?/g, '\n');
+  s = keepNl ? s.replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ') : s.replace(/[\u0000-\u001f]/g, ' ');
+  return s.trim().slice(0, max || 300);
+}
 
 // d = {id?, type, company, trip, meter, house, worker, date, phone, note, keep:[fileId], add:[{name, data(base64 jpeg)}]}
 function save_(d, who) {
@@ -132,7 +137,7 @@ function save_(d, who) {
     var bytes = Utilities.base64Decode(String(p.data).replace(/^data:image\/\w+;base64,/, ''));
     var name = clean_(d.meter, 30) + '_' + id + '_' + (keep.length + i + 1) + '.jpg';
     var f = fol.createFile(Utilities.newBlob(bytes, 'image/jpeg', name));
-    f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {} // ให้แอปแสดงรูปได้
     return f.getId();
   });
   oldIds.forEach(function (x) {
@@ -140,7 +145,7 @@ function save_(d, who) {
   });
 
   var r = [id, d.type, d.company, String(d.trip), clean_(d.meter, 40), clean_(d.house, 80),
-    clean_(d.worker, 80), d.date, clean_(d.phone, 80), clean_(d.note, 1000),
+    clean_(d.worker, 80), d.date, clean_(d.phone, 80), clean_(d.note, 1000, true),
     keep.concat(newIds).join(','), old ? old['ผู้บันทึก'] : who, old ? old['เวลาบันทึก'] : now, old ? now : ''];
   if (row) sh.getRange(row, 1, 1, HEAD.length).setValues([r]);
   else sh.appendRow(r);

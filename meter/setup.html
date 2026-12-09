@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06102e">
+<meta name="robots" content="noindex,nofollow">
+<title>วิธีตั้งค่า Google Sheet · บันทึกงานเปลี่ยนมิเตอร์</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06102e;--p:#0c1a48;--p2:#11225c;--b:#22408f;--t:#eef2ff;--m:#93a6d8;--blue:#2f74ff;--cy:#25c2ff;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--t);font-family:Kanit,'Noto Sans Thai',Thonburi,sans-serif;font-size:16px;line-height:1.55}
+button,input,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#0a1a52,#06102e);border-bottom:1px solid var(--b);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+header a{color:var(--t);text-decoration:none;background:var(--p2);border:1px solid var(--b);border-radius:10px;padding:6px 12px;font-size:14px;white-space:nowrap}
+header b{flex:1;font-weight:600;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom))}
+.card{background:var(--p);border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:12px}
+.step{display:flex;gap:12px}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cy));display:grid;place-items:center;font-weight:600}
+.step h2{font-size:17px;font-weight:500;margin:4px 0 6px}
+.step p,.step li{color:#d5defa;font-size:15px}
+.step ol,.step ul{padding-left:20px;margin-top:4px}
+.step li{margin:3px 0}
+.k{background:#071437;border:1px solid var(--b);border-radius:7px;padding:1px 7px;white-space:nowrap;color:#fff}
+.en{color:var(--m);font-size:13px}
+.btn{border:1px solid var(--b);border-radius:12px;padding:11px 16px;cursor:pointer;background:var(--p2);display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--t);margin-top:8px}
+.btn.pri{background:linear-gradient(135deg,var(--blue),#1d5be0);border-color:transparent;color:#fff;font-weight:500}
+.btn.big{width:100%;justify-content:center;font-size:18px;padding:14px}
+.tip{background:#3a2a07;border:1px solid #92400e;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14.5px;margin-bottom:12px}
+.ok{color:#86efac}.err{color:#fca5a5}
+textarea{width:100%;height:220px;margin-top:8px;background:#071437;border:1px solid var(--b);border-radius:11px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.45;white-space:pre;resize:vertical}
+input{width:100%;background:#071437;border:1px solid var(--b);border-radius:11px;padding:11px 12px;font-size:16px;margin-top:8px;outline:none}
+input:focus{border-color:var(--cy)}
+details summary{cursor:pointer;color:var(--cy);margin-top:8px}
+.small{font-size:13.5px;color:var(--m)}
+a{color:var(--cy)}
+</style>
+</head>
+<body>
+<header><a href="./">‹ กลับแอป</a><b>ตั้งค่า Google Sheet (ทำครั้งเดียว)</b></header>
+<main>
+ <div class="tip">💻 แนะนำให้ทำ<b>บนคอมพิวเตอร์</b> เพราะหน้า Apps Script ในมือถือใช้ยาก
+  (ถ้าจำเป็นต้องใช้มือถือ: เปิดด้วย Chrome → เมนู ⋮ → ติ๊ก <b>เว็บไซต์เวอร์ชันเดสก์ท็อป</b>)</div>
+
+ <div class="card step"><div class="num">1</div><div>
+  <h2>สร้าง Google Sheet ใหม่</h2>
+  <p>ใช้บัญชี Google ที่จะเป็นเจ้าของข้อมูล แล้วตั้งชื่อไฟล์ เช่น "งานเปลี่ยนมิเตอร์"</p>
+  <a class="btn" href="https://sheets.new" target="_blank" rel="noopener">➕ เปิด Google Sheet ใหม่</a>
+ </div></div>
+
+ <div class="card step"><div class="num">2</div><div>
+  <h2>เปิดหน้า Apps Script</h2>
+  <p>ในหน้า Google Sheet กดเมนู <span class="k">ส่วนขยาย</span> → <span class="k">Apps Script</span><br><span class="en">(ภาษาอังกฤษ: Extensions → Apps Script)</span></p>
+ </div></div>
+
+ <div class="card step"><div class="num">3</div><div style="flex:1;min-width:0">
+  <h2>คัดลอกโค้ด</h2>
+  <button class="btn pri big" id="cpBtn" onclick="copyCode()" disabled>⏳ กำลังโหลดโค้ด…</button>
+  <p class="small" id="cpMsg" style="margin-top:6px"></p>
+  <details><summary>ดูโค้ด / คัดลอกเอง</summary>
+   <textarea id="code" readonly spellcheck="false"></textarea>
+   <p class="small">ถ้าปุ่มคัดลอกใช้ไม่ได้: แตะในกล่อง → เลือกทั้งหมด → คัดลอก · หรือเปิด <a href="https://raw.githubusercontent.com/SpYClul3/work/main/meter/apps-script/Code.gs" target="_blank" rel="noopener">โค้ดแบบข้อความล้วน</a></p>
+  </details>
+ </div></div>
+
+ <div class="card step"><div class="num">4</div><div>
+  <h2>วางโค้ดแล้วบันทึก</h2>
+  <ol>
+   <li>ในหน้า Apps Script ลบโค้ดเดิมทั้งหมด (<span class="k">function myFunction() {…}</span>)</li>
+   <li>วางโค้ดที่คัดลอกมา</li>
+   <li>กด 💾 <span class="k">บันทึกโปรเจกต์</span> <span class="en">(Save · หรือกด Ctrl+S)</span></li>
+  </ol>
+ </div></div>
+
+ <div class="card step"><div class="num">5</div><div>
+  <h2>กดเรียกใช้ setup (สร้างตารางและโฟลเดอร์รูป)</h2>
+  <ol>
+   <li>ช่องเลือกฟังก์ชันด้านบน เลือก <span class="k">setup</span> → กด ▶ <span class="k">เรียกใช้</span> <span class="en">(Run)</span></li>
+   <li>ขึ้นหน้าต่างขอสิทธิ์ → <span class="k">ตรวจสอบสิทธิ์</span> <span class="en">(Review permissions)</span> → เลือกบัญชีของคุณ</li>
+   <li>ถ้าขึ้นว่า <b>"Google ไม่ได้ยืนยันแอปนี้"</b> ไม่ต้องตกใจ (เป็นโค้ดของเราเอง) → กด <span class="k">ขั้นสูง</span> <span class="en">(Advanced)</span> → <span class="k">ไปที่ … (ไม่ปลอดภัย)</span> <span class="en">(Go to …)</span></li>
+   <li>กด <span class="k">อนุญาต</span> <span class="en">(Allow)</span> — ขอสิทธิ์ Google Sheet (เก็บข้อมูล) และ Google Drive (เก็บรูป)</li>
+   <li>ด้านล่างขึ้น <b>"การดำเนินการเสร็จสมบูรณ์"</b> <span class="en">(Execution completed)</span> = เรียบร้อย<br>
+    กลับไปดูใน Google Sheet จะมีแท็บ <b>งานเปลี่ยนมิเตอร์</b> และ <b>ประวัติการแก้ไข</b></li>
+  </ol>
+ </div></div>
+
+ <div class="card step"><div class="num">6</div><div>
+  <h2>เปิดให้แอปเชื่อมต่อ (ทำให้เป็นเว็บแอป)</h2>
+  <ol>
+   <li>มุมขวาบน กด <span class="k">ทำให้ใช้งานได้</span> → <span class="k">การทำให้ใช้งานได้รายการใหม่</span> <span class="en">(Deploy → New deployment)</span></li>
+   <li>กดรูปเฟือง ⚙️ ข้าง "เลือกประเภท" → <span class="k">เว็บแอป</span> <span class="en">(Web app)</span></li>
+   <li>ดำเนินการในฐานะ: <span class="k">ฉัน</span> <span class="en">(Execute as: Me)</span></li>
+   <li>ผู้ที่มีสิทธิ์เข้าถึง: <span class="k">ทุกคน</span> <span class="en">(Who has access: Anyone)</span></li>
+   <li>กด <span class="k">ทำให้ใช้งานได้</span> <span class="en">(Deploy)</span> → คัดลอก <b>URL ของเว็บแอป</b> ที่ลงท้ายด้วย <b>/exec</b></li>
+  </ol>
+ </div></div>
+
+ <div class="card step"><div class="num">7</div><div style="flex:1;min-width:0">
+  <h2>วางลิงก์ในแอป</h2>
+  <input id="api" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+  <input id="key" type="password" placeholder="รหัสทีม (เว้นว่างได้ ถ้าไม่ได้ตั้ง)" autocomplete="off">
+  <button class="btn pri" onclick="saveTest()">บันทึกและทดสอบ</button>
+  <p id="tMsg" style="margin-top:8px"></p>
+  <p class="small" style="margin-top:8px">ลิงก์ที่วางตรงนี้ใช้ได้กับ<b>เครื่องนี้</b> · ถ้าอยากให้ทุกเครื่องใช้ได้ทันทีโดยไม่ต้องวางเอง ส่งลิงก์ /exec ให้ Claude ใส่ไว้ในแอปให้</p>
+ </div></div>
+
+ <div class="card">
+  <details><summary>🔒 ตั้งรหัสทีม (ไม่บังคับ)</summary>
+   <p style="margin-top:8px">กันคนนอกที่รู้ลิงก์ส่งข้อมูลเข้ามา: หน้า Apps Script → ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> <span class="en">(Project Settings)</span> → เลื่อนลงล่าง <span class="k">พร็อพเพอร์ตี้ของสคริปต์</span> <span class="en">(Script Properties)</span> → เพิ่ม<br>
+   พร็อพเพอร์ตี้: <span class="k">TEAM_KEY</span> · ค่า: รหัสที่ต้องการ → บันทึก<br>
+   แล้วใส่รหัสเดียวกันในช่อง "รหัสทีม" ของแอปทุกเครื่อง</p>
+  </details>
+  <details><summary>✏️ ถ้าต้องแก้โค้ดภายหลัง</summary>
+   <p style="margin-top:8px">วางโค้ดใหม่ → บันทึก → <span class="k">ทำให้ใช้งานได้</span> → <span class="k">จัดการการทำให้ใช้งานได้</span> <span class="en">(Manage deployments)</span> → ✏️ → เวอร์ชัน: <span class="k">เวอร์ชันใหม่</span> <span class="en">(New version)</span> → ทำให้ใช้งานได้<br>
+   (ลิงก์ /exec เดิมใช้ต่อได้ ไม่ต้องเปลี่ยนในแอป)</p>
+  </details>
+ </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let CODE='';
+fetch('apps-script/Code.gs',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject(new Error(r.status)))
+ .then(t=>{CODE=t;$('code').value=t;const b=$('cpBtn');b.disabled=false;b.textContent='📋 คัดลอกโค้ดทั้งหมด ('+t.split('\n').length+' บรรทัด)'})
+ .catch(()=>{$('cpBtn').textContent='โหลดโค้ดไม่ได้';$('cpMsg').innerHTML='<span class="err">โหลดโค้ดไม่ได้ (เน็ตหลุด?) — ลองรีเฟรชหน้านี้ หรือเปิด <a href="https://raw.githubusercontent.com/SpYClul3/work/main/meter/apps-script/Code.gs" target="_blank" rel="noopener">โค้ดแบบข้อความล้วน</a></span>'});
+async function copyCode(){
+ if(!CODE)return;
+ let ok=false;
+ try{await navigator.clipboard.writeText(CODE);ok=true}catch(e){}
+ if(!ok){const ta=$('code');ta.closest('details').open=true;ta.focus();ta.select();ta.setSelectionRange(0,CODE.length);try{ok=document.execCommand('copy')}catch(e){}}
+ $('cpMsg').innerHTML=ok?'<span class="ok">✅ คัดลอกแล้ว — ไปวางในหน้า Apps Script ได้เลย (ขั้นที่ 4)</span>':'<span class="err">คัดลอกอัตโนมัติไม่ได้ — โค้ดถูกเลือกไว้ในกล่องด้านล่างแล้ว กดคัดลอกเองได้เลย</span>';
+}
+const LS=k=>localStorage.getItem('mt_'+k)||'';
+$('api').value=LS('api');$('key').value=LS('key');
+async function saveTest(){
+ const u=$('api').value.trim(),k=$('key').value,m=$('tMsg');
+ if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){m.innerHTML='<span class="err">❌ ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้ายด้วย /exec</span>';return}
+ m.textContent='⏳ กำลังทดสอบ…';
+ try{
+  const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:k,fn:'list',args:{},who:LS('me')||'ตั้งค่า'})});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');
+  localStorage.setItem('mt_api',u);localStorage.setItem('mt_key',k);
+  m.innerHTML='<span class="ok">✅ เชื่อมต่อสำเร็จ · มีข้อมูล '+j.data.length+' รายการ</span> <a class="btn" href="./">เปิดแอป ›</a>';
+ }catch(e){
+  m.innerHTML='<span class="err">❌ เชื่อมต่อไม่ได้: '+String(e.message).replace(/</g,'&lt;')+'</span><br><span class="small">ตรวจว่า: ทำขั้นที่ 5 (กด setup) แล้ว · ขั้นที่ 6 ตั้ง "ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน" · คัดลอกลิงก์ที่ลงท้าย /exec (ไม่ใช่ /dev)</span>';
+ }
+}
+</script>
+</body>
+</html>
