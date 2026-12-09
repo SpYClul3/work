@@ -3,22 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06102e">
+<meta name="theme-color" content="#050b24">
 <meta name="robots" content="noindex,nofollow">
-<title>วิธีตั้งค่า Google Sheet · บันทึกงานเปลี่ยนมิเตอร์</title>
-<link rel="icon" type="image/png" href="icon-192.png">
+<title>วิธีตั้งค่า Google Sheet - บันทึกงานเปลี่ยนมิเตอร์</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="apple-touch-icon" href="icon-180-apple.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#06102e;--p:#0c1a48;--p2:#11225c;--b:#22408f;--t:#eef2ff;--m:#93a6d8;--blue:#2f74ff;--cy:#25c2ff;--ok:#22c55e;--bad:#ef4444}
+:root{--bg:#050b24;--p:#0a1642;--p2:#0f2163;--b:#1d3a8a;--t:#e8eeff;--m:#8fa3d6;--blue:#1e6bff;--cy:#22b8ff;--ok:#2ee66b;--bad:#ef4444}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--t);font-family:Kanit,'Noto Sans Thai',Thonburi,sans-serif;font-size:16px;line-height:1.55}
+html{background:var(--bg)}body{background:radial-gradient(1200px 600px at 70% -10%,#1b2a7a55,transparent),var(--bg);color:var(--t);font-family:Kanit,'Noto Sans Thai',Thonburi,sans-serif;font-size:16px;line-height:1.55}
 button,input,textarea{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#0a1a52,#06102e);border-bottom:1px solid var(--b);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
-header a{color:var(--t);text-decoration:none;background:var(--p2);border:1px solid var(--b);border-radius:10px;padding:6px 12px;font-size:14px;white-space:nowrap}
-header b{flex:1;font-weight:600;font-size:17px}
+.top{max-width:760px;margin:0 auto;padding:12px 14px 0;padding-top:calc(12px + env(safe-area-inset-top))}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--b);border-radius:14px;background:linear-gradient(90deg,#0a1a5a,#2a1a58 70%,#7a3a5a);position:relative;overflow:hidden}
+header>*:not(.art){position:relative}
+header .art{position:absolute;inset:0 0 0 auto;width:45%;height:100%;object-fit:cover;object-position:left center;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+header .logo{width:52px;height:52px;flex:none;border-radius:50%;filter:drop-shadow(0 2px 8px #000a)}
+header h1{flex:1;font-size:19px;font-weight:600;color:#cfe0ff;line-height:1.35}
+header h1 small{display:block;font-size:14px;color:#ffd23a;font-weight:500}
+.back{display:inline-block;margin-top:10px;color:#cfe0ff;text-decoration:none;background:#0b1a5a;border:1px solid #2a4aaa;border-radius:8px;padding:7px 14px;font-size:15px}
 main{max-width:760px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom))}
-.card{background:var(--p);border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:12px}
+.card{background:linear-gradient(180deg,#0a1646ee,#070f33ee);border:1px solid var(--b);border-radius:14px;padding:16px;margin-bottom:12px}
 .step{display:flex;gap:12px}
 .num{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cy));display:grid;place-items:center;font-weight:600}
 .step h2{font-size:17px;font-weight:500;margin:4px 0 6px}
@@ -28,7 +33,7 @@ main{max-width:760px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-i
 .k{background:#071437;border:1px solid var(--b);border-radius:7px;padding:1px 7px;white-space:nowrap;color:#fff}
 .en{color:var(--m);font-size:13px}
 .btn{border:1px solid var(--b);border-radius:12px;padding:11px 16px;cursor:pointer;background:var(--p2);display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--t);margin-top:8px}
-.btn.pri{background:linear-gradient(135deg,var(--blue),#1d5be0);border-color:transparent;color:#fff;font-weight:500}
+.btn.pri{background:linear-gradient(90deg,#1e6bff,#2b8cff);border-color:#2b8cff;color:#fff;font-weight:500;box-shadow:0 0 14px #1e6bff66}
 .btn.big{width:100%;justify-content:center;font-size:18px;padding:14px}
 .tip{background:#3a2a07;border:1px solid #92400e;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14.5px;margin-bottom:12px}
 .ok{color:#86efac}.err{color:#fca5a5}
@@ -41,7 +46,10 @@ a{color:var(--cy)}
 </style>
 </head>
 <body>
-<header><a href="./">‹ กลับแอป</a><b>ตั้งค่า Google Sheet (ทำครั้งเดียว)</b></header>
+<div class="top">
+<header><img class="art" src="hdr.jpg" alt=""><img class="logo" src="icon-192.png" alt="โลโก้ บริษัท ศิวภัทร ไฟฟ้า เซอร์วิส จำกัด"><h1>ตั้งค่า Google Sheet (ทำครั้งเดียว)<small>บันทึกงานเปลี่ยนมิเตอร์ · งานติดตั้งไฟใหม่</small></h1></header>
+<a class="back" href="./">‹ กลับแอป</a>
+</div>
 <main>
  <div class="tip">💻 แนะนำให้ทำ<b>บนคอมพิวเตอร์</b> เพราะหน้า Apps Script ในมือถือใช้ยาก
   (ถ้าจำเป็นต้องใช้มือถือ: เปิดด้วย Chrome → เมนู ⋮ → ติ๊ก <b>เว็บไซต์เวอร์ชันเดสก์ท็อป</b>)</div>
