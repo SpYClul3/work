@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050b24">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,7 +21,7 @@ window.API_URL = '';
 /* สีชุดเดียวกับแอปบันทึกงานศิวภัทร */
 :root{--bg:#050b24;--p:#0a1642;--p2:#0f2163;--b:#1d3a8a;--t:#e8eeff;--m:#8fa3d6;--blue:#1e6bff;--cy:#22b8ff;--ok:#2ee66b;--warn:#f59e0b;--bad:#ef4444;--chg:#8a4bff;--new:#18c067;--newbar:#16b862}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--t);font-family:Kanit,'Noto Sans Thai',Thonburi,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--t);font-family:Kanit,'Noto Sans Thai',Thonburi,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body{min-height:100vh;background:radial-gradient(1200px 600px at 70% -10%,#1b2a7a55,transparent),var(--bg);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
@@ -35,7 +35,7 @@ header h1{font-size:23px;font-weight:600;color:#cfe0ff;line-height:1.35}
 header h1 small{display:block;font-size:15px;color:#ffd23a;font-weight:500}
 .hchips{display:flex;gap:8px;flex-wrap:wrap}
 @media(min-width:701px){.hchips{margin-left:auto}}
-.hchip{border:1px solid var(--b);border-radius:10px;padding:6px 12px;background:#0b1850cc;font-size:14px;white-space:nowrap;cursor:pointer}
+.hchip{border:1px solid var(--b);border-radius:10px;padding:8px 12px;background:#0b1850cc;font-size:14px;white-space:nowrap;cursor:pointer}
 .hchip.demo{border-color:var(--warn);color:#fcd34d}.hchip.off{border-color:var(--bad);color:#fca5a5}
 .on-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-left:5px;box-shadow:0 0 6px var(--ok)}
 .on-dot.demo{background:var(--warn);box-shadow:0 0 6px var(--warn)}.on-dot.off{background:var(--bad);box-shadow:0 0 6px var(--bad)}.on-dot.wait{background:var(--m);box-shadow:none}
@@ -72,15 +72,29 @@ input.ai,select.ai{border-color:var(--cy);background:#0a2448}
 .btn.sm{padding:7px 11px;font-size:14px;border-radius:10px}
 .btn:disabled{opacity:.55;cursor:default}
 .lnk{border:0;background:none;color:var(--cy);text-decoration:underline;cursor:pointer;font-size:inherit;padding:0 2px}
+.lnk.all{margin:-10px -4px -10px auto;padding:10px 4px;font-size:15px;text-decoration:none}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .save{width:100%;padding:15px;font-size:18px;margin-top:4px}
+/* ปุ่มบันทึกลอยติดขอบล่างจอระหว่างกรอก (แป้นพิมพ์เปิดอยู่ = อยู่ท้ายฟอร์มตามปกติ) */
+.savebar{position:sticky;bottom:0;z-index:5;margin:14px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#070f3300,#070f33f2 32%);border-radius:0 0 14px 14px}
+.savebar .save{margin:0}
+body.kb .savebar{position:static}
+/* หัวข้อแบ่งส่วนในฟอร์ม */
+.sec{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#cfe0ff;margin-top:8px}
+.sec i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--p2);border:1px solid var(--b);display:grid;place-items:center;font-size:13px;color:var(--cy);flex:none}
+.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--b),transparent)}
+.grid>.sec:first-child{margin-top:0}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px}
 .ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#071437;border:1px solid var(--b)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
-.ph button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer;font-size:14px}
+.ph button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer;font-size:14px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{padding:6px 12px;border-radius:99px;border:1px solid var(--b);background:#071437;cursor:pointer;font-size:14px;color:var(--m)}
+.chip{padding:8px 13px;border-radius:99px;border:1px solid var(--b);background:#071437;cursor:pointer;font-size:14px;color:var(--m)}
 .chip.act{background:var(--blue);border-color:var(--blue);color:#fff}
+/* ปุ่มช่วงวันที่: แถวเดียว เลื่อนซ้าย-ขวาได้ */
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:2px 16px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent)}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chips.scroll .chip{flex:none}
 /* สถานะงาน: ปุ่มเลือก + ป้าย (ไอคอน + ข้อความเสมอ ไม่ใช้สีอย่างเดียว) */
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 @media(max-width:520px){.seg{grid-template-columns:1fr 1fr}}
@@ -106,10 +120,20 @@ input.ai,select.ai{border-color:var(--cy);background:#0a2448}
 .sbox{position:relative}
 .sbox input{padding-left:40px;font-size:17px}
 .sbox span{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.7}
-.sbox button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--m);font-size:18px;cursor:pointer;padding:6px}
+.sbox button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--m);font-size:18px;cursor:pointer;width:42px;height:42px;border-radius:50%}
 .fgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
-@media(max-width:700px){.fgrid{grid-template-columns:1fr 1fr}}
-.fgrid select,.fgrid input{padding:9px 10px;font-size:15px}
+@media(max-width:700px){.fgrid{grid-template-columns:1fr 1fr}.fgrid>:last-child{grid-column:1/-1}}
+.fgrid select,.fgrid input{padding:9px 10px;font-size:16px}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#fBtn .nb{margin-left:6px}#fBtn .car{display:inline-block;margin-left:2px;transition:transform .2s}#fBtn[aria-expanded=true] .car{transform:rotate(180deg)}
+#fAct{margin-top:10px}#fAct:empty{display:none}
+/* สรุปผลการค้นหา 1 บรรทัด (ตัวเลขดูละเอียดที่หน้ารายงาน) */
+.sumline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:12px;font-size:14px;color:var(--m)}
+.sumline b{color:var(--t);font-weight:500;font-size:16px}
+.sumline .sw{width:10px;height:10px;margin-right:5px}
+.sumline .pb{margin-left:auto;border:1px solid #f59e0b88;background:#3a2a07;color:#fde68a;border-radius:99px;padding:8px 14px;cursor:pointer;font-size:14px}
+.sumline .pb b{color:#fff7e0}
+.sumline .pb.on{background:#f59e0b;border-color:#f59e0b;color:#1a1300}.sumline .pb.on b{color:#1a1300}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
 @media(max-width:640px){.kpis{grid-template-columns:1fr 1fr}}
 .kpi{border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;border:1px solid;min-width:0;text-align:left;color:var(--t)}
@@ -126,7 +150,7 @@ button.kpi{cursor:pointer;font:inherit}
 .item.n{border-left-color:var(--new)}
 .item.pend{opacity:.8;border-style:dashed}
 .ih{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.mtr{font-size:20px;font-weight:600;letter-spacing:.5px;word-break:break-all}
+.mtr{font-size:20px;font-weight:600;letter-spacing:.5px;overflow-wrap:anywhere;line-height:1.3}
 .mtr .to{font-size:16px;font-weight:500;color:#cfe0ff}
 .tag{font-size:12px;padding:3px 9px;border-radius:99px;white-space:nowrap}
 .tag.c{background:#8a4bff40;color:#e2d4ff}.tag.n{background:#18c06740;color:#b6f5cf}.tag.q{background:#f59e0b33;color:#fde68a}
@@ -135,7 +159,8 @@ button.kpi{cursor:pointer;font:inherit}
 .meta b{color:var(--t);font-weight:400}
 .note{font-size:14px;margin-top:6px;color:#c7d2fe;white-space:pre-wrap;word-break:break-word}
 mark{background:#facc1566;color:inherit;border-radius:3px}
-.empty{text-align:center;color:var(--m);padding:30px 10px}
+.empty{text-align:center;color:var(--m);padding:26px 10px}
+.empty b{display:block;font-size:34px;font-weight:400;margin-bottom:6px}
 .more{display:block;margin:12px auto}
 a.tel{color:var(--cy);text-decoration:none}
 .modal{position:fixed;inset:0;background:#000b;z-index:50;display:none;align-items:flex-end;justify-content:center}
@@ -143,7 +168,7 @@ a.tel{color:var(--cy);text-decoration:none}
 .mbox{background:var(--p);border:1px solid var(--b);border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:701px){.modal{align-items:center}.mbox{border-radius:18px}}
 .mbox h3{font-size:19px;font-weight:500;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.x{border:0;background:var(--p2);border-radius:50%;width:34px;height:34px;cursor:pointer;color:var(--t);font-size:17px;flex:none}
+.x{border:0;background:var(--p2);border-radius:50%;width:40px;height:40px;cursor:pointer;color:var(--t);font-size:17px;flex:none}
 dl{display:grid;grid-template-columns:130px 1fr;gap:7px 10px;font-size:15px}
 dt{color:var(--m)}dd{word-break:break-word}
 dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
@@ -152,9 +177,9 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
 .zoom img{max-width:100%;max-height:100%;object-fit:contain}
 .zoom .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px}
 .zoom .nv{position:absolute;top:50%;transform:translateY(-50%);border:0;background:#fff2;color:#fff;width:44px;height:64px;border-radius:10px;font-size:22px;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#111c44;border:1px solid var(--b);padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:80;pointer-events:none;max-width:92vw;text-align:center}
-.toast.show{opacity:1;transform:translateX(-50%)}
-.toast.ok{border-color:var(--ok)}.toast.err{border-color:var(--bad)}
+.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-14px);background:#111c44;border:1px solid var(--b);padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:80;pointer-events:none;width:max-content;max-width:min(92vw,520px);text-align:center;box-shadow:0 10px 28px #000b;cursor:pointer}
+.toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast.ok{border-color:var(--ok);background:#0b2a22}.toast.err{border-color:var(--bad);background:#3b1220}
 .ban{background:#3a2a07;border:1px solid #92400e;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 .ban a{color:#fff;font-weight:500}
 .ban.q{background:#0b2a3d;border-color:#0e7490;color:#a5f3fc}
@@ -179,7 +204,7 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
 /* รายชื่อทีม */
 .team{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .team span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--b);background:#071437;border-radius:99px;padding:5px 6px 5px 12px}
-.team button{border:0;background:#ffffff14;color:var(--m);width:24px;height:24px;border-radius:50%;cursor:pointer}
+.team button{border:0;background:#ffffff14;color:var(--m);width:32px;height:32px;border-radius:50%;cursor:pointer}
 /* รายงาน: ตาราง + แถบแบ่งสัดส่วน (เปลี่ยนมิเตอร์ / ติดตั้งไฟใหม่) */
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--m);margin:8px 0 2px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -214,10 +239,10 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
  </div>
 </header>
 <nav class="mnav">
- <button data-p="add" class="act" onclick="go('add')"><i>📝</i>บันทึกงาน</button>
- <button data-p="find" onclick="go('find')"><i>🔍</i>ค้นหางาน<span class="nb" id="pendNb" hidden></span></button>
- <button data-p="rep" onclick="go('rep')"><i>📊</i>รายงาน</button>
- <button data-p="set" onclick="go('set')"><i>⚙️</i>ตั้งค่า</button>
+ <button data-p="add" class="act" onclick="go('add',1)"><i>📝</i>บันทึกงาน</button>
+ <button data-p="find" onclick="go('find',1)"><i>🔍</i>ค้นหางาน<span class="nb" id="pendNb" hidden></span></button>
+ <button data-p="rep" onclick="go('rep',1)"><i>📊</i>รายงาน</button>
+ <button data-p="set" onclick="go('set',1)"><i>⚙️</i>ตั้งค่า</button>
 </nav>
 </div>
 <main>
@@ -227,6 +252,7 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
 
  <!-- ===== หน้าบันทึกงาน ===== -->
  <section class="page act" id="p-add">
+  <div class="ban q" id="draftBan" hidden>♻️ <b>กู้คืนข้อมูลที่กรอกค้างไว้ให้แล้ว</b> <span id="draftTime"></span><br><button type="button" class="btn sm" style="margin-top:8px" onclick="draftDiscard()">🧹 ล้างฟอร์ม เริ่มใหม่</button></div>
   <div class="editbar" id="editBar"><span>✏️ กำลังแก้ไขรายการ <b id="editMeter"></b></span><button class="btn sm" onclick="resetForm(true)">ยกเลิกแก้ไข</button></div>
   <form class="card" id="frm" autocomplete="off" novalidate onsubmit="event.preventDefault();save()">
    <h2>📝 บันทึกงาน</h2>
@@ -236,6 +262,7 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
     <div class="scanres" id="scanRes"><p class="small">ถ่ายรูปใบสั่งงานหรือหน้าเครื่องวัด แล้ว AI จะช่วยกรอกช่องที่ยังว่างให้ (ตรวจอีกครั้งก่อนบันทึก)</p></div>
    </div>
    <div class="grid">
+    <div class="sec"><i>1</i>ข้อมูลงาน</div>
     <label class="f full"><span>ประเภทงาน <span class="req">*</span></span>
      <select id="f_type"><option value="">— เลือกประเภทงาน —</option><option>งานเปลี่ยนมิเตอร์</option><option>งานติดตั้งไฟใหม่</option></select></label>
     <div class="f full"><span>สถานะงาน <span class="req">*</span></span>
@@ -254,6 +281,7 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
     <div class="f">ขนาดมิเตอร์ / ระบบไฟ
      <div class="two"><select id="f_size"><option value="">— ขนาด —</option><option>5(15)A</option><option>15(45)A</option><option>30(100)A</option><option>50(150)A</option></select>
      <select id="f_phase"><option value="">— เฟส —</option><option>1 เฟส</option><option>3 เฟส</option></select></div></div>
+    <div class="sec"><i>2</i>เครื่องวัด</div>
     <div class="full mbk" id="mbk1">
      <div class="ttl" id="m1Title">🔢 เครื่องวัด</div>
      <label class="f"><span><span id="m1Label">เครื่องวัดเลขที่</span> <span class="req">*</span></span>
@@ -271,18 +299,21 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
      <label class="f">หน่วยเริ่มต้น (kWh)
       <input id="f_newReading" inputmode="decimal" placeholder="เช่น 0" maxlength="15"></label>
     </div>
-    <label class="f">ชื่อผู้ใช้ไฟ
+    <div class="sec"><i>3</i>ผู้ใช้ไฟ</div>
+    <label class="f full">ชื่อผู้ใช้ไฟ
      <input id="f_customer" placeholder="ชื่อลูกค้า (ถ้ามี)" maxlength="120"></label>
     <label class="f">บ้านเลขที่
      <input id="f_house" placeholder="เช่น 123/45" maxlength="80"></label>
     <label class="f">เบอร์โทร
      <input id="f_phone" type="tel" inputmode="tel" placeholder="เช่น 0812345678" maxlength="80">
      <span class="hint" id="phoneHint"></span></label>
+    <div class="sec"><i>4</i>ผู้ปฏิบัติงาน · วันที่</div>
     <label class="f"><span>ผู้ปฏิบัติงาน <span class="req">*</span></span>
      <select id="f_worker"></select></label>
     <label class="f"><span>วันที่ปฏิบัติงาน <span class="req">*</span></span>
      <input id="f_date" type="date">
      <span class="row" style="gap:6px;margin-top:2px"><button type="button" class="chip" onclick="setDay(0)">วันนี้</button><button type="button" class="chip" onclick="setDay(-1)">เมื่อวาน</button></span></label>
+    <div class="sec"><i>5</i>หมายเหตุ · รูปถ่าย</div>
     <label class="f full"><span>หมายเหตุ <span class="req" id="noteReq" hidden>* (บอกว่าติดปัญหาอะไร)</span></span>
      <span class="chips" id="probChips" hidden></span>
      <textarea id="f_note" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)" maxlength="1000"></textarea></label>
@@ -298,31 +329,35 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
      <div class="photos" id="phList"></div>
     </div>
    </div>
-   <button class="btn pri save" id="saveBtn" type="submit">💾 บันทึกงาน</button>
+   <div class="savebar"><button class="btn pri save" id="saveBtn" type="submit">💾 บันทึกงาน</button></div>
   </form>
-  <div class="card"><h2>🕘 บันทึกล่าสุด</h2><div class="list" id="recent"></div></div>
+  <div class="card"><h2>🕘 บันทึกล่าสุด<button class="lnk all" onclick="go('find')">ดูทั้งหมด ›</button></h2><div class="list" id="recent"></div></div>
  </section>
 
  <!-- ===== หน้าค้นหางาน ===== -->
  <section class="page" id="p-find">
   <div class="card">
-   <div class="sbox"><span>🔎</span><input id="q" type="search" placeholder="ค้นหา เลขเครื่องวัด / ใบสั่งงาน / บ้านเลขที่ / ชื่อ / เบอร์" oninput="qType()"><button onclick="$('q').value='';draw()" title="ล้าง">✕</button></div>
-   <div class="fgrid">
+   <div class="sbox"><span>🔎</span><input id="q" type="search" placeholder="ค้นหาเลขเครื่อง บ้านเลขที่ ชื่อ เบอร์ ใบสั่งงาน" aria-label="ค้นหา: เลขเครื่องวัด เลขที่ใบสั่งงาน บ้านเลขที่ ชื่อผู้ใช้ไฟ เบอร์โทร" oninput="qType()"><button onclick="$('q').value='';draw()" title="ล้างคำค้น" aria-label="ล้างคำค้น">✕</button></div>
+   <div class="chips scroll" id="dchips" style="margin-top:10px">
+    <button class="chip act" data-d="all">ทั้งหมด</button><button class="chip" data-d="today">วันนี้</button><button class="chip" data-d="yest">เมื่อวาน</button><button class="chip" data-d="week">7 วันล่าสุด</button><button class="chip" data-d="month">เดือนนี้</button><button class="chip" data-d="lmonth">เดือนที่แล้ว</button><button class="chip" data-d="pick">เลือกช่วง…</button>
+   </div>
+   <div class="row" id="drange" style="display:none;margin-top:8px"><input type="date" id="d1" onchange="draw()" style="flex:1"> ถึง <input type="date" id="d2" onchange="draw()" style="flex:1"></div>
+   <div class="frow">
+    <button class="btn sm" id="fBtn" type="button" onclick="fToggle()" aria-expanded="false" aria-controls="fPanel">⚙️ ตัวกรอง<span class="nb" id="fCnt" hidden></span><span class="car">▾</span></button>
+    <button class="btn sm" type="button" onclick="exportCsv(sorted(filtered()),'งานเปลี่ยนมิเตอร์')" title="ส่งออกรายการที่ค้นเจอเป็นไฟล์ CSV เปิดด้วย Excel ได้">⬇️ ส่งออก Excel</button>
+   </div>
+   <div id="fPanel" hidden>
+    <div class="fgrid">
     <select id="s_status" onchange="draw()"><option value="">ทุกสถานะ</option><option value="pending">📌 งานค้างทั้งหมด</option><option value="เสร็จแล้ว">✅ เสร็จแล้ว</option><option value="ยังไม่เสร็จ">⏳ ยังไม่เสร็จ</option><option value="นัดใหม่">📅 นัดใหม่</option><option value="ติดปัญหา">⚠️ ติดปัญหา</option></select>
     <select id="s_type" onchange="draw()"><option value="">ทุกประเภทงาน</option><option>งานเปลี่ยนมิเตอร์</option><option>งานติดตั้งไฟใหม่</option></select>
     <select id="s_company" onchange="draw()"><option value="">ทุกบริษัท</option><option>ณภัทร</option><option>สุเทพ</option><option>อวจร</option></select>
     <select id="s_trip" onchange="draw()"><option value="">ทุกทริป</option></select>
     <select id="s_worker" onchange="draw()"><option value="">ผู้ปฏิบัติงานทุกคน</option></select>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:10px"><select id="sort" onchange="draw()" style="width:auto;padding:8px 32px 8px 10px"><option value="new">วันที่ใหม่ → เก่า</option><option value="old">วันที่เก่า → ใหม่</option><option value="appt">วันนัดใกล้สุดก่อน</option><option value="meter">เลขเครื่องวัด</option></select><button class="btn sm" type="button" onclick="clearF()">ล้างตัวกรอง</button></div>
    </div>
-   <div class="chips" id="dchips" style="margin-top:10px">
-    <button class="chip act" data-d="all">ทั้งหมด</button><button class="chip" data-d="today">วันนี้</button><button class="chip" data-d="yest">เมื่อวาน</button><button class="chip" data-d="week">7 วันล่าสุด</button><button class="chip" data-d="month">เดือนนี้</button><button class="chip" data-d="lmonth">เดือนที่แล้ว</button><button class="chip" data-d="pick">เลือกช่วง…</button>
-   </div>
-   <div class="row" id="drange" style="display:none;margin-top:8px"><input type="date" id="d1" onchange="draw()" style="flex:1"> ถึง <input type="date" id="d2" onchange="draw()" style="flex:1"></div>
-   <div class="kpis" id="stats"></div>
-   <div class="row" style="justify-content:space-between;margin-top:8px">
-    <select id="sort" onchange="draw()" style="width:auto;padding:8px 32px 8px 10px;font-size:14px"><option value="new">วันที่ใหม่ → เก่า</option><option value="old">วันที่เก่า → ใหม่</option><option value="appt">วันนัดใกล้สุดก่อน</option><option value="meter">เลขเครื่องวัด</option></select>
-    <span class="row"><button class="btn sm" onclick="clearF()">ล้างตัวกรอง</button><button class="btn sm" onclick="exportCsv(sorted(filtered()),'งานเปลี่ยนมิเตอร์')">⬇️ ส่งออก Excel (CSV)</button></span>
-   </div>
+   <div class="chips" id="fAct"></div>
+   <div class="sumline" id="stats"></div>
   </div>
   <div class="list" id="res"></div>
   <button class="btn more" id="moreBtn" onclick="SHOW+=50;draw(true)" style="display:none">แสดงเพิ่ม</button>
@@ -332,7 +367,7 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
  <section class="page" id="p-rep">
   <div class="card">
    <h2>📊 รายงานสรุปงาน</h2>
-   <div class="chips" id="rchips">
+   <div class="chips scroll" id="rchips">
     <button class="chip act" data-d="month">เดือนนี้</button><button class="chip" data-d="lmonth">เดือนที่แล้ว</button><button class="chip" data-d="week">7 วันล่าสุด</button><button class="chip" data-d="today">วันนี้</button><button class="chip" data-d="all">ทั้งหมด</button><button class="chip" data-d="pick">เลือกช่วง…</button>
    </div>
    <div class="row" id="rrange" style="display:none;margin-top:8px"><input type="date" id="r1" onchange="drawReport()" style="flex:1"> ถึง <input type="date" id="r2" onchange="drawReport()" style="flex:1"></div>
@@ -409,8 +444,8 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
 </div></div>
 
 <div class="modal" id="dlg" onclick="if(event.target===this)closeDlg()"><div class="mbox" id="dlgBox"></div></div>
-<div class="zoom" id="zoom"><img id="zImg" alt=""><button class="nv" style="left:8px" onclick="zStep(-1)">‹</button><button class="nv" style="right:8px" onclick="zStep(1)">›</button><button class="x" onclick="zClose()">✕</button></div>
-<div class="toast" id="toast"></div>
+<div class="zoom" id="zoom"><img id="zImg" alt=""><button class="nv" style="left:8px" aria-label="รูปก่อนหน้า" onclick="zStep(-1)">‹</button><button class="nv" style="right:8px" aria-label="รูปถัดไป" onclick="zStep(1)">›</button><button class="x" aria-label="ปิดรูป" onclick="zClose()">✕</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite" onclick="this.className='toast'"></div>
 
 <script>
 'use strict';
@@ -431,7 +466,7 @@ let DATA=[];          // รายการทั้งหมด (ดู KEYS) +
 let SRV={ver:0,ai:false,line:false,workers:[]};   // ข้อมูลจากเซิร์ฟเวอร์
 let PH=[];            // รูปในฟอร์ม {kind:'old',id} | {kind:'new',data}
 let EDIT=null;        // รายการที่กำลังแก้ไข
-let SHOW=50,BUSY=false,DSEL='all',RSEL='month',SCAN_PH='';
+let SHOW=50,BUSY=false,DSEL='all',RSEL='month',SCAN_PH='',FID='';   // FID = รหัสของงานใหม่ในฟอร์ม (กันบันทึกซ้ำเมื่อกู้คืนแล้วส่งอีกครั้ง)
 
 const api=()=>(LS('api')||window.API_URL||'').trim();
 const demo=()=>!api();
@@ -447,6 +482,7 @@ const digits=s=>String(s||'').replace(/\D/g,'');
 const unitOk=s=>!s||/^\d{1,9}(\.\d{1,3})?$/.test(s);
 const isPend=x=>x.status!==DONE;
 const nowStr=()=>{const d=new Date();return ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+const thAt=s=>{const m=/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/.exec(String(s||''));return m?(m[1]===today()?'วันนี้':thDate(m[1]))+' '+m[2]+':'+m[3]+' น.':String(s||'')};   // "9 ธ.ค. 69 14:05 น." 
 
 function toast(t,k){const e=$('toast');e.textContent=t;e.className='toast show '+(k||'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',k==='err'?4200:2600)}
 
@@ -552,7 +588,8 @@ async function flush(manual){
  qBan(left);
 }
 addEventListener('online',()=>flush());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush();else draftSave(true)});   // สลับไปแอปอื่น/เปิดกล้อง → จำฟอร์มทันที
+addEventListener('pagehide',()=>draftSave(true));
 setInterval(()=>flush(),30000);
 
 // สถานะการเชื่อมต่อ: จุดหลังชื่อผู้ใช้ (เขียว = เชื่อมต่อแล้ว เหมือนแอปศิวภัทร) + ป้ายเมื่อไม่ปกติ
@@ -587,12 +624,12 @@ async function workerPick(){
  const s=$('f_worker');if(s.value!=='__add'){s.dataset.prev=s.value;s.classList.remove('bad');return}
  const n=await askText('➕ เพิ่มผู้ปฏิบัติงาน','ชื่อนี้จะเพิ่มเข้ารายชื่อทีม ทุกเครื่องเลือกได้','ชื่อผู้ปฏิบัติงาน');
  if(!n){fillWorker(s.dataset.prev||'');return}
- const added=await addWorker(n);fillWorker(n.trim().replace(/\s+/g,' '));drawTeam();
+ const added=await addWorker(n);fillWorker(n.trim().replace(/\s+/g,' '));drawTeam();draftSave();
  if(added)toast('เพิ่มชื่อ '+n+' แล้ว','ok');
 }
 function drawTeam(){
  const t=team();
- $('teamList').innerHTML=t.length?t.map(w=>'<span>'+esc(w)+'<button title="ลบชื่อนี้" data-n="'+esc(w)+'">✕</button></span>').join(''):'<span class="small">ยังไม่มีรายชื่อ</span>';
+ $('teamList').innerHTML=t.length?t.map(w=>'<span>'+esc(w)+'<button title="ลบชื่อนี้" aria-label="ลบชื่อ '+esc(w)+'" data-n="'+esc(w)+'">✕</button></span>').join(''):'<span class="small">ยังไม่มีรายชื่อ</span>';
  $('teamList').querySelectorAll('button').forEach(b=>b.onclick=()=>teamDel(b.dataset.n));
  $('teamHint').textContent=demo()?'โหมดทดลอง: รายชื่อเก็บในเครื่องนี้':SRV.ver===1?'อัปเดตโค้ด Apps Script ก่อน จึงจะใช้รายชื่อร่วมกันทั้งทีมได้':'ใช้ร่วมกันทั้งทีม (เก็บในแท็บ "ผู้ปฏิบัติงาน" ของ Google Sheet) · ลบชื่อแล้ว งานเดิมของคนนั้นยังอยู่ครบ';
 }
@@ -609,16 +646,17 @@ function fillSelects(){
  const t=TRIPS.map(t=>'<option value="'+t+'">ทริป '+t+'</option>').join('');
  $('f_trip').insertAdjacentHTML('beforeend',t);$('s_trip').insertAdjacentHTML('beforeend',t);
  $('probChips').innerHTML=PROBLEMS.map(p=>'<button type="button" class="chip" data-p="'+esc(p)+'">'+esc(p)+'</button>').join('');
- $('probChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=$('f_note');if(!n.value.includes(b.dataset.p))n.value=(n.value.trim()?n.value.trim()+' · ':'')+b.dataset.p;n.classList.remove('bad')});
+ $('probChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=$('f_note');if(!n.value.includes(b.dataset.p))n.value=(n.value.trim()?n.value.trim()+' · ':'')+b.dataset.p;n.classList.remove('bad');draftSave()});
  document.querySelectorAll('#segSt button').forEach(b=>b.onclick=()=>setStatus(b.dataset.s));
 }
-function setDay(n){$('f_date').value=addDays(today(),n);$('f_date').classList.remove('bad')}
-function setAppt(n){$('f_appt').value=addDays(today(),n);$('f_appt').classList.remove('bad')}
+function setDay(n){$('f_date').value=addDays(today(),n);$('f_date').classList.remove('bad');draftSave()}
+function setAppt(n){$('f_appt').value=addDays(today(),n);$('f_appt').classList.remove('bad');draftSave()}
 function setStatus(s){
  $('f_status').value=s;document.querySelectorAll('#segSt button').forEach(b=>b.classList.toggle('act',b.dataset.s===s));
  $('apptBox').hidden=s!=='นัดใหม่';$('probChips').hidden=$('noteReq').hidden=s!=='ติดปัญหา';
  if(s==='นัดใหม่'&&!$('f_appt').value)setAppt(1);
  if(s!=='ติดปัญหา')$('f_note').classList.remove('bad');
+ draftSave();
 }
 // ป้ายและช่องเลขเครื่องวัดเปลี่ยนตามประเภทงาน
 function typeUI(){
@@ -633,7 +671,7 @@ function typeUI(){
 }
 function resetForm(cancelEdit){
  const keep={type:$('f_type').value,company:$('f_company').value,trip:$('f_trip').value,worker:$('f_worker').value,date:$('f_date').value};
- $('frm').reset();PH=[];EDIT=null;SCAN_PH='';$('editBar').classList.remove('on');$('saveBtn').innerHTML='💾 บันทึกงาน';
+ $('frm').reset();PH=[];EDIT=null;SCAN_PH='';FID='';$('editBar').classList.remove('on');$('saveBtn').innerHTML='💾 บันทึกงาน';
  $('scanRes').innerHTML='<p class="small">ถ่ายรูปใบสั่งงานหรือหน้าเครื่องวัด แล้ว AI จะช่วยกรอกช่องที่ยังว่างให้ (ตรวจอีกครั้งก่อนบันทึก)</p>';
  // จำค่าที่มักซ้ำกัน เพื่อลงงานต่อเนื่องได้เร็ว
  const last=JSON.parse(LS('last')||'{}');
@@ -646,10 +684,12 @@ function resetForm(cancelEdit){
  $('f_appt').value='';setStatus(DONE);
  document.querySelectorAll('.bad,.ai').forEach(e=>e.classList.remove('bad','ai'));
  typeUI();drawPh();chkPhone();chkOrder();
+ $('draftBan').hidden=true;draftSave(true);   // ฟอร์มว่าง → ลบที่จำไว้ทันที (กันกู้คืนงานที่บันทึกไปแล้ว)
 }
 function drawPh(){
- $('phList').innerHTML=PH.map((p,i)=>'<div class="ph"><img src="'+esc(p.kind==='old'?phSrc(p.id):p.data)+'" onclick="zOpenForm('+i+')" alt=""><button type="button" onclick="PH.splice('+i+',1);drawPh()">✕</button></div>').join('');
+ $('phList').innerHTML=PH.map((p,i)=>'<div class="ph"><img src="'+esc(p.kind==='old'?phSrc(p.id):p.data)+'" onclick="zOpenForm('+i+')" alt=""><button type="button" aria-label="เอารูปนี้ออก" onclick="PH.splice('+i+',1);drawPh()">✕</button></div>').join('');
  $('phCount').textContent=PH.length?PH.length+'/'+MAXPH+' รูป':'';
+ draftPh();draftSave();
 }
 async function addPhotos(inp){
  const files=[...inp.files];inp.value='';
@@ -694,6 +734,7 @@ function formData(){
   worker:w==='__add'?'':w,date:g('f_date'),appt:st==='นัดใหม่'?g('f_appt'):'',note:g('f_note')};
 }
 
+function focusBad(id){const e=$(id);e.classList.add('bad');e.scrollIntoView({block:'center',behavior:'smooth'});e.focus({preventScroll:true})}
 async function save(){
  if(BUSY)return;
  const d=formData();
@@ -701,12 +742,12 @@ async function save(){
  if(d.status==='นัดใหม่')need.push(['f_appt',d.appt]);
  if(d.status==='ติดปัญหา')need.push(['f_note',d.note]);
  let first=null;need.forEach(([id,v])=>{$(id).classList.toggle('bad',!v);if(!v&&!first)first=id});
- if(first){$(first).focus();toast(first==='f_note'?'งานติดปัญหา: ใส่หมายเหตุว่าติดอะไร':first==='f_appt'?'งานนัดใหม่: ใส่วันที่นัด':'กรุณากรอกช่องที่มี * ให้ครบ','err');return}
- if(d.date>today()){$('f_date').classList.add('bad');toast('วันที่ปฏิบัติงานต้องไม่เกินวันนี้','err');return}
- if(d.appt&&d.appt<d.date){$('f_appt').classList.add('bad');toast('วันที่นัดต้องไม่ก่อนวันที่ปฏิบัติงาน','err');return}
+ if(first){focusBad(first);toast(first==='f_note'?'งานติดปัญหา: ใส่หมายเหตุว่าติดอะไร':first==='f_appt'?'งานนัดใหม่: ใส่วันที่นัด':'กรุณากรอกช่องที่มี * ให้ครบ','err');return}
+ if(d.date>today()){focusBad('f_date');toast('วันที่ปฏิบัติงานต้องไม่เกินวันนี้','err');return}
+ if(d.appt&&d.appt<d.date){focusBad('f_appt');toast('วันที่นัดต้องไม่ก่อนวันที่ปฏิบัติงาน','err');return}
  const chg=d.type===CHG,dm=digits(d.meter),dn=digits(d.newMeter);
- for(const id of chg?['f_reading','f_newReading']:['f_reading'])if(!chkUnit(id)){$(id).focus();toast('หน่วยต้องเป็นตัวเลข เช่น 12345 หรือ 1234.5','err');return}
- if(chg&&dn&&dn===dm){$('f_newMeter').classList.add('bad');toast('เลขเครื่องใหม่ซ้ำกับเครื่องเดิม','err');return}
+ for(const id of chg?['f_reading','f_newReading']:['f_reading'])if(!chkUnit(id)){focusBad(id);toast('หน่วยต้องเป็นตัวเลข เช่น 12345 หรือ 1234.5','err');return}
+ if(chg&&dn&&dn===dm){focusBad('f_newMeter');toast('เลขเครื่องใหม่ซ้ำกับเครื่องเดิม','err');return}
  for(const [num,lbl] of [[dm,'เลขเครื่องวัด'+(chg?'เดิม':'')],[dn,'เลขเครื่องวัดใหม่']]){
   if(!num)continue;
   const same=sameMeter(num);
@@ -716,8 +757,8 @@ async function save(){
  for(const [v,lbl] of [[d.meter,'เลขเครื่องวัด'],[d.newMeter,'เลขเครื่องวัดใหม่']]){
   const n=digits(v);if(v&&/^\d+$/.test(v.replace(/\s/g,''))&&n.length!==8&&!await ask('ตรวจ'+lbl+'อีกครั้ง','เลข <b>'+esc(v)+'</b> มี '+n.length+' หลัก (ปกติ 8 หลัก) — ถูกต้องหรือไม่?','ถูกต้อง บันทึก','กลับไปแก้'))return;
  }
- if(chg&&d.status===DONE&&!d.newMeter&&!await ask('ยังไม่ได้ใส่เลขเครื่องวัดใหม่','งานเปลี่ยนมิเตอร์ที่เสร็จแล้วควรมีเลขเครื่องใหม่ที่ติดตั้งแทน (กันมิเตอร์สลับบ้าน และใช้ตรวจย้อนหลัง)','บันทึกเลย','กลับไปใส่')){$('f_newMeter').focus();return}
- const args={...d,id:EDIT?EDIT.id:newId(),isNew:!EDIT,base:EDIT&&EDIT.v||'',keep:PH.filter(p=>p.kind==='old').map(p=>p.id),add:PH.filter(p=>p.kind==='new').map(p=>({data:p.data})),at:EDIT?EDIT.at:nowStr()};
+ if(chg&&d.status===DONE&&!d.newMeter&&!await ask('ยังไม่ได้ใส่เลขเครื่องวัดใหม่','งานเปลี่ยนมิเตอร์ที่เสร็จแล้วควรมีเลขเครื่องใหม่ที่ติดตั้งแทน (กันมิเตอร์สลับบ้าน และใช้ตรวจย้อนหลัง)','บันทึกเลย','กลับไปใส่')){focusBad('f_newMeter');return}
+ const args={...d,id:EDIT?EDIT.id:(FID||newId()),isNew:!EDIT,base:EDIT&&EDIT.v||'',keep:PH.filter(p=>p.kind==='old').map(p=>p.id),add:PH.filter(p=>p.kind==='new').map(p=>({data:p.data})),at:EDIT?EDIT.at:nowStr()};
  BUSY=true;const b=$('saveBtn');b.disabled=true;b.innerHTML='<span class="spin"></span> กำลังบันทึก'+(args.add.length?' (ส่งรูป '+args.add.length+' รูป)':'')+'…';
  let queued=false;
  try{
@@ -729,7 +770,7 @@ async function save(){
    catch(e){if(e.server)throw e;await iPut('queue',Date.now()+'_'+args.id,{fn:'save',args:{...args,base:''}});await mergeQueue();queued=true}
   }
   LSset('last',JSON.stringify({type:d.type,company:d.company,trip:d.trip,worker:d.worker,date:d.date,t:Date.now()}));
-  if(queued)toast('📴 ไม่มีเน็ต — เก็บไว้ในเครื่อง จะส่งให้เองเมื่อเน็ตกลับมา','err');else toast(EDIT?'✅ แก้ไขเรียบร้อย':'✅ บันทึกเรียบร้อย','ok');
+  if(queued)toast('📴 ไม่มีเน็ต — เก็บไว้ในเครื่อง จะส่งให้เองเมื่อเน็ตกลับมา','err');else toast((EDIT?'✅ แก้ไขเรียบร้อย':'✅ บันทึกเรียบร้อย')+' · เครื่อง '+d.meter,'ok');
   const wasEdit=!!EDIT;resetForm();drawAll();
   if(wasEdit)go('find');else window.scrollTo({top:0,behavior:'smooth'});
  }catch(e){
@@ -771,6 +812,48 @@ async function delRec(id){
  }catch(e){toast('ลบไม่สำเร็จ: '+e.message,'err')}
 }
 
+// ---------- กันข้อมูลหาย: จำฟอร์มที่กรอกค้างไว้ (รวมรูป) ไว้ในเครื่อง ----------
+// มือถือบางรุ่นปิดหน้าเว็บทิ้งตอนเปิดกล้องหรือสลับแอป · เปิดกลับมาจะกู้ข้อมูลให้ (เก็บไว้ 7 วัน)
+// ตัวหนังสือเก็บใน localStorage (เขียนเสร็จทันทีแม้หน้ากำลังปิด) · รูปเก็บใน IndexedDB ตั้งแต่ตอนใส่รูป
+const FF=['type','company','trip','order','meter','reading','newMeter','newReading','size','phase','customer','house','phone','date','appt','note'];
+const DIRTY=['order','meter','reading','newMeter','newReading','size','phase','customer','house','phone','note'];
+let DRAFT_OK=false,DT=null;
+function draftSave(now){
+ if(!DRAFT_OK)return;clearTimeout(DT);
+ const run=()=>{
+  const f={};FF.forEach(k=>f[k]=$('f_'+k).value);f.worker=$('f_worker').value;f.status=$('f_status').value;
+  try{
+   if(EDIT||PH.length||DIRTY.some(k=>f[k].trim())){if(!EDIT&&!FID)FID=newId();LSset('draft',JSON.stringify({t:Date.now(),f,id:FID,edit:EDIT&&{id:EDIT.id,v:EDIT.v||'',at:EDIT.at,by:EDIT.by,meter:EDIT.meter}}))}
+   else localStorage.removeItem('mt_draft');
+  }catch(e){}
+ };
+ if(now===true)run();else DT=setTimeout(run,400);
+}
+function draftPh(){   // รูปของฟอร์มนี้ (ผูกกับรหัสงาน กันได้รูปของฟอร์มอื่น)
+ if(!DRAFT_OK)return;
+ if(!PH.length){iDel('kv','draft_ph').catch(()=>{});return}
+ if(!EDIT&&!FID)FID=newId();iPut('kv','draft_ph',{id:EDIT?EDIT.id:FID,ph:PH}).catch(()=>{});
+}
+async function draftLoad(){
+ try{
+  let d=null;try{d=JSON.parse(LS('draft')||'null')}catch(e){}
+  if(!d||!d.f||Date.now()-d.t>7*864e5){localStorage.removeItem('mt_draft');iDel('kv','draft_ph').catch(()=>{});return}
+  const f=d.f,pr=await iGet('kv','draft_ph').catch(()=>null),ph=pr&&pr.id===(d.edit?d.edit.id:d.id)?pr.ph:[];
+  FF.forEach(k=>{if(f[k]!=null)$('f_'+k).value=f[k]});
+  fillWorker(f.worker&&f.worker!=='__add'?f.worker:'');setStatus(f.status||DONE);
+  PH=Array.isArray(ph)?ph:[];EDIT=d.edit||null;FID=EDIT?'':(d.id||'');
+  if(EDIT){$('editBar').classList.add('on');$('editMeter').textContent=EDIT.meter;$('saveBtn').innerHTML='💾 บันทึกการแก้ไข'}
+  typeUI();drawPh();chkPhone();chkOrder();
+  const t=new Date(d.t);$('draftTime').textContent='(กรอกไว้เมื่อ '+thAt(ymd(t)+' '+pad(t.getHours())+':'+pad(t.getMinutes()))+')';
+  $('draftBan').hidden=false;toast('♻️ กู้คืนข้อมูลที่กรอกค้างไว้ให้แล้ว','ok');
+ }catch(e){}
+ finally{DRAFT_OK=true}
+}
+async function draftDiscard(){
+ if(!await ask('ล้างฟอร์ม เริ่มใหม่?','ข้อมูลที่กรอกค้างไว้'+(PH.length?' และรูป '+PH.length+' รูป':'')+' จะหายไป','ล้างฟอร์ม','ยกเลิก',true))return;
+ resetForm(true);toast('ล้างฟอร์มแล้ว','ok');
+}
+
 // ---------- 📷 สแกนด้วย AI ----------
 const SCAN_LABEL='📷 สแกนใบสั่งงาน / หน้ามิเตอร์ ด้วย AI';
 function scanStart(){
@@ -804,9 +887,9 @@ function applyScan(r){
  $('scanRes').innerHTML='<div class="box"><b>🤖 AI อ่าน'+(r.kind==='meter'?'หน้าเครื่องวัด':'ใบสั่งงาน')+'</b>'+(out.length?'<ul>'+li+'</ul>':'<p>ไม่พบข้อมูลที่อ่านได้ชัด</p>')+oth
   +(r.note?'<div class="small">หมายเหตุ AI: '+esc(r.note)+'</div>':'')+'<div class="small" style="margin-top:4px">⚠️ ตรวจเลขให้ถูกต้องก่อนบันทึกทุกครั้ง</div>'
   +'<div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="scanAdd">➕ แนบรูปนี้ในงาน</button><button type="button" class="btn sm" onclick="$(\'scanIn\').click()">📷 สแกนรูปต่อไป</button></div></div>';
- $('scanRes').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.id);el.value=b.dataset.v;el.classList.add('ai');chkMeter();chkOrder();b.closest('li')&&(b.closest('li').innerHTML='✨ ใช้ '+esc(b.dataset.v)+' แล้ว')});
+ $('scanRes').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.id);el.value=b.dataset.v;el.classList.add('ai');chkMeter();chkOrder();draftSave();b.closest('li')&&(b.closest('li').innerHTML='✨ ใช้ '+esc(b.dataset.v)+' แล้ว')});
  $('scanAdd').onclick=()=>{if(!SCAN_PH)return;if(PH.length>=MAXPH){toast('ใส่รูปได้สูงสุด '+MAXPH+' รูป','err');return}PH.push({kind:'new',data:SCAN_PH});SCAN_PH='';drawPh();$('scanAdd').disabled=true;$('scanAdd').textContent='✅ แนบแล้ว'};
- chkMeter();chkOrder();chkPhone();
+ chkMeter();chkOrder();chkPhone();draftSave();
  toast(out.some(x=>x[0]==='fill')?'🤖 AI กรอกให้แล้ว — ตรวจอีกครั้งก่อนบันทึก':'🤖 AI อ่านรูปเสร็จแล้ว','ok');
 }
 
@@ -833,7 +916,7 @@ function telHtml(p,noHl){if(!p)return'';const f=noHl?esc:hl;return p.split(/[,\s
 const stTag=s=>'<span class="st '+ST_CLS[s]+'">'+ST_ICON[s]+' '+esc(s)+'</span>';
 function itemHtml(x,short){
  const n=x.type===NEW,f=short?esc:hl;
- return '<div class="item'+(n?' n':'')+(x._q?' pend':'')+'" onclick="showRec(\''+x.id+'\')"><div class="ih"><div style="min-width:0"><div class="mtr">'+f(x.meter)+(x.newMeter?' <span class="to">→ '+f(x.newMeter)+'</span>':'')+'</div>'
+ return '<div class="item'+(n?' n':'')+(x._q?' pend':'')+'" onclick="showRec(\''+x.id+'\')"><div class="ih"><div style="min-width:0"><div class="mtr">'+f(x.meter)+(x.newMeter?' <span class="to">→&nbsp;'+f(x.newMeter)+'</span>':'')+'</div>'
  +'<div class="meta"><span>🏠 <b>'+(f(x.house)||'-')+'</b></span><span>🏢 <b>'+f(x.company)+'</b></span><span>🚚 ทริป <b>'+f(x.trip)+'</b></span>'+(x.customer?'<span>👤 '+f(x.customer)+'</span>':'')+'</div></div>'
  +'<div class="tags"><span class="tag '+(n?'n':'c')+'">'+(n?'ติดตั้งไฟใหม่':'เปลี่ยนมิเตอร์')+'</span>'+stTag(x.status)+(x._q?'<span class="tag q">รอส่ง</span>':'')+'</div></div>'
  +'<div class="meta"><span>👷 <b>'+f(x.worker)+'</b></span><span>📅 '+thDate(x.date)+'</span>'+(x.status==='นัดใหม่'&&x.appt?'<span>📆 นัด <b>'+thDate(x.appt)+'</b></span>':'')+(x.phone?'<span>'+telHtml(x.phone,short)+'</span>':'')+((x.photos||[]).length?'<span>🖼️ '+x.photos.length+' รูป</span>':'')+'</div>'
@@ -843,11 +926,23 @@ function draw(keepShow){
  if(!keepShow)SHOW=50;
  const all=sorted(filtered());
  const c=TYPES.map(t=>all.filter(x=>x.type===t).length),p=all.filter(isPend).length;
- $('stats').innerHTML='<div class="kpi k1"><i>📋</i><div><span>รายการที่พบ</span><b>'+all.length+'</b></div></div><div class="kpi k4"><i>🔁</i><div><span>เปลี่ยนมิเตอร์</span><b>'+c[0]+'</b></div></div><div class="kpi k2"><i>🔌</i><div><span>ติดตั้งไฟใหม่</span><b>'+c[1]+'</b></div></div><button class="kpi k3" onclick="$(\'s_status\').value=\'pending\';draw()" title="แตะเพื่อดูเฉพาะงานค้าง"><i>📌</i><div><span>งานค้าง</span><b>'+p+'</b></div></button>';
- $('res').innerHTML=all.length?all.slice(0,SHOW).map(x=>itemHtml(x)).join(''):'<div class="empty">'+(DATA.length?'ไม่พบรายการที่ตรงกับการค้นหา':'ยังไม่มีข้อมูล — เริ่มจากเมนู 📝 บันทึกงาน')+'</div>';
+ const pf=$('s_status').value==='pending';
+ $('stats').innerHTML='<span>พบ <b>'+all.length+'</b> งาน</span><span title="งานเปลี่ยนมิเตอร์"><i class="sw c"></i>เปลี่ยน <b>'+c[0]+'</b></span><span title="งานติดตั้งไฟใหม่"><i class="sw n"></i>ติดตั้ง <b>'+c[1]+'</b></span>'
+  +'<button type="button" class="pb'+(pf?' on':'')+'" aria-pressed="'+pf+'" onclick="$(\'s_status\').value=$(\'s_status\').value===\'pending\'?\'\':\'pending\';draw()" title="แตะเพื่อดูเฉพาะงานค้าง / แตะอีกครั้งเพื่อดูทั้งหมด">📌 งานค้าง <b>'+p+'</b></button>';
+ fActive();
+ $('res').innerHTML=all.length?all.slice(0,SHOW).map(x=>itemHtml(x)).join(''):(DATA.length?'<div class="empty"><b>🔍</b>ไม่พบรายการที่ตรงกับการค้นหา<br><button class="btn sm" style="margin-top:10px" onclick="clearF()">ล้างตัวกรอง</button></div>':'<div class="empty"><b>🗒️</b>ยังไม่มีข้อมูล<br><span class="small">เริ่มจากเมนู 📝 บันทึกงาน</span></div>');
  $('moreBtn').style.display=all.length>SHOW?'block':'none';$('moreBtn').textContent='แสดงเพิ่ม (เหลืออีก '+(all.length-SHOW)+')';
 }
-function clearF(){$('q').value='';['s_status','s_type','s_company','s_trip','s_worker'].forEach(i=>$(i).value='');DSEL='all';document.querySelectorAll('#dchips .chip').forEach(x=>x.classList.toggle('act',x.dataset.d==='all'));$('drange').style.display='none';draw()}
+// ตัวกรองที่ใช้อยู่: นับไว้บนปุ่ม + แสดงเป็นป้าย แตะเพื่อเอาออก (เห็นได้แม้พับตัวกรองไว้)
+function fActive(){
+ const a=['s_status','s_type','s_company','s_trip','s_worker'].filter(i=>$(i).value).map(i=>[i,$(i).selectedOptions[0].text]);
+ $('fCnt').hidden=!a.length;$('fCnt').textContent=a.length;
+ if($('sort').value!=='new')a.push(['sort','เรียง: '+$('sort').selectedOptions[0].text]);
+ $('fAct').innerHTML=a.map(([i,t])=>'<button type="button" class="chip act" data-f="'+i+'" title="แตะเพื่อเอาออก">'+esc(t)+' ✕</button>').join('');
+ $('fAct').querySelectorAll('button').forEach(b=>b.onclick=()=>{$(b.dataset.f).value=b.dataset.f==='sort'?'new':'';draw()});
+}
+function fToggle(o){const b=$('fBtn');o=o!=null?!!o:b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);$('fPanel').hidden=!o;$('fAct').hidden=o}
+function clearF(){$('q').value='';$('sort').value='new';['s_status','s_type','s_company','s_trip','s_worker'].forEach(i=>$(i).value='');DSEL='all';document.querySelectorAll('#dchips .chip').forEach(x=>x.classList.toggle('act',x.dataset.d==='all'));$('drange').style.display='none';draw()}
 function showPending(){clearF();$('s_status').value='pending';$('sort').value='appt';go('find')}
 function drawAll(){
  DATA.forEach(x=>delete x._h);
@@ -855,7 +950,7 @@ function drawAll(){
  $('s_worker').innerHTML='<option value="">ผู้ปฏิบัติงานทุกคน</option>'+ws.map(w=>'<option>'+esc(w)+'</option>').join('');$('s_worker').value=ws.includes(cur)?cur:'';
  if(!EDIT)fillWorker();
  const rec=[...DATA].sort((a,b)=>String(b.edited||b.at).localeCompare(String(a.edited||a.at))).slice(0,5);
- $('recent').innerHTML=rec.length?rec.map(x=>itemHtml(x,true)).join(''):'<div class="empty">ยังไม่มีรายการ</div>';
+ $('recent').innerHTML=rec.length?rec.map(x=>itemHtml(x,true)).join(''):'<div class="empty"><b>🗒️</b>ยังไม่มีรายการ<br><span class="small">งานที่บันทึกแล้วจะขึ้นที่นี่</span></div>';
  const pn=DATA.filter(isPend).length;$('pendNb').hidden=!pn;$('pendNb').textContent=pn;
  draw();info();drawTeam();
  if($('p-rep').classList.contains('act'))drawReport();
@@ -893,7 +988,7 @@ const TH='<th><i class="sw c"></i>เปลี่ยน</th><th><i class="sw n">
 function drawReport(){
  const rows=repRows(),rg=rangeOf(RSEL,'r1','r2'),done=rows.filter(x=>!isPend(x)),co=$('r_company').value;
  const dc=done.filter(x=>x.type===CHG).length,dn=done.length-dc,pe=rows.length-done.length;
- $('rDesc').textContent=(rg?'ช่วง '+thDate(rg[0])+(rg[1]!==rg[0]?' – '+thDate(rg[1]):''):'ข้อมูลทั้งหมด')+(co?' · บริษัท'+co:'')+' · นับตามวันที่ปฏิบัติงาน · '+rows.length+' รายการ';
+ $('rDesc').textContent=(rg?'ช่วง '+thDate(rg[0])+(rg[1]!==rg[0]?' – '+thDate(rg[1]):''):'ข้อมูลทั้งหมด')+(co?' · บริษัท'+co:'')+' · นับตามวันที่ปฏิบัติงาน · '+rows.length+'\u00a0รายการ';
  $('rKpi').innerHTML='<div class="kpi k5"><i>✅</i><div><span>งานเสร็จ</span><b>'+done.length+'</b></div></div><div class="kpi k4"><i>🔁</i><div><span>เปลี่ยนมิเตอร์</span><b>'+dc+'</b></div></div><div class="kpi k2"><i>🔌</i><div><span>ติดตั้งไฟใหม่</span><b>'+dn+'</b></div></div><div class="kpi k3"><i>📌</i><div><span>ยังค้าง</span><b>'+pe+'</b></div></div>';
  const mc=new Map(COMPANIES.map(c=>[c,{c:0,n:0,p:0}]));tally(rows,x=>x.company).forEach((v,k)=>mc.set(k,v));
  $('rComp').innerHTML=tbl(mc,'บริษัท',{all:true,pend:true});
@@ -922,42 +1017,54 @@ function exportReport(){
 function showRec(id){
  const x=DATA.find(r=>r.id===id);if(!x)return;
  const ph=x.photos||[],chg=x.type===CHG,cp=v=>v?' <button class="btn sm" data-c="'+esc(v)+'" onclick="copyT(this.dataset.c)">คัดลอก</button>':'';
- const dd=(t,v)=>'<dt>'+t+'</dt><dd>'+(v||'-')+'</dd>';
- $('dlgBox').innerHTML='<h3><span>'+(chg?'🔁':'🔌')+' '+esc(x.type)+'</span><button class="x" onclick="closeDlg()">✕</button></h3>'
+ const dd=(t,v)=>'<dt>'+t+'</dt><dd>'+(v||'-')+'</dd>',op=(t,v)=>v?dd(t,v):'';   // op = แสดงเฉพาะเมื่อมีข้อมูล
+ $('dlgBox').innerHTML='<h3><span>'+(chg?'🔁':'🔌')+' '+esc(x.type)+'</span><button class="x" aria-label="ปิด" onclick="closeDlg()">✕</button></h3>'
  +'<div class="row" style="margin-bottom:10px">'+stTag(x.status)+(x.status==='นัดใหม่'&&x.appt?'<span class="small">นัดวันที่ <b>'+thDate(x.appt)+'</b></span>':'')+'</div><dl>'
  +'<dt>'+(chg?'เครื่องวัดเดิม':'เครื่องวัดที่ติดตั้ง')+'</dt><dd style="font-size:19px;font-weight:600">'+esc(x.meter)+cp(x.meter)+'</dd>'
  +dd(chg?'หน่วยสุดท้าย':'หน่วยเริ่มต้น',esc(x.reading))
  +(chg?'<dt>เครื่องวัดใหม่</dt><dd style="font-size:19px;font-weight:600">'+(esc(x.newMeter)||'<span class="hint w" style="font-size:14px">ยังไม่ได้ใส่</span>')+cp(x.newMeter)+'</dd>'+dd('หน่วยเริ่มต้นเครื่องใหม่',esc(x.newReading)):'')
- +dd('ขนาด / เฟส',esc([x.size,x.phase].filter(Boolean).join(' · ')))+dd('เลขที่ใบสั่งงาน',x.order?esc(x.order)+cp(x.order):'')
- +'<div class="sep"></div>'+dd('ชื่อผู้ใช้ไฟ',esc(x.customer))+dd('บ้านเลขที่',esc(x.house))+dd('เบอร์โทร',telHtml(x.phone,1))
+ +op('ขนาด / เฟส',esc([x.size,x.phase].filter(Boolean).join(' · ')))+op('เลขที่ใบสั่งงาน',x.order?esc(x.order)+cp(x.order):'')
+ +'<div class="sep"></div>'+op('ชื่อผู้ใช้ไฟ',esc(x.customer))+dd('บ้านเลขที่',esc(x.house))+op('เบอร์โทร',telHtml(x.phone,1))
  +dd('บริษัท',esc(x.company))+dd('ทริปงาน',esc(x.trip))+dd('ผู้ปฏิบัติงาน',esc(x.worker))+dd('วันที่ปฏิบัติงาน',thDate(x.date))
- +'<dt>หมายเหตุ</dt><dd style="white-space:pre-wrap">'+esc(x.note||'-')+'</dd>'
- +'<dt>ผู้บันทึก</dt><dd class="small">'+esc(x.by||'-')+' · '+esc(x.at||'')+(x.edited?'<br>แก้ไขล่าสุด '+esc(x.edited):'')+'</dd></dl>'
+ +(x.note?'<dt>หมายเหตุ</dt><dd style="white-space:pre-wrap">'+esc(x.note)+'</dd>':'')
+ +'<dt>ผู้บันทึก</dt><dd class="small">'+esc(x.by||'-')+' · '+esc(thAt(x.at))+(x.edited?'<br>แก้ไขล่าสุด '+esc(thAt(x.edited)):'')+'</dd></dl>'
  +(ph.length?'<div class="photos">'+ph.map((p,i)=>'<div class="ph"><img loading="lazy" src="'+esc(phSrc(p))+'" onclick="zOpen(\''+x.id+'\','+i+')" alt=""></div>').join('')+'</div>':'<p class="small" style="margin-top:10px">ไม่มีรูป</p>')
  +(x._q?'<p class="hint w" style="margin-top:10px">รายการนี้ยังรอส่งขึ้นระบบ</p>':'')
  +(isPend(x)&&!x._q?'<button class="btn ok" style="width:100%;margin-top:14px" onclick="finishRec(\''+x.id+'\')">✅ กลับไปทำแล้ว — อัปเดตเป็นเสร็จแล้ว</button>':'')
  +'<div class="row" style="margin-top:10px"><button class="btn pri" style="flex:1" onclick="editRec(\''+x.id+'\')">✏️ แก้ไข</button><button class="btn dan" onclick="delRec(\''+x.id+'\')">🗑️ ลบ</button></div>';
- $('dlg').classList.add('open');
+ openDlg();
 }
-function closeDlg(){$('dlg').classList.remove('open')}
+// ปุ่มย้อนกลับของมือถือ: ปิดหน้าต่างที่เปิดอยู่ / กลับหน้าบันทึกงาน แทนการออกจากแอป
+// เปิดหน้าต่าง = เพิ่มประวัติ 1 ขั้น · ปิดด้วยปุ่มในแอป = ถอยประวัติขั้นนั้นทิ้ง (รวบหลายขั้นเป็นครั้งเดียว)
+const HST=[];let HN=0,HSK=0;
+function hPush(close){
+ if(HST.includes(close))return;
+ if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;   // ยังไม่เคยแตะหน้าจอ (เช่น ตอนเปิดแอป) → Chrome อาจข้ามขั้นนี้ จึงไม่เพิ่ม
+ HST.push(close);if(HN>0)HN--;else history.pushState({mt:1},'');
+}
+function hDrop(close){const i=HST.lastIndexOf(close);if(i<0)return;HST.splice(i,1);if(++HN===1)setTimeout(()=>{const n=HN;HN=0;if(n>0){HSK++;history.go(-n)}},0)}
+addEventListener('popstate',e=>{if(HSK){HSK--;return}const c=HST.pop();if(c)c();else if(e.state&&e.state.mt)history.back()});   // ขั้นที่ค้างจากก่อนรีเฟรช → ข้าม
+let DLG_X=null;   // คำถามที่ยังไม่ได้ตอบ: ปิดหน้าต่างด้วยวิธีอื่น (ย้อนกลับ/แตะพื้นหลัง/Esc) = ยกเลิก
+function openDlg(cancel){const p=DLG_X;DLG_X=cancel||null;if(p)p();if(!$('dlg').classList.contains('open')){$('dlg').classList.add('open');hPush(closeDlg)}}
+function closeDlg(){hDrop(closeDlg);$('dlg').classList.remove('open');const x=DLG_X;DLG_X=null;if(x)x()}
 function copyT(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('คัดลอกแล้ว','ok'))}
 function ask(title,html,yes,no,danger){return new Promise(ok=>{
  $('dlgBox').innerHTML='<h3><span>'+title+'</span></h3><div>'+html+'</div><div class="row" style="margin-top:16px"><button class="btn pri" style="flex:1" id="askNo">'+no+'</button><button class="btn '+(danger?'dan':'')+'" id="askYes">'+yes+'</button></div>';
- $('dlg').classList.add('open');const done=v=>{closeDlg();ok(v)};$('askNo').onclick=()=>done(false);$('askYes').onclick=()=>done(true);$('dlg').onclick=e=>{if(e.target===$('dlg'))done(false)};$('askNo').focus();
-}).finally(()=>{$('dlg').onclick=e=>{if(e.target===$('dlg'))closeDlg()}})}
+ openDlg(()=>ok(false));const done=v=>{DLG_X=null;closeDlg();ok(v)};$('askNo').onclick=()=>done(false);$('askYes').onclick=()=>done(true);$('askNo').focus();
+})}
 function askText(title,msg,ph){return new Promise(ok=>{
  $('dlgBox').innerHTML='<h3><span>'+title+'</span></h3><p class="small">'+msg+'</p><input id="askIn" maxlength="40" placeholder="'+esc(ph)+'" style="margin-top:10px"><div class="row" style="margin-top:14px"><button class="btn" id="askNo">ยกเลิก</button><button class="btn pri" style="flex:1" id="askYes">เพิ่ม</button></div>';
- $('dlg').classList.add('open');const done=v=>{closeDlg();ok(v)};$('askNo').onclick=()=>done('');$('askYes').onclick=()=>{const v=$('askIn').value.trim();if(!v){$('askIn').classList.add('bad');return}done(v)};
- $('askIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('askYes').click()});$('dlg').onclick=e=>{if(e.target===$('dlg'))done('')};setTimeout(()=>$('askIn').focus(),50);
-}).finally(()=>{$('dlg').onclick=e=>{if(e.target===$('dlg'))closeDlg()}})}
+ openDlg(()=>ok(''));const done=v=>{DLG_X=null;closeDlg();ok(v)};$('askNo').onclick=()=>done('');$('askYes').onclick=()=>{const v=$('askIn').value.trim();if(!v){$('askIn').classList.add('bad');return}done(v)};
+ $('askIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('askYes').click()});setTimeout(()=>$('askIn').focus(),50);
+})}
 // ดูรูปเต็มจอ
 let ZL=[],ZI=0;
-function zShow(){$('zImg').src=ZL[ZI];$('zoom').classList.add('open');document.querySelectorAll('.zoom .nv').forEach(b=>b.style.display=ZL.length>1?'':'none')}
+function zShow(){$('zImg').src=ZL[ZI];if(!$('zoom').classList.contains('open')){$('zoom').classList.add('open');hPush(zClose)}document.querySelectorAll('.zoom .nv').forEach(b=>b.style.display=ZL.length>1?'':'none')}
 function zOpen(id,i){const x=DATA.find(r=>r.id===id);ZL=(x.photos||[]).map(p=>phSrc(p,1));ZI=i;zShow()}
 function zOpenForm(i){ZL=PH.map(p=>p.kind==='old'?phSrc(p.id,1):p.data);ZI=i;zShow()}
 function zStep(n){ZI=(ZI+n+ZL.length)%ZL.length;zShow()}
-function zClose(){$('zoom').classList.remove('open')}
-let ZX=null;$('zoom').addEventListener('touchstart',e=>ZX=e.touches[0].clientX,{passive:true});$('zoom').addEventListener('touchend',e=>{if(ZX==null)return;const dx=e.changedTouches[0].clientX-ZX;if(Math.abs(dx)>50&&ZL.length>1)zStep(dx<0?1:-1);ZX=null});
+function zClose(){hDrop(zClose);$('zoom').classList.remove('open')}
+let ZX=null;$('zoom').addEventListener('touchstart',e=>ZX=e.touches.length===1&&(!window.visualViewport||visualViewport.scale<1.05)?e.touches[0].clientX:null,{passive:true});$('zoom').addEventListener('touchend',e=>{if(ZX==null)return;const dx=e.changedTouches[0].clientX-ZX;if(Math.abs(dx)>50&&ZL.length>1)zStep(dx<0?1:-1);ZX=null});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom').classList.contains('open'))zClose();else if($('dlg').classList.contains('open'))closeDlg();else if($('um').classList.contains('open')&&LS('me'))closePick()}if($('zoom').classList.contains('open')){if(e.key==='ArrowRight')zStep(1);if(e.key==='ArrowLeft')zStep(-1)}});
 
 // ---------- ส่งออก ----------
@@ -985,15 +1092,15 @@ function pickNames(){
 function pickMe(){
  pickNames();
  $('uName').value='';$('uName').classList.remove('bad');$('uClose').style.display=LS('me')?'':'none';
- $('um').classList.add('open');
+ if(!$('um').classList.contains('open')){$('um').classList.add('open');if(LS('me'))hPush(closePick)}   // ยังไม่มีชื่อ = ต้องเลือกก่อน
 }
-function closePick(){$('um').classList.remove('open');sessionStorage.setItem('mt_seen','1')}
+function closePick(){hDrop(closePick);$('um').classList.remove('open');sessionStorage.setItem('mt_seen','1')}
 function useName(n){
  n=String(n||'').trim().replace(/\s+/g,' ').slice(0,40);
  if(!n){$('uName').classList.add('bad');$('uName').focus();return}
  const old=LS('me');LSset('me',n);sessionStorage.setItem('mt_seen','1');
  if(!EDIT){const w=$('f_worker');if(!w.value||w.value===old)fillWorker(n)}
- $('um').classList.remove('open');meShow();drawAll();
+ closePick();meShow();drawAll();
  toast(n!==old?'สวัสดีครับ คุณ'+n:'สวัสดีครับ คุณ'+n+' 👋','ok');
 }
 function meShow(){$('meChip').textContent=LS('me')||'เลือกผู้ใช้';$('meNow').textContent=LS('me')||'-'}
@@ -1012,12 +1119,15 @@ async function saveConn(){
 async function demoClear(){if(!await ask('ลบข้อมูลทดลองทั้งหมด?','ข้อมูลในเครื่องนี้ '+DATA.length+' รายการจะหายทั้งหมด','ลบทั้งหมด','ยกเลิก',true))return;await idb('local','readwrite',s=>s.clear());DATA=[];drawAll();toast('ลบแล้ว','ok')}
 
 // ---------- เปลี่ยนหน้า ----------
-function go(p){
+function go(p,user){
+ if(user&&$('toast').classList.contains('err'))$('toast').className='toast';   // แตะเมนูเปลี่ยนหน้า → คำเตือนของหน้าเดิมไม่ค้าง
  document.querySelectorAll('.page').forEach(e=>e.classList.toggle('act',e.id==='p-'+p));
  document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('act',e.dataset.p===p));
  if(p==='find')draw();if(p==='rep')drawReport();if(p==='set'){meShow();$('apiIn').value=api();$('keyIn').value=LS('key');info();drawTeam()}
+ if(p==='add')hDrop(toAdd);else hPush(toAdd);   // หน้าอื่น → กดย้อนกลับแล้วกลับมาหน้าบันทึกงาน
  window.scrollTo(0,0);
 }
+function toAdd(){go('add')}
 function chipGroup(box,set,rangeBox,redraw){document.querySelectorAll('#'+box+' .chip').forEach(c=>c.onclick=()=>{set(c.dataset.d);document.querySelectorAll('#'+box+' .chip').forEach(x=>x.classList.toggle('act',x===c));$(rangeBox).style.display=c.dataset.d==='pick'?'flex':'none';redraw()})}
 
 // ---------- เริ่มต้น ----------
@@ -1031,8 +1141,16 @@ $('f_order').addEventListener('input',chkOrder);$('f_phone').addEventListener('i
 ['f_reading','f_newReading'].forEach(i=>$(i).addEventListener('change',()=>chkUnit(i)));
 document.querySelectorAll('#frm input,#frm select,#frm textarea').forEach(e=>e.addEventListener('input',()=>e.classList.remove('bad','ai')));
 ['f_type','f_company','f_trip','f_date','f_size','f_phase'].forEach(i=>$(i).addEventListener('change',()=>$(i).classList.remove('bad','ai')));
+['input','change'].forEach(ev=>$('frm').addEventListener(ev,()=>draftSave()));
 clock();setInterval(clock,20000);
-resetForm(true);meShow();
+fToggle(matchMedia('(min-width:701px)').matches);   // คอมพิวเตอร์: เปิดตัวกรองไว้ · มือถือ: พับเก็บ
+// แป้นพิมพ์มือถือเปิดอยู่ → ปุ่มบันทึกไม่ลอย จะได้ไม่บังช่องที่กำลังพิมพ์
+if(matchMedia('(pointer:coarse)').matches){
+ const KB='#frm input:not([type=date]):not([type=file]),#frm textarea';
+ document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(KB))document.body.classList.add('kb')});
+ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches(KB)))document.body.classList.remove('kb')},150));
+}
+resetForm(true);meShow();draftLoad();
 if(!sessionStorage.getItem('mt_seen'))pickMe();   // เปิดแอปทุกครั้ง: ยืนยันว่าใครใช้เครื่อง (แตะ "ใช้ต่อ" ได้ทันที)
 reload();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
