@@ -89,6 +89,14 @@ body.kb .savebar{position:static}
 .ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#071437;border:1px solid var(--b)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
 .ph button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer;font-size:14px}
+.ph .phl{top:auto;right:0;bottom:0;left:0;width:auto;height:auto;border-radius:0;padding:5px 7px;font-size:12.5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#000b}
+.ph .phl.no{color:#fde68a}
+/* รายการรูปที่ควรถ่าย (แตะเพื่อถ่ายรูปนั้น) */
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+@media(max-width:560px){.shots{grid-template-columns:1fr 1fr}}
+.shot{border:1px dashed var(--b);background:#071437;border-radius:11px;padding:10px 6px;cursor:pointer;color:var(--t);font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;text-align:center}
+.shot.ok{border-style:solid;border-color:#22c55e;background:#0b3a26;color:#dcfce7}
+.lblg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{padding:8px 13px;border-radius:99px;border:1px solid var(--b);background:#071437;cursor:pointer;font-size:14px;color:var(--m)}
 .chip.act{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -311,6 +319,7 @@ html.sun .team button{background:#0b16330f}
 html.sun .tbl td{border-bottom-color:#c3cee6}
 html.sun .tgl input{background:#c3cee6}html.sun .tgl input:checked{background:var(--blue)}
 html.sun .okt{color:#15803d}
+html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}
 </style>
 </head>
 <body>
@@ -408,10 +417,12 @@ html.sun .okt{color:#15803d}
     <div class="full">
      <div class="row" style="justify-content:space-between"><span style="color:var(--m);font-size:14px">รูปถ่าย (สูงสุด 10 รูป)</span><span class="small" id="phCount"></span></div>
      <p class="small" id="phTip" style="margin-top:2px"></p>
-     <div class="row" style="margin-top:6px">
-      <button type="button" class="btn" onclick="$('camIn').click()">📷 ถ่ายรูป</button>
+     <div class="shots" id="shotList"></div>
+     <div class="row" style="margin-top:8px">
+      <button type="button" class="btn" onclick="shotTake('')">📷 ถ่ายรูปอื่น ๆ</button>
       <button type="button" class="btn" onclick="$('galIn').click()">🖼️ เลือกรูปจากเครื่อง</button>
      </div>
+     <label class="tgl" style="margin-top:12px"><input type="checkbox" id="stampChk" checked onchange="LSset('stamp',this.checked?'':'off');draftSave()"><span class="small" style="font-size:14px">🕒 ประทับวันเวลา เลขเครื่อง และชื่อรูป ลงในรูปตอนบันทึก <span style="opacity:.8">(แตะรูปเพื่อดูตัวอย่าง)</span></span></label>
      <input type="file" id="camIn" accept="image/*" capture="environment" hidden onchange="addPhotos(this)">
      <input type="file" id="galIn" accept="image/*" multiple hidden onchange="addPhotos(this)">
      <div class="photos" id="phList"></div>
@@ -564,11 +575,15 @@ const DEF_WORKERS=['แจ็ค','บาส','เดียร์','ไมค์
 const PROBLEMS=['ไม่มีคนอยู่บ้าน','ลูกค้าขอเลื่อน','หาบ้านไม่เจอ','เข้าพื้นที่ไม่ได้','ลูกค้าไม่ยินยอม','มิเตอร์/อุปกรณ์ไม่พร้อม','จุดติดตั้งไม่พร้อม','รอการไฟฟ้าตรวจ'];
 const KEYS=['id','type','status','company','trip','order','meter','reading','newMeter','newReading','size','phase','customer','house','phone','worker','date','appt','note','photos','by','at','edited'];
 const MAXPH=10,CHG=TYPES[0],NEW=TYPES[1],DONE=STATUSES[0];
+// รูปที่ควรถ่ายของแต่ละงาน (แตะหัวข้อ = ถ่ายรูปนั้น · ชื่อรูปจะประทับลงในรูป)
+const SHOTS={[CHG]:['เครื่องเดิม','เครื่องใหม่','ซีล','หน้าบ้าน'],[NEW]:['เครื่องที่ติดตั้ง','จุดติดตั้ง','ซีล','หน้าบ้าน'],'':['เครื่องวัด','ซีล','หน้าบ้าน']};
+const SHOT_X=['ใบสั่งงาน'];
 const LS=k=>localStorage.getItem('mt_'+k)||'';
 const LSset=(k,v)=>localStorage.setItem('mt_'+k,v);
 let DATA=[];          // รายการทั้งหมด (ดู KEYS) + photos[] + v (รหัสเนื้อหาจากเซิร์ฟเวอร์) + _q (รอส่ง)
 let SRV={ver:0,ai:false,line:false,workers:[]};   // ข้อมูลจากเซิร์ฟเวอร์
-let PH=[];            // รูปในฟอร์ม {kind:'old',id} | {kind:'new',data}
+let PH=[];            // รูปในฟอร์ม {kind:'old',id} | {kind:'new',data,label,t} (label = ชื่อรูป, t = เวลาถ่าย)
+let PH_LABEL='';      // ชื่อรูปของหัวข้อที่กำลังถ่าย
 let EDIT=null;        // รายการที่กำลังแก้ไข
 let SHOW=50,BUSY=false,DSEL='all',RSEL='month',SCAN_PH='',FID='';   // FID = รหัสของงานใหม่ในฟอร์ม (กันบันทึกซ้ำเมื่อกู้คืนแล้วส่งอีกครั้ง)
 
@@ -774,12 +789,12 @@ function typeUI(){
  $('m1Label').textContent=chg?'เครื่องวัดเดิมเลขที่':nw?'เครื่องวัดเลขที่ (ที่ติดตั้ง)':'เครื่องวัดเลขที่';
  $('r1Label').textContent=chg?'หน่วยสุดท้าย (kWh)':nw?'หน่วยเริ่มต้น (kWh)':'หน่วยที่อ่านได้ (kWh)';
  $('f_reading').placeholder=chg?'เลขหน่วยก่อนถอด':'เช่น 0';
- $('phTip').textContent=chg?'แนะนำ: รูปเครื่องเดิมเห็นเลขหน่วย · เครื่องใหม่ที่ติดตั้ง · เลขที่บ้าน/ใบสั่งงาน':nw?'แนะนำ: รูปเครื่องที่ติดตั้งเห็นเลขเครื่องและหน่วย · จุดติดตั้ง · เลขที่บ้าน/ใบสั่งงาน':'';
- chkMeter();
+ $('phTip').textContent='แตะหัวข้อเพื่อถ่ายรูปนั้น · '+(chg?'เครื่องเดิมให้เห็นเลขเครื่องและเลขหน่วยชัด':nw?'เครื่องที่ติดตั้งให้เห็นเลขเครื่องและเลขหน่วยชัด':'เลือกประเภทงานก่อน จะบอกรูปที่ควรถ่าย');
+ drawShots();chkMeter();
 }
 function resetForm(cancelEdit){
  const keep={type:$('f_type').value,company:$('f_company').value,trip:$('f_trip').value,worker:$('f_worker').value,date:$('f_date').value};
- $('frm').reset();PH=[];EDIT=null;SCAN_PH='';FID='';$('editBar').classList.remove('on');$('saveBtn').innerHTML='💾 บันทึกงาน';
+ $('frm').reset();$('stampChk').checked=LS('stamp')!=='off';PH=[];EDIT=null;SCAN_PH='';FID='';PH_LABEL='';$('editBar').classList.remove('on');$('saveBtn').innerHTML='💾 บันทึกงาน';
  $('scanRes').innerHTML='<p class="small">ถ่ายรูปใบสั่งงานหรือหน้าเครื่องวัด แล้ว AI จะช่วยกรอกช่องที่ยังว่างให้ (ตรวจอีกครั้งก่อนบันทึก)</p>';
  // จำค่าที่มักซ้ำกัน เพื่อลงงานต่อเนื่องได้เร็ว
  const last=JSON.parse(LS('last')||'{}');
@@ -795,17 +810,63 @@ function resetForm(cancelEdit){
  $('draftBan').hidden=true;draftSave(true);   // ฟอร์มว่าง → ลบที่จำไว้ทันที (กันกู้คืนงานที่บันทึกไปแล้ว)
 }
 function drawPh(){
- $('phList').innerHTML=PH.map((p,i)=>'<div class="ph"><img src="'+esc(p.kind==='old'?phSrc(p.id):p.data)+'" onclick="zOpenForm('+i+')" alt=""><button type="button" aria-label="เอารูปนี้ออก" onclick="PH.splice('+i+',1);drawPh()">✕</button></div>').join('');
+ $('phList').innerHTML=PH.map((p,i)=>'<div class="ph"><img src="'+esc(p.kind==='old'?phSrc(p.id):p.data)+'" onclick="zOpenForm('+i+')" alt="'+esc(p.label||'')+'"><button type="button" aria-label="เอารูปนี้ออก" onclick="PH.splice('+i+',1);drawPh()">✕</button>'
+  +(p.kind==='new'?'<button type="button" class="phl'+(p.label?'':' no')+'" onclick="phLabel('+i+')" aria-label="ตั้งชื่อรูปนี้">'+(p.label?'🏷️ '+esc(p.label):'🏷️ ตั้งชื่อรูป')+' ▾</button>':'')+'</div>').join('');
  $('phCount').textContent=PH.length?PH.length+'/'+MAXPH+' รูป':'';
- draftPh();draftSave();
+ drawShots();draftPh();draftSave();
+}
+function shotList(){return SHOTS[$('f_type').value]||SHOTS['']}
+function drawShots(){
+ const have=new Set(PH.map(p=>p.label).filter(Boolean));
+ $('shotList').innerHTML=shotList().map(l=>'<button type="button" class="shot'+(have.has(l)?' ok':'')+'" data-l="'+esc(l)+'">'+(have.has(l)?'✅':'📷')+' '+esc(l)+'</button>').join('');
+ $('shotList').querySelectorAll('button').forEach(b=>b.onclick=()=>shotTake(b.dataset.l));
+}
+function shotTake(l){if(PH.length>=MAXPH){toast('ใส่รูปได้สูงสุด '+MAXPH+' รูป','err');return}PH_LABEL=l;$('camIn').click()}
+// แตะชื่อใต้รูป → เลือกว่ารูปนี้คือรูปอะไร
+function phLabel(i){
+ const p=PH[i];if(!p||p.kind!=='new')return;
+ const ls=[...new Set(shotList().concat(SHOT_X,SHOTS[CHG],SHOTS[NEW]))];
+ $('dlgBox').innerHTML='<h3><span>🏷️ รูปนี้คือรูปอะไร?</span><button class="x" aria-label="ปิด" onclick="closeDlg()">✕</button></h3><img src="'+esc(p.data)+'" alt="" style="width:100%;max-height:34vh;object-fit:contain;border-radius:10px;background:#000;margin-bottom:10px"><div class="lblg">'
+  +ls.map(l=>'<button type="button" class="btn'+(p.label===l?' pri':'')+'" data-l="'+esc(l)+'">'+esc(l)+'</button>').join('')+'<button type="button" class="btn'+(p.label?'':' pri')+'" data-l="">ไม่ระบุ</button></div>';
+ $('dlgBox').querySelectorAll('.lblg button').forEach(b=>b.onclick=()=>{p.label=b.dataset.l;closeDlg();drawPh()});
+ openDlg();
 }
 async function addPhotos(inp){
- const files=[...inp.files];inp.value='';
+ const files=[...inp.files],cam=inp.id==='camIn',lb=cam?PH_LABEL:'';inp.value='';PH_LABEL='';
  for(const f of files){
   if(PH.length>=MAXPH){toast('ใส่รูปได้สูงสุด '+MAXPH+' รูป','err');break}
-  try{PH.push({kind:'new',data:await shrink(f)})}catch(e){toast('อ่านรูปไม่ได้','err')}
+  const t=f.lastModified&&f.lastModified<=Date.now()+6e4?f.lastModified:Date.now();   // เวลาถ่ายรูป
+  try{PH.push({kind:'new',data:await shrink(f),label:lb,t})}catch(e){toast('อ่านรูปไม่ได้','err')}
   drawPh();
  }
+}
+// ---------- 🕒 ประทับวันเวลา / เลขเครื่อง / ชื่อรูป ลงในรูป (ทำตอนกดบันทึก จึงได้ข้อมูลล่าสุดในฟอร์ม · ไม่มีพิกัด GPS) ----------
+function stampTime(t){const d=new Date(t||Date.now());return d.getDate()+' '+THM[d.getMonth()]+' '+(d.getFullYear()+543)+'  '+pad(d.getHours())+':'+pad(d.getMinutes())+' น.'}
+function stampLines(p,d){
+ const chg=d.type===CHG;
+ return[
+  [(p.label?p.label+' · ':'')+(d.type||'งานมิเตอร์'),1],
+  ['เครื่อง '+(d.meter||'-')+(chg&&d.newMeter?' → '+d.newMeter:'')+(d.house?'   บ้านเลขที่ '+d.house:''),0],
+  [stampTime(p.t)+'   '+[d.worker,d.company&&'บริษัท '+d.company,d.trip&&'ทริป '+d.trip].filter(Boolean).join(' · '),0]
+ ];
+}
+let FONT_OK=null;
+const stampFont=()=>FONT_OK||(FONT_OK=Promise.race([document.fonts?Promise.all([document.fonts.load('600 40px Kanit'),document.fonts.load('400 40px Kanit')]):0,new Promise(r=>setTimeout(r,1500))]).catch(()=>{}));
+async function stamp(p,d){
+ await stampFont();
+ return new Promise(ok=>{const im=new Image();im.onload=()=>{try{
+  const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);
+  const fs=Math.max(13,Math.round(Math.min(w,h)*.034)),lh=Math.round(fs*1.42),pd=Math.round(fs*.7),L=stampLines(p,d),bh=pd*2+lh*L.length,y0=h-bh;
+  const F=(b,k)=>(b?'600 ':'400 ')+Math.round(fs*k)+'px Kanit,"Noto Sans Thai",Thonburi,sans-serif';
+  const fit=(t,mw)=>{if(x.measureText(t).width<=mw)return t;while(t.length>1&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'};
+  x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,y0,w,bh);x.fillStyle='#ffd23a';x.fillRect(0,y0,Math.max(4,Math.round(fs*.28)),bh);
+  x.textBaseline='middle';const lx=pd+Math.round(fs*.3);
+  const br='ศิวภัทร ไฟฟ้า เซอร์วิส';x.font=F(0,.78);const bw=x.measureText(br).width;
+  L.forEach(([t,b],i)=>{x.font=F(b,b?1.08:1);const cy=y0+pd+lh*i+lh/2;let mw=w-lx-pd;
+   if(i===0&&x.measureText(t).width+bw+fs*1.5<mw){x.save();x.font=F(0,.78);x.fillStyle='rgba(255,255,255,.75)';x.textAlign='right';x.fillText(br,w-pd,cy);x.restore();mw-=bw+fs}
+   x.fillStyle=b?'#ffd23a':'#fff';x.fillText(fit(t,mw),lx,cy)});
+  let q=.85,o=c.toDataURL('image/jpeg',q);while(o.length>1.4e6&&q>.4){q-=.12;o=c.toDataURL('image/jpeg',q)}
+  ok(o)}catch(e){ok(p.data)}};im.onerror=()=>ok(p.data);im.src=p.data});
 }
 // ย่อรูปก่อนส่ง (ด้านยาว 1600px, JPEG) — ประหยัดเน็ตและพื้นที่ Drive
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const M=1600;if(Math.max(w,h)>M){const r=M/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1.4e6&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
@@ -866,10 +927,14 @@ async function save(){
   const n=digits(v);if(v&&/^\d+$/.test(v.replace(/\s/g,''))&&n.length!==8&&!await ask('ตรวจ'+lbl+'อีกครั้ง','เลข <b>'+esc(v)+'</b> มี '+n.length+' หลัก (ปกติ 8 หลัก) — ถูกต้องหรือไม่?','ถูกต้อง บันทึก','กลับไปแก้'))return;
  }
  if(chg&&d.status===DONE&&!d.newMeter&&!await ask('ยังไม่ได้ใส่เลขเครื่องวัดใหม่','งานเปลี่ยนมิเตอร์ที่เสร็จแล้วควรมีเลขเครื่องใหม่ที่ติดตั้งแทน (กันมิเตอร์สลับบ้าน และใช้ตรวจย้อนหลัง)','บันทึกเลย','กลับไปใส่')){focusBad('f_newMeter');return}
- const args={...d,id:EDIT?EDIT.id:(FID||newId()),isNew:!EDIT,base:EDIT&&EDIT.v||'',keep:PH.filter(p=>p.kind==='old').map(p=>p.id),add:PH.filter(p=>p.kind==='new').map(p=>({data:p.data})),at:EDIT?EDIT.at:nowStr()};
- BUSY=true;const b=$('saveBtn');b.disabled=true;b.innerHTML='<span class="spin"></span> กำลังบันทึก'+(args.add.length?' (ส่งรูป '+args.add.length+' รูป)':'')+'…';
+ BUSY=true;const b=$('saveBtn');b.disabled=true;
  let queued=false;
  try{
+  const nw=PH.filter(p=>p.kind==='new'),st=$('stampChk').checked&&nw.length;
+  if(st)b.innerHTML='<span class="spin"></span> กำลังประทับวันเวลาลงรูป…';
+  const add=[];for(const p of nw)add.push({data:st?await stamp(p,d):p.data});
+  const args={...d,id:EDIT?EDIT.id:(FID||newId()),isNew:!EDIT,base:EDIT&&EDIT.v||'',keep:PH.filter(p=>p.kind==='old').map(p=>p.id),add,at:EDIT?EDIT.at:nowStr()};
+  b.innerHTML='<span class="spin"></span> กำลังบันทึก'+(args.add.length?' (ส่งรูป '+args.add.length+' รูป)':'')+'…';
   if(demo()){
    const rec=norm({...d,id:args.id,photos:args.keep.concat(args.add.map(p=>p.data)),by:EDIT?EDIT.by:(LS('me')||'ไม่ระบุ'),at:args.at,edited:EDIT?nowStr():''});
    await iPut('local',rec.id,rec);DATA=DATA.filter(x=>x.id!==rec.id).concat(rec);
@@ -996,7 +1061,7 @@ function applyScan(r){
   +(r.note?'<div class="small">หมายเหตุ AI: '+esc(r.note)+'</div>':'')+'<div class="small" style="margin-top:4px">⚠️ ตรวจเลขให้ถูกต้องก่อนบันทึกทุกครั้ง</div>'
   +'<div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="scanAdd">➕ แนบรูปนี้ในงาน</button><button type="button" class="btn sm" onclick="$(\'scanIn\').click()">📷 สแกนรูปต่อไป</button></div></div>';
  $('scanRes').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.id);el.value=b.dataset.v;el.classList.add('ai');chkMeter();chkOrder();draftSave();b.closest('li')&&(b.closest('li').innerHTML='✨ ใช้ '+esc(b.dataset.v)+' แล้ว')});
- $('scanAdd').onclick=()=>{if(!SCAN_PH)return;if(PH.length>=MAXPH){toast('ใส่รูปได้สูงสุด '+MAXPH+' รูป','err');return}PH.push({kind:'new',data:SCAN_PH});SCAN_PH='';drawPh();$('scanAdd').disabled=true;$('scanAdd').textContent='✅ แนบแล้ว'};
+ $('scanAdd').onclick=()=>{if(!SCAN_PH)return;if(PH.length>=MAXPH){toast('ใส่รูปได้สูงสุด '+MAXPH+' รูป','err');return}PH.push({kind:'new',data:SCAN_PH,label:r.kind==='order'?'ใบสั่งงาน':r.kind==='meter'?(t===CHG?(m1&&r.meter&&digits(m1)!==r.meter?'เครื่องใหม่':'เครื่องเดิม'):t===NEW?'เครื่องที่ติดตั้ง':'เครื่องวัด'):'',t:Date.now()});SCAN_PH='';drawPh();$('scanAdd').disabled=true;$('scanAdd').textContent='✅ แนบแล้ว'};
  chkMeter();chkOrder();chkPhone();draftSave();
  toast(out.some(x=>x[0]==='fill')?'🤖 AI กรอกให้แล้ว — ตรวจอีกครั้งก่อนบันทึก':'🤖 AI อ่านรูปเสร็จแล้ว','ok');
 }
@@ -1277,7 +1342,11 @@ function askText(title,msg,ph){return new Promise(ok=>{
 let ZL=[],ZI=0;
 function zShow(){$('zImg').src=ZL[ZI];if(!$('zoom').classList.contains('open')){$('zoom').classList.add('open');hPush(zClose)}document.querySelectorAll('.zoom .nv').forEach(b=>b.style.display=ZL.length>1?'':'none')}
 function zOpen(id,i){const x=DATA.find(r=>r.id===id);ZL=(x.photos||[]).map(p=>phSrc(p,1));ZI=i;zShow()}
-function zOpenForm(i){ZL=PH.map(p=>p.kind==='old'?phSrc(p.id,1):p.data);ZI=i;zShow()}
+async function zOpenForm(i){
+ const L=ZL=PH.map(p=>p.kind==='old'?phSrc(p.id,1):p.data);ZI=i;zShow();
+ if(!$('stampChk').checked)return;const d=formData();   // แสดงแบบที่ประทับแล้ว (ตัวอย่างก่อนบันทึก)
+ for(const k of [i,...PH.keys()].filter((v,j,a)=>a.indexOf(v)===j)){const p=PH[k];if(!p||p.kind!=='new')continue;const o=await stamp(p,d);if(ZL!==L||!$('zoom').classList.contains('open'))return;ZL[k]=o;if(ZI===k&&$('zoom').classList.contains('open'))$('zImg').src=o}
+}
 function zStep(n){ZI=(ZI+n+ZL.length)%ZL.length;zShow()}
 function zClose(){hDrop(zClose);$('zoom').classList.remove('open')}
 let ZX=null;$('zoom').addEventListener('touchstart',e=>ZX=e.touches.length===1&&(!window.visualViewport||visualViewport.scale<1.05)?e.touches[0].clientX:null,{passive:true});$('zoom').addEventListener('touchend',e=>{if(ZX==null)return;const dx=e.changedTouches[0].clientX-ZX;if(Math.abs(dx)>50&&ZL.length>1)zStep(dx<0?1:-1);ZX=null});
