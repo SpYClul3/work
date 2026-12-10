@@ -60,7 +60,7 @@ a{color:var(--cy)}
 <div class="top">
 <header><img class="art" src="hdr.jpg" alt=""><img class="logo" src="icon-192.png" alt="โลโก้ บริษัท ศิวภัทร ไฟฟ้า เซอร์วิส จำกัด"><h1>ตั้งค่า Google Sheet<small>บันทึกงานเปลี่ยนมิเตอร์ · งานติดตั้งไฟใหม่</small></h1></header>
 <a class="back" href="./">‹ กลับแอป</a>
-<nav class="toc"><a href="#update">🔄 อัปเดตจากเวอร์ชันเก่า</a><a href="#new">🆕 ตั้งค่าครั้งแรก</a><a href="#ai">📷 เปิด AI</a><a href="#line">💬 สรุปเข้า LINE</a><a href="#faq">❓ อื่น ๆ</a></nav>
+<nav class="toc"><a href="#update">🔄 อัปเดตจากเวอร์ชันเก่า</a><a href="#new">🆕 ตั้งค่าครั้งแรก</a><a href="#ai">📷 เปิด AI</a><a href="#line">💬 สรุปเข้า LINE</a><a href="#teamkey">🔒 เปลี่ยนรหัสทีม</a><a href="#faq">❓ อื่น ๆ</a></nav>
 </div>
 <main>
  <div class="tip">💻 แนะนำให้ทำ<b>บนคอมพิวเตอร์</b> เพราะหน้า Apps Script ในมือถือใช้ยาก
@@ -172,8 +172,9 @@ a{color:var(--cy)}
      <li>ใช้รหัสเดียวกับแอปศิวภัทร: เปิด Apps Script ของแอปศิวภัทร → ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> → <span class="k">พร็อพเพอร์ตี้ของสคริปต์</span> → คัดลอกค่าของ <span class="k">KEY_GEMINI_KEY</span></li>
      <li>หรือสร้างใหม่ (ฟรี) ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> → <span class="k">Create API key</span></li>
     </ul></li>
-   <li>ใน Apps Script <b>ของแอปนี้</b> → ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> <span class="en">(Project Settings)</span> → เลื่อนลงล่าง <span class="k">พร็อพเพอร์ตี้ของสคริปต์</span> <span class="en">(Script Properties)</span> → <span class="k">เพิ่มพร็อพเพอร์ตี้ของสคริปต์</span><br>
-    พร็อพเพอร์ตี้: <span class="k">GEMINI_KEY</span> · ค่า: รหัสที่ได้ → <span class="k">บันทึกพร็อพเพอร์ตี้ของสคริปต์</span></li>
+   <li>ใน Apps Script <b>ของแอปนี้</b> → ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> <span class="en">(Project Settings)</span> → เลื่อนลงล่าง <span class="k">พร็อพเพอร์ตี้ของสคริปต์</span> <span class="en">(Script Properties)</span> → <span class="k">แก้ไขพร็อพเพอร์ตี้ของสคริปต์</span> <span class="en">(Edit script properties)</span> → <span class="k">เพิ่มพร็อพเพอร์ตี้ของสคริปต์</span> <span class="en">(Add script property)</span><br>
+    พร็อพเพอร์ตี้: <span class="k">GEMINI_KEY</span> · ค่า: รหัสที่ได้ → <span class="k">บันทึกพร็อพเพอร์ตี้ของสคริปต์</span> <span class="en">(Save script properties)</span><br>
+    <span class="small">หรือแบบแอปศิวภัทร: พิมพ์ใน <span class="k">NEW_KEYS</span> ช่อง GEMINI_KEY แล้วเรียกใช้ <span class="k">saveKeys</span> (ดู <a href="#teamkey">วิธีที่ 1</a>)</span></li>
    <li>กลับหน้าโค้ด (ไอคอน &lt;&gt; ด้านซ้าย) เลือกฟังก์ชัน <span class="k">testAI</span> → ▶ เรียกใช้ → ขึ้น <b>✅ AI ใช้ได้</b> = เรียบร้อย</li>
    <li>ในแอป: ⚙️ ตั้งค่า → 🔄 โหลดข้อมูลใหม่ → จะขึ้น "🤖 AI สแกนใบสั่งงาน/หน้ามิเตอร์: พร้อมใช้"</li>
   </ol>
@@ -186,8 +187,9 @@ a{color:var(--cy)}
   <div class="tip" style="margin:8px 0">⚠️ <b>โควตาข้อความ LINE:</b> ข้อความที่ส่งเข้ากลุ่มนับตาม<b>จำนวนสมาชิกในกลุ่ม</b> เช่น กลุ่ม 10 คน ส่งวันละครั้ง ≈ 300 ข้อความ/เดือน และใช้โควตาเดียวกับแอปศิวภัทร — ถ้าโควตาไม่พอ แนะนำส่งเข้าแชตส่วนตัวของหัวหน้าแทน (1 ข้อความ/วัน) หรือไม่ต้องเปิด แล้วดูหน้า 📊 รายงาน ในแอปแทน</div>
   <ol>
    <li>เปิด Apps Script ของแอปศิวภัทร → ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> → <span class="k">พร็อพเพอร์ตี้ของสคริปต์</span> → คัดลอกค่าของ <span class="k">KEY_LINE_TOKEN</span> และ <span class="k">LINE_TO</span> (รหัสกลุ่ม)</li>
-   <li>ใน Apps Script <b>ของแอปนี้</b> → พร็อพเพอร์ตี้ของสคริปต์ → เพิ่ม 2 ตัว:<br>
-    <span class="k">LINE_TOKEN</span> = ค่าจาก KEY_LINE_TOKEN · <span class="k">LINE_TO</span> = ค่าจาก LINE_TO → บันทึก<br>
+   <li>ใน Apps Script <b>ของแอปนี้</b> → พร็อพเพอร์ตี้ของสคริปต์ → <span class="k">แก้ไขพร็อพเพอร์ตี้ของสคริปต์</span> → เพิ่ม 2 ตัว:<br>
+    <span class="k">LINE_TOKEN</span> = ค่าจาก KEY_LINE_TOKEN · <span class="k">LINE_TO</span> = ค่าจาก LINE_TO → <span class="k">บันทึกพร็อพเพอร์ตี้ของสคริปต์</span><br>
+    <span class="small">หรือพิมพ์ทั้ง 2 ค่าใน <span class="k">NEW_KEYS</span> แล้วเรียกใช้ <span class="k">saveKeys</span> (ดู <a href="#teamkey">วิธีที่ 1</a>)</span><br>
     <span class="small">ส่งเข้าแชตส่วนตัวแทนกลุ่ม: ให้ LINE_TO = <b>Your user ID</b> (ดูได้ที่ <a href="https://developers.line.biz/console/" target="_blank" rel="noopener">LINE Developers Console</a> → ช่องของบอท → Basic settings) และต้องเพิ่มบอทเป็นเพื่อนก่อน</span></li>
    <li>เลือกฟังก์ชัน <span class="k">testLine</span> → ▶ เรียกใช้ → ข้อความสรุปจะเข้า LINE</li>
    <li>เลือกฟังก์ชัน <span class="k">setupDaily</span> → ▶ เรียกใช้ → ส่งเองทุกวันประมาณ 18:00 น. (ในแอป หน้า ⚙️ ตั้งค่า จะขึ้น "ส่งทุกวัน 18:00 น.") <span class="small">· หยุดส่ง: เรียกใช้ <span class="k">stopDaily</span></span></li>
@@ -197,9 +199,27 @@ a{color:var(--cy)}
  <!-- ================= อื่น ๆ ================= -->
  <div class="card" id="faq">
   <h2>❓ อื่น ๆ</h2>
-  <details><summary>🔒 เปลี่ยนรหัสทีม / ลืมรหัสทีม</summary><div>
-   ดูหรือเปลี่ยนได้ที่ Apps Script → ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> → <span class="k">พร็อพเพอร์ตี้ของสคริปต์</span> → <span class="k">TEAM_KEY</span> (หรือกดเรียกใช้ <span class="k">setup</span> แล้วดูรหัสในบันทึกการดำเนินการ)<br>
-   เปลี่ยนรหัสแล้ว ทุกเครื่องจะถูกถามรหัสใหม่ครั้งถัดไป (งานที่ค้างส่งในเครื่องไม่หาย) · ถ้ามีคนใส่รหัสผิดเกิน 20 ครั้ง ระบบพักไว้ 10 นาที</div></details>
+  <details id="teamkey"><summary>🔒 เปลี่ยนรหัสทีม / ลืมรหัสทีม</summary><div>
+   <b>ลืมรหัส:</b> เปิด Apps Script → เลือกฟังก์ชัน <span class="k">setup</span> → ▶ เรียกใช้ → ดู <b>🔒 รหัสทีม</b> ในบันทึกการดำเนินการ
+   <p style="margin:12px 0 4px"><b>เปลี่ยนรหัส · วิธีที่ 1</b> (แบบเดียวกับแอปศิวภัทร)</p>
+   <ol>
+    <li>Apps Script → หน้าโค้ด (ไอคอน &lt;&gt;) → บรรทัดบน ๆ หา <span class="k">var NEW_KEYS = { TEAM_KEY: '', …</span><br>
+     <span class="small">ถ้าหาไม่เจอ = โค้ดยังเป็นรุ่นก่อน 10 ธ.ค. 2569 → อัปเดตโค้ดก่อน (<a href="#update">ขั้นอัปเดต</a>) หรือใช้วิธีที่ 2</span></li>
+    <li>พิมพ์รหัสใหม่ระหว่าง <span class="k">''</span> เช่น <span class="k">TEAM_KEY: '2468'</span> → 💾 บันทึก</li>
+    <li>เลือกฟังก์ชัน <span class="k">saveKeys</span> → ▶ เรียกใช้ → ขึ้น <b>✅ เปลี่ยนรหัสทีมเป็น: …</b></li>
+    <li>ลบรหัสออกให้เหลือ <span class="k">''</span> → 💾 บันทึก (ระบบจำรหัสไว้แล้ว)</li>
+   </ol>
+   <p style="margin:12px 0 4px"><b>เปลี่ยนรหัส · วิธีที่ 2</b> (ไม่ต้องแก้โค้ด)</p>
+   <ol>
+    <li>Apps Script → ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> <span class="en">(Project Settings)</span> → เลื่อนลงล่างสุด <span class="k">พร็อพเพอร์ตี้ของสคริปต์</span> <span class="en">(Script Properties)</span></li>
+    <li>กดปุ่ม <span class="k">แก้ไขพร็อพเพอร์ตี้ของสคริปต์</span> <span class="en">(Edit script properties)</span> ก่อน — ถ้าไม่กด จะแก้ตารางไม่ได้</li>
+    <li>แถว <span class="k">TEAM_KEY</span> → แก้ช่อง<b>ค่า</b> <span class="en">(Value)</span> เป็นรหัสใหม่ (ไม่ต้องแก้ชื่อ)</li>
+    <li>กด <span class="k">บันทึกพร็อพเพอร์ตี้ของสคริปต์</span> <span class="en">(Save script properties)</span></li>
+   </ol>
+   <div class="note">✅ ทั้ง 2 วิธี<b>ไม่ต้องทำให้ใช้งานได้ใหม่</b> มีผลทันที · ทุกเครื่องจะถูกถามรหัสใหม่ตอนเปิดแอป (งานที่ค้างส่งในเครื่องไม่หาย)<br>
+    ⚠️ ช่อง "รหัสทีมที่เครื่องนี้ใช้" ในหน้า ⚙️ ตั้งค่าของแอป ใช้ใส่รหัสของเครื่องนั้นเท่านั้น <b>เปลี่ยนรหัสของทีมไม่ได้</b><br>
+    ⚠️ ถ้าเคยเพิ่มแถว <span class="k">KEY_TEAM_KEY</span> (ชื่อแบบแอปศิวภัทร) ให้ลบทิ้ง — แอปนี้ใช้ <span class="k">TEAM_KEY</span><br>
+    ถ้ามีคนใส่รหัสผิดเกิน 20 ครั้ง ระบบพักไว้ 10 นาที</div></div></details>
   <details><summary>👥 แก้รายชื่อทีม</summary><div>
    ในแอป: ⚙️ ตั้งค่า → รายชื่อทีม (เพิ่ม/ลบ) · หรือในหน้าบันทึกงาน ช่องผู้ปฏิบัติงาน → "➕ เพิ่มชื่อใหม่…" · หรือแก้ในแท็บ <b>ผู้ปฏิบัติงาน</b> ของ Google Sheet (คอลัมน์ A ชื่อละ 1 แถว)</div></details>
   <details><summary>✏️ แก้โค้ดภายหลัง</summary><div>
@@ -207,12 +227,16 @@ a{color:var(--cy)}
   <details><summary>📊 ปรับแต่งตารางใน Google Sheet</summary><div>
    ย้ายคอลัมน์ หรือเพิ่มคอลัมน์/สูตรของตัวเองได้ แต่<b>อย่าเปลี่ยนชื่อหัวคอลัมน์เดิม</b> (แอปอ่านข้อมูลตามชื่อหัวคอลัมน์) · ประวัติเพิ่ม/แก้/ลบอยู่ในแท็บ <b>ประวัติการแก้ไข</b> · รูปอยู่ในโฟลเดอร์ Drive <b>รูปงานเปลี่ยนมิเตอร์</b></div></details>
   <details><summary>⚠️ เรื่องความปลอดภัย</summary><div>
-   รหัสทุกตัว (TEAM_KEY, GEMINI_KEY, LINE_TOKEN) ใส่ใน<b>พร็อพเพอร์ตี้ของสคริปต์</b>เท่านั้น ห้ามพิมพ์ใส่ในโค้ด เพราะโค้ดนี้อยู่บน GitHub แบบสาธารณะ</div></details>
+   รหัสทุกตัว (TEAM_KEY, GEMINI_KEY, LINE_TOKEN) ถูกเก็บใน<b>พร็อพเพอร์ตี้ของสคริปต์</b> วางโค้ดใหม่ทับได้ รหัสไม่หาย · ถ้าพิมพ์รหัสใน NEW_KEYS ให้ลบออกหลังกด saveKeys และ<b>อย่าส่งโค้ดที่มีรหัสให้ใคร</b> · โค้ดต้นฉบับบน GitHub เป็นแบบสาธารณะ จึงต้องว่างไว้เสมอ</div></details>
  </div>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+// ลิงก์ชี้มาที่หัวข้อที่พับไว้ (เช่น setup.html#teamkey จากในแอป) → เปิดหัวข้อนั้นแล้วเลื่อนไปให้
+function openHash(now){let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(e){}const d=id&&document.getElementById(id);if(!d||d.tagName!=='DETAILS')return;d.open=true;
+ const h=document.documentElement.style;if(now)h.scrollBehavior='auto';d.scrollIntoView({block:'start'});if(now)h.scrollBehavior='';}   // เปิดหน้าครั้งแรก → กระโดดไปเลย ไม่ต้องเลื่อนช้า ๆ ทั้งหน้า
+openHash(1);addEventListener('hashchange',()=>openHash());
 let CODE='';
 fetch('apps-script/Code.gs',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject(new Error(r.status)))
  .then(t=>{CODE=t;$('code').value=t;document.querySelectorAll('[data-cp]').forEach(b=>{b.disabled=false;b.textContent='📋 คัดลอกโค้ดทั้งหมด ('+t.split('\n').length+' บรรทัด)'})})

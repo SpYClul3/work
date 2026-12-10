@@ -63,7 +63,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 textarea{min-height:80px;resize:vertical}
 input.bad,select.bad,textarea.bad{border-color:var(--bad);box-shadow:0 0 0 3px #ef444433}
 input.ai,select.ai{border-color:var(--cy);background:#0a2448}
-.hint{font-size:12.5px;color:var(--m);margin-top:2px}
+.hint{font-size:12.5px;color:var(--m);margin-top:2px}.hint a{color:var(--cy)}
 .hint.w{color:#fcd34d}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn{border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--p2);border:1px solid var(--b);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--t)}
@@ -542,7 +542,8 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
    <h2>🔗 เชื่อมต่อ Google Sheet</h2>
    <a class="btn" href="setup.html" style="margin-bottom:12px">📖 วิธีตั้งค่าทีละขั้น + ปุ่มคัดลอกโค้ด Apps Script</a>
    <label class="f">ลิงก์เว็บแอป Apps Script (ลงท้าย /exec)<input id="apiIn" placeholder="https://script.google.com/macros/s/…/exec"></label>
-   <label class="f" style="margin-top:10px">รหัสทีม<span class="row" style="flex-wrap:nowrap"><input id="keyIn" type="password" placeholder="รหัสทีม" autocomplete="current-password"><button class="btn sm" type="button" onclick="const k=$('keyIn');k.type=k.type==='password'?'text':'password'">👁</button></span></label>
+   <label class="f" style="margin-top:10px">รหัสทีมที่เครื่องนี้ใช้<span class="row" style="flex-wrap:nowrap"><input id="keyIn" type="password" placeholder="รหัสทีม" autocomplete="current-password"><button class="btn sm" type="button" onclick="const k=$('keyIn');k.type=k.type==='password'?'text':'password'">👁</button></span></label>
+   <p class="hint" style="margin-top:6px">🔑 จะเปลี่ยนรหัสของทั้งทีม? ช่องนี้เปลี่ยนไม่ได้ — เจ้าของ Google Sheet เปลี่ยนที่หน้า Apps Script · <a href="setup.html#teamkey">ดูวิธี ›</a></p>
    <div class="row" style="margin-top:12px"><button class="btn pri" onclick="saveConn()">บันทึกและทดสอบ</button><button class="btn" onclick="reload(true)">🔄 โหลดข้อมูลใหม่</button></div>
    <p class="hint" id="connMsg" style="margin-top:8px"></p>
   </div>
@@ -663,13 +664,13 @@ const fromSrv=o=>o&&o.ID!==undefined&&o.id===undefined?fromV1(o):norm(o);
 const phSrc=(p,big)=>p.startsWith('data:')?p:'https://drive.google.com/thumbnail?id='+encodeURIComponent(p)+'&sz=w'+(big?1600:400);
 
 // ---------- เรียกเซิร์ฟเวอร์ ----------
-async function call(fn,args){
+async function call(fn,args,typed){   // typed = รหัสที่เพิ่งพิมพ์ (ไม่ใช่รหัสที่เครื่องจำไว้)
  const r=await fetch(api(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LS('key'),fn,args,who:LS('me')||'ไม่ระบุ'})});
  if(!r.ok)throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ('+r.status+')');
  let j;try{j=await r.json()}catch(e){const er=new Error('ลิงก์ Apps Script ไม่ถูกต้อง หรือยังไม่ได้ทำให้ใช้งานได้แบบ "ทุกคน"');er.server=true;throw er}
  if(!j.ok){
   const e=new Error(j.error||'เกิดข้อผิดพลาด');e.server=true;e.badKey=!!j.badKey;e.noKey=!!j.noKey;e.locked=!!j.locked;
-  if(j.badKey){LSset('key','');askKey(j.needKey?'':j.error)}
+  if(j.badKey){LSset('key','');askKey(j.needKey?'':typed?j.error:'รหัสที่เครื่องนี้จำไว้ใช้ไม่ได้แล้ว (หัวหน้าทีมอาจเปลี่ยนรหัส) — ใส่รหัสใหม่')}
   if(j.noKey||j.locked)srvBan(j.error);
   throw e;
  }
@@ -685,7 +686,7 @@ function askKey(msg){
 async function keyOk(){
  const v=$('kIn').value.trim();if(!v){$('kMsg').textContent='กรุณาใส่รหัส';return}
  LSset('key',v);$('kOk').disabled=true;$('kOk').innerHTML='<span class="spin"></span> กำลังตรวจรหัส…';$('kMsg').textContent='';
- try{const d=await call('list',{});$('km').classList.remove('open');srvBan('');await applyList(d);toast('🔓 เข้าใช้งานได้แล้ว','ok');flush()}
+ try{const d=await call('list',{},1);$('km').classList.remove('open');srvBan('');await applyList(d);toast('🔓 เข้าใช้งานได้แล้ว','ok');flush()}
  catch(e){
   if(!e.server){$('km').classList.remove('open');toast('📴 ไม่มีเน็ต — จำรหัสไว้แล้ว จะตรวจรหัสเมื่อเน็ตกลับมา','err');pill(true);return}   // ใช้งานแบบออฟไลน์ต่อได้
   if(!e.badKey)$('kMsg').textContent=e.message;
@@ -1497,7 +1498,7 @@ async function saveConn(){
  LSset('api',u);LSset('key',k);DATA=[];SRV={ver:0,ai:false,line:false,workers:[]};srvBan('');
  if(!u){$('connMsg').textContent='ใช้โหมดทดลอง (เก็บในเครื่องนี้)';reload();return}
  $('connMsg').textContent='⏳ กำลังทดสอบ…';
- try{const d=await call('list',{});await applyList(d);$('connMsg').textContent='✅ เชื่อมต่อสำเร็จ · มีข้อมูล '+DATA.length+' รายการ'+(SRV.ver===1?' (เซิร์ฟเวอร์เวอร์ชันเก่า ควรอัปเดต)':'');flush()}
+ try{const d=await call('list',{},1);await applyList(d);$('connMsg').textContent='✅ เชื่อมต่อสำเร็จ · มีข้อมูล '+DATA.length+' รายการ'+(SRV.ver===1?' (เซิร์ฟเวอร์เวอร์ชันเก่า ควรอัปเดต)':'');flush()}
  catch(e){$('connMsg').textContent=e.badKey?'🔒 ใส่รหัสทีมในหน้าต่างที่เปิดขึ้น':'❌ '+e.message;pill(!e.server)}
 }
 async function demoClear(){if(!await ask('ลบข้อมูลทดลองทั้งหมด?','ข้อมูลในเครื่องนี้ '+DATA.length+' รายการจะหายทั้งหมด','ลบทั้งหมด','ยกเลิก',true))return;await idb('local','readwrite',s=>s.clear());DATA=[];drawAll();toast('ลบแล้ว','ok')}

@@ -8,13 +8,61 @@
  *     ดำเนินการในฐานะ: ฉัน · ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน → คัดลอกลิงก์ที่ลงท้าย /exec
  *     (อัปเดตโค้ดภายหลัง: กด setup อีกครั้ง แล้ว ทำให้ใช้งานได้ → จัดการการทำให้ใช้งานได้ → ✏️ → เวอร์ชันใหม่)
  *
- * รหัสลับทุกตัวเก็บใน ⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์ (Script Properties) เท่านั้น
- * ห้ามพิมพ์ใส่ในไฟล์นี้ เพราะไฟล์นี้อยู่บน GitHub แบบสาธารณะ
- *   TEAM_KEY            รหัสทีม (บังคับ · กด setup แล้วระบบสร้างให้ 6 หลัก เปลี่ยนเองได้)
+ * รหัสลับทุกตัวเก็บใน Script Properties (⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์) — วางโค้ดใหม่ทับได้ ไม่ต้องใส่รหัสซ้ำ
+ *   TEAM_KEY            รหัสทีม (บังคับ · กด setup แล้วระบบสร้างให้ 6 หลัก · เปลี่ยนได้ด้วย NEW_KEYS + saveKeys ด้านล่าง)
  *   GEMINI_KEY          (ไม่บังคับ) รหัส AI ของปุ่ม 📷 สแกนใบสั่งงาน/หน้ามิเตอร์ — ใช้รหัสเดียวกับแอปศิวภัทรได้
  *   LINE_TOKEN, LINE_TO (ไม่บังคับ) ส่งสรุปงานเข้ากลุ่ม LINE ทุกวัน — คัดลอกค่าจากโปรเจกต์แอปศิวภัทรได้ แล้วกด setupDaily
- *   (ชื่อแบบแอปศิวภัทร KEY_TEAM_KEY / KEY_GEMINI_KEY / KEY_LINE_TOKEN ก็ใช้ได้)
+ *   (ชื่อแบบแอปศิวภัทร KEY_GEMINI_KEY / KEY_LINE_TOKEN ก็อ่านได้ · รหัสทีมใช้ชื่อ TEAM_KEY — ถ้ามี KEY_TEAM_KEY ด้วย ระบบใช้ TEAM_KEY)
  */
+
+// ===== ตั้ง/เปลี่ยนรหัส (แบบเดียวกับแอปศิวภัทร) =====
+// 1) พิมพ์รหัสใหม่ระหว่าง '' เช่น TEAM_KEY: '2468' → 💾 บันทึก
+// 2) เลือกฟังก์ชัน saveKeys (แถบด้านบน) → ▷ เรียกใช้ → ดูผลใน "บันทึกการดำเนินการ"
+// 3) ลบรหัสออกให้เหลือ '' → 💾 บันทึก (ระบบจำไว้แล้ว · ไม่ต้องทำให้ใช้งานได้ใหม่)
+// เปลี่ยน TEAM_KEY แล้ว ทุกเครื่องจะถูกถามรหัสใหม่ตอนเปิดแอป
+// ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง และอย่าส่งโค้ดที่มีรหัสให้ใคร
+var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '', LINE_TO: '' };
+
+function saveKeys() {
+  var res = saveKeys_(), out = res.slice();
+  if (!out.length) out.push("(ยังไม่มีค่าใหม่ใน NEW_KEYS — พิมพ์รหัสระหว่าง '' แล้วกด 💾 บันทึก ก่อนเรียกใช้ saveKeys)");
+  var tk = prop_('TEAM_KEY');
+  out.push('🔒 รหัสทีมตอนนี้: ' + (tk || '(ยังไม่มี — กดเรียกใช้ setup)'));
+  ['GEMINI_KEY', 'LINE_TOKEN', 'LINE_TO'].forEach(function (k) { out.push('· ' + k + ' ตอนนี้: ' + mask_(prop_(k))); });
+  var done = res.some(function (s) { return s.indexOf('✅') === 0; });
+  Logger.log(out.concat(keyWarn_(), done ? ["เสร็จแล้ว — ลบรหัสออกจาก NEW_KEYS ให้เหลือ '' แล้วกด 💾 บันทึก (ไม่ต้องทำให้ใช้งานได้ใหม่)"] : []).join('\n'));
+}
+
+// เก็บค่าที่พิมพ์ไว้ใน NEW_KEYS ลง Script Properties · คืนข้อความผลลัพธ์ (ว่าง = ไม่มีค่าใหม่)
+function saveKeys_() {
+  var p = PropertiesService.getScriptProperties(), out = [];
+  Object.keys(NEW_KEYS).forEach(function (k) {
+    var v = String(NEW_KEYS[k] || '').trim();
+    if (!v) return;
+    if (k === 'TEAM_KEY' && v.length < 4) { out.push('❌ รหัสทีมต้องยาวอย่างน้อย 4 ตัว (แนะนำ 6 ตัวขึ้นไป) — ยังไม่ได้เปลี่ยน'); return; }
+    p.setProperty(k, v);
+    p.deleteProperty('KEY_' + k);   // เหลือชื่อเดียว ไม่ให้ชื่อแบบแอปศิวภัทรค้างอยู่แล้วสับสน
+    if (k === 'TEAM_KEY') {
+      CacheService.getScriptCache().remove('BADKEY');   // ล้างตัวนับใส่ผิด → รหัสใหม่ใช้ได้ทันที ไม่โดนพัก
+      out.push('✅ เปลี่ยนรหัสทีมเป็น: ' + v + '   ← ส่งให้ทีม (ทุกเครื่องจะถูกถามรหัสใหม่ตอนเปิดแอป)');
+    } else out.push('✅ บันทึก ' + k + ' = ' + mask_(v));
+  });
+  return out;
+}
+
+// มี KEY_TEAM_KEY (เพิ่มเองในหน้าการตั้งค่า) ที่ค่าไม่ตรงกับ TEAM_KEY → บอกว่าระบบใช้ตัวไหน
+function keyWarn_() {
+  var p = PropertiesService.getScriptProperties();
+  var a = String(p.getProperty('TEAM_KEY') || '').trim(), b = String(p.getProperty('KEY_TEAM_KEY') || '').trim();
+  return a && b && a !== b ? ['⚠️ มี KEY_TEAM_KEY ที่ค่าไม่ตรงกับ TEAM_KEY — แอปนี้ใช้ TEAM_KEY (ลบแถว KEY_TEAM_KEY ทิ้งได้ · ถ้าจะใช้รหัสนั้น ใส่ใน NEW_KEYS แล้วกด saveKeys)'] : [];
+}
+
+function mask_(v) {
+  v = String(v || '');
+  if (!v) return '(ว่าง)';
+  return (v.length > 10 ? v.slice(0, 4) + '…' + v.slice(-3) : v.slice(0, 2) + '…') + ' (' + v.length + ' ตัว)';
+}
+
 var VER = 2;
 var TZ = 'Asia/Bangkok';
 var SHEET = 'งานเปลี่ยนมิเตอร์', LOG_SHEET = 'ประวัติการแก้ไข', TEAM_SHEET = 'ผู้ปฏิบัติงาน';
@@ -57,20 +105,22 @@ function setup() {
   logSheet_();
   teamSheet_();
   folder_();
+  var saved = saveKeys_();   // พิมพ์รหัสไว้ใน NEW_KEYS แล้วกด setup ก็ได้ผลเหมือน saveKeys
   var key = prop_('TEAM_KEY'), made = false;
   if (!key) {
     key = String(100000 + Math.floor(Math.random() * 900000));
     PropertiesService.getScriptProperties().setProperty('TEAM_KEY', key);
     made = true;
   }
-  Logger.log([
+  Logger.log(saved.concat([
     '✅ ตั้งค่าเสร็จแล้ว (เซิร์ฟเวอร์เวอร์ชัน ' + VER + ')',
     '🔒 รหัสทีม: ' + key + (made ? '   ← สร้างให้ใหม่' : '') + '   (ทุกเครื่องใส่ครั้งแรกครั้งเดียว)',
-    '    เปลี่ยนรหัส: ⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์ → TEAM_KEY',
+    "    เปลี่ยนรหัส: พิมพ์รหัสใหม่ใน NEW_KEYS (บรรทัดบน ๆ ของโค้ดนี้) → 💾 บันทึก → เลือกฟังก์ชัน saveKeys → ▷ เรียกใช้"
+  ], keyWarn_(), [
     prop_('GEMINI_KEY') ? '🤖 AI สแกนใบสั่งงาน: มีรหัสแล้ว (กด testAI เพื่อลอง)' : '🤖 AI สแกนใบสั่งงาน: ยังไม่ได้ตั้ง GEMINI_KEY (ไม่บังคับ)',
     prop_('LINE_TOKEN') && prop_('LINE_TO') ? '💬 LINE: มีรหัสแล้ว — กด setupDaily เพื่อส่งสรุปทุกวัน ' + SUMMARY_HOUR + ':00 น.' : '💬 LINE: ยังไม่ได้ตั้ง LINE_TOKEN / LINE_TO (ไม่บังคับ)',
     'ขั้นต่อไป: ทำให้ใช้งานได้ → เว็บแอป (ถ้าเคยทำแล้ว: จัดการการทำให้ใช้งานได้ → ✏️ → เวอร์ชันใหม่)'
-  ].join('\n'));
+  ]).join('\n'));
   return key;
 }
 
