@@ -96,7 +96,7 @@ var NOTES = {   // คำอธิบายที่หัวคอลัมน�
   newMeter: 'เฉพาะงานเปลี่ยนมิเตอร์: เลขเครื่องที่ติดตั้งแทน',
   newReading: 'เฉพาะงานเปลี่ยนมิเตอร์: หน่วยเริ่มต้นของเครื่องใหม่',
   appt: 'วันที่นัดเข้าไปใหม่ (เฉพาะสถานะ นัดใหม่)',
-  photos: 'รหัสไฟล์รูปใน Google Drive (โฟลเดอร์ รูปงานเปลี่ยนมิเตอร์) คั่นด้วย ,'
+  photos: 'รหัสไฟล์รูปใน Google Drive (โฟลเดอร์ รูปงานเปลี่ยนมิเตอร์ / ปี พ.ศ. / เดือน) คั่นด้วย ,'
 };
 
 // ===== กด "เรียกใช้" ฟังก์ชันนี้ในหน้า Apps Script: สร้าง/อัปเดตตาราง + สร้างรหัสทีม + ขอสิทธิ์ =====
@@ -330,11 +330,13 @@ function save_(d, who) {
   var oldIds = old && old.photos ? old.photos.split(',').filter(String) : [];
   var keep = (d.keep || []).map(String).filter(function (x) { return oldIds.indexOf(x) >= 0; });
   var add = (d.add || []).slice(0, Math.max(0, MAX_PHOTOS - keep.length));
-  var fol = add.length ? folder_() : null;
+  // (แบบแอปศิวภัทร) โฟลเดอร์ รูปงานเปลี่ยนมิเตอร์ / ปี พ.ศ. / "12 ธันวาคม" · ชื่อ "55012345 10-12-2569 เปลี่ยนมิเตอร์ บาส 1.jpg"
+  var pr = { meter: meter, date: date, type: type, worker: clean_(d.worker, 60) };
+  var fol = add.length ? photoDir_(date) : null;
   var newIds = add.map(function (p, i) {
     var b64 = String(p && p.data || '').replace(/^data:image\/\w+;base64,/, '');
     if (!b64) return '';
-    var name = meter.replace(/[\\\/:*?"<>|\s]+/g, '-').slice(0, 30) + '_' + id + '_' + (keep.length + i + 1) + '.jpg';
+    var name = photoFree_(fol, pr, keep.length + i + 1);
     var f = fol.createFile(Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', name));
     try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}   // ให้แอปแสดงรูปได้
     return f.getId();
@@ -349,7 +351,8 @@ function save_(d, who) {
     by: old ? (old.by || who) : who, at: old ? (old.at || now) : now, edited: old ? now : ''
   };
   writeRow_(sh, hm, row || sh.getLastRow() + 1, o);
-  oldIds.forEach(function (x) { if (keep.indexOf(x) < 0) { try { DriveApp.getFileById(x).setTrashed(true); } catch (e) {} } });
+  oldIds.forEach(function (x) { if (keep.indexOf(x) < 0) photoTrash_(x); });
+  if (keep.length) { try { photoSync_(o); } catch (e) {} }   // แก้เลขเครื่อง/วันที่/ประเภท/คน หรือเอารูปออก → ชื่อ/โฟลเดอร์รูปเดิมตาม
   log_(who, old ? 'แก้ไข' : 'เพิ่ม', id, old ? diff_(old, o) : desc_(o));
   return withVer_(o);
 }
@@ -359,7 +362,7 @@ function remove_(d, who) {
   if (!row) return { gone: true };
   var old = obj_(hm, sh.getRange(row, 1, 1, hm.n).getValues()[0]);
   sh.deleteRow(row);
-  (old.photos || '').split(',').filter(String).forEach(function (x) { try { DriveApp.getFileById(x).setTrashed(true); } catch (e) {} });
+  (old.photos || '').split(',').filter(String).forEach(photoTrash_);
   log_(who, 'ลบ', old.id, desc_(old));
   return { gone: true };
 }
@@ -405,6 +408,80 @@ function folder_() {
   p.setProperty('PHOTO_FOLDER', f.getId());
   return f;
 }
+
+// ===== รูป: จัดเก็บแบบเดียวกับแอปศิวภัทร =====
+// รูปงานเปลี่ยนมิเตอร์ / 2569 / 12 ธันวาคม / "55012345 10-12-2569 เปลี่ยนมิเตอร์ บาส 1.jpg" (เลขเครื่อง วันที่ปฏิบัติงาน ประเภท คน ลำดับ)
+// รหัสไฟล์ไม่เปลี่ยน (ช่อง "รูป" ในชีตเก็บรหัส แอปเปิดรูปด้วยรหัส) · รูปเก่าที่อยู่ชั้นนอก → ย้ายเข้าโฟลเดอร์ตอนสำรองข้อมูลกลางคืน (photoTidy_)
+var TH_MON = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+var PDIR_ = {};
+function subFolder_(p, name) { var it = p.getFoldersByName(name); return it.hasNext() ? it.next() : p.createFolder(name); }
+function photoDay_(date) { return isDate_(String(date || '')) ? String(date) : Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
+function photoDir_(date) {
+  var d = photoDay_(date), m = +d.slice(5, 7), key = d.slice(0, 7);
+  if (PDIR_[key]) return PDIR_[key];
+  var root = folder_(), yf = subFolder_(root, String(+d.slice(0, 4) + 543)), mf = subFolder_(yf, (m < 10 ? '0' : '') + m + ' ' + TH_MON[m - 1]);
+  photoDirsAdd_([yf.getId(), mf.getId()]);
+  return (PDIR_[key] = mf);
+}
+function photoName_(r, n) {
+  var d = photoDay_(r.date), c = function (s) { return String(s == null ? '' : s).replace(/[\\\/:*?"<>|\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+  var w = c(r.worker), t = c(r.type).replace(/^งาน/, '');
+  return [c(r.meter), d.slice(8, 10) + '-' + d.slice(5, 7) + '-' + (+d.slice(0, 4) + 543), t, w === '-' ? '' : w].filter(String).join(' ').slice(0, 110) + ' ' + n + '.jpg';
+}
+// ชื่อที่ยังไม่ซ้ำไฟล์อื่นในโฟลเดอร์ (เครื่องเดียวกันลงหลายงานวันเดียวกัน) → ใช้ลำดับถัดไป
+function photoFree_(dir, r, n, self) {
+  for (var k = n; k < n + 30; k++) {
+    var nm = photoName_(r, k), it = dir.getFilesByName(nm), clash = false;
+    while (it.hasNext()) { var f = it.next(); if (f.getId() !== self && !f.isTrashed()) { clash = true; break; } }
+    if (!clash) return nm;
+  }
+  return photoName_(r, n + '-' + Date.now());
+}
+function photoDirs_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('PHOTO_DIRS') || '[]'); } catch (e) { return []; } }
+function photoDirsAdd_(ids) {
+  var a = photoDirs_(), n = a.length;
+  ids.forEach(function (x) { if (a.indexOf(x) < 0) a.push(x); });
+  if (a.length !== n) PropertiesService.getScriptProperties().setProperty('PHOTO_DIRS', JSON.stringify(a));
+}
+// แตะได้เฉพาะไฟล์ที่อยู่ในโฟลเดอร์รูปของระบบ (ชั้นนอก หรือโฟลเดอร์ปี/เดือนที่ระบบสร้าง) — กันไปย้าย/เปลี่ยนชื่อไฟล์อื่นใน Drive
+function photoFile_(fid) {
+  var f = DriveApp.getFileById(String(fid)), ok = [folder_().getId()].concat(photoDirs_()), ps = f.getParents();
+  while (ps.hasNext()) { if (ok.indexOf(ps.next().getId()) >= 0) return f; }
+  return null;
+}
+// ชื่อ/โฟลเดอร์ตามข้อมูลล่าสุดของงาน · คืนจำนวนไฟล์ที่เปลี่ยน
+function photoSync_(r) {
+  var ids = String(r.photos || '').split(',').filter(String);
+  if (!ids.length) return 0;
+  var dir = photoDir_(r.date), dirId = dir.getId(), n = 0;
+  ids.forEach(function (fid, i) {
+    try {
+      var f = photoFile_(fid);
+      if (!f || f.isTrashed()) return;
+      var ps = f.getParents(), inDir = ps.hasNext() && ps.next().getId() === dirId, nm = photoFree_(dir, r, i + 1, f.getId());
+      if (inDir && f.getName() === nm) return;
+      if (!inDir) f.moveTo(dir);
+      f.setName(nm);
+      n++;
+    } catch (e) { /* ไฟล์หาย/ไม่มีสิทธิ์ → ข้าม */ }
+  });
+  return n;
+}
+// รูปที่ยังอยู่ชั้นนอก (ก่อนแยกปี/เดือน) → เข้าโฟลเดอร์ของงาน + ชื่อใหม่ · ไม่พบงานที่ใช้รูปนี้ = ไม่แตะ · ทำซ้ำได้
+function photoTidy_() {
+  var it = folder_().getFiles(), loose = {}, cnt = 0;
+  while (it.hasNext()) { var f = it.next(); if (!f.isTrashed()) { loose[f.getId()] = 1; cnt++; } }
+  if (!cnt) return { moved: 0 };
+  var moved = 0;
+  rows_().forEach(function (r) {
+    if (String(r.photos || '').split(',').some(function (x) { return loose[x]; })) moved += photoSync_(r);
+  });
+  return { moved: moved };
+}
+// ทิ้งรูป (ไปถังขยะ Drive กู้คืนได้ 30 วัน) เฉพาะไฟล์ในโฟลเดอร์รูปของระบบ
+function photoTrash_(fid) { try { var f = photoFile_(fid); if (f) f.setTrashed(true); } catch (e) {} }
+// กดเรียกใช้ในหน้า Apps Script ได้: จัดรูปเดิมทั้งหมดเข้าโฟลเดอร์ปี/เดือน (ปกติระบบทำเองทุกคืน)
+function tidyPhotos() { var r = photoTidy_(); Logger.log('✅ จัดรูปเข้าโฟลเดอร์ปี/เดือนแล้ว ' + r.moved + ' รูป'); return r; }
 
 // ===== รายชื่อผู้ปฏิบัติงาน (แท็บ ผู้ปฏิบัติงาน — แก้ในชีตเองก็ได้) =====
 function teamSheet_() {
@@ -705,6 +782,7 @@ function backupNow(e) {
   while (it.hasNext()) { var f = it.next(); if (/^สำรอง /.test(f.getName()) && f.getDateCreated().getTime() < cut) { f.setTrashed(true); removed++; } }
   var p = PropertiesService.getScriptProperties();
   p.setProperty('LAST_BACKUP', now_()); p.deleteProperty('BACKUP_ERR');
+  if (e) { try { photoTidy_(); } catch (x) {} }   // ตั้งเวลาเรียกตอนกลางคืน → จัดรูปเก่าเข้าโฟลเดอร์ปี/เดือนด้วย
   if (!e) Logger.log('✅ สำรองแล้ว: ' + name + (removed ? ' · ลบไฟล์สำรองเก่า ' + removed + ' ไฟล์' : ''));
   return { name: name, removed: removed, at: p.getProperty('LAST_BACKUP') };
 }
