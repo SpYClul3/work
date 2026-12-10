@@ -70,6 +70,7 @@ input.ai,select.ai{border-color:var(--cy);background:#0a2448}
 .btn.pri{background:linear-gradient(90deg,#1e6bff,#2b8cff);border-color:#2b8cff;color:#fff;font-weight:500;box-shadow:0 0 14px #1e6bff66}
 .btn.dan{background:#3b1220;border-color:#7f1d1d;color:#fecaca}
 .btn.ok{background:#0b3a26;border-color:#15803d;color:#bbf7d0}
+.btn.line{background:#06c755;border-color:#06c755;color:#04250f;font-weight:600}
 .btn.sm{padding:7px 11px;font-size:14px;border-radius:10px}
 .btn:disabled{opacity:.55;cursor:default}
 .lnk{border:0;background:none;color:var(--cy);text-decoration:underline;cursor:pointer;font-size:inherit;padding:0 2px}
@@ -474,6 +475,7 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
    <p class="rnote" id="rDesc"></p>
    <div class="kpis" id="rKpi"></div>
    <div class="legend"><span><i class="sw c"></i>เปลี่ยนมิเตอร์</span><span><i class="sw n"></i>ติดตั้งไฟใหม่</span></div>
+   <div class="row" style="margin-top:12px"><a class="btn line" id="rLine" href="https://line.me/R/share" target="_blank" rel="noopener" onclick="lineGo(this,repText())">💬 ส่งสรุปเข้า LINE</a><button type="button" class="btn" onclick="copyT(repText(),1)">📋 คัดลอกสรุป</button></div>
   </div>
   <div class="card"><h3>🏢 บริษัท × ประเภทงาน <small>(งานที่เสร็จแล้ว)</small></h3><div class="tw" id="rComp"></div></div>
   <div class="card"><h3>👷 ผู้ปฏิบัติงาน <small>(งานที่เสร็จแล้ว · มากไปน้อย)</small></h3><div class="tw" id="rWork"></div></div>
@@ -1308,6 +1310,7 @@ function showRec(id){
  +(ph.length?'<div class="photos">'+ph.map((p,i)=>'<div class="ph"><img loading="lazy" src="'+esc(phSrc(p))+'" onclick="zOpen(\''+x.id+'\','+i+')" alt=""></div>').join('')+'</div>':'<p class="small" style="margin-top:10px">ไม่มีรูป</p>')
  +(x._q?'<p class="hint w" style="margin-top:10px">รายการนี้ยังรอส่งขึ้นระบบ</p>':'')
  +(isPend(x)&&!x._q?'<button class="btn ok" style="width:100%;margin-top:14px" onclick="finishRec(\''+x.id+'\')">✅ กลับไปทำแล้ว — อัปเดตเป็นเสร็จแล้ว</button>':'')
+ +'<div class="row" style="margin-top:14px"><a class="btn line" style="flex:1" href="https://line.me/R/share" target="_blank" rel="noopener" onclick="lineGo(this,jobText(recOf(\''+x.id+'\')))">💬 ส่งเข้า LINE</a><button class="btn" style="flex:1" onclick="copyT(jobText(recOf(\''+x.id+'\')),1)">📋 คัดลอกข้อความ</button></div>'
  +'<div class="row" style="margin-top:10px"><button class="btn pri" style="flex:1" onclick="editRec(\''+x.id+'\')">✏️ แก้ไข</button><button class="btn dan" onclick="delRec(\''+x.id+'\')">🗑️ ลบ</button></div>';
  openDlg();
 }
@@ -1328,7 +1331,45 @@ addEventListener('popstate',e=>{
 let DLG_X=null;   // คำถามที่ยังไม่ได้ตอบ: ปิดหน้าต่างด้วยวิธีอื่น (ย้อนกลับ/แตะพื้นหลัง/Esc) = ยกเลิก
 function openDlg(cancel){const p=DLG_X;DLG_X=cancel||null;if(p)p();if(!$('dlg').classList.contains('open')){$('dlg').classList.add('open');hPush(closeDlg)}}
 function closeDlg(){hDrop(closeDlg);$('dlg').classList.remove('open');const x=DLG_X;DLG_X=null;if(x)x()}
-function copyT(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('คัดลอกแล้ว','ok'))}
+function copyT(t,long){
+ const done=()=>toast(long?'📋 คัดลอกแล้ว — ไปวางในแชตได้เลย':'คัดลอกแล้ว','ok');
+ const old=()=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();let r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();if(r)done();else toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้','err')};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,old);else old();
+}
+// ---------- 💬 ส่งเข้า LINE: เปิดแอป LINE ให้เลือกห้องแชตเอง (ไม่ต้องตั้งรหัส · ไม่นับโควตาบอท) ----------
+const recOf=id=>DATA.find(r=>r.id===id);
+function lineGo(a,text){a.href='https://line.me/R/share?text='+encodeURIComponent(text)}   // ตั้งลิงก์ตอนแตะ จึงได้ข้อมูลล่าสุดเสมอ
+function jobText(x){
+ if(!x)return'';
+ const chg=x.type===CHG,j=a=>a.filter(Boolean).join(' · '),L=[];
+ L.push(j([(chg?'🔁 ':'🔌 ')+x.type,ST_ICON[x.status]+' '+x.status+(x.status==='นัดใหม่'&&x.appt?' (นัด '+thDate(x.appt)+')':'')]));
+ L.push(j([(chg?'เครื่องเดิม ':'เครื่องวัด ')+(x.meter||'-'),x.reading&&'หน่วย'+(chg?'สุดท้าย ':'เริ่มต้น ')+x.reading]));
+ if(chg)L.push(j(['เครื่องใหม่ '+(x.newMeter||'(ยังไม่ได้ใส่)'),x.newReading&&'หน่วยเริ่มต้น '+x.newReading]));
+ if(x.size||x.phase)L.push('ขนาด '+j([x.size,x.phase]));
+ L.push(j(['บ้านเลขที่ '+(x.house||'-'),x.customer,x.phone&&'โทร '+x.phone]));
+ L.push(j([x.company&&'บริษัท '+x.company,x.trip&&'ทริป '+x.trip,x.order&&'ใบสั่งงาน '+x.order]));
+ L.push('👷 '+j([x.worker||'-',thDate(x.date)]));
+ if(x.note)L.push('📝 '+x.note);
+ const n=(x.photos||[]).length;if(n)L.push('📷 มีรูป '+n+' รูป (ดูในแอปบันทึกงาน)');
+ return L.join('\n');
+}
+function repText(){
+ const rows=repRows(),rg=rangeOf(RSEL,'r1','r2'),co=$('r_company').value,done=rows.filter(x=>!isPend(x)),j=a=>a.filter(Boolean).join(' · ');
+ const dc=done.filter(x=>x.type===CHG).length,dn=done.length-dc,pe=STATUSES.filter(s=>s!==DONE).map(s=>[s,rows.filter(x=>x.status===s).length]).filter(a=>a[1]);
+ const L=['📊 สรุปงานมิเตอร์ · '+(rg?thDate(rg[0])+(rg[1]!==rg[0]?' – '+thDate(rg[1]):''):'ทั้งหมด')+(co?' · บริษัท '+co:'')];
+ if(!rows.length){L.push('ยังไม่มีงานในช่วงนี้');return L.join('\n')}
+ L.push('✅ เสร็จ '+done.length+' งาน (🔁 เปลี่ยน '+dc+' · 🔌 ติดตั้ง '+dn+')');
+ if(pe.length)L.push('📌 ค้าง '+(rows.length-done.length)+' งาน ('+pe.map(([s,n])=>ST_ICON[s]+' '+s+' '+n).join(' · ')+')');
+ const mw=[...tally(rows,x=>x.worker||'ไม่ระบุ').entries()].sort((a,b)=>(b[1].c+b[1].n)-(a[1].c+a[1].n)||b[1].p-a[1].p||a[0].localeCompare(b[0],'th'));
+ L.push('','👷 ผู้ปฏิบัติงาน');
+ mw.slice(0,15).forEach(([k,o])=>{const d=j([o.c&&'เปลี่ยน '+o.c,o.n&&'ติดตั้ง '+o.n]);L.push('• '+k+' '+(o.c+o.n)+' งาน'+(d?' ('+d+')':'')+(o.p?' · ค้าง '+o.p:''))});
+ if(mw.length>15)L.push('• และอีก '+(mw.length-15)+' คน');
+ const md=tally(done,x=>x.company),mt=tally(done,x=>x.trip),s2=o=>o?o.c+o.n:0;L.push('');
+ if(!co)L.push('🏢 บริษัท: '+COMPANIES.map(c=>c+' '+s2(md.get(c))).join(' · '));
+ const tr=TRIPS.filter(t=>s2(mt.get(t)));if(tr.length)L.push('🚚 '+tr.map(t=>'ทริป '+t+': '+s2(mt.get(t))).join(' · '));
+ while(L[L.length-1]==='')L.pop();
+ return L.join('\n');
+}
 function ask(title,html,yes,no,danger){return new Promise(ok=>{
  $('dlgBox').innerHTML='<h3><span>'+title+'</span></h3><div>'+html+'</div><div class="row" style="margin-top:16px"><button class="btn pri" style="flex:1" id="askNo">'+no+'</button><button class="btn '+(danger?'dan':'')+'" id="askYes">'+yes+'</button></div>';
  openDlg(()=>ok(false));const done=v=>{DLG_X=null;closeDlg();ok(v)};$('askNo').onclick=()=>done(false);$('askYes').onclick=()=>done(true);$('askNo').focus();
