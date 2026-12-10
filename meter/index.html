@@ -998,10 +998,25 @@ function chkNum(inp,hint,other){
  if(same.length){
   const pend=same.find(isPend),l=pend||[...same].sort((a,b)=>b.date.localeCompare(a.date))[0];
   h.className='hint w';
+  const o=oldInfo(same),fill=EDIT?[]:PRE.filter(k=>o[k]&&!$('f_'+k).value.trim()),who=[o.customer,o.house&&'บ้าน '+o.house,o.phone&&'โทร '+o.phone].filter(Boolean);
   h.innerHTML='⚠️ เลขนี้มีในระบบแล้ว '+same.length+' รายการ · ล่าสุด '+esc(l.type)+' ('+ST_ICON[l.status]+' '+esc(l.status)+') '+thDate(l.date)+' '+esc(l.worker)
-   +(pend?'<br><button type="button" class="lnk" onclick="finishRec(\''+pend.id+'\')">📌 เปิดงานค้างรายการนี้มาอัปเดต (แทนการลงซ้ำ)</button>':'');
+   +(who.length?'<br>📋 '+esc(who.join(' · ')):'')
+   +(pend?'<br><button type="button" class="lnk" onclick="finishRec(\''+pend.id+'\')">📌 เปิดงานค้างรายการนี้มาอัปเดต (แทนการลงซ้ำ)</button>':'')
+   +(fill.length&&!pend?'<br><button type="button" class="lnk" data-pre onclick="preFill(\''+inp+'\')">📋 ใช้ข้อมูลเดิม ('+fill.map(k=>PRE_L[k]).join(' ')+')</button>':'');
   return}
  if(/^\d+$/.test(v.replace(/\s/g,''))&&d.length!==8){h.className='hint w';h.textContent='เลขเครื่องวัดส่วนใหญ่มี 8 หลัก (ตอนนี้ '+d.length+' หลัก) — ตรวจอีกครั้ง'}
+}
+// ข้อมูลเดิมของเครื่องนี้ (ชื่อ บ้าน เบอร์ ขนาด เฟส บริษัท ทริป) — เอาค่าล่าสุดที่ไม่ว่างของแต่ละช่อง
+const PRE=['customer','house','phone','size','phase','company','trip'],PRE_L={customer:'ชื่อ',house:'บ้าน',phone:'เบอร์',size:'ขนาด',phase:'เฟส',company:'บริษัท',trip:'ทริป'};
+function oldInfo(same){const o={};[...same].sort((a,b)=>b.date.localeCompare(a.date)||String(b.at).localeCompare(String(a.at))).forEach(x=>PRE.forEach(k=>{if(!o[k]&&x[k])o[k]=x[k]}));return o}
+// เติมเฉพาะช่องที่ยังว่าง (ไม่ทับที่กรอกไว้) · คืนรายการช่องที่เติม
+function preFill(inp,quiet){
+ if(EDIT)return[];const o=oldInfo(sameMeter(digits($(inp).value))),done=[];
+ PRE.forEach(k=>{const el=$('f_'+k);if(!o[k]||el.value.trim())return;
+  if(el.tagName==='SELECT'&&![...el.options].some(x=>x.value===o[k])){if(k!=='trip')return;el.add(new Option('ทริป '+o[k],o[k]))}
+  el.value=o[k];el.classList.add('ai');done.push(PRE_L[k])});
+ if(done.length){chkPhone();chkMeter();draftSave();if(!quiet)toast('📋 ใช้ข้อมูลเดิม: '+done.join(' ')+' — ตรวจอีกครั้งก่อนบันทึก','ok')}
+ return done;
 }
 function chkMeter(){chkNum('f_meter','meterHint');chkNum('f_newMeter','newMeterHint','f_meter')}
 function chkOrder(){
@@ -1261,8 +1276,9 @@ function bcFound(list){   // คืนจำนวนเลขที่อ่า
 function bcUse(v){
  const id=bcOrder(v)?'f_order':BC.target,el=$(id);
  el.value=v;el.classList.remove('bad');el.classList.add('ai');
- bcClose();chkMeter();chkOrder();draftSave();
- toast('▥ ใส่'+(id==='f_order'?'เลขใบสั่งงาน':'เลขเครื่อง')+' '+v+' แล้ว — ตรวจกับป้ายอีกครั้ง','ok');
+ bcClose();chkMeter();chkOrder();
+ const pf=id==='f_order'?[]:preFill(id,true);draftSave();   // สแกนเลขเครื่องที่เคยมีงาน → เติมชื่อ/บ้าน/เบอร์จากงานเดิมให้เอง
+ toast('▥ ใส่'+(id==='f_order'?'เลขใบสั่งงาน':'เลขเครื่อง')+' '+v+' แล้ว'+(pf.length?' · เติมข้อมูลเดิม: '+pf.join(' '):'')+' — ตรวจกับป้ายอีกครั้ง','ok');
 }
 async function bcTorch(){
  const S=BC,tr=S&&S.stream&&S.stream.getVideoTracks()[0];if(!tr)return;
