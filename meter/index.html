@@ -1566,7 +1566,7 @@ function dpOpen(el){
  dpClose();const v=el.value||el.max||today(),d=new Date(v+'T00:00:00');
  DP={el,y:d.getFullYear(),m:d.getMonth()};
  const b=document.createElement('div');b.className='dpk';b.id='dpk';b.setAttribute('role','dialog');b.setAttribute('aria-label','เลือกวันที่');
- b.addEventListener('mousedown',e=>e.preventDefault());document.body.appendChild(b);dpDraw();
+ b.addEventListener('mousedown',e=>{if(!e.target.closest('select'))e.preventDefault()});document.body.appendChild(b);dpDraw();   // ช่องเลือกเดือน/ปี ต้องกดเปิดได้ (คอมพิวเตอร์)
  const r=el.getBoundingClientRect(),h=b.offsetHeight,w=b.offsetWidth;
  let top=r.bottom+4;if(top+h>innerHeight-6)top=Math.max(6,r.top-h-4);
  b.style.top=top+'px';b.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';
