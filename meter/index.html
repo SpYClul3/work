@@ -257,6 +257,7 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
 .sbar i.c{background:var(--chg)}.sbar i.n{background:var(--newbar)}
 .rnote{font-size:13px;color:var(--m);margin-top:6px}
 .okt{color:#86efac;font-weight:500}
+.bdt{color:#fca5a5;font-weight:500}
 /* ช่องเลขเครื่อง + ปุ่มสแกนบาร์โค้ด */
 .inb{display:flex;gap:6px}
 .inb input{flex:1;min-width:0}
@@ -342,6 +343,7 @@ html.sun .team button{background:#0b16330f}
 html.sun .tbl td{border-bottom-color:#c3cee6}
 html.sun .tgl input{background:#c3cee6}html.sun .tgl input:checked{background:var(--blue)}
 html.sun .okt{color:#15803d}
+html.sun .bdt{color:#b91c1c}
 html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}
 /* 🖨️ พิมพ์รายงาน: ส่วนที่มีเฉพาะตอนพิมพ์ */
 .prh,.prl{display:none}
@@ -722,7 +724,7 @@ function srvBan(t){const b=$('srvBan');b.hidden=!t;b.innerHTML=t?'⚠️ '+t:''}
 // ---------- โหลดข้อมูล ----------
 async function applyList(d){
  if(Array.isArray(d)){DATA=d.map(fromV1);SRV={ver:1,ai:false,line:false,workers:[]}}   // เซิร์ฟเวอร์เวอร์ชันเก่า
- else{DATA=(d.rows||[]).map(a=>{const o={};d.cols.forEach((k,i)=>o[k]=a[i]);return norm(o)});SRV={ver:d.ver||2,ai:!!d.ai,line:!!d.line,daily:!!d.daily,hour:d.hour||18,workers:d.workers||[]}}
+ else{DATA=(d.rows||[]).map(a=>{const o={};d.cols.forEach((k,i)=>o[k]=a[i]);return norm(o)});SRV={ver:d.ver||2,ai:!!d.ai,line:!!d.line,daily:!!d.daily,hour:d.hour||18,workers:d.workers||[],backup:d.backup||null}}
  saveCache();await mergeQueue();drawAll();pill();oldSrv();
 }
 const saveCache=()=>iPut('kv','cache_'+api(),{rows:DATA.filter(x=>!x._q),srv:SRV}).catch(()=>{});
@@ -1381,7 +1383,20 @@ function info(){
  const off='<a class="lnk" href="setup.html#ai">ดูวิธีเปิดใช้ ›</a>';
  $('extras').innerHTML=demo()?'ใช้ได้เมื่อเชื่อมต่อ Google Sheet แล้ว':!SRV.ver?'ยังไม่ได้โหลดข้อมูลจากเซิร์ฟเวอร์':SRV.ver<2?'ต้องอัปเดตโค้ด Apps Script ก่อน <a class="lnk" href="setup.html#update">ดูวิธี ›</a>':
   '🤖 AI สแกนใบสั่งงาน/หน้ามิเตอร์: '+(SRV.ai?'<b class="okt">พร้อมใช้</b>':'ยังไม่ได้ตั้งรหัส AI '+off)
-  +'<br>💬 สรุปงานเข้า LINE: '+(!SRV.line?'ยังไม่ได้ตั้ง <a class="lnk" href="setup.html#line">ดูวิธี ›</a>':(SRV.daily?'<b class="okt">ส่งทุกวัน '+(SRV.hour||18)+':00 น.</b>':'ตั้งรหัสแล้ว · ยังไม่ได้เปิดส่งทุกวัน (เรียกใช้ setupDaily ใน Apps Script)')+' <button class="btn sm" onclick="lineNow()">📤 ส่งสรุปวันนี้เข้า LINE</button>');
+  +'<br>💬 สรุปงานเข้า LINE: '+(!SRV.line?'ยังไม่ได้ตั้ง <a class="lnk" href="setup.html#line">ดูวิธี ›</a>':(SRV.daily?'<b class="okt">ส่งทุกวัน '+(SRV.hour||18)+':00 น.</b>':'ตั้งรหัสแล้ว · ยังไม่ได้เปิดส่งทุกวัน (เรียกใช้ setupDaily ใน Apps Script)')+' <button class="btn sm" onclick="lineNow()">📤 ส่งสรุปวันนี้เข้า LINE</button>')
+  +'<br>'+bkLine();
+}
+// 💾 สำรองข้อมูล (เซิร์ฟเวอร์เวอร์ชัน 4): ทุกคืนคัดลอกทั้งไฟล์ Google Sheet เก็บไว้ 30 วัน
+function bkLine(){
+ const b=SRV.backup;if(!b)return'💾 สำรองข้อมูลทุกคืน: รอเซิร์ฟเวอร์อัปเดต (ระบบทำให้เองภายใน 1 ชั่วโมง)';
+ const last=b.last?thDate(b.last)+' '+b.last.slice(11,16)+' น.':'ยังไม่เคย (เริ่มคืนนี้)';
+ return '💾 สำรองข้อมูล: '+(b.on?'<b class="okt">อัตโนมัติทุกคืน '+String(b.hour).padStart(2,'0')+':00 น.</b> · เก็บ '+b.days+' วัน':'<b class="bdt">ยังไม่ได้ตั้งเวลา</b> — '+esc(b.err||''))
+  +'<br><span id="bkLast">ล่าสุด: '+last+'</span> <button class="btn sm" onclick="bkNow()">💾 สำรองตอนนี้</button>';
+}
+async function bkNow(){
+ if(!await ask('สำรองข้อมูลตอนนี้?','ระบบจะคัดลอกทั้งไฟล์ Google Sheet ไปเก็บในโฟลเดอร์ "สำรองข้อมูล งานเปลี่ยนมิเตอร์" ของเจ้าของ Sheet (ใช้เวลาไม่กี่วินาที)','สำรองเลย','ยกเลิก'))return;
+ try{const r=await call('backup',{});SRV.backup=r.backup;saveCache();info();toast(r.skipped?'เพิ่งสำรองไปไม่ถึง 10 นาที — ข้อมูลล่าสุดสำรองไว้แล้ว':'💾 สำรองแล้ว: '+r.name,'ok')}
+ catch(e){toast(e.server?'สำรองไม่สำเร็จ: '+e.message:'ไม่มีเน็ต — ลองใหม่ภายหลัง','err')}
 }
 async function lineNow(){
  if(!await ask('ส่งสรุปงานวันนี้เข้ากลุ่ม LINE?','ข้อความจะเข้า LINE ทันที · นับโควตาข้อความตามจำนวนคนในกลุ่ม (ใช้โควตาเดียวกับบอทของแอปศิวภัทร)','ส่งเลย','ยกเลิก'))return;

@@ -63,7 +63,7 @@ function mask_(v) {
   return (v.length > 10 ? v.slice(0, 4) + '…' + v.slice(-3) : v.slice(0, 2) + '…') + ' (' + v.length + ' ตัว)';
 }
 
-var VER = 3;
+var VER = 4;
 var TZ = 'Asia/Bangkok';
 var SHEET = 'งานเปลี่ยนมิเตอร์', LOG_SHEET = 'ประวัติการแก้ไข', TEAM_SHEET = 'ผู้ปฏิบัติงาน';
 var TYPES = ['งานเปลี่ยนมิเตอร์', 'งานติดตั้งไฟใหม่'];
@@ -74,6 +74,7 @@ var SIZES = ['5(15)A', '15(45)A', '30(100)A', '50(150)A'];   // ขนาดเ�
 var PHASES = ['1 เฟส', '3 เฟส'];
 var DEFAULT_WORKERS = ['แจ็ค', 'บาส', 'เดียร์', 'ไมค์', 'เชษ', 'ก๊อต', 'เนส', 'เปรี้ยว'];
 var MAX_PHOTOS = 10;
+var BACKUP_HOUR = 2, BACKUP_DAYS = 30;   // สำรองข้อมูลทุกคืนตี 2 · เก็บไฟล์สำรองไว้ 30 วัน
 var SUMMARY_HOUR = 18;   // ส่งสรุปเข้า LINE ทุกวันเวลานี้ (เปลี่ยนแล้วกด setupDaily ใหม่)
 
 // คอลัมน์ในชีต: อ่าน/เขียนตาม "ชื่อหัวคอลัมน์" — ชีตเวอร์ชันเก่าจะถูกเพิ่มคอลัมน์ใหม่ต่อท้ายให้เอง ข้อมูลเดิมไม่หาย
@@ -105,6 +106,7 @@ function setup() {
   logSheet_();
   teamSheet_();
   folder_();
+  var bk = ensureBackup_(true);
   var saved = saveKeys_();   // พิมพ์รหัสไว้ใน NEW_KEYS แล้วกด setup ก็ได้ผลเหมือน saveKeys
   var key = prop_('TEAM_KEY'), made = false;
   if (!key) {
@@ -119,6 +121,7 @@ function setup() {
   ], keyWarn_(), [
     prop_('GEMINI_KEY') ? '🤖 AI สแกนใบสั่งงาน: มีรหัสแล้ว (กด testAI เพื่อลอง)' : '🤖 AI สแกนใบสั่งงาน: ยังไม่ได้ตั้ง GEMINI_KEY (ไม่บังคับ)',
     prop_('LINE_TOKEN') && prop_('LINE_TO') ? '💬 LINE: มีรหัสแล้ว — กด setupDaily เพื่อส่งสรุปทุกวัน ' + SUMMARY_HOUR + ':00 น.' : '💬 LINE: ยังไม่ได้ตั้ง LINE_TOKEN / LINE_TO (ไม่บังคับ)',
+    bk.on ? '💾 สำรองข้อมูล: อัตโนมัติทุกคืนประมาณ ' + BACKUP_HOUR + ':00 น. (เก็บ ' + BACKUP_DAYS + ' วัน · โฟลเดอร์ ' + BACKUP_FOLDER + ')' : '💾 สำรองข้อมูล: ตั้งเวลาไม่ได้ — ' + bk.err,
     'ขั้นต่อไป: ครั้งแรก → ทำให้ใช้งานได้ → เว็บแอป · ถ้าเคยทำแล้ว ไม่ต้องทำอะไรต่อ (ระบบอัปเดตเวอร์ชันให้เอง)'
   ]).join('\n'));
   return key;
@@ -135,8 +138,8 @@ function doGet() {
 }
 
 // คำสั่งที่หน้าเว็บเรียกได้ (ต้องผ่านรหัสทีมก่อนทุกครั้ง)
-var API_ = { list: list_, save: save_, remove: remove_, addWorker: addWorker_, removeWorker: removeWorker_, renameWorker: renameWorker_, scan: scan_, lineTest: lineTest_, status: status_ };
-var WRITE_ = { save: 1, remove: 1, addWorker: 1, removeWorker: 1, renameWorker: 1 };
+var API_ = { backup: backupFromApp_, list: list_, save: save_, remove: remove_, addWorker: addWorker_, removeWorker: removeWorker_, renameWorker: renameWorker_, scan: scan_, lineTest: lineTest_, status: status_ };
+var WRITE_ = { backup: 1, save: 1, remove: 1, addWorker: 1, removeWorker: 1, renameWorker: 1 };
 
 function doPost(e) {
   var req;
@@ -282,7 +285,8 @@ function list_() {
     workers: workers_(),
     ai: !!prop_('GEMINI_KEY'),
     line: !!(prop_('LINE_TOKEN') && prop_('LINE_TO')),
-    daily: !!PropertiesService.getScriptProperties().getProperty('DAILY_ON'), hour: SUMMARY_HOUR
+    daily: !!PropertiesService.getScriptProperties().getProperty('DAILY_ON'), hour: SUMMARY_HOUR,
+    backup: backupInfo_(ensureBackup_())
   };
 }
 
@@ -678,5 +682,65 @@ function lineTest_() {
 function status_() {
   var trig = [];
   try { trig = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }); } catch (e) {}
-  return { ver: VER, ai: !!prop_('GEMINI_KEY'), line: !!(prop_('LINE_TOKEN') && prop_('LINE_TO')), daily: trig.indexOf('dailySummary') >= 0, hour: SUMMARY_HOUR };
+  return { ver: VER, ai: !!prop_('GEMINI_KEY'), line: !!(prop_('LINE_TOKEN') && prop_('LINE_TO')), daily: trig.indexOf('dailySummary') >= 0, hour: SUMMARY_HOUR, backup: backupInfo_({ on: trig.indexOf('backupNow') >= 0, err: '' }) };
+}
+
+// ===== สำรองข้อมูลทุกคืน (เหมือนแอปศิวภัทร): คัดลอกทั้งไฟล์ Google Sheet ไปโฟลเดอร์ BACKUP_FOLDER · ลบไฟล์สำรองที่เก่ากว่า BACKUP_DAYS วัน =====
+// ตั้งเวลาให้เอง (ไม่ต้องกดอะไร): ตอนแอปโหลดข้อมูล ระบบเช็กวันละครั้งว่ามีตั้งเวลาไว้ไหม ไม่มีก็สร้าง · กด setup ก็สร้างเหมือนกัน
+// รูปอยู่ใน Drive (โฟลเดอร์ รูปงานเปลี่ยนมิเตอร์) อยู่แล้ว ไม่ต้องสำรองซ้ำ — ลบงานในแอป รูปจะไปอยู่ในถังขยะ Drive 30 วัน
+var BACKUP_FOLDER = 'สำรองข้อมูล งานเปลี่ยนมิเตอร์';
+function backupFolder_() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('BACKUP_FOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  var f = DriveApp.createFolder(BACKUP_FOLDER);
+  p.setProperty('BACKUP_FOLDER', f.getId());
+  return f;
+}
+// ตั้งเวลาเรียก (มี e) หรือกดเรียกใช้ในหน้า Apps Script ก็ได้
+function backupNow(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), folder = backupFolder_();
+  var name = 'สำรอง ' + ss.getName() + ' ' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HHmm');
+  DriveApp.getFileById(ss.getId()).makeCopy(name, folder);
+  var cut = Date.now() - BACKUP_DAYS * 864e5, it = folder.getFiles(), removed = 0;
+  while (it.hasNext()) { var f = it.next(); if (/^สำรอง /.test(f.getName()) && f.getDateCreated().getTime() < cut) { f.setTrashed(true); removed++; } }
+  var p = PropertiesService.getScriptProperties();
+  p.setProperty('LAST_BACKUP', now_()); p.deleteProperty('BACKUP_ERR');
+  if (!e) Logger.log('✅ สำรองแล้ว: ' + name + (removed ? ' · ลบไฟล์สำรองเก่า ' + removed + ' ไฟล์' : ''));
+  return { name: name, removed: removed, at: p.getProperty('LAST_BACKUP') };
+}
+// กด "สำรองตอนนี้" ในแอป (กันกดรัว: ห่างกันอย่างน้อย 10 นาที)
+function backupFromApp_(d, who) {
+  var p = PropertiesService.getScriptProperties(), lastT = +(p.getProperty('LAST_BACKUP_T') || 0);
+  if (Date.now() - lastT < 10 * 60000) return { skipped: true, backup: backupInfo_(bkState_()) };
+  var r = backupNow();
+  p.setProperty('LAST_BACKUP_T', String(Date.now()));   // นับหลังสำรองสำเร็จ (ล้ม = กดใหม่ได้ทันที)
+  log_(who, 'สำรองข้อมูล', '', r.name);
+  return { name: r.name, backup: backupInfo_(bkState_()) };
+}
+// มีตั้งเวลาสำรองไว้ไหม ไม่มี = สร้าง (เช็กจริงวันละครั้ง · force = เช็กเดี๋ยวนี้)
+function ensureBackup_(force) {
+  var p = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  if (!force && p.getProperty('BACKUP_CHK') === day) return bkState_();
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return bkState_();   // อีกเครื่องกำลังเช็ก/บันทึกอยู่ → ไว้เช็กรอบหน้า
+  try {
+    var mine = ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'backupNow'; });
+    mine.slice(1).forEach(function (t) { ScriptApp.deleteTrigger(t); });   // มีซ้ำ = เหลืออันเดียว
+    if (!mine.length) ScriptApp.newTrigger('backupNow').timeBased().everyDays(1).atHour(BACKUP_HOUR).nearMinute(0).inTimezone(TZ).create();
+    p.setProperty('BACKUP_ON', '1'); p.deleteProperty('BACKUP_ERR');
+  } catch (e) {
+    p.setProperty('BACKUP_ON', '0');
+    p.setProperty('BACKUP_ERR', 'ต้องให้เจ้าของ Sheet กด setup ในหน้า Apps Script 1 ครั้ง (' + String(e && e.message || e).slice(0, 120) + ')');
+  }
+  p.setProperty('BACKUP_CHK', day);
+  lock.releaseLock();
+  return { on: p.getProperty('BACKUP_ON') === '1', err: p.getProperty('BACKUP_ERR') || '' };
+}
+function bkState_() {
+  var p = PropertiesService.getScriptProperties();
+  return { on: p.getProperty('BACKUP_ON') === '1', err: p.getProperty('BACKUP_ERR') || '' };
+}
+function backupInfo_(st) {
+  var p = PropertiesService.getScriptProperties();
+  return { on: st.on, err: st.err, last: p.getProperty('LAST_BACKUP') || '', hour: BACKUP_HOUR, days: BACKUP_DAYS };
 }
