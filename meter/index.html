@@ -64,6 +64,23 @@ textarea{min-height:80px;resize:vertical}
 input.bad,select.bad,textarea.bad{border-color:var(--bad);box-shadow:0 0 0 3px #ef444433}
 input.ai,select.ai{border-color:var(--cy);background:#0a2448}
 .hint{font-size:12.5px;color:var(--m);margin-top:2px}.hint a{color:var(--cy)}
+/* ปฏิทินเลือกวัน (แบบเดียวกับแอปบันทึกงานศิวภัทร) */
+.dpi{cursor:pointer;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2322b8ff' stroke-width='2'%3E%3Crect x='2' y='3.5' width='14' height='12.5' rx='2'/%3E%3Cpath d='M2 7.5h14M6 1.5v4M12 1.5v4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+.dpk{position:fixed;z-index:80;width:270px;background:#0a1646;border:1px solid var(--cy);border-radius:10px;padding:10px;box-shadow:0 8px 28px #000a}
+.dph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:4px}
+.dph button{background:#0b1a5a;border:1px solid #2a4aaa;border-radius:6px;width:32px;height:32px;cursor:pointer;flex:none}
+.dph select{width:auto;padding:4px 24px 4px 8px;font-size:15px;border-radius:7px;background-position:calc(100% - 14px) 52%,calc(100% - 8px) 52%}
+.dpg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.dpg i{font-style:normal;color:var(--m);font-size:11px;padding-bottom:2px}
+.dpd{height:32px;background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;color:var(--t);font-size:14px}
+.dpd:hover{background:#17307f}.dpd.td{border-color:var(--cy)}.dpd.on{background:#1e6bff;color:#fff}
+.dpd.dpx{opacity:.28;cursor:not-allowed;text-decoration:line-through}
+.dpf{display:flex;justify-content:space-between;gap:6px;margin-top:8px}.dpf button{flex:1;padding:7px 4px;border-radius:8px;background:#0b1a5a;border:1px solid #2a4aaa;cursor:pointer;font-size:14px}
+html.sun .dpi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%231d4ed8' stroke-width='2'%3E%3Crect x='2' y='3.5' width='14' height='12.5' rx='2'/%3E%3Cpath d='M2 7.5h14M6 1.5v4M12 1.5v4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+html.sun .dpk{background:#fff;border-color:#1d4ed8;box-shadow:0 8px 28px #0004}
+html.sun .dph button,html.sun .dpf button{background:#eef2ff;border-color:#1d4ed8;color:#0b1a3a}
+html.sun .dpd{color:#0b1a3a}html.sun .dpd:hover{background:#dbe5ff}html.sun .dpd.td{border-color:#1d4ed8}html.sun .dpd.on{background:#1d4ed8;color:#fff}
+html.sun .dpg i{color:#334155}
 .hint.w{color:#fcd34d}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn{border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--p2);border:1px solid var(--b);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--t)}
@@ -212,9 +229,13 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
 .kbox input{text-align:center;font-size:20px;letter-spacing:2px;border-color:var(--cy);background:#0b1a5a}
 .kmsg{color:#ff6b7d;min-height:22px;margin:6px 0;font-size:14.5px}
 /* รายชื่อทีม */
-.team{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
-.team span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--b);background:#071437;border-radius:99px;padding:5px 6px 5px 12px}
-.team button{border:0;background:#ffffff14;color:var(--m);width:32px;height:32px;border-radius:50%;cursor:pointer}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin:4px 0 12px}
+.trow{display:flex;align-items:center;gap:6px;border:1px solid var(--b);background:#071437;border-radius:12px;padding:6px 6px 6px 14px;min-height:52px}
+.trow b{flex:1;font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow b small{display:block;font-weight:400;font-size:12px;color:var(--m)}
+.trow button{border:1px solid var(--b);background:#0b1a5a;color:var(--t);height:40px;padding:0 12px;border-radius:9px;cursor:pointer;font-size:14px;white-space:nowrap}
+.trow button.d{color:#ff9aa6;border-color:#7f1d1d}
+.ckl{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14.5px;cursor:pointer}.ckl input{width:22px;height:22px;flex:none;margin-top:1px}
 /* รายงาน: ตาราง + แถบแบ่งสัดส่วน (เปลี่ยนมิเตอร์ / ติดตั้งไฟใหม่) */
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--m);margin:8px 0 2px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -288,7 +309,7 @@ html.sun .btn.scan,html.sun .btn.cont{background:#0e7490;border-color:#0e7490;bo
 html.sun .savebar{background:linear-gradient(180deg,#fff0,#fffffff2 32%)}
 html.sun .sec{color:var(--t)}html.sun .sec i{color:var(--blue)}
 html.sun .ph{background:#eef2f9}
-html.sun .chip,html.sun .seg button,html.sun .team span,html.sun .ugrid button{background:#fff;border-color:var(--b);color:var(--t)}
+html.sun .chip,html.sun .seg button,html.sun .trow,html.sun .trow button,html.sun .ugrid button{background:#fff;border-color:var(--b);color:var(--t)}
 html.sun .chip.act{background:var(--blue);border-color:var(--blue);color:#fff}
 html.sun .seg button.act[data-s="เสร็จแล้ว"],html.sun .st.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}
 html.sun .seg button.act[data-s="ยังไม่เสร็จ"],html.sun .st.wait{background:#fef3c7;border-color:#d97706;color:#78350f}
@@ -396,7 +417,7 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
      <div class="seg" id="segSt"><button type="button" data-s="เสร็จแล้ว">✅ เสร็จแล้ว</button><button type="button" data-s="ยังไม่เสร็จ">⏳ ยังไม่เสร็จ</button><button type="button" data-s="นัดใหม่">📅 นัดใหม่</button><button type="button" data-s="ติดปัญหา">⚠️ ติดปัญหา</button></div>
      <input type="hidden" id="f_status" value="เสร็จแล้ว"></div>
     <label class="f full" id="apptBox" hidden><span>วันที่นัดเข้าไปใหม่ <span class="req">*</span></span>
-     <input id="f_appt" type="date">
+     <input id="f_appt" class="dpi" readonly placeholder="วว/ดด/ปปปป">
      <span class="row" style="gap:6px;margin-top:2px"><button type="button" class="chip" onclick="setAppt(1)">พรุ่งนี้</button><button type="button" class="chip" onclick="setAppt(2)">มะรืนนี้</button><button type="button" class="chip" onclick="setAppt(7)">อีก 7 วัน</button></span></label>
     <label class="f"><span>บริษัท <span class="req">*</span></span>
      <select id="f_company"><option value="">— เลือกบริษัท —</option><option>ณภัทร</option><option>สุเทพ</option><option>อวจร</option></select></label>
@@ -438,7 +459,7 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
     <label class="f"><span>ผู้ปฏิบัติงาน <span class="req">*</span></span>
      <select id="f_worker"></select></label>
     <label class="f"><span>วันที่ปฏิบัติงาน <span class="req">*</span></span>
-     <input id="f_date" type="date">
+     <input id="f_date" class="dpi" readonly placeholder="วว/ดด/ปปปป">
      <span class="row" style="gap:6px;margin-top:2px"><button type="button" class="chip" onclick="setDay(0)">วันนี้</button><button type="button" class="chip" onclick="setDay(-1)">เมื่อวาน</button></span></label>
     <div class="sec"><i>5</i>หมายเหตุ · รูปถ่าย</div>
     <label class="f full"><span>หมายเหตุ <span class="req" id="noteReq" hidden>* (บอกว่าติดปัญหาอะไร)</span></span>
@@ -470,7 +491,7 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
    <div class="chips scroll" id="dchips" style="margin-top:10px">
     <button class="chip act" data-d="all">ทั้งหมด</button><button class="chip" data-d="today">วันนี้</button><button class="chip" data-d="yest">เมื่อวาน</button><button class="chip" data-d="week">7 วันล่าสุด</button><button class="chip" data-d="month">เดือนนี้</button><button class="chip" data-d="lmonth">เดือนที่แล้ว</button><button class="chip" data-d="pick">เลือกช่วง…</button>
    </div>
-   <div class="row" id="drange" style="display:none;margin-top:8px"><input type="date" id="d1" onchange="draw()" style="flex:1"> ถึง <input type="date" id="d2" onchange="draw()" style="flex:1"></div>
+   <div class="row" id="drange" style="display:none;margin-top:8px"><input class="dpi" readonly placeholder="วว/ดด/ปปปป" id="d1" onchange="draw()" style="flex:1"> ถึง <input class="dpi" readonly placeholder="วว/ดด/ปปปป" id="d2" onchange="draw()" style="flex:1"></div>
    <div class="frow">
     <button class="btn sm" id="fBtn" type="button" onclick="fToggle()" aria-expanded="false" aria-controls="fPanel">⚙️ ตัวกรอง<span class="nb" id="fCnt" hidden></span><span class="car">▾</span></button>
     <button class="btn sm" type="button" onclick="exportCsv(sorted(filtered()),'งานเปลี่ยนมิเตอร์')" title="ส่งออกรายการที่ค้นเจอเป็นไฟล์ CSV เปิดด้วย Excel ได้">⬇️ ส่งออก Excel</button>
@@ -500,7 +521,7 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
    <div class="chips scroll" id="rchips">
     <button class="chip act" data-d="month">เดือนนี้</button><button class="chip" data-d="lmonth">เดือนที่แล้ว</button><button class="chip" data-d="week">7 วันล่าสุด</button><button class="chip" data-d="today">วันนี้</button><button class="chip" data-d="all">ทั้งหมด</button><button class="chip" data-d="pick">เลือกช่วง…</button>
    </div>
-   <div class="row" id="rrange" style="display:none;margin-top:8px"><input type="date" id="r1" onchange="drawReport()" style="flex:1"> ถึง <input type="date" id="r2" onchange="drawReport()" style="flex:1"></div>
+   <div class="row" id="rrange" style="display:none;margin-top:8px"><input class="dpi" readonly placeholder="วว/ดด/ปปปป" id="r1" onchange="drawReport()" style="flex:1"> ถึง <input class="dpi" readonly placeholder="วว/ดด/ปปปป" id="r2" onchange="drawReport()" style="flex:1"></div>
    <div class="row" style="margin-top:10px"><select id="r_company" onchange="drawReport()" style="flex:1"><option value="">ทุกบริษัท</option><option>ณภัทร</option><option>สุเทพ</option><option>อวจร</option></select></div>
    <p class="rnote" id="rDesc"></p>
    <div class="kpis" id="rKpi"></div>
@@ -761,6 +782,7 @@ function pill(off){
 function localTeam(){try{const a=JSON.parse(LS('team')||'null');return Array.isArray(a)?a:DEF_WORKERS.slice()}catch(e){return DEF_WORKERS.slice()}}
 function team(){   // รายชื่อทีม (จากแท็บ ผู้ปฏิบัติงาน ใน Google Sheet)
  if(demo())return localTeam();
+ if(SRV.ver>=2&&Array.isArray(SRV.workers))return SRV.workers.slice();   // ลบหมดแล้ว = ว่างจริง (ไม่เอาชื่อจากงานเก่ามาแสดงแทน)
  if(SRV.workers&&SRV.workers.length)return SRV.workers.slice();
  const s=[];DATA.forEach(x=>x.worker&&!s.includes(x.worker)&&s.push(x.worker));return s.length?s:DEF_WORKERS.slice();
 }
@@ -786,17 +808,53 @@ async function workerPick(){
  if(added)toast('เพิ่มชื่อ '+n+' แล้ว','ok');
 }
 function drawTeam(){
- const t=team();
- $('teamList').innerHTML=t.length?t.map(w=>'<span>'+esc(w)+'<button title="ลบชื่อนี้" aria-label="ลบชื่อ '+esc(w)+'" data-n="'+esc(w)+'">✕</button></span>').join(''):'<span class="small">ยังไม่มีรายชื่อ</span>';
- $('teamList').querySelectorAll('button').forEach(b=>b.onclick=()=>teamDel(b.dataset.n));
+ const t=team(),me=LS('me'),cnt=n=>DATA.filter(x=>x.worker===n).length;
+ $('teamList').innerHTML=t.length?t.map((w,i)=>{const c=cnt(w);return '<div class="trow"><b>'+esc(w)+(w===me?' <span class="small">(เครื่องนี้)</span>':'')+'<small>'+(c?c+' งาน':'ยังไม่มีงาน')+'</small></b><button type="button" data-e="'+i+'" aria-label="แก้ชื่อ '+esc(w)+'">✏️ แก้ชื่อ</button><button type="button" class="d" data-d="'+i+'" aria-label="ลบชื่อ '+esc(w)+'">🗑 ลบชื่อ</button></div>'}).join(''):'<span class="small">ยังไม่มีรายชื่อ — พิมพ์ชื่อด้านล่างแล้วกด ➕ เพิ่มชื่อ</span>';
+ $('teamList').querySelectorAll('button[data-e]').forEach(b=>b.onclick=()=>teamRename(t[+b.dataset.e]));
+ $('teamList').querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>teamDel(t[+b.dataset.d]));
  $('teamHint').textContent=demo()?'โหมดทดลอง: รายชื่อเก็บในเครื่องนี้':SRV.ver===1?'อัปเดตโค้ด Apps Script ก่อน จึงจะใช้รายชื่อร่วมกันทั้งทีมได้':'ใช้ร่วมกันทั้งทีม (เก็บในแท็บ "ผู้ปฏิบัติงาน" ของ Google Sheet) · ลบชื่อแล้ว งานเดิมของคนนั้นยังอยู่ครบ';
 }
 async function teamAdd(){const n=$('teamIn').value;if(!n.trim()){$('teamIn').focus();return}if(await addWorker(n)){$('teamIn').value='';drawTeam();fillWorker();toast('เพิ่มชื่อแล้ว','ok')}}
+// ชื่อนี้ถูกลบ/เปลี่ยน → ไม่ให้ค้างอยู่ในฟอร์ม ตัวกรอง หรือชื่อของเครื่องนี้
+function nameGone(from,to){
+ if(LS('me')===from){if(to)LSset('me',to);else localStorage.removeItem('mt_me');meShow()}
+ const w=$('f_worker');fillWorker(w.value===from?(EDIT?to||from:to||''):null);
+ if($('s_worker').value===from)$('s_worker').value='';
+ drawTeam();drawAll();
+}
 async function teamDel(n){
- if(!await ask('ลบชื่อ '+esc(n)+' ออกจากรายชื่อ?','งานที่เคยบันทึกไว้ของคนนี้ยังอยู่ครบ แค่จะไม่มีชื่อนี้ให้เลือกในฟอร์ม','ลบชื่อ','ยกเลิก',true))return;
+ const mine=LS('me')===n;
+ if(!await ask('ลบชื่อ '+esc(n)+' ออกจากรายชื่อ?','งานที่เคยบันทึกไว้ของคนนี้ยังอยู่ครบ แค่จะไม่มีชื่อนี้ให้เลือกในฟอร์ม'+(mine?'<br><b>นี่คือชื่อที่เครื่องนี้ใช้อยู่</b> — ลบแล้วจะให้เลือกชื่อใหม่':''),'🗑 ลบชื่อ','ยกเลิก',true))return;
  if(demo()){LSset('team',JSON.stringify(localTeam().filter(w=>w!==n)));SRV.workers=localTeam()}
  else{try{SRV.workers=await call('removeWorker',{name:n});saveCache()}catch(e){toast(e.server?'ลบไม่สำเร็จ: '+e.message:'ไม่มีเน็ต — ลองใหม่ภายหลัง','err');return}}
- drawTeam();fillWorker();toast('ลบชื่อแล้ว','ok');
+ nameGone(n,'');toast('ลบชื่อ '+n+' แล้ว','ok');
+ if(mine)pickMe();
+}
+function askRename(n,jobs,canJobs){return new Promise(ok=>{
+ $('dlgBox').innerHTML='<h3><span>✏️ แก้ชื่อผู้ปฏิบัติงาน</span></h3><p class="small">ชื่อเดิม: <b>'+esc(n)+'</b></p><input id="askIn" maxlength="40" value="'+esc(n)+'" style="margin-top:8px">'
+  +(jobs?(canJobs?'<label class="ckl"><input type="checkbox" id="askJobs" checked><span>เปลี่ยนชื่อในงานที่บันทึกไว้แล้วด้วย ('+jobs+' งาน)<br><span class="small">ไม่ติ๊ก = งานเดิมยังเป็นชื่อเดิม</span></span></label>':'<p class="small" style="margin-top:10px">งานเดิม '+jobs+' งานยังเป็นชื่อเดิม (เปลี่ยนในงานเดิมได้หลังอัปเดตเซิร์ฟเวอร์)</p>'):'')
+  +'<div class="row" style="margin-top:14px"><button class="btn" id="askNo">ยกเลิก</button><button class="btn pri" style="flex:1" id="askYes">💾 บันทึกชื่อ</button></div>';
+ openDlg(()=>ok(null));const done=v=>{DLG_X=null;closeDlg();ok(v)};$('askNo').onclick=()=>done(null);
+ $('askYes').onclick=()=>{const v=$('askIn').value.trim().replace(/\s+/g,' ');if(!v){$('askIn').classList.add('bad');$('askIn').focus();return}done({to:v,jobs:!!($('askJobs')&&$('askJobs').checked)})};
+ $('askIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('askYes').click()});setTimeout(()=>{const i=$('askIn');i.focus();i.select()},50);
+})}
+async function teamRename(n){
+ const jobs=DATA.filter(x=>x.worker===n).length,canJobs=!demo()&&SRV.ver>=3;
+ const r=await askRename(n,jobs,canJobs);if(!r)return;
+ const to=r.to.slice(0,40);if(to===n)return;
+ const dup=team().includes(to);
+ if(dup&&!await ask('มีชื่อ '+esc(to)+' อยู่แล้ว','รวม '+esc(n)+' เข้ากับ '+esc(to)+' เป็นชื่อเดียว?','รวมชื่อ','ยกเลิก'))return;
+ let moved=0;
+ if(demo()){const a=localTeam(),i=a.indexOf(n);if(i>=0){if(dup)a.splice(i,1);else a[i]=to}else if(!dup)a.push(to);LSset('team',JSON.stringify(a));SRV.workers=a}
+ else if(SRV.ver>=3){try{const x=await call('renameWorker',{from:n,to,jobs:r.jobs});SRV.workers=x.workers;moved=x.jobs||0;saveCache()}catch(e){toast(e.server?'แก้ชื่อไม่สำเร็จ: '+e.message:'ไม่มีเน็ต — ลองใหม่ภายหลัง','err');return}}
+ else{   // เซิร์ฟเวอร์รุ่นก่อน: เพิ่มชื่อใหม่ แล้วลบชื่อเดิม (งานเดิมยังเป็นชื่อเดิม)
+  if(!dup&&!await addWorker(to))return;
+  try{SRV.workers=await call('removeWorker',{name:n});saveCache()}catch(e){toast(e.server?'ลบชื่อเดิมไม่สำเร็จ: '+e.message:'ไม่มีเน็ต — ลองใหม่ภายหลัง','err');drawTeam();fillWorker();return}
+ }
+ if(moved)DATA.forEach(x=>{if(x.worker===n)x.worker=to});
+ nameGone(n,to);
+ toast('เปลี่ยน '+n+' → '+to+' แล้ว'+(moved?' · งานเดิม '+moved+' งาน':''),'ok');
+ if(moved)reload();
 }
 
 // ---------- ฟอร์ม ----------
@@ -1491,6 +1549,50 @@ function sunSet(on){
 function meShow(){$('meChip').textContent=LS('me')||'เลือกผู้ใช้';$('meNow').textContent=LS('me')||'-'}
 $('uName').addEventListener('keydown',e=>{if(e.key==='Enter')useName($('uName').value)});
 // นาฬิกาที่หัวแอป (วันที่แบบ พ.ศ. เหมือนแอปศิวภัทร)
+
+// ===== ปฏิทินเลือกวัน (แบบเดียวกับแอปบันทึกงานศิวภัทร): แสดง วว/ดด/ปปปป · ค่าในโค้ดยังเป็น ปปปป-ดด-วว =====
+const DPMON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const dpShow=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?m[3]+'/'+m[2]+'/'+m[1]:''};
+const DPNV=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+let DP=null;   // {el, y, m}
+document.querySelectorAll('input.dpi').forEach(el=>{
+ Object.defineProperty(el,'value',{configurable:true,get(){const v=el.dataset.iso||'';return DPNV.get.call(el)===dpShow(v)?v:''},set(v){v=/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';el.dataset.iso=v;DPNV.set.call(el,dpShow(v))}});
+ el.addEventListener('click',()=>dpOpen(el));
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();dpOpen(el)}else if(e.key==='Escape')dpClose();else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();dpSet(el,'')}});
+});
+function dpSet(el,v){el.value=v;el.classList.remove('bad');el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+function dpMax(el){return el.max||''}
+function dpOpen(el){
+ dpClose();const v=el.value||el.max||today(),d=new Date(v+'T00:00:00');
+ DP={el,y:d.getFullYear(),m:d.getMonth()};
+ const b=document.createElement('div');b.className='dpk';b.id='dpk';b.setAttribute('role','dialog');b.setAttribute('aria-label','เลือกวันที่');
+ b.addEventListener('mousedown',e=>e.preventDefault());document.body.appendChild(b);dpDraw();
+ const r=el.getBoundingClientRect(),h=b.offsetHeight,w=b.offsetWidth;
+ let top=r.bottom+4;if(top+h>innerHeight-6)top=Math.max(6,r.top-h-4);
+ b.style.top=top+'px';b.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';
+ setTimeout(()=>document.addEventListener('pointerdown',dpOut,true),0);
+ hPush(dpClose);   // ปุ่มย้อนกลับของมือถือ = ปิดปฏิทิน
+}
+function dpOut(e){if(!DP)return;if(e.target.closest('#dpk')||e.target===DP.el)return;dpClose()}
+function dpClose(){const b=$('dpk');if(b){b.remove();hDrop(dpClose)}DP=null;document.removeEventListener('pointerdown',dpOut,true)}
+function dpDraw(){
+ const b=$('dpk');if(!b||!DP)return;const {el,y,m}=DP,mx=dpMax(el),td=today(),cur=el.value,cy=new Date().getFullYear();
+ let ys='';for(let i=cy-5;i<=cy+5;i++)ys+='<option'+(i===y?' selected':'')+' value="'+i+'">'+i+'</option>';
+ let g='';['อา','จ','อ','พ','พฤ','ศ','ส'].forEach(w=>g+='<i>'+w+'</i>');
+ const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+ for(let i=0;i<first;i++)g+='<span></span>';
+ for(let d=1;d<=n;d++){const iso=y+'-'+pad(m+1)+'-'+pad(d),x=mx&&iso>mx;
+  g+='<button type="button" class="dpd'+(iso===td?' td':'')+(iso===cur?' on':'')+(x?' dpx':'')+'" data-d="'+iso+'"'+(x?' disabled title="ยังไม่ถึงวันนี้"':'')+'>'+d+'</button>'}
+ const yd=addDays(td,-1),fut=el.id==='f_appt';
+ b.innerHTML='<div class="dph"><button type="button" data-n="-1" aria-label="เดือนก่อน">‹</button><select data-k="m" aria-label="เดือน">'+DPMON.map((t,i)=>'<option value="'+i+'"'+(i===m?' selected':'')+'>'+t+'</option>').join('')+'</select><select data-k="y" aria-label="ปี">'+ys+'</select><button type="button" data-n="1" aria-label="เดือนถัดไป">›</button></div>'
+  +'<div class="dpg">'+g+'</div><div class="dpf"><button type="button" data-d="'+td+'">วันนี้</button>'+(fut?'<button type="button" data-d="'+addDays(td,1)+'">พรุ่งนี้</button>':'<button type="button" data-d="'+yd+'">เมื่อวาน</button>')+(el.id==='f_date'||el.id==='f_appt'?'':'<button type="button" data-d="">ล้าง</button>')+'<button type="button" data-x="1">ปิด</button></div>';
+ b.onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;
+  if(t.dataset.n){let mm=DP.m+(+t.dataset.n),yy=DP.y;if(mm<0){mm=11;yy--}if(mm>11){mm=0;yy++}DP.m=mm;DP.y=yy;dpDraw();return}
+  if(t.dataset.x){dpClose();return}
+  if('d' in t.dataset){const v=t.dataset.d;if(v&&mx&&v>mx){toast('เลือกวันที่ยังไม่ถึงไม่ได้','err');return}const e2=DP.el;dpClose();dpSet(e2,v)}};
+ b.querySelectorAll('select').forEach(s=>s.onchange=()=>{DP[s.dataset.k]=+s.value;dpDraw()});
+}
+addEventListener('resize',()=>{if(DP&&!matchMedia('(pointer:coarse)').matches)dpClose()});
 function clock(){const d=new Date();$('clock').innerHTML='วันที่ '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' <b>'+pad(d.getHours())+':'+pad(d.getMinutes())+' น.</b>';$('f_date').max=today()}
 async function saveConn(){
  const u=$('apiIn').value.trim(),k=$('keyIn').value.trim();
@@ -1531,7 +1633,7 @@ clock();setInterval(clock,20000);
 fToggle(matchMedia('(min-width:701px)').matches);   // คอมพิวเตอร์: เปิดตัวกรองไว้ · มือถือ: พับเก็บ
 // แป้นพิมพ์มือถือเปิดอยู่ → ปุ่มบันทึกไม่ลอย จะได้ไม่บังช่องที่กำลังพิมพ์
 if(matchMedia('(pointer:coarse)').matches){
- const KB='#frm input:not([type=date]):not([type=file]),#frm textarea';
+ const KB='#frm input:not(.dpi):not([type=file]),#frm textarea';
  document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(KB))document.body.classList.add('kb')});
  document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches(KB)))document.body.classList.remove('kb')},150));
 }

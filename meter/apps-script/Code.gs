@@ -63,7 +63,7 @@ function mask_(v) {
   return (v.length > 10 ? v.slice(0, 4) + '…' + v.slice(-3) : v.slice(0, 2) + '…') + ' (' + v.length + ' ตัว)';
 }
 
-var VER = 2;
+var VER = 3;
 var TZ = 'Asia/Bangkok';
 var SHEET = 'งานเปลี่ยนมิเตอร์', LOG_SHEET = 'ประวัติการแก้ไข', TEAM_SHEET = 'ผู้ปฏิบัติงาน';
 var TYPES = ['งานเปลี่ยนมิเตอร์', 'งานติดตั้งไฟใหม่'];
@@ -135,8 +135,8 @@ function doGet() {
 }
 
 // คำสั่งที่หน้าเว็บเรียกได้ (ต้องผ่านรหัสทีมก่อนทุกครั้ง)
-var API_ = { list: list_, save: save_, remove: remove_, addWorker: addWorker_, removeWorker: removeWorker_, scan: scan_, lineTest: lineTest_, status: status_ };
-var WRITE_ = { save: 1, remove: 1, addWorker: 1, removeWorker: 1 };
+var API_ = { list: list_, save: save_, remove: remove_, addWorker: addWorker_, removeWorker: removeWorker_, renameWorker: renameWorker_, scan: scan_, lineTest: lineTest_, status: status_ };
+var WRITE_ = { save: 1, remove: 1, addWorker: 1, removeWorker: 1, renameWorker: 1 };
 
 function doPost(e) {
   var req;
@@ -444,6 +444,36 @@ function removeWorker_(d, who) {
   }
   if (gone) log_(who, 'ลบผู้ปฏิบัติงาน', '', w + ' (งานเดิมของคนนี้ยังอยู่ครบ)');
   return workers_();
+}
+
+// แก้ชื่อ (เช่น พิมพ์ผิด): เปลี่ยนในรายชื่อที่ตำแหน่งเดิม · jobs = เปลี่ยนชื่อในงานที่บันทึกไว้แล้วด้วย
+// ชื่อใหม่มีอยู่แล้ว = รวมเป็นชื่อเดียว (ลบชื่อเดิมออกจากรายชื่อ)
+function renameWorker_(d, who) {
+  var nm = function (v, n) { return clean_(v, n).replace(/\s+/g, ' '); };
+  var from = nm(d.from, 60), to = nm(d.to, 40);
+  if (!from || !to) throw new Error('กรุณาพิมพ์ชื่อ');
+  var sh = teamSheet_(), n = sh.getLastRow(), hit = 0, has = workers_().indexOf(to) >= 0 && to !== from;
+  if (n > 1) {
+    var v = sh.getRange(2, 1, n - 1, 1).getValues();
+    for (var i = v.length - 1; i >= 0; i--) {
+      if (nm(v[i][0], 60) !== from) continue;
+      hit++;
+      if (has || hit > 1) sh.deleteRow(i + 2);
+      else { var c = sh.getRange(i + 2, 1); c.setNumberFormat('@'); c.setValues([[to]]); }
+    }
+  }
+  if (!hit && !has) addWorker_({ name: to }, who);
+  var jobs = 0;
+  if (d.jobs && from !== to) {
+    var js = sheet_(), hm = cols_(js), m = js.getLastRow();
+    if (m > 1 && hm.worker >= 0) {
+      var rg = js.getRange(2, hm.worker + 1, m - 1, 1), wv = rg.getValues(), ch = false;
+      for (var j = 0; j < wv.length; j++) if (nm(wv[j][0], 60) === from) { wv[j][0] = to; jobs++; ch = true; }
+      if (ch) { rg.setNumberFormat('@'); rg.setValues(wv); }
+    }
+  }
+  if (from !== to) log_(who, 'แก้ชื่อผู้ปฏิบัติงาน', '', from + ' → ' + to + (has ? ' (รวมกับชื่อที่มีอยู่แล้ว)' : '') + (d.jobs ? ' · เปลี่ยนในงานเดิม ' + jobs + ' งาน' : ' · งานเดิมยังเป็นชื่อเดิม'));
+  return { workers: workers_(), jobs: jobs };
 }
 
 // ===== 📷 สแกนใบสั่งงาน / หน้าเครื่องวัด ด้วย AI (Gemini) — ต้องตั้ง GEMINI_KEY =====
