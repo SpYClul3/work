@@ -1248,14 +1248,18 @@ function showRec(id){
 }
 // ปุ่มย้อนกลับของมือถือ: ปิดหน้าต่างที่เปิดอยู่ / กลับหน้าบันทึกงาน แทนการออกจากแอป
 // เปิดหน้าต่าง = เพิ่มประวัติ 1 ขั้น · ปิดด้วยปุ่มในแอป = ถอยประวัติขั้นนั้นทิ้ง (รวบหลายขั้นเป็นครั้งเดียว)
-const HST=[];let HN=0,HSK=0;
+// HN = ขั้นที่รอถอย · HSK = กำลังถอยอยู่ (ยังไม่ถึง) · HQ = ขั้นที่รอเพิ่มหลังถอยเสร็จ (เปิดหน้าต่างใหม่ระหว่างที่กำลังถอย)
+const HST=[];let HN=0,HSK=0,HQ=0;
 function hPush(close){
  if(HST.includes(close))return;
  if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;   // ยังไม่เคยแตะหน้าจอ (เช่น ตอนเปิดแอป) → Chrome อาจข้ามขั้นนี้ จึงไม่เพิ่ม
- HST.push(close);if(HN>0)HN--;else history.pushState({mt:1},'');
+ HST.push(close);if(HN>0)HN--;else if(HSK>0)HQ++;else history.pushState({mt:1},'');
 }
-function hDrop(close){const i=HST.lastIndexOf(close);if(i<0)return;HST.splice(i,1);if(++HN===1)setTimeout(()=>{const n=HN;HN=0;if(n>0){HSK++;history.go(-n)}},0)}
-addEventListener('popstate',e=>{if(HSK){HSK--;return}const c=HST.pop();if(c)c();else if(e.state&&e.state.mt)history.back()});   // ขั้นที่ค้างจากก่อนรีเฟรช → ข้าม
+function hDrop(close){const i=HST.lastIndexOf(close);if(i<0)return;HST.splice(i,1);if(HQ>0){HQ--;return}if(++HN===1)setTimeout(()=>{const n=HN;HN=0;if(n>0){HSK++;history.go(-n)}},0)}
+addEventListener('popstate',e=>{
+ if(HSK){if(--HSK===0)for(;HQ>0;HQ--)history.pushState({mt:1},'');return}
+ const c=HST.pop();if(c)c();else if(e.state&&e.state.mt)history.back();   // ขั้นที่ค้างจากก่อนรีเฟรช → ข้าม
+});
 let DLG_X=null;   // คำถามที่ยังไม่ได้ตอบ: ปิดหน้าต่างด้วยวิธีอื่น (ย้อนกลับ/แตะพื้นหลัง/Esc) = ยกเลิก
 function openDlg(cancel){const p=DLG_X;DLG_X=cancel||null;if(p)p();if(!$('dlg').classList.contains('open')){$('dlg').classList.add('open');hPush(closeDlg)}}
 function closeDlg(){hDrop(closeDlg);$('dlg').classList.remove('open');const x=DLG_X;DLG_X=null;if(x)x()}
