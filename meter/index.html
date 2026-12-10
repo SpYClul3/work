@@ -111,7 +111,7 @@ body.kb .savebar{position:static}
 .mbk{border:1px solid var(--b);border-left:5px solid var(--chg);border-radius:12px;padding:12px;display:grid;grid-template-columns:1.3fr 1fr;gap:10px 12px;background:#08123acc}
 .mbk.n{border-left-color:var(--new)}
 .mbk .ttl{grid-column:1/-1;font-size:14.5px;color:#cfe0ff;font-weight:500}
-@media(max-width:400px){.mbk{grid-template-columns:1fr}}
+@media(max-width:560px){.mbk{grid-template-columns:1fr}}   /* มือถือ: ช่องเลขเครื่อง (+ปุ่มสแกน) เต็มความกว้าง */
 .scanbox{margin-bottom:14px}
 .btn.scan{width:100%;background:linear-gradient(90deg,#0f86a8,#18a2c6);border-color:var(--cy);color:#fff;font-size:17px;padding:13px;box-shadow:0 0 14px #22b8ff44}
 .scanres{margin-top:8px;font-size:14px;line-height:1.6}
@@ -226,6 +226,29 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
 .sbar i.c{background:var(--chg)}.sbar i.n{background:var(--newbar)}
 .rnote{font-size:13px;color:var(--m);margin-top:6px}
 .okt{color:#86efac;font-weight:500}
+/* ช่องเลขเครื่อง + ปุ่มสแกนบาร์โค้ด */
+.inb{display:flex;gap:6px}
+.inb input{flex:1;min-width:0}
+.bcbtn{flex:none;border:1px solid var(--cy);background:var(--p2);color:var(--t);border-radius:11px;padding:0 10px;min-width:48px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:14px}
+.bcbtn svg{color:var(--cy)}
+/* หน้าจอสแกนบาร์โค้ด: กล้องเต็มจอ + กรอบเล็ง */
+.bc{position:fixed;inset:0;background:#000;z-index:75;display:none;color:#fff;overflow:hidden}
+.bc.open{display:block}
+.bc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bcf{position:absolute;left:7%;right:7%;top:27%;height:22%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 100vmax #0008}
+.bcf i{position:absolute;left:5%;right:5%;top:50%;height:2px;background:#ff3b3b;box-shadow:0 0 8px #ff3b3b;animation:bcl 1.8s ease-in-out infinite}
+@keyframes bcl{0%,100%{transform:translateY(-26px)}50%{transform:translateY(26px)}}
+.bct{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 16px;font-size:18px}
+.bct b{font-weight:500}
+.bcb{position:absolute;left:0;right:0;bottom:0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:52%;overflow:auto}
+.bcb p{font-size:15.5px;text-align:center;line-height:1.5}
+.bcres{display:flex;flex-direction:column;gap:8px}
+.bcres .btn{font-size:19px;padding:13px;flex-wrap:wrap}
+.bcres .btn b{font-size:22px;letter-spacing:.5px}
+.bcres .btn span{font-size:13.5px;opacity:.9}
+.bcb .row .btn{flex:1 1 140px}
+.bc .btn{background:#1b2650;border-color:#3b4f8f;color:#fff}.bc .btn.pri{background:#1e6bff;border-color:#2b8cff}
+#bcTorch.on{background:#facc15;border-color:#facc15;color:#1a1300}
 /* สวิตช์เปิด/ปิด */
 .tgl{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:15px;line-height:1.5;color:var(--t)}
 .tgl input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;padding:0;margin-top:1px;border-radius:99px;background:#33406b;border:1px solid var(--b);position:relative;cursor:pointer;transition:background .2s}
@@ -349,18 +372,18 @@ html.sun .okt{color:#15803d}
     <div class="sec"><i>2</i>เครื่องวัด</div>
     <div class="full mbk" id="mbk1">
      <div class="ttl" id="m1Title">🔢 เครื่องวัด</div>
-     <label class="f"><span><span id="m1Label">เครื่องวัดเลขที่</span> <span class="req">*</span></span>
-      <input id="f_meter" inputmode="numeric" placeholder="เช่น 55012345" maxlength="40">
-      <span class="hint" id="meterHint"></span></label>
+     <div class="f"><label for="f_meter"><span id="m1Label">เครื่องวัดเลขที่</span> <span class="req">*</span></label>
+      <div class="inb"><input id="f_meter" inputmode="numeric" placeholder="เช่น 55012345" maxlength="40"><button type="button" class="bcbtn" onclick="bcStart('f_meter')" aria-label="สแกนบาร์โค้ดเลขเครื่องวัด" title="สแกนบาร์โค้ดบนตัวเครื่อง"><svg viewBox="0 0 24 18" width="22" height="17" aria-hidden="true" fill="currentColor"><rect x="1" width="2" height="18"/><rect x="4.5" width="1" height="18"/><rect x="7" width="2.5" height="18"/><rect x="11" width="1" height="18"/><rect x="13.5" width="2" height="18"/><rect x="17" width="1" height="18"/><rect x="19.5" width="1.5" height="18"/><rect x="22.5" width="1" height="18"/></svg><span>สแกน</span></button></div>
+      <span class="hint" id="meterHint"></span></div>
      <label class="f"><span id="r1Label">หน่วยที่อ่านได้ (kWh)</span>
       <input id="f_reading" inputmode="decimal" placeholder="เช่น 12345" maxlength="15">
       <span class="hint" id="r1Hint"></span></label>
     </div>
     <div class="full mbk n" id="mbk2" hidden>
      <div class="ttl">🆕 เครื่องวัดใหม่ที่ติดตั้งแทน</div>
-     <label class="f">เครื่องวัดใหม่เลขที่
-      <input id="f_newMeter" inputmode="numeric" placeholder="เลขเครื่องที่ติดตั้ง" maxlength="40">
-      <span class="hint" id="newMeterHint"></span></label>
+     <div class="f"><label for="f_newMeter">เครื่องวัดใหม่เลขที่</label>
+      <div class="inb"><input id="f_newMeter" inputmode="numeric" placeholder="เลขเครื่องที่ติดตั้ง" maxlength="40"><button type="button" class="bcbtn" onclick="bcStart('f_newMeter')" aria-label="สแกนบาร์โค้ดเลขเครื่องวัดใหม่" title="สแกนบาร์โค้ดบนตัวเครื่อง"><svg viewBox="0 0 24 18" width="22" height="17" aria-hidden="true" fill="currentColor"><rect x="1" width="2" height="18"/><rect x="4.5" width="1" height="18"/><rect x="7" width="2.5" height="18"/><rect x="11" width="1" height="18"/><rect x="13.5" width="2" height="18"/><rect x="17" width="1" height="18"/><rect x="19.5" width="1.5" height="18"/><rect x="22.5" width="1" height="18"/></svg><span>สแกน</span></button></div>
+      <span class="hint" id="newMeterHint"></span></div>
      <label class="f">หน่วยเริ่มต้น (kWh)
       <input id="f_newReading" inputmode="decimal" placeholder="เช่น 0" maxlength="15"></label>
     </div>
@@ -514,6 +537,18 @@ html.sun .okt{color:#15803d}
 
 <div class="modal" id="dlg" onclick="if(event.target===this)closeDlg()"><div class="mbox" id="dlgBox"></div></div>
 <div class="zoom" id="zoom"><img id="zImg" alt=""><button class="nv" style="left:8px" aria-label="รูปก่อนหน้า" onclick="zStep(-1)">‹</button><button class="nv" style="right:8px" aria-label="รูปถัดไป" onclick="zStep(1)">›</button><button class="x" aria-label="ปิดรูป" onclick="zClose()">✕</button></div>
+<!-- สแกนบาร์โค้ดเลขเครื่องวัด (กล้องเต็มจอ) -->
+<div class="bc" id="bc" role="dialog" aria-modal="true" aria-labelledby="bcT">
+ <video id="bcV" playsinline muted autoplay></video>
+ <div class="bcf" id="bcF"><i></i></div>
+ <div class="bct"><b id="bcT">สแกนบาร์โค้ด</b><button class="x" type="button" aria-label="ปิดการสแกน" onclick="bcClose()">✕</button></div>
+ <div class="bcb">
+  <p id="bcMsg"></p>
+  <div class="bcres" id="bcRes"></div>
+  <div class="row"><button type="button" class="btn" id="bcTorch" hidden onclick="bcTorch()">🔦 ไฟฉาย</button><button type="button" class="btn" id="bcLive" hidden onclick="bcLive()">📷 ใช้กล้องสแกน</button><button type="button" class="btn" onclick="bcPhoto()">🖼️ ถ่ายรูปบาร์โค้ด</button></div>
+ </div>
+ <input type="file" id="bcIn" accept="image/*" capture="environment" hidden onchange="bcFile(this)">
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.className='toast'"></div>
 
 <script>
@@ -657,7 +692,11 @@ async function flush(manual){
  qBan(left);
 }
 addEventListener('online',()=>flush());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush();else draftSave(true)});   // สลับไปแอปอื่น/เปิดกล้อง → จำฟอร์มทันที
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden){flush();if(BC&&BC.resume){BC.resume=false;bcLive()}return}
+ draftSave(true);   // สลับไปแอปอื่น/เปิดกล้อง → จำฟอร์มทันที
+ if(BC&&BC.stream){bcStop();BC.resume=true}   // ปิดกล้องสแกนไว้ก่อน (ประหยัดแบต) กลับมาแล้วเปิดให้ใหม่
+});
 addEventListener('pagehide',()=>draftSave(true));
 setInterval(()=>flush(),30000);
 
@@ -962,6 +1001,110 @@ function applyScan(r){
  toast(out.some(x=>x[0]==='fill')?'🤖 AI กรอกให้แล้ว — ตรวจอีกครั้งก่อนบันทึก':'🤖 AI อ่านรูปเสร็จแล้ว','ok');
 }
 
+// ---------- ▥ สแกนบาร์โค้ดเลขเครื่องวัด (ไม่ใช้เน็ต ไม่ใช้ AI) ----------
+// Android: ตัวอ่านบาร์โค้ดที่มีในเครื่อง · iPhone/เครื่องอื่น: ตัวอ่านสำรองในโฟลเดอร์ lib/ (โหลดครั้งแรก ~1 MB แล้วเก็บไว้ใช้ออฟไลน์)
+const BC_FMT=['code_128','code_39','code_93','codabar','itf','ean_13','ean_8','upc_a','upc_e','qr_code','data_matrix'];
+let BC=null,BCD=null;   // BC = การสแกนที่เปิดอยู่ {target,seen,stream,det,timer,on} · BCD = ตัวอ่าน (โหลดครั้งเดียว)
+function bcDetector(){
+ return BCD||(BCD=(async()=>{
+  let D=window.BarcodeDetector,fm=[];
+  if(D){try{fm=await D.getSupportedFormats()}catch(e){fm=[]}}
+  if(!D||!fm.some(f=>BC_FMT.includes(f))){
+   if(!window.BarcodeDetectionAPI)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/barcode-detector.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
+   const A=window.BarcodeDetectionAPI;A.prepareZXingModule({overrides:{locateFile:(p,pre)=>p.endsWith('.wasm')?new URL('lib/zxing_reader.wasm',location.href).href:pre+p}});
+   D=A.BarcodeDetector;fm=BC_FMT;
+  }
+  return new D({formats:BC_FMT.filter(f=>fm.includes(f))});
+ })().catch(e=>{BCD=null;throw e}));
+}
+// เลขที่อ่านได้ → ตัดช่องว่าง/คำว่า PEA นำหน้า · รับเฉพาะตัวเลข/ตัวอักษร 4-40 ตัว (ไม่เอาลิงก์ใน QR)
+function bcNorm(raw){let v=String(raw||'').trim().replace(/\s+/g,'');const m=/^PEA[-:]?([0-9A-Za-z]{6,})$/i.exec(v);if(m)v=m[1];return/^[0-9A-Za-z\-\/]{4,40}$/.test(v)?v:''}
+const bcOrder=v=>/^4400\d{8}$/.test(v);   // เลขใบสั่งงาน (ขึ้นต้น 4400 ยาว 12 หลัก) → ใส่ช่องใบสั่งงาน
+function bcStart(target){
+ if(BC)return;
+ BC={target,seen:new Map(),on:true};
+ $('bcT').textContent=target==='f_newMeter'?'สแกนเลขเครื่องวัดใหม่':$('f_type').value===CHG?'สแกนเลขเครื่องวัดเดิม':'สแกนเลขเครื่องวัด';
+ $('bcRes').innerHTML='';$('bc').classList.add('open');hPush(bcClose);
+ bcDetector().catch(()=>{});   // โหลดตัวอ่านไปพร้อมกับเปิดกล้อง
+ bcLive();
+}
+async function bcLive(){
+ const S=BC;if(!S)return;bcStop();S.on=true;
+ $('bcLive').hidden=true;$('bcTorch').hidden=true;$('bcF').hidden=false;bcMsg('📷 กำลังเปิดกล้อง…');
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(new Error(''),{name:'NotFoundError'});
+  const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+  if(BC!==S||!S.on){st.getTracks().forEach(t=>t.stop());return}   // ปิดไปก่อนกล้องเปิดเสร็จ
+  S.stream=st;const v=$('bcV');v.srcObject=st;v.play().catch(()=>{});
+  const tr=st.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};
+  $('bcTorch').hidden=!cap.torch;$('bcTorch').classList.remove('on');S.torch=false;
+  if(cap.focusMode&&cap.focusMode.includes('continuous'))tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+  bcMsg('⏳ กำลังเตรียมตัวอ่านบาร์โค้ด…');
+  S.det=await bcDetector();if(BC!==S||!S.on)return;
+  bcMsg('เล็งบาร์โค้ดบนตัวเครื่องให้อยู่ในกรอบ ถือนิ่ง ๆ ห่างประมาณ 1 คืบ');
+  bcTick(S);
+ }catch(e){
+  if(BC!==S)return;bcStop();$('bcLive').hidden=false;$('bcF').hidden=true;
+  bcMsg(e.name==='NotAllowedError'||e.name==='SecurityError'?'📵 ยังไม่ได้อนุญาตให้ใช้กล้อง — กด "ถ่ายรูปบาร์โค้ด" แทน หรืออนุญาตกล้องในตั้งค่าเบราว์เซอร์':e.name==='NotFoundError'||e.name==='NotReadableError'||e.name==='OverconstrainedError'?'📷 เปิดกล้องไม่ได้ (ไม่พบกล้อง หรือแอปอื่นใช้อยู่) — กด "ถ่ายรูปบาร์โค้ด" แทน':'⚠️ โหลดตัวอ่านบาร์โค้ดไม่ได้ — ครั้งแรกต้องต่อเน็ต · พิมพ์เลขเองได้เลย');
+ }
+}
+function bcMsg(t){$('bcMsg').textContent=t}
+// ตัดเฉพาะส่วนในกรอบเล็ง (+ขอบเผื่อ) ไปอ่าน: เร็วขึ้น และไม่อ่านบาร์โค้ดอื่นนอกกรอบ
+function bcCrop(v){
+ const vw=v.videoWidth,vh=v.videoHeight,er=v.getBoundingClientRect(),g=$('bcF').getBoundingClientRect();
+ const s=Math.max(er.width/vw,er.height/vh),ox=(er.width-vw*s)/2,oy=(er.height-vh*s)/2;
+ let x=(g.left-er.left-ox)/s,y=(g.top-er.top-oy)/s,w=g.width/s,h=g.height/s;
+ x-=w*.08;w*=1.16;y-=h*.35;h*=1.7;x=Math.max(0,x);y=Math.max(0,y);w=Math.min(vw-x,w);h=Math.min(vh-y,h);
+ const k=Math.min(1,1280/w),c=bcCrop.c||(bcCrop.c=document.createElement('canvas'));
+ c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(v,x,y,w,h,0,0,c.width,c.height);return c;
+}
+async function bcTick(S){
+ if(BC!==S||!S.on)return;
+ const v=$('bcV');
+ if(v.readyState>=2&&v.videoWidth){try{bcFound(await S.det.detect(bcCrop(v)))}catch(e){}}
+ if(BC===S&&S.on)S.timer=setTimeout(()=>bcTick(S),150);
+}
+function bcFound(list){   // คืนจำนวนเลขที่อ่านได้ในครั้งนี้ (รวมเลขที่เคยเจอแล้ว)
+ if(!BC)return 0;const got=(list||[]).map(r=>bcNorm(r.rawValue)).filter(Boolean);let n=0;
+ got.forEach(v=>{if(!BC.seen.has(v)){BC.seen.set(v,1);n++}});
+ if(!n)return got.length;
+ if(navigator.vibrate)navigator.vibrate(70);
+ const vs=[...BC.seen.keys()];
+ $('bcRes').innerHTML=vs.map(v=>'<button type="button" class="btn pri" data-v="'+esc(v)+'">✅ ใช้'+(bcOrder(v)?'เลขใบสั่งงาน':'เลข')+' <b>'+esc(v)+'</b> <span>('+v.length+' หลัก)</span></button>').join('');
+ $('bcRes').querySelectorAll('button').forEach(b=>b.onclick=()=>bcUse(b.dataset.v));
+ bcMsg(vs.length>1?'อ่านได้หลายเลข — แตะเลขที่ตรงกับป้ายเครื่อง':'อ่านได้แล้ว — เทียบกับเลขบนป้าย แล้วแตะเพื่อใช้');
+ return got.length;
+}
+function bcUse(v){
+ const id=bcOrder(v)?'f_order':BC.target,el=$(id);
+ el.value=v;el.classList.remove('bad');el.classList.add('ai');
+ bcClose();chkMeter();chkOrder();draftSave();
+ toast('▥ ใส่'+(id==='f_order'?'เลขใบสั่งงาน':'เลขเครื่อง')+' '+v+' แล้ว — ตรวจกับป้ายอีกครั้ง','ok');
+}
+async function bcTorch(){
+ const S=BC,tr=S&&S.stream&&S.stream.getVideoTracks()[0];if(!tr)return;
+ try{await tr.applyConstraints({advanced:[{torch:!S.torch}]});S.torch=!S.torch;$('bcTorch').classList.toggle('on',S.torch)}catch(e){toast('เปิดไฟฉายไม่ได้','err')}
+}
+// สำรอง: ถ่ายรูป/เลือกรูปที่เห็นบาร์โค้ด แล้วอ่านจากรูป (ใช้ได้แม้ไม่อนุญาตกล้องสด)
+function bcPhoto(){bcStop();$('bcLive').hidden=false;$('bcF').hidden=true;$('bcIn').click()}
+async function bcFile(inp){
+ const f=inp.files[0];inp.value='';const S=BC;if(!f||!S)return;
+ bcMsg('⏳ กำลังอ่านบาร์โค้ดในรูป…');
+ try{
+  const det=S.det||(S.det=await bcDetector());
+  const bm=await createImageBitmap(f),k=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+  c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);if(bm.close)bm.close();
+  const r=await det.detect(c);if(BC!==S)return;
+  if(!bcFound(r))bcMsg('ไม่พบบาร์โค้ดในรูป — ถ่ายใกล้ ๆ ให้บาร์โค้ดชัด เต็มกรอบ ไม่สะท้อนแสง แล้วลองใหม่');
+ }catch(e){if(BC===S)bcMsg(e&&e.message==='load'?'⚠️ โหลดตัวอ่านบาร์โค้ดไม่ได้ — ครั้งแรกต้องต่อเน็ต · พิมพ์เลขเองได้เลย':'อ่านรูปนี้ไม่ได้ — ลองถ่ายใหม่')}
+}
+function bcStop(){
+ const S=BC;if(!S)return;S.on=false;clearTimeout(S.timer);
+ if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}
+ $('bcV').srcObject=null;$('bcTorch').hidden=true;
+}
+function bcClose(){hDrop(bcClose);bcStop();BC=null;$('bc').classList.remove('open')}
+
 // ---------- ค้นหา ----------
 let QT=null;function qType(){clearTimeout(QT);QT=setTimeout(()=>draw(),DATA.length>1500?220:60)}
 function rangeOf(sel,a,b){
@@ -1134,7 +1277,7 @@ function zOpenForm(i){ZL=PH.map(p=>p.kind==='old'?phSrc(p.id,1):p.data);ZI=i;zSh
 function zStep(n){ZI=(ZI+n+ZL.length)%ZL.length;zShow()}
 function zClose(){hDrop(zClose);$('zoom').classList.remove('open')}
 let ZX=null;$('zoom').addEventListener('touchstart',e=>ZX=e.touches.length===1&&(!window.visualViewport||visualViewport.scale<1.05)?e.touches[0].clientX:null,{passive:true});$('zoom').addEventListener('touchend',e=>{if(ZX==null)return;const dx=e.changedTouches[0].clientX-ZX;if(Math.abs(dx)>50&&ZL.length>1)zStep(dx<0?1:-1);ZX=null});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom').classList.contains('open'))zClose();else if($('dlg').classList.contains('open'))closeDlg();else if($('um').classList.contains('open')&&LS('me'))closePick()}if($('zoom').classList.contains('open')){if(e.key==='ArrowRight')zStep(1);if(e.key==='ArrowLeft')zStep(-1)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('bc').classList.contains('open'))bcClose();else if($('zoom').classList.contains('open'))zClose();else if($('dlg').classList.contains('open'))closeDlg();else if($('um').classList.contains('open')&&LS('me'))closePick()}if($('zoom').classList.contains('open')){if(e.key==='ArrowRight')zStep(1);if(e.key==='ArrowLeft')zStep(-1)}});
 
 // ---------- ส่งออก ----------
 function download(text,name){
