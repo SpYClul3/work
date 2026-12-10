@@ -449,8 +449,8 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
      <p class="small" id="phTip" style="margin-top:2px"></p>
      <div class="shots" id="shotList"></div>
      <div class="row" style="margin-top:8px">
-      <button type="button" class="btn" onclick="shotTake('')">📷 ถ่ายรูปอื่น ๆ</button>
-      <button type="button" class="btn" onclick="$('galIn').click()">🖼️ เลือกรูปจากเครื่อง</button>
+      <button type="button" class="btn" style="flex:1 1 auto" onclick="shotTake('')">📷 ถ่ายรูปอื่น ๆ</button>
+      <button type="button" class="btn" style="flex:1 1 auto" onclick="$('galIn').click()">🖼️ เลือกรูปจากเครื่อง</button>
      </div>
      <label class="tgl" style="margin-top:12px"><input type="checkbox" id="stampChk" checked onchange="LSset('stamp',this.checked?'':'off');draftSave()"><span class="small" style="font-size:14px">🕒 ประทับวันเวลา เลขเครื่อง และชื่อรูป ลงในรูปตอนบันทึก <span style="opacity:.8">(แตะรูปเพื่อดูตัวอย่าง)</span></span></label>
      <input type="file" id="camIn" accept="image/*" capture="environment" hidden onchange="addPhotos(this)">
@@ -505,7 +505,7 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
    <p class="rnote" id="rDesc"></p>
    <div class="kpis" id="rKpi"></div>
    <div class="legend"><span><i class="sw c"></i>เปลี่ยนมิเตอร์</span><span><i class="sw n"></i>ติดตั้งไฟใหม่</span></div>
-   <div class="row" style="margin-top:12px"><a class="btn line" id="rLine" href="https://line.me/R/share" target="_blank" rel="noopener" onclick="lineGo(this,repText())">💬 ส่งสรุปเข้า LINE</a><button type="button" class="btn" onclick="copyT(repText(),1)">📋 คัดลอกสรุป</button></div>
+   <div class="row" style="margin-top:12px"><a class="btn line" id="rLine" style="flex:1 1 auto" href="https://line.me/R/share" target="_blank" rel="noopener" onclick="lineGo(this,repText())">💬 ส่งสรุปเข้า LINE</a><button type="button" class="btn" style="flex:1 1 auto" onclick="copyT(repText(),1)">📋 คัดลอกสรุป</button></div>
   </div>
   <div class="card"><h3>🏢 บริษัท × ประเภทงาน <small>(งานที่เสร็จแล้ว)</small></h3><div class="tw" id="rComp"></div></div>
   <div class="card"><h3>👷 ผู้ปฏิบัติงาน <small>(งานที่เสร็จแล้ว · มากไปน้อย)</small></h3><div class="tw" id="rWork"></div></div>
@@ -845,7 +845,7 @@ function resetForm(cancelEdit){
 }
 function drawPh(){
  $('phList').innerHTML=PH.map((p,i)=>'<div class="ph"><img src="'+esc(p.kind==='old'?phSrc(p.id):p.data)+'" onclick="zOpenForm('+i+')" alt="'+esc(p.label||'')+'"><button type="button" aria-label="เอารูปนี้ออก" onclick="PH.splice('+i+',1);drawPh()">✕</button>'
-  +(p.kind==='new'?'<button type="button" class="phl'+(p.label?'':' no')+'" onclick="phLabel('+i+')" aria-label="ตั้งชื่อรูปนี้">'+(p.label?'🏷️ '+esc(p.label):'🏷️ ตั้งชื่อรูป')+' ▾</button>':'')+'</div>').join('');
+  +(p.kind==='new'?'<button type="button" class="phl'+(p.label?'':' no')+'" onclick="phLabel('+i+')" aria-label="ตั้งชื่อรูปนี้">'+(p.label?esc(p.label):'🏷️ ตั้งชื่อ')+' ▾</button>':'')+'</div>').join('');
  $('phCount').textContent=PH.length?PH.length+'/'+MAXPH+' รูป':'';
  drawShots();draftPh();draftSave();
 }
@@ -1363,7 +1363,7 @@ function showRec(id){
  +(ph.length?'<div class="photos">'+ph.map((p,i)=>'<div class="ph"><img loading="lazy" src="'+esc(phSrc(p))+'" onclick="zOpen(\''+x.id+'\','+i+')" alt=""></div>').join('')+'</div>':'<p class="small" style="margin-top:10px">ไม่มีรูป</p>')
  +(x._q?'<p class="hint w" style="margin-top:10px">รายการนี้ยังรอส่งขึ้นระบบ</p>':'')
  +(isPend(x)&&!x._q?'<button class="btn ok" style="width:100%;margin-top:14px" onclick="finishRec(\''+x.id+'\')">✅ กลับไปทำแล้ว — อัปเดตเป็นเสร็จแล้ว</button>':'')
- +'<div class="row" style="margin-top:14px"><a class="btn line" style="flex:1" href="https://line.me/R/share" target="_blank" rel="noopener" onclick="lineGo(this,jobText(recOf(\''+x.id+'\')))">💬 ส่งเข้า LINE</a><button class="btn" style="flex:1" onclick="copyT(jobText(recOf(\''+x.id+'\')),1)">📋 คัดลอกข้อความ</button></div>'
+ +'<div class="row" style="margin-top:14px"><a class="btn line" style="flex:1 1 auto" href="https://line.me/R/share" target="_blank" rel="noopener" onclick="lineGo(this,jobText(recOf(\''+x.id+'\')))">💬 ส่งเข้า LINE</a><button class="btn" style="flex:1 1 auto" onclick="copyT(jobText(recOf(\''+x.id+'\')),1)">📋 คัดลอกข้อความ</button></div>'
  +'<div class="row" style="margin-top:10px"><button class="btn pri" style="flex:1" onclick="editRec(\''+x.id+'\')">✏️ แก้ไข</button><button class="btn dan" onclick="delRec(\''+x.id+'\')">🗑️ ลบ</button></div>';
  openDlg();
 }
