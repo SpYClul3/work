@@ -16,7 +16,7 @@
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่าง ' ' (หรือใส่ในหน้า ⚙️ ตั้งค่า ของแอปก็ได้) =====
 // ว่างไว้ = โหมดทดลอง (ข้อมูลเก็บในเครื่องนี้เท่านั้น) · ห้ามใส่รหัสทีมในไฟล์นี้ (ไฟล์นี้อยู่บน GitHub แบบสาธารณะ)
 window.API_URL = 'https://script.google.com/macros/s/AKfycbzVLZ2EKFtSmX0eC61BPR0U-g8DbX6x4-udPGO0dcgkyQIDDSR7QGNOlnWSB7ypR0z2/exec';
-try{if(localStorage.getItem('mt_theme')==='sun')document.documentElement.classList.add('sun')}catch(e){}   // โหมดกลางแจ้ง (จอสว่าง) ที่เลือกไว้
+try{if(localStorage.getItem('mt_theme')!=='dark')document.documentElement.classList.add('sun')}catch(e){document.documentElement.classList.add('sun')}   // จอสว่างเป็นค่าเริ่ม (เจ้าของงานเลือก 10/12/2026) · กดเปลี่ยนเป็นจอมืดได้ เครื่องจะจำไว้
 </script>
 <style>
 /* สีชุดเดียวกับแอปบันทึกงานศิวภัทร */
@@ -1643,7 +1643,8 @@ function useName(n){
 }
 // ☀️ โหมดกลางแจ้ง: จำไว้ในเครื่องนี้ (ตั้งค่าตั้งแต่ก่อนวาดหน้า ดูที่ <head>)
 function sunSet(on){
- document.documentElement.classList.toggle('sun',on);try{LSset('theme',on?'sun':'')}catch(e){}
+ document.documentElement.classList.toggle('sun',on);try{LSset('theme',on?'sun':'dark')}catch(e){}
+ const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=on?'#e9eef7':'#050b24';
  const b=$('sunBtn');b.textContent=on?'🌙 จอมืด':'☀️ จอสว่าง';b.setAttribute('aria-pressed',on);$('sunChk').checked=on;
 }
 function meShow(){$('meChip').textContent=LS('me')||'เลือกผู้ใช้';$('meNow').textContent=LS('me')||'-'}
