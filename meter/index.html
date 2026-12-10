@@ -139,6 +139,8 @@ body.kb .savebar{position:static}
 .mbk .ttl{grid-column:1/-1;font-size:14.5px;color:#cfe0ff;font-weight:500}
 @media(max-width:560px){.mbk{grid-template-columns:1fr}}   /* มือถือ: ช่องเลขเครื่อง (+ปุ่มสแกน) เต็มความกว้าง */
 .scanbox{margin-bottom:14px}
+.scanrow{display:flex;gap:8px}.scanrow .scan{flex:1}.btn.scan2{flex:0 0 auto;font-size:15px;padding:13px 12px}
+@media(max-width:420px){.btn.scan2{font-size:14px;padding:13px 8px}}
 .btn.scan{width:100%;background:linear-gradient(90deg,#0f86a8,#18a2c6);border-color:var(--cy);color:#fff;font-size:17px;padding:13px;box-shadow:0 0 14px #22b8ff44}
 .scanres{margin-top:8px;font-size:14px;line-height:1.6}
 .scanres .box{background:#06243f;border:1px solid #0e7490;border-radius:12px;padding:10px 12px}
@@ -409,8 +411,9 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
   <form class="card" id="frm" autocomplete="off" novalidate onsubmit="event.preventDefault();save()">
    <h2>📝 บันทึกงาน</h2>
    <div class="scanbox">
-    <button type="button" class="btn scan" id="scanBtn" onclick="scanStart()">📷 สแกนใบสั่งงาน / หน้ามิเตอร์ ด้วย AI</button>
+    <div class="scanrow"><button type="button" class="btn scan" id="scanBtn" onclick="scanStart('cam')">📷 ถ่ายรูปสแกนด้วย AI</button><button type="button" class="btn scan2" id="scanGal" onclick="scanStart('gal')">🖼️ เลือกจากคลังรูป</button></div>
     <input type="file" id="scanIn" accept="image/*" hidden onchange="scanFile(this)">
+    <input type="file" id="scanCam" accept="image/*" capture="environment" hidden onchange="scanFile(this)">
     <div class="scanres" id="scanRes"><p class="small">ถ่ายรูปใบสั่งงานหรือหน้าเครื่องวัด แล้ว AI จะช่วยกรอกช่องที่ยังว่างให้ (ตรวจอีกครั้งก่อนบันทึก)</p></div>
    </div>
    <div class="grid">
@@ -608,6 +611,15 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
 
 <div class="modal" id="dlg" onclick="if(event.target===this)closeDlg()"><div class="mbox" id="dlgBox"></div></div>
 <div class="zoom" id="zoom"><img id="zImg" alt=""><button class="nv" style="left:8px" aria-label="รูปก่อนหน้า" onclick="zStep(-1)">‹</button><button class="nv" style="right:8px" aria-label="รูปถัดไป" onclick="zStep(1)">›</button><button class="x" aria-label="ปิดรูป" onclick="zClose()">✕</button></div>
+<!-- ถ่ายรูปสแกนด้วย AI บนคอมพิวเตอร์ (เว็บแคม) -->
+<div class="bc" id="cm" role="dialog" aria-modal="true" aria-labelledby="cmT">
+ <video id="cmV" playsinline muted autoplay style="object-fit:contain"></video>
+ <div class="bct"><b id="cmT">ถ่ายรูปสแกนด้วย AI</b><button class="x" type="button" aria-label="ปิดกล้อง" onclick="camClose()">✕</button></div>
+ <div class="bcb">
+  <p id="cmMsg"></p>
+  <div class="row"><button type="button" class="btn pri" id="cmShot" onclick="camShot()">📸 ถ่าย</button><button type="button" class="btn" onclick="camPick()">🖼️ เลือกรูปจากเครื่อง</button></div>
+ </div>
+</div>
 <!-- สแกนบาร์โค้ดเลขเครื่องวัด (กล้องเต็มจอ) -->
 <div class="bc" id="bc" role="dialog" aria-modal="true" aria-labelledby="bcT">
  <video id="bcV" playsinline muted autoplay></video>
@@ -1163,16 +1175,42 @@ async function draftDiscard(){
 }
 
 // ---------- 📷 สแกนด้วย AI ----------
-const SCAN_LABEL='📷 สแกนใบสั่งงาน / หน้ามิเตอร์ ด้วย AI';
-function scanStart(){
+const SCAN_LABEL='📷 ถ่ายรูปสแกนด้วย AI';
+function scanStart(how){
  if(demo()){ask('📷 สแกนด้วย AI','ต้องเชื่อมต่อ Google Sheet ก่อน (โหมดทดลองใช้ AI ไม่ได้) และเจ้าของ Sheet ต้องตั้งรหัส AI ไว้ <a class="lnk" href="setup.html#ai">ดูวิธี ›</a>','ตกลง','ปิด');return}
  if(SRV.ver===1){toast('ต้องอัปเดตโค้ด Apps Script ก่อน จึงจะใช้ AI ได้','err');return}
  if(!SRV.ai){ask('📷 ยังไม่ได้เปิดใช้ AI','เจ้าของ Google Sheet ต้องใส่รหัส AI (GEMINI_KEY) ใน Apps Script ก่อน — ใช้รหัสเดียวกับแอปบันทึกงานศิวภัทรได้<p style="margin-top:8px"><a class="lnk" href="setup.html#ai">ดูวิธีตั้งค่า (ขั้นที่ 9) ›</a></p>','ตกลง','ปิด');return}
  if(!navigator.onLine){toast('ต้องต่อเน็ตก่อนจึงจะสแกนได้','err');return}
- $('scanIn').click();
+ if(how==='gal')return $('scanIn').click();
+ // มือถือ/แท็บเล็ต: เปิดแอปกล้องของเครื่อง (รูปชัดสุด) · คอมพิวเตอร์: เปิดกล้องในแอป (เว็บแคม) ไม่มีกล้อง = เลือกรูปแทน
+ if(matchMedia('(pointer:coarse)').matches)return $('scanCam').click();
+ camOpen();
 }
+// ---------- กล้องในแอป (คอมพิวเตอร์) ----------
+let CAM=null;
+async function camOpen(){
+ if(CAM)return;CAM={};$('cm').classList.add('open');hPush(camClose);$('cmShot').disabled=true;$('cmMsg').textContent='📷 กำลังเปิดกล้อง…';
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(new Error(''),{name:'NotFoundError'});
+  const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+  if(!CAM){st.getTracks().forEach(t=>t.stop());return}
+  CAM.stream=st;const v=$('cmV');v.srcObject=st;await v.play().catch(()=>{});
+  $('cmShot').disabled=false;$('cmMsg').textContent='ถือใบสั่งงาน/หน้าเครื่องวัดให้เต็มกรอบ ตัวหนังสือชัด แล้วกด 📸 ถ่าย';
+ }catch(e){
+  if(!CAM)return;
+  $('cmMsg').textContent=e.name==='NotAllowedError'||e.name==='SecurityError'?'📵 ยังไม่ได้อนุญาตให้ใช้กล้อง (กดรูปกล้องที่ช่องลิงก์ด้านบนเพื่ออนุญาต) — หรือกด "เลือกรูปจากเครื่อง"':'📵 เครื่องนี้ไม่มีกล้อง — กด "เลือกรูปจากเครื่อง" แทน';
+ }
+}
+function camStop(){if(CAM&&CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());$('cmV').srcObject=null}
+function camClose(){hDrop(camClose);camStop();CAM=null;$('cm').classList.remove('open')}
+function camShot(){
+ const v=$('cmV');if(!CAM||!CAM.stream||!v.videoWidth)return;
+ const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+ c.toBlob(b=>{camClose();if(b)scanFile({files:[new File([b],'scan.jpg',{type:'image/jpeg'})]})},'image/jpeg',.92);
+}
+function camPick(){camClose();$('scanIn').click()}
 async function scanFile(inp){
- const f=inp.files[0];inp.value='';if(!f)return;
+ const f=inp.files[0];if('value'in inp)inp.value='';if(!f)return;
  const btn=$('scanBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> AI กำลังอ่านรูป…';
  try{SCAN_PH=await shrink(f);applyScan(await call('scan',{data:SCAN_PH}))}
  catch(e){$('scanRes').innerHTML='<div class="box err">⚠️ '+esc(e.server?e.message:'เชื่อมต่อไม่ได้ — ตรวจอินเทอร์เน็ตแล้วลองใหม่')+'</div>'}
@@ -1194,7 +1232,7 @@ function applyScan(r){
  const oth=(r.others||[]).length?'<div class="small" style="margin-top:4px">เลขอื่นในรูปที่อาจเป็นเลขเครื่อง: '+r.others.map(x=>'<button type="button" class="lnk" data-id="'+(r.kind==='meter'&&t===CHG&&m1&&digits(m1)!==r.meter?'f_newMeter':'f_meter')+'" data-v="'+esc(x)+'">'+esc(x)+'</button>').join(' ')+'</div>':'';
  $('scanRes').innerHTML='<div class="box"><b>🤖 AI อ่าน'+(r.kind==='meter'?'หน้าเครื่องวัด':'ใบสั่งงาน')+'</b>'+(out.length?'<ul>'+li+'</ul>':'<p>ไม่พบข้อมูลที่อ่านได้ชัด</p>')+oth
   +(r.note?'<div class="small">หมายเหตุ AI: '+esc(r.note)+'</div>':'')+'<div class="small" style="margin-top:4px">⚠️ ตรวจเลขให้ถูกต้องก่อนบันทึกทุกครั้ง</div>'
-  +'<div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="scanAdd">➕ แนบรูปนี้ในงาน</button><button type="button" class="btn sm" onclick="$(\'scanIn\').click()">📷 สแกนรูปต่อไป</button></div></div>';
+  +'<div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="scanAdd">➕ แนบรูปนี้ในงาน</button><button type="button" class="btn sm" onclick="scanStart(\'cam\')">📷 สแกนรูปต่อไป</button></div></div>';
  $('scanRes').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.id);el.value=b.dataset.v;el.classList.add('ai');chkMeter();chkOrder();draftSave();b.closest('li')&&(b.closest('li').innerHTML='✨ ใช้ '+esc(b.dataset.v)+' แล้ว')});
  $('scanAdd').onclick=()=>{if(!SCAN_PH)return;if(PH.length>=MAXPH){toast('ใส่รูปได้สูงสุด '+MAXPH+' รูป','err');return}PH.push({kind:'new',data:SCAN_PH,label:r.kind==='order'?'ใบสั่งงาน':r.kind==='meter'?(t===CHG?(m1&&r.meter&&digits(m1)!==r.meter?'เครื่องใหม่':'เครื่องเดิม'):t===NEW?'เครื่องที่ติดตั้ง':'เครื่องวัด'):'',t:Date.now()});SCAN_PH='';drawPh();$('scanAdd').disabled=true;$('scanAdd').textContent='✅ แนบแล้ว'};
  chkMeter();chkOrder();chkPhone();draftSave();
@@ -1565,7 +1603,7 @@ async function zOpenForm(i){
 function zStep(n){ZI=(ZI+n+ZL.length)%ZL.length;zShow()}
 function zClose(){hDrop(zClose);$('zoom').classList.remove('open')}
 let ZX=null;$('zoom').addEventListener('touchstart',e=>ZX=e.touches.length===1&&(!window.visualViewport||visualViewport.scale<1.05)?e.touches[0].clientX:null,{passive:true});$('zoom').addEventListener('touchend',e=>{if(ZX==null)return;const dx=e.changedTouches[0].clientX-ZX;if(Math.abs(dx)>50&&ZL.length>1)zStep(dx<0?1:-1);ZX=null});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('dpk'))dpClose();else if($('bc').classList.contains('open'))bcClose();else if($('zoom').classList.contains('open'))zClose();else if($('dlg').classList.contains('open'))closeDlg();else if($('um').classList.contains('open')&&LS('me'))closePick()}if($('zoom').classList.contains('open')){if(e.key==='ArrowRight')zStep(1);if(e.key==='ArrowLeft')zStep(-1)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('dpk'))dpClose();else if($('cm').classList.contains('open'))camClose();else if($('bc').classList.contains('open'))bcClose();else if($('zoom').classList.contains('open'))zClose();else if($('dlg').classList.contains('open'))closeDlg();else if($('um').classList.contains('open')&&LS('me'))closePick()}if($('zoom').classList.contains('open')){if(e.key==='ArrowRight')zStep(1);if(e.key==='ArrowLeft')zStep(-1)}});
 
 // ---------- ส่งออก ----------
 function download(text,name){
