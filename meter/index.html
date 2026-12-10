@@ -211,6 +211,7 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
 .ban a{color:#fff;font-weight:500}
 .ban.q{background:#0b2a3d;border-color:#0e7490;color:#a5f3fc}
 .ban.bad{background:#3b1220;border-color:#7f1d1d;color:#fecaca}
+.ban .frow{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff22}
 .editbar{background:#25174d;border:1px solid var(--chg);border-radius:12px;padding:9px 12px;margin-bottom:12px;display:none;justify-content:space-between;align-items:center;gap:8px}
 .editbar.on{display:flex}
 .spin{width:18px;height:18px;border:3px solid #fff5;border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite;display:inline-block}
@@ -397,6 +398,7 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
  <div class="ban" id="demoBan" style="display:none">🧪 <b>โหมดทดลอง</b> — ข้อมูลเก็บในเครื่องนี้เท่านั้น · ตั้งค่า Google Sheet เพื่อใช้ร่วมกันทั้งทีม <a href="setup.html">📖 ดูวิธีตั้งค่า ›</a></div>
  <div class="ban bad" id="srvBan" hidden></div>
  <div class="ban q" id="qBan" style="display:none"></div>
+ <div class="ban bad" id="failBan" hidden></div>
 
  <!-- ===== หน้าบันทึกงาน ===== -->
  <section class="page act" id="p-add">
@@ -738,7 +740,8 @@ async function reload(manual){
  }catch(e){pill(!e.server);if(!keyErr(e))toast(e.server?'โหลดข้อมูลไม่ได้: '+e.message:'📴 โหลดข้อมูลไม่ได้ · แสดงข้อมูลที่จำไว้','err')}
 }
 async function mergeQueue(){
- const q=await iGetAll('queue').catch(()=>[]);
+ const all=await iGetAll('queue').catch(()=>[]),q=all.filter(it=>!it.err);
+ failDraw(all.filter(it=>it.err));
  q.forEach(it=>{
   if(it.fn==='remove'){DATA=DATA.filter(x=>x.id!==it.args.id);return}
   const a=it.args;const rec=norm({...a,photos:(a.keep||[]).concat((a.add||[]).map(p=>p.data)),_q:1,by:LS('me'),at:a.at||nowStr()});
@@ -747,19 +750,41 @@ async function mergeQueue(){
  qBan(q.length);
 }
 function qBan(n){const b=$('qBan');b.style.display=n?'block':'none';b.innerHTML='📤 มี <b>'+n+'</b> รายการรอส่ง (ไม่มีเน็ต) — ระบบจะส่งให้เองเมื่อเน็ตกลับมา <button class="btn sm" onclick="flush(true)">ส่งตอนนี้</button>'}
+// รายการที่ส่งตอนเน็ตกลับมาแล้วเซิร์ฟเวอร์ไม่รับ (เช่น มีคนแก้ไปก่อน) → ไม่ทิ้ง เก็บไว้ให้เปิดมาแก้แล้วบันทึกใหม่
+let FAIL=[];
+function failDraw(a){
+ FAIL=a||[];const b=$('failBan');b.hidden=!FAIL.length;if(!FAIL.length){b.innerHTML='';return}
+ b.innerHTML='⚠️ มี <b>'+FAIL.length+'</b> รายการที่บันทึกตอนไม่มีเน็ต แล้วส่งไม่สำเร็จ — ข้อมูลยังอยู่ในเครื่องนี้'
+  +FAIL.map((it,i)=>'<div class="frow"><span>เครื่อง <b>'+esc(it.args.meter||'-')+'</b> · '+esc(it.err)+'</span><span><button class="btn sm pri" onclick="failOpen('+i+')">✏️ เปิดมาแก้</button> <button class="btn sm" onclick="failDrop('+i+')">ทิ้ง</button></span></div>').join('');
+}
+async function failOpen(i){
+ const it=FAIL[i];if(!it)return;const a=it.args;
+ if(!a.isNew&&DATA.some(x=>x.id===a.id&&!x._q)){if(!editRec(a.id))return}else{resetForm(true);FID=a.isNew?a.id:''}
+ FF.forEach(k=>{if(a[k]!=null)$('f_'+k).value=a[k]});fillWorker(a.worker||'');setStatus(a.status||DONE);
+ if(EDIT)PH=PH.filter(p=>p.kind!=='old'||(a.keep||[]).includes(p.id));else PH=[];
+ (a.add||[]).forEach(p=>PH.push({kind:'new',data:p.data,label:'',t:Date.now(),st:1}));
+ typeUI();drawPh();chkPhone();chkOrder();draftSave(true);
+ await iDel('queue',it.ek);await mergeQueue();go('add');
+ toast('เปิดรายการที่ส่งไม่สำเร็จแล้ว — ตรวจแล้วกดบันทึกอีกครั้ง','ok');
+}
+async function failDrop(i){
+ const it=FAIL[i];if(!it)return;
+ if(!await ask('ทิ้งรายการนี้?','เครื่อง <b>'+esc(it.args.meter||'-')+'</b> ที่บันทึกตอนไม่มีเน็ตจะหายไป (รวมรูป) และกู้คืนไม่ได้','ทิ้งรายการ','ยกเลิก',true))return;
+ await iDel('queue',it.ek);await mergeQueue();drawAll();toast('ทิ้งแล้ว','ok');
+}
 let FLUSHING=false;
 async function flush(manual){
  if(demo()||FLUSHING||$('km').classList.contains('open'))return;FLUSHING=true;   // กำลังรอใส่รหัสทีม → ยังไม่ส่ง
  try{
   const keys=await idb('queue','readonly',s=>s.getAllKeys());
   for(const k of keys||[]){
-   const it=await iGet('queue',k);if(!it)continue;
+   const it=await iGet('queue',k);if(!it||it.err)continue;
    try{await call(it.fn,it.args);await iDel('queue',k)}
-   catch(e){if(keyErr(e))break;if(e.server){await iDel('queue',k);toast('ส่งรายการค้างไม่สำเร็จ: '+e.message,'err')}else{if(manual)toast('ยังต่อเน็ตไม่ได้','err');break}}
+   catch(e){if(keyErr(e))break;if(e.server){if(it.fn==='remove'){await iDel('queue',k);continue}await iPut('queue',k,{...it,err:e.message,ek:k});toast('ส่งรายการค้างไม่สำเร็จ: '+e.message+' — ข้อมูลยังอยู่ในเครื่อง','err')}else{if(manual)toast('ยังต่อเน็ตไม่ได้','err');break}}
   }
  }finally{FLUSHING=false}
- const left=(await iGetAll('queue').catch(()=>[])).length;
- if(!left){const had=DATA.some(x=>x._q);if(had||manual){const d=await call('list',{}).catch(()=>null);if(d){await applyList(d);if(had)toast('✅ ส่งรายการค้างครบแล้ว','ok')}}}
+ const qa=await iGetAll('queue').catch(()=>[]),left=qa.filter(it=>!it.err).length;failDraw(qa.filter(it=>it.err));
+ if(!left){const had=DATA.some(x=>x._q);if(had||manual){const d=await call('list',{}).catch(()=>null);if(d){await applyList(d);if(had&&!qa.some(it=>it.err))toast('✅ ส่งรายการค้างครบแล้ว','ok')}}}
  qBan(left);
 }
 addEventListener('online',()=>flush());
@@ -1025,7 +1050,7 @@ async function save(){
  try{
   const nw=PH.filter(p=>p.kind==='new'),st=$('stampChk').checked&&nw.length;
   if(st)b.innerHTML='<span class="spin"></span> กำลังประทับวันเวลาลงรูป…';
-  const add=[];for(const p of nw)add.push({data:st?await stamp(p,d):p.data});
+  const add=[];for(const p of nw)add.push({data:st&&!p.st?await stamp(p,d):p.data});
   const args={...d,id:EDIT?EDIT.id:(FID||newId()),isNew:!EDIT,base:EDIT&&EDIT.v||'',keep:PH.filter(p=>p.kind==='old').map(p=>p.id),add,at:EDIT?EDIT.at:nowStr()};
   b.innerHTML='<span class="spin"></span> กำลังบันทึก'+(args.add.length?' (ส่งรูป '+args.add.length+' รูป)':'')+'…';
   if(demo()){
@@ -1275,13 +1300,19 @@ function rangeOf(sel,a,b){
 const norm2=s=>String(s||'').toLowerCase().replace(/[\s\-\/.,]/g,'');
 // ไม่สนเว้นวรรครอบ / - และเว้นวรรคในเลขล้วน ("12 / 3" = "12/3", "081 234 5678" = "0812345678")
 function qWords(){return $('q').value.trim().toLowerCase().replace(/\s*([\/\-.])\s*/g,'$1').replace(/(\d)\s+(?=\d)/g,'$1').split(/\s+/).filter(Boolean)}
-function hay(x){return x._h||(x._h=norm2([x.meter,x.newMeter,x.order,x.customer,x.house,x.worker,x.phone,x.note,x.type,x.status,x.company,'ทริป'+x.trip,x.trip,x.size,x.phase,thDate(x.date),x.date,x.appt?'นัด'+thDate(x.appt):'',x.by].join('|')))}
+function hay(x){return x._h||(x._h=norm2([x.meter,x.newMeter,x.order,x.customer,x.house,x.worker,x.phone,x.note,x.type,x.status,x.company,'ทริป'+x.trip,x.trip,x.size,x.phase,thDate(x.date),x.date,dmy(x.date),x.appt?'นัด'+thDate(x.appt)+' '+dmy(x.appt):'',x.by].join('|')))}
+// วันที่แบบที่ทีมพิมพ์ค้น: 10/12/2026 · 10/12/2569 · 10/12/69 (ตัดเครื่องหมายทิ้งตอนเทียบ)
+function dmy(v){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||'');if(!m)return'';const be=+m[1]+543;return[m[3]+m[2]+m[1],m[3]+m[2]+be,m[3]+m[2]+String(be).slice(2),(+m[3])+'/'+(+m[2])+'/'+be].join(' ')}
 function filtered(){
  const w=qWords().map(norm2).filter(Boolean),st=$('s_status').value,ty=$('s_type').value,co=$('s_company').value,tr=$('s_trip').value,wk=$('s_worker').value,rg=rangeOf(DSEL,'d1','d2');
  return DATA.filter(x=>(!st||(st==='pending'?isPend(x):x.status===st))&&(!ty||x.type===ty)&&(!co||x.company===co)&&(!tr||x.trip===tr)&&(!wk||x.worker===wk)&&(!rg||(x.date>=rg[0]&&x.date<=rg[1]))&&w.every(k=>hay(x).includes(k)));
 }
 function sorted(a){const s=$('sort').value;return a.sort((x,y)=>s==='meter'?digits(x.meter).localeCompare(digits(y.meter))||y.date.localeCompare(x.date):s==='old'?x.date.localeCompare(y.date)||String(x.at).localeCompare(String(y.at)):s==='appt'?(x.appt||'9999').localeCompare(y.appt||'9999')||isPend(y)-isPend(x)||y.date.localeCompare(x.date):y.date.localeCompare(x.date)||String(y.at).localeCompare(String(x.at)))}
-function hl(s){s=esc(s);const w=qWords().filter(k=>k.length>0);if(!w.length||!s)return s;w.forEach(k=>{const re=new RegExp('('+esc(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');s=s.replace(re,'<mark>$1</mark>')});return s}
+function hl(s){   // ไฮไลต์คำค้น (ทำกับข้อความดิบก่อนแปลงอักขระพิเศษ กันรหัส &amp; แตก)
+ s=String(s==null?'':s);const w=qWords().filter(Boolean);if(!w.length||!s)return esc(s);
+ const re=new RegExp('('+w.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+ return s.split(re).map((t,i)=>i%2?'<mark>'+esc(t)+'</mark>':esc(t)).join('');
+}
 function telHtml(p,noHl){if(!p)return'';const f=noHl?esc:hl;return p.split(/[,\s/]+|-(?=0)/).filter(Boolean).map(x=>digits(x).length>=9?'<a class="tel" href="tel:'+digits(x)+'" onclick="event.stopPropagation()">📞 '+f(x)+'</a>':f(x)).join(' ')}
 const stTag=s=>'<span class="st '+ST_CLS[s]+'">'+ST_ICON[s]+' '+esc(s)+'</span>';
 function itemHtml(x,short){
@@ -1503,7 +1534,7 @@ async function zOpenForm(i){
 function zStep(n){ZI=(ZI+n+ZL.length)%ZL.length;zShow()}
 function zClose(){hDrop(zClose);$('zoom').classList.remove('open')}
 let ZX=null;$('zoom').addEventListener('touchstart',e=>ZX=e.touches.length===1&&(!window.visualViewport||visualViewport.scale<1.05)?e.touches[0].clientX:null,{passive:true});$('zoom').addEventListener('touchend',e=>{if(ZX==null)return;const dx=e.changedTouches[0].clientX-ZX;if(Math.abs(dx)>50&&ZL.length>1)zStep(dx<0?1:-1);ZX=null});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('bc').classList.contains('open'))bcClose();else if($('zoom').classList.contains('open'))zClose();else if($('dlg').classList.contains('open'))closeDlg();else if($('um').classList.contains('open')&&LS('me'))closePick()}if($('zoom').classList.contains('open')){if(e.key==='ArrowRight')zStep(1);if(e.key==='ArrowLeft')zStep(-1)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('dpk'))dpClose();else if($('bc').classList.contains('open'))bcClose();else if($('zoom').classList.contains('open'))zClose();else if($('dlg').classList.contains('open'))closeDlg();else if($('um').classList.contains('open')&&LS('me'))closePick()}if($('zoom').classList.contains('open')){if(e.key==='ArrowRight')zStep(1);if(e.key==='ArrowLeft')zStep(-1)}});
 
 // ---------- ส่งออก ----------
 function download(text,name){

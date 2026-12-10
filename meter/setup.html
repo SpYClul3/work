@@ -68,20 +68,16 @@ a{color:var(--cy)}
 
  <!-- ================= อัปเดต ================= -->
  <div class="card upd" id="update">
-  <h2>🔄 เคยตั้งค่าไว้แล้ว — อัปเดตเป็นเวอร์ชัน 2 <span class="small">(ประมาณ 3 นาที)</span></h2>
-  <p class="small">เวอร์ชันใหม่เพิ่ม: รหัสทีม · สถานะงาน/วันนัด · เลขใบสั่งงาน เครื่องวัดเดิม-ใหม่ และหน่วย · รายชื่อทีม · หน้ารายงาน · AI สแกนใบสั่งงาน · สรุปเข้า LINE</p>
-  <ol>
-   <li>กดปุ่มนี้เพื่อคัดลอกโค้ดใหม่<br><button class="btn pri" data-cp onclick="copyCode('cpMsg0')" disabled>⏳ กำลังโหลดโค้ด…</button><span class="small" id="cpMsg0" style="display:block;margin-top:4px"></span></li>
-   <li>เปิด Google Sheet เดิม → <span class="k">ส่วนขยาย</span> → <span class="k">Apps Script</span> → ลบโค้ดเดิม<b>ทั้งหมด</b> → วางโค้ดใหม่ → กด 💾 <span class="k">บันทึกโปรเจกต์</span></li>
-   <li>ช่องเลือกฟังก์ชันด้านบน เลือก <span class="k">setup</span> → ▶ <span class="k">เรียกใช้</span> <span class="en">(Run)</span><br>
-    ถ้าขึ้นหน้าต่างขอสิทธิ์อีกครั้ง → อนุญาต (เหมือนขั้นที่ 5 ด้านล่าง) — เวอร์ชันใหม่ขอสิทธิ์เพิ่มสำหรับเชื่อมต่อ AI/LINE และตั้งเวลาส่งสรุป</li>
-   <li>ดูที่ <span class="k">บันทึกการดำเนินการ</span> <span class="en">(Execution log)</span> ด้านล่าง จะมี <b>🔒 รหัสทีม</b> → <b>จดไว้</b></li>
-   <li><span class="k">ทำให้ใช้งานได้</span> → <span class="k">จัดการการทำให้ใช้งานได้</span> <span class="en">(Manage deployments)</span> → ✏️ แก้ไข → เวอร์ชัน: <span class="k">เวอร์ชันใหม่</span> <span class="en">(New version)</span> → <span class="k">ทำให้ใช้งานได้</span><br>
-    <span class="small">ลิงก์ /exec เดิมใช้ต่อได้ ไม่ต้องเปลี่ยนในแอป</span></li>
-   <li>เปิดแอป → ใส่รหัสทีม → ส่งรหัสให้ทีม (ทุกเครื่องใส่ครั้งแรกครั้งเดียว)</li>
-  </ol>
-  <div class="note">📦 <b>ข้อมูลเดิมอยู่ครบ</b> — ระบบเพิ่มคอลัมน์ใหม่ (สถานะ, เลขที่ใบสั่งงาน, เครื่องวัดใหม่ …) ต่อท้ายตารางให้เอง และเพิ่มแท็บ <b>ผู้ปฏิบัติงาน</b> · งานเดิมทั้งหมดนับเป็น "เสร็จแล้ว"<br>
-   ⚠️ ถ้ายังไม่ได้ทำ "เวอร์ชันใหม่" (ข้อ 5) แอปจะยังขึ้นแถบ "โค้ด Apps Script ยังเป็นเวอร์ชันเก่า"</div>
+  <h2>🔄 อัปเดตโค้ด Apps Script — <b>ระบบทำให้เองแล้ว</b></h2>
+  <p class="small">ตั้งแต่ธันวาคม 2026 เมื่อมีโค้ดใหม่บน GitHub ระบบจะส่งขึ้น Apps Script และอัปเดตลิงก์ /exec เดิมให้เองภายในประมาณ 1 ชั่วโมง <b>ไม่ต้องคัดลอก/วางโค้ดเอง</b> · ข้อมูลและรหัสทีมอยู่ครบ</p>
+  <div class="note">ทำเองเฉพาะกรณีนี้: แอปขึ้นแถบ "โค้ด Apps Script ยังเป็นเวอร์ชันเก่า" นานเกิน 1 ชั่วโมง หรือ Claude บอกว่าเวอร์ชันใหม่ต้องขอสิทธิ์เพิ่ม
+   → เปิด Google Sheet → <span class="k">ส่วนขยาย</span> → <span class="k">Apps Script</span> → ช่องเลือกฟังก์ชัน เลือก <span class="k">setup</span> → ▶ <span class="k">เรียกใช้</span> → อนุญาตสิทธิ์ (ครั้งเดียว)</div>
+  <details><summary>วิธีวางโค้ดเอง (สำรอง ถ้าระบบอัตโนมัติใช้ไม่ได้)</summary><div>
+   <ol>
+    <li>กดปุ่มนี้เพื่อคัดลอกโค้ดใหม่<br><button class="btn pri" data-cp onclick="copyCode('cpMsg0')" disabled>⏳ กำลังโหลดโค้ด…</button><span class="small" id="cpMsg0" style="display:block;margin-top:4px"></span></li>
+    <li>Apps Script → ลบโค้ดเดิม<b>ทั้งหมด</b> → วางโค้ดใหม่ → 💾 <span class="k">บันทึกโปรเจกต์</span> → เรียกใช้ <span class="k">setup</span></li>
+    <li><span class="k">ทำให้ใช้งานได้</span> → <span class="k">จัดการการทำให้ใช้งานได้</span> → ✏️ → เวอร์ชัน: <span class="k">เวอร์ชันใหม่</span> → <span class="k">ทำให้ใช้งานได้</span> (ลิงก์ /exec เดิมใช้ต่อได้)</li>
+   </ol></div></details>
  </div>
 
  <!-- ================= ตั้งค่าครั้งแรก ================= -->
@@ -223,7 +219,7 @@ a{color:var(--cy)}
   <details><summary>👥 แก้รายชื่อทีม</summary><div>
    ในแอป: ⚙️ ตั้งค่า → รายชื่อทีม (เพิ่ม/ลบ) · หรือในหน้าบันทึกงาน ช่องผู้ปฏิบัติงาน → "➕ เพิ่มชื่อใหม่…" · หรือแก้ในแท็บ <b>ผู้ปฏิบัติงาน</b> ของ Google Sheet (คอลัมน์ A ชื่อละ 1 แถว)</div></details>
   <details><summary>✏️ แก้โค้ดภายหลัง</summary><div>
-   วางโค้ดใหม่ → บันทึก → เรียกใช้ <span class="k">setup</span> → <span class="k">ทำให้ใช้งานได้</span> → <span class="k">จัดการการทำให้ใช้งานได้</span> → ✏️ → เวอร์ชัน: <span class="k">เวอร์ชันใหม่</span> → ทำให้ใช้งานได้ (ลิงก์ /exec เดิมใช้ต่อได้)</div></details>
+   ไม่ต้องทำเอง — โค้ดบน GitHub ถูกส่งขึ้น Apps Script ให้อัตโนมัติ (ดูหัวข้อ 🔄 อัปเดตโค้ด ด้านบน) · ถ้าแก้โค้ดในหน้า Apps Script เอง โค้ดนั้นจะถูกทับในรอบอัปเดตถัดไป</div></details>
   <details><summary>📊 ปรับแต่งตารางใน Google Sheet</summary><div>
    ย้ายคอลัมน์ หรือเพิ่มคอลัมน์/สูตรของตัวเองได้ แต่<b>อย่าเปลี่ยนชื่อหัวคอลัมน์เดิม</b> (แอปอ่านข้อมูลตามชื่อหัวคอลัมน์) · ประวัติเพิ่ม/แก้/ลบอยู่ในแท็บ <b>ประวัติการแก้ไข</b> · รูปอยู่ในโฟลเดอร์ Drive <b>รูปงานเปลี่ยนมิเตอร์</b></div></details>
   <details><summary>⚠️ เรื่องความปลอดภัย</summary><div>
