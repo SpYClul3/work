@@ -321,6 +321,35 @@ html.sun .tbl td{border-bottom-color:#c3cee6}
 html.sun .tgl input{background:#c3cee6}html.sun .tgl input:checked{background:var(--blue)}
 html.sun .okt{color:#15803d}
 html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}
+/* 🖨️ พิมพ์รายงาน: ส่วนที่มีเฉพาะตอนพิมพ์ */
+.prh,.prl{display:none}
+@media print{
+ @page{size:A4;margin:12mm 11mm}
+ html.prt,html.prt body{background:#fff!important;font-size:13px}
+ html.prt body{padding:0}
+ html.prt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html.prt .top,html.prt .ban,html.prt .modal,html.prt .zoom,html.prt .bc,html.prt .toast,html.prt .page:not(#p-rep),
+ html.prt #p-rep .chips,html.prt #p-rep #rrange,html.prt #p-rep .row,html.prt #p-rep .btn{display:none!important}
+ html.prt main{max-width:none;padding:0}
+ html.prt #p-rep{display:block!important}
+ html.prt .card{background:#fff;border:1px solid #b9c3d6;box-shadow:none;border-radius:8px;padding:9px 12px;margin-bottom:8px;break-inside:avoid}
+ html.prt .card h2,html.prt #rDesc{display:none}
+ html.prt .card h3{font-size:14px;margin-bottom:4px}
+ html.prt .kpis{grid-template-columns:repeat(4,1fr);margin:6px 0 2px}
+ html.prt .kpi{padding:6px 8px}html.prt .kpi i{width:30px;height:30px;font-size:16px}html.prt .kpi b{font-size:20px}
+ html.prt .tw{overflow:visible}
+ html.prt .tbl{font-size:12px}html.prt .tbl td{padding:4px 6px}html.prt .tbl th{padding:4px 6px}
+ html.prt .prh{display:flex;gap:12px;align-items:center;border-bottom:2px solid #1d5fe0;padding-bottom:8px;margin-bottom:10px}
+ html.prt .prh img{width:58px;height:58px}
+ html.prt .prh b{display:block;font-size:17px;font-weight:600}html.prt .prh span{display:block;font-size:14.5px}html.prt .prh small{display:block;font-size:12px;color:#3b4a6b}
+ html.prt .prl{display:block;break-inside:auto}
+ html.prt .ptbl{width:100%;border-collapse:collapse;font-size:11.5px}
+ html.prt .ptbl th,html.prt .ptbl td{border:1px solid #b9c3d6;padding:3px 5px;text-align:left;vertical-align:top}
+ html.prt .ptbl th{background:#e7edf9;font-weight:500}
+ html.prt .ptbl td:first-child,html.prt .ptbl th:first-child{text-align:right;width:1%}
+ html.prt .ptbl tr{break-inside:avoid}
+ html.prt .sig{display:flex;justify-content:space-around;gap:20px;margin-top:28px;text-align:center;font-size:13px;line-height:2.2;break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -465,6 +494,7 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
 
  <!-- ===== หน้ารายงาน ===== -->
  <section class="page" id="p-rep">
+  <div class="prh" aria-hidden="true"><img src="icon-192.png" alt=""><div><b>บริษัท ศิวภัทร ไฟฟ้า เซอร์วิส จำกัด</b><span>รายงานสรุปงานเปลี่ยนมิเตอร์ / งานติดตั้งไฟใหม่</span><small id="prMeta"></small></div></div>
   <div class="card">
    <h2>📊 รายงานสรุปงาน</h2>
    <div class="chips scroll" id="rchips">
@@ -483,7 +513,9 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
   <div class="card"><h3>📅 รายวัน <small>(งานที่เสร็จแล้ว)</small></h3><div class="tw" id="rDay"></div></div>
   <div class="card"><h3>📌 สถานะงานในช่วงนี้</h3><div class="tw" id="rStat"></div>
    <div class="row" style="margin-top:10px"><button class="btn sm" onclick="showPending()">ดูรายการงานค้างทั้งหมด ›</button></div></div>
+  <div class="card prl" id="prList"></div>
   <div class="card row">
+   <button class="btn" onclick="printReport()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
    <button class="btn" onclick="exportReport()">⬇️ ดาวน์โหลดสรุป (CSV)</button>
    <button class="btn" onclick="exportCsv(repRows(),'รายการงาน')">⬇️ รายการงานในช่วงนี้ (CSV)</button>
   </div>
@@ -1267,7 +1299,7 @@ const TH='<th><i class="sw c"></i>เปลี่ยน</th><th><i class="sw n">
 function drawReport(){
  const rows=repRows(),rg=rangeOf(RSEL,'r1','r2'),done=rows.filter(x=>!isPend(x)),co=$('r_company').value;
  const dc=done.filter(x=>x.type===CHG).length,dn=done.length-dc,pe=rows.length-done.length;
- $('rDesc').textContent=(rg?'ช่วง '+thDate(rg[0])+(rg[1]!==rg[0]?' – '+thDate(rg[1]):''):'ข้อมูลทั้งหมด')+(co?' · บริษัท'+co:'')+' · นับตามวันที่ปฏิบัติงาน · '+rows.length+'\u00a0รายการ';
+ $('rDesc').textContent=(rg?'ช่วง '+thDate(rg[0])+(rg[1]!==rg[0]?' – '+thDate(rg[1]):''):'ข้อมูลทั้งหมด')+(co?' · บริษัท '+co:'')+' · นับตามวันที่ปฏิบัติงาน · '+rows.length+'\u00a0รายการ';
  $('rKpi').innerHTML='<div class="kpi k5"><i>✅</i><div><span>งานเสร็จ</span><b>'+done.length+'</b></div></div><div class="kpi k4"><i>🔁</i><div><span>เปลี่ยนมิเตอร์</span><b>'+dc+'</b></div></div><div class="kpi k2"><i>🔌</i><div><span>ติดตั้งไฟใหม่</span><b>'+dn+'</b></div></div><div class="kpi k3"><i>📌</i><div><span>ยังค้าง</span><b>'+pe+'</b></div></div>';
  const mc=new Map(COMPANIES.map(c=>[c,{c:0,n:0,p:0}]));tally(rows,x=>x.company).forEach((v,k)=>mc.set(k,v));
  $('rComp').innerHTML=tbl(mc,'บริษัท',{all:true,pend:true});
@@ -1283,7 +1315,7 @@ function drawReport(){
 function exportReport(){
  const rows=repRows(),rg=rangeOf(RSEL,'r1','r2'),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',L=[];
  const sec=(title,m,label,fmt)=>{L.push('',q(title));L.push([label,'เปลี่ยนมิเตอร์','ติดตั้งไฟใหม่','รวมเสร็จ','ค้าง'].map(q).join(','));m.forEach((o,k)=>L.push([fmt?fmt(k):k,o.c,o.n,o.c+o.n,o.p].map(q).join(',')))};
- L.push(q('รายงานงานเปลี่ยนมิเตอร์ / ติดตั้งไฟใหม่'),q('ช่วง: '+(rg?thDate(rg[0])+' – '+thDate(rg[1]):'ทั้งหมด')+($('r_company').value?' · บริษัท'+$('r_company').value:'')),q('ออกรายงาน: '+nowStr()+' โดย '+(LS('me')||'-')));
+ L.push(q('รายงานงานเปลี่ยนมิเตอร์ / ติดตั้งไฟใหม่'),q('ช่วง: '+(rg?thDate(rg[0])+' – '+thDate(rg[1]):'ทั้งหมด')+($('r_company').value?' · บริษัท '+$('r_company').value:'')),q('ออกรายงาน: '+nowStr()+' โดย '+(LS('me')||'-')));
  const mc=new Map(COMPANIES.map(c=>[c,{c:0,n:0,p:0}]));tally(rows,x=>x.company).forEach((v,k)=>mc.set(k,v));sec('บริษัท',mc,'บริษัท');
  sec('ผู้ปฏิบัติงาน',new Map([...tally(rows,x=>x.worker||'ไม่ระบุ').entries()].sort((a,b)=>(b[1].c+b[1].n)-(a[1].c+a[1].n))),'ชื่อ');
  const mt=new Map(TRIPS.map(t=>[t,{c:0,n:0,p:0}]));tally(rows,x=>x.trip).forEach((v,k)=>mt.set(k,v));sec('ทริปงาน',mt,'ทริป');
@@ -1291,6 +1323,27 @@ function exportReport(){
  L.push('',q('สถานะ'),['สถานะ','จำนวน'].map(q).join(','));STATUSES.forEach(s=>L.push([s,rows.filter(x=>x.status===s).length].map(q).join(',')));
  download(L.join('\r\n'),'สรุปงานมิเตอร์_'+today()+'.csv');toast('ดาวน์โหลดสรุปแล้ว','ok');
 }
+
+// ---------- 🖨️ พิมพ์รายงาน / บันทึกเป็น PDF (หน้าพิมพ์ของมือถือ/คอม เลือก "บันทึกเป็น PDF" ได้) ----------
+// ตอนพิมพ์ใช้สีแบบจอสว่าง + ซ่อนเมนู/ปุ่ม + เพิ่มหัวกระดาษ รายการงาน และช่องลงชื่อ · พิมพ์เสร็จกลับเป็นเหมือนเดิม
+let PRT_SUN=false;
+function printPrep(){
+ const R=document.documentElement;if(R.classList.contains('prt'))return;
+ PRT_SUN=R.classList.contains('sun');R.classList.add('prt','sun');
+ const rows=repRows(),me=LS('me'),d=new Date();
+ $('prMeta').textContent=$('rDesc').textContent+' · พิมพ์เมื่อ '+thDate(ymd(d))+' '+pad(d.getHours())+':'+pad(d.getMinutes())+' น.'+(me?' โดย '+me:'');
+ $('prList').innerHTML='<h3>📋 รายการงาน ('+rows.length+' รายการ)</h3>'+(rows.length?'<table class="ptbl"><thead><tr><th>#</th><th>วันที่</th><th>งาน</th><th>เครื่องวัด</th><th>บ้านเลขที่</th><th>บริษัท · ทริป</th><th>ผู้ปฏิบัติงาน</th><th>สถานะ</th></tr></thead><tbody>'
+  +rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+thDate(x.date)+'</td><td>'+(x.type===CHG?'เปลี่ยน':'ติดตั้ง')+'</td><td>'+esc(x.meter)+(x.type===CHG&&x.newMeter?' → '+esc(x.newMeter):'')+'</td><td>'+esc(x.house)+'</td><td>'+esc([x.company,x.trip].filter(Boolean).join(' · '))+'</td><td>'+esc(x.worker)+'</td><td>'+ST_ICON[x.status]+' '+esc(x.status)+(x.status==='นัดใหม่'&&x.appt?' '+thDate(x.appt):'')+'</td></tr>').join('')+'</tbody></table>'
+  :'<p class="small">ไม่มีงานในช่วงนี้</p>')
+  +'<div class="sig"><div>ลงชื่อ ..................................... ผู้รายงาน<br>( '+esc(me||'.....................................')+' )</div><div>ลงชื่อ ..................................... ผู้ตรวจสอบ<br>( ..................................... )</div></div>';
+}
+function printDone(){const R=document.documentElement;if(!R.classList.contains('prt'))return;R.classList.remove('prt');if(!PRT_SUN)R.classList.remove('sun');$('prList').innerHTML=''}
+function printReport(){
+ printPrep();try{window.print()}catch(e){printDone();toast('เบราว์เซอร์นี้สั่งพิมพ์ไม่ได้','err');return}
+ setTimeout(()=>addEventListener('pointerdown',printDone,{once:true}),0);   // กันไว้: บางเครื่องไม่แจ้งว่าพิมพ์เสร็จ → แตะจอครั้งถัดไปก็กลับเป็นเหมือนเดิม
+}
+addEventListener('beforeprint',()=>{if($('p-rep').classList.contains('act'))printPrep()});   // กดพิมพ์จากเมนูเบราว์เซอร์ (Ctrl+P) ที่หน้ารายงาน
+addEventListener('afterprint',printDone);
 
 // ---------- หน้าต่างรายละเอียด ----------
 function showRec(id){
