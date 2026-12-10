@@ -16,6 +16,7 @@
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่าง ' ' (หรือใส่ในหน้า ⚙️ ตั้งค่า ของแอปก็ได้) =====
 // ว่างไว้ = โหมดทดลอง (ข้อมูลเก็บในเครื่องนี้เท่านั้น) · ห้ามใส่รหัสทีมในไฟล์นี้ (ไฟล์นี้อยู่บน GitHub แบบสาธารณะ)
 window.API_URL = '';
+try{if(localStorage.getItem('mt_theme')==='sun')document.documentElement.classList.add('sun')}catch(e){}   // โหมดกลางแจ้ง (จอสว่าง) ที่เลือกไว้
 </script>
 <style>
 /* สีชุดเดียวกับแอปบันทึกงานศิวภัทร */
@@ -224,6 +225,69 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
 .sbar i{display:block;height:8px;border-radius:99px;min-width:4px}
 .sbar i.c{background:var(--chg)}.sbar i.n{background:var(--newbar)}
 .rnote{font-size:13px;color:var(--m);margin-top:6px}
+.okt{color:#86efac;font-weight:500}
+/* สวิตช์เปิด/ปิด */
+.tgl{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:15px;line-height:1.5;color:var(--t)}
+.tgl input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;padding:0;margin-top:1px;border-radius:99px;background:#33406b;border:1px solid var(--b);position:relative;cursor:pointer;transition:background .2s}
+.tgl input::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .2s}
+.tgl input:checked{background:var(--blue);border-color:var(--blue)}
+.tgl input:checked::after{transform:translateX(22px)}
+.tgl input:focus-visible{box-shadow:0 0 0 3px #25c2ff55}
+/* ปุ่มสลับจอสว่าง (มุมขวาบนของหัวแอป) */
+.sunb{flex:none;border:1px solid #2a4aaa;border-radius:99px;background:#0b1850d9;color:#e8eeff;padding:8px 13px;font-size:14px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+@media(max-width:700px){header .sunb{position:absolute;top:12px;right:12px}}
+/* ===== ☀️ โหมดกลางแจ้ง: พื้นขาว ตัวหนังสือเข้ม (อ่านง่ายกลางแดด) — หัวแอปยังเป็นสีเดิม ===== */
+html.sun{--bg:#e9eef7;--p:#fff;--p2:#e7edf9;--b:#7186b6;--t:#0b1633;--m:#3b4a6b;--blue:#1d5fe0;--cy:#0b62a8;--new:#12a150;--newbar:#15964f}
+html.sun header{--b:#1d3a8a;--t:#e8eeff;--m:#8fa3d6;color:var(--t)}
+html.sun body{background:var(--bg)}
+html.sun .mnav button{background:#fff;border-color:var(--b);color:var(--t)}
+html.sun .mnav button.act{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 8px #1d5fe055}
+html.sun .card{background:#fff;border-color:#c3cee6;box-shadow:0 1px 3px #0b16331a}
+html.sun input,html.sun select,html.sun textarea{background:#fff;color:var(--t)}
+html.sun input::placeholder,html.sun textarea::placeholder{color:#637091}
+html.sun input:focus,html.sun select:focus,html.sun textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1d5fe033}
+html.sun input.ai,html.sun select.ai{background:#e0f2fe;border-color:var(--cy)}
+html.sun .f .req,html.sun .kmsg{color:#b91c1c}
+html.sun .hint.w{color:#92400e}
+html.sun .btn.pri{background:var(--blue);border-color:var(--blue);box-shadow:none}
+html.sun .btn.dan{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+html.sun .btn.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}
+html.sun .btn.scan,html.sun .btn.cont{background:#0e7490;border-color:#0e7490;box-shadow:none}
+html.sun .savebar{background:linear-gradient(180deg,#fff0,#fffffff2 32%)}
+html.sun .sec{color:var(--t)}html.sun .sec i{color:var(--blue)}
+html.sun .ph{background:#eef2f9}
+html.sun .chip,html.sun .seg button,html.sun .team span,html.sun .ugrid button{background:#fff;border-color:var(--b);color:var(--t)}
+html.sun .chip.act{background:var(--blue);border-color:var(--blue);color:#fff}
+html.sun .seg button.act[data-s="เสร็จแล้ว"],html.sun .st.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}
+html.sun .seg button.act[data-s="ยังไม่เสร็จ"],html.sun .st.wait{background:#fef3c7;border-color:#d97706;color:#78350f}
+html.sun .seg button.act[data-s="นัดใหม่"],html.sun .st.appt{background:#e0f2fe;border-color:#0284c7;color:#0c4a6e}
+html.sun .seg button.act[data-s="ติดปัญหา"],html.sun .st.prob{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+html.sun .mbk{background:#f5f7fc;border-color:#c3cee6}
+html.sun .mbk .ttl,html.sun .mtr .to{color:var(--t)}
+html.sun .scanres .box{background:#e0f2fe;border-color:#0e7490;color:var(--t)}
+html.sun .scanres .box.err{background:#fef3c7;border-color:#b45309;color:#78350f}
+html.sun .sumline .pb{background:#fef3c7;border-color:#d97706;color:#78350f}html.sun .sumline .pb b{color:#78350f}
+html.sun .sumline .pb.on{background:#b45309;border-color:#b45309;color:#fff}html.sun .sumline .pb.on b{color:#fff}
+html.sun .kpi{color:var(--t)}
+html.sun .k1{background:#e8efff}html.sun .k2{background:#e3f7ec}html.sun .k3{background:#fdf3df}html.sun .k4{background:#efe7ff}html.sun .k5{background:#e6f6ea}
+html.sun .item{background:#fff;border-color:#c3cee6}
+html.sun .tag.c{background:#ede9fe;color:#5b21b6}html.sun .tag.n{background:#dcfce7;color:#14532d}html.sun .tag.q{background:#fef3c7;color:#78350f}
+html.sun .note{color:#1e3a8a}
+html.sun mark{background:#fde047}
+html.sun .mbox{border-color:#c3cee6}
+html.sun .toast{background:#fff;color:var(--t);box-shadow:0 10px 28px #0b163340}
+html.sun .toast.ok{background:#ecfdf3;border-color:#16a34a}html.sun .toast.err{background:#fef2f2;border-color:#dc2626}
+html.sun .ban{background:#fef3c7;border-color:#d97706;color:#78350f}html.sun .ban a{color:#78350f}
+html.sun .ban.q{background:#e0f2fe;border-color:#0284c7;color:#0c4a6e}
+html.sun .ban.bad{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+html.sun .editbar{background:#ede9fe;border-color:#7c3aed}
+html.sun .ubox{background:#fff;border-color:var(--blue);box-shadow:0 8px 24px #0b163340}
+html.sun .ugrid button{border-color:#0e7490}html.sun .ugrid button:active{background:var(--blue);color:#fff}
+html.sun .kbox input{background:#fff;border-color:#0e7490}
+html.sun .team button{background:#0b16330f}
+html.sun .tbl td{border-bottom-color:#c3cee6}
+html.sun .tgl input{background:#c3cee6}html.sun .tgl input:checked{background:var(--blue)}
+html.sun .okt{color:#15803d}
 </style>
 </head>
 <body>
@@ -237,6 +301,7 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
   <div class="hchip" onclick="pickMe()" title="เปลี่ยนผู้ใช้เครื่องนี้">👤 <span id="meChip">เลือกผู้ใช้</span><span class="on-dot" id="dot"></span></div>
   <div class="hchip" id="pill" onclick="go('set')" style="display:none"></div>
  </div>
+ <button type="button" class="sunb" id="sunBtn" onclick="sunSet(!document.documentElement.classList.contains('sun'))" aria-pressed="false" title="สลับจอสว่าง (อ่านง่ายกลางแดด) / จอมืด">☀️ จอสว่าง</button>
 </header>
 <nav class="mnav">
  <button data-p="add" class="act" onclick="go('add',1)"><i>📝</i>บันทึกงาน</button>
@@ -394,6 +459,10 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
    <h2>👤 ชื่อผู้ใช้เครื่องนี้</h2>
    <div class="row" style="justify-content:space-between"><b id="meNow" style="font-size:18px;font-weight:500"></b><button class="btn" onclick="pickMe()">👤 เปลี่ยนผู้ใช้</button></div>
    <p class="hint">ชื่อนี้ใช้บันทึกว่าใครเป็นคนลงข้อมูล และเป็นค่าเริ่มของช่อง "ผู้ปฏิบัติงาน"</p>
+  </div>
+  <div class="card">
+   <h2>🔆 การแสดงผล</h2>
+   <label class="tgl"><input type="checkbox" id="sunChk" onchange="sunSet(this.checked)"><span><b style="font-weight:500">☀️ โหมดกลางแจ้ง (จอสว่าง)</b><br><span class="small">พื้นขาว ตัวหนังสือเข้ม อ่านง่ายตอนอยู่กลางแดด · สลับเร็ว ๆ ได้ที่ปุ่มมุมขวาบนของหัวแอป</span></span></label>
   </div>
   <div class="card">
    <h2>👥 รายชื่อผู้ปฏิบัติงาน</h2>
@@ -963,8 +1032,8 @@ function info(){
  $('demoClear').style.display=demo()&&n?'':'none';
  const off='<a class="lnk" href="setup.html#ai">ดูวิธีเปิดใช้ ›</a>';
  $('extras').innerHTML=demo()?'ใช้ได้เมื่อเชื่อมต่อ Google Sheet แล้ว':!SRV.ver?'ยังไม่ได้โหลดข้อมูลจากเซิร์ฟเวอร์':SRV.ver<2?'ต้องอัปเดตโค้ด Apps Script ก่อน <a class="lnk" href="setup.html#update">ดูวิธี ›</a>':
-  '🤖 AI สแกนใบสั่งงาน/หน้ามิเตอร์: '+(SRV.ai?'<b style="color:#86efac">พร้อมใช้</b>':'ยังไม่ได้ตั้งรหัส AI '+off)
-  +'<br>💬 สรุปงานเข้า LINE: '+(!SRV.line?'ยังไม่ได้ตั้ง <a class="lnk" href="setup.html#line">ดูวิธี ›</a>':(SRV.daily?'<b style="color:#86efac">ส่งทุกวัน '+(SRV.hour||18)+':00 น.</b>':'ตั้งรหัสแล้ว · ยังไม่ได้เปิดส่งทุกวัน (เรียกใช้ setupDaily ใน Apps Script)')+' <button class="btn sm" onclick="lineNow()">📤 ส่งสรุปวันนี้เข้า LINE</button>');
+  '🤖 AI สแกนใบสั่งงาน/หน้ามิเตอร์: '+(SRV.ai?'<b class="okt">พร้อมใช้</b>':'ยังไม่ได้ตั้งรหัส AI '+off)
+  +'<br>💬 สรุปงานเข้า LINE: '+(!SRV.line?'ยังไม่ได้ตั้ง <a class="lnk" href="setup.html#line">ดูวิธี ›</a>':(SRV.daily?'<b class="okt">ส่งทุกวัน '+(SRV.hour||18)+':00 น.</b>':'ตั้งรหัสแล้ว · ยังไม่ได้เปิดส่งทุกวัน (เรียกใช้ setupDaily ใน Apps Script)')+' <button class="btn sm" onclick="lineNow()">📤 ส่งสรุปวันนี้เข้า LINE</button>');
 }
 async function lineNow(){
  if(!await ask('ส่งสรุปงานวันนี้เข้ากลุ่ม LINE?','ข้อความจะเข้า LINE ทันที · นับโควตาข้อความตามจำนวนคนในกลุ่ม (ใช้โควตาเดียวกับบอทของแอปศิวภัทร)','ส่งเลย','ยกเลิก'))return;
@@ -1103,6 +1172,11 @@ function useName(n){
  closePick();meShow();drawAll();
  toast(n!==old?'สวัสดีครับ คุณ'+n:'สวัสดีครับ คุณ'+n+' 👋','ok');
 }
+// ☀️ โหมดกลางแจ้ง: จำไว้ในเครื่องนี้ (ตั้งค่าตั้งแต่ก่อนวาดหน้า ดูที่ <head>)
+function sunSet(on){
+ document.documentElement.classList.toggle('sun',on);try{LSset('theme',on?'sun':'')}catch(e){}
+ const b=$('sunBtn');b.textContent=on?'🌙 จอมืด':'☀️ จอสว่าง';b.setAttribute('aria-pressed',on);$('sunChk').checked=on;
+}
 function meShow(){$('meChip').textContent=LS('me')||'เลือกผู้ใช้';$('meNow').textContent=LS('me')||'-'}
 $('uName').addEventListener('keydown',e=>{if(e.key==='Enter')useName($('uName').value)});
 // นาฬิกาที่หัวแอป (วันที่แบบ พ.ศ. เหมือนแอปศิวภัทร)
@@ -1150,6 +1224,7 @@ if(matchMedia('(pointer:coarse)').matches){
  document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(KB))document.body.classList.add('kb')});
  document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches(KB)))document.body.classList.remove('kb')},150));
 }
+sunSet(document.documentElement.classList.contains('sun'));
 resetForm(true);meShow();draftLoad();
 if(!sessionStorage.getItem('mt_seen'))pickMe();   // เปิดแอปทุกครั้ง: ยืนยันว่าใครใช้เครื่อง (แตะ "ใช้ต่อ" ได้ทันที)
 reload();
