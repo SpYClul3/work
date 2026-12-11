@@ -1516,7 +1516,7 @@ function drawReport(){
   +'<p class="rnote">งานค้างทั้งหมดทุกช่วงเวลา: <b>'+DATA.filter(isPend).length+'</b> งาน'+(()=>{const t=addDays(today(),1),n=DATA.filter(x=>x.status==='นัดใหม่'&&x.appt===t).length;return n?' · นัดพรุ่งนี้ <b>'+n+'</b> งาน':''})()+'</p>';
 }
 function exportReport(){
- const rows=repRows(),rg=rangeOf(RSEL,'r1','r2'),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',L=[];
+ const rows=repRows(),rg=rangeOf(RSEL,'r1','r2'),q=csvQ,L=[];
  const sec=(title,m,label,fmt)=>{L.push('',q(title));L.push([label,'เปลี่ยนมิเตอร์','ติดตั้งไฟใหม่','รวมเสร็จ','ค้าง'].map(q).join(','));m.forEach((o,k)=>L.push([fmt?fmt(k):k,o.c,o.n,o.c+o.n,o.p].map(q).join(',')))};
  L.push(q('รายงานงานเปลี่ยนมิเตอร์ / ติดตั้งไฟใหม่'),q('ช่วง: '+(rg?thDate(rg[0])+' – '+thDate(rg[1]):'ทั้งหมด')+($('r_company').value?' · บริษัท '+$('r_company').value:'')),q('ออกรายงาน: '+nowStr()+' โดย '+(LS('me')||'-')));
  const mc=new Map(COMPANIES.map(c=>[c,{c:0,n:0,p:0}]));tally(rows,x=>x.company).forEach((v,k)=>mc.set(k,v));sec('บริษัท',mc,'บริษัท');
@@ -1653,11 +1653,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('dpk'))dpClose
 function download(text,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
+// ค่าที่ขึ้นต้นด้วย = + - @ (หรือแท็บ/ขึ้นบรรทัด) เปิดใน Excel แล้วกลายเป็นสูตรได้ → ใส่ ' นำหน้า
+const csvSafe=v=>{const t=String(v==null?'':v);return/^[=+\-@\t\r\n]/.test(t)?"'"+t:t};
+const csvQ=v=>'"'+csvSafe(v).replace(/"/g,'""')+'"';
 function exportCsv(rows,name){
  if(!rows.length){toast('ไม่มีรายการให้ส่งออก','err');return}
  const head=['ประเภทงาน','สถานะ','บริษัท','ทริปงาน','เลขที่ใบสั่งงาน','เครื่องวัดเลขที่ (เดิม/ที่ติดตั้ง)','หน่วยที่อ่านได้','เครื่องวัดใหม่','หน่วยเครื่องใหม่','ขนาดมิเตอร์','เฟส','ชื่อผู้ใช้ไฟ','บ้านเลขที่','เบอร์โทร','ผู้ปฏิบัติงาน','วันที่ปฏิบัติงาน','วันที่นัด','หมายเหตุ','จำนวนรูป','ลิงก์รูป','ผู้บันทึก','เวลาบันทึก','แก้ไขล่าสุด'];
- const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
- const tx=v=>v?'="'+String(v).replace(/"/g,'""')+'"':'""';   // กัน Excel ตัด 0 นำหน้า
+ const q=csvQ;
+ const tx=v=>v?'="'+String(v).replace(/"/g,'""')+'"':'""';   // กัน Excel ตัด 0 นำหน้า (ข้อความในเครื่องหมายคำพูด ไม่ถูกคำนวณ)
  const lines=[head.map(q).join(',')].concat(rows.map(x=>[q(x.type),q(x.status),q(x.company),q(x.trip),tx(x.order),tx(x.meter),tx(x.reading),tx(x.newMeter),tx(x.newReading),q(x.size),q(x.phase),q(x.customer),q(x.house),tx(x.phone),q(x.worker),q(thDate(x.date)),q(thDate(x.appt)),q(x.note),q((x.photos||[]).length),q((x.photos||[]).filter(p=>!p.startsWith('data:')).map(p=>'https://drive.google.com/file/d/'+p+'/view').join(' ')),q(x.by),q(x.at),q(x.edited)].join(',')));
  download(lines.join('\r\n'),name+'_'+today()+'.csv');
  toast('ส่งออก '+rows.length+' รายการ','ok');
