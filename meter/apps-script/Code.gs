@@ -12,6 +12,7 @@
  *   TEAM_KEY            รหัสทีม (บังคับ · กด setup แล้วระบบสร้างให้ 6 หลัก · เปลี่ยนได้ด้วย NEW_KEYS + saveKeys ด้านล่าง)
  *   GEMINI_KEY          (ไม่บังคับ) รหัส AI ของปุ่ม 📷 สแกนใบสั่งงาน/หน้ามิเตอร์ — ใช้รหัสเดียวกับแอปศิวภัทรได้
  *   LINE_TOKEN, LINE_TO (ไม่บังคับ) ส่งสรุปงานเข้ากลุ่ม LINE ทุกวัน — คัดลอกค่าจากโปรเจกต์แอปศิวภัทรได้ แล้วกด setupDaily
+ *   DEVICE_SECRET       ระบบสร้างเอง (ห้ามแก้/ห้ามส่งให้ใคร) ใช้เซ็น "บัตรเครื่อง" ของเครื่องที่ใส่รหัสทีมถูกแล้ว — ลบทิ้ง = ทุกเครื่องได้บัตรใหม่เองตอนเปิดแอป
  *   (ชื่อแบบแอปศิวภัทร KEY_GEMINI_KEY / KEY_LINE_TOKEN ก็อ่านได้ · รหัสทีมใช้ชื่อ TEAM_KEY — ถ้ามี KEY_TEAM_KEY ด้วย ระบบใช้ TEAM_KEY)
  */
 
@@ -106,6 +107,7 @@ function setup() {
   logSheet_();
   teamSheet_();
   folder_();
+  tokSecret_();   // ความลับสำหรับเซ็นบัตรเครื่อง (สร้างครั้งเดียว)
   var bk = ensureBackup_(true);
   var saved = saveKeys_();   // พิมพ์รหัสไว้ใน NEW_KEYS แล้วกด setup ก็ได้ผลเหมือน saveKeys
   var key = prop_('TEAM_KEY'), made = false;
@@ -145,33 +147,100 @@ function doPost(e) {
   var req;
   try { req = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'ข้อมูลไม่ถูกต้อง' }); }
   HM_ = null;
-  var bad = checkKey_(req.key);
+  var bad = checkKey_(req.key, req.tok);
   if (bad) return out_(bad);
+  var tok = '';
+  try { if (!tokId_(req.tok)) tok = tokMake_(); } catch (x) {}   // รหัสถูกแต่ยังไม่มีบัตรเครื่อง (หรือบัตรใช้ไม่ได้) → ออกบัตรใหม่ให้
+  var res = run_(req);
+  if (tok) res.tok = tok;
+  return out_(res);
+}
+function run_(req) {
   var fn = API_[req.fn];
-  if (!fn) return out_({ ok: false, error: 'ไม่รู้จักคำสั่ง "' + clean_(req.fn, 30) + '" (โค้ดในแอปกับใน Apps Script อาจคนละเวอร์ชัน)' });
+  if (!fn) return { ok: false, unknownFn: true, error: 'ไม่รู้จักคำสั่ง "' + clean_(req.fn, 30) + '" (โค้ดในแอปกับใน Apps Script อาจคนละเวอร์ชัน)' };
   var lock = null;
   try {
-    if (WRITE_[req.fn]) { lock = LockService.getScriptLock(); lock.waitLock(20000); }
-    return out_({ ok: true, data: fn(req.args || {}, clean_(req.who, 60) || 'ไม่ระบุ') });
+    if (WRITE_[req.fn] && !SELF_LOCK_[req.fn]) { lock = LockService.getScriptLock(); if (!lock.tryLock(LOCK_MS)) throw busy_(); }
+    return { ok: true, data: fn(req.args || {}, clean_(req.who, 60) || 'ไม่ระบุ') };
   } catch (x) {
-    return out_({ ok: false, error: String(x && x.message || x) });
+    var msg = String(x && x.message || x);
+    return { ok: false, error: msg, conflict: !!(x && x.conflict), retry: !!(x && x.retry) || transient_(msg) };
   } finally {
     if (lock) { try { lock.releaseLock(); } catch (x) {} }
   }
 }
+var LOCK_MS = 20000;
+var SELF_LOCK_ = {};   // คำสั่งที่ล็อกเอง
+function busy_() {
+  var e = new Error('มีคนกำลังบันทึกงานอยู่หลายเครื่องพร้อมกัน — ระบบจะส่งให้ใหม่เอง');
+  e.retry = true;
+  return e;
+}
+// ข้อผิดพลาดชั่วคราวของ Google (ลองใหม่ภายหลังได้ ไม่ใช่ข้อมูลผิด)
+function transient_(msg) {
+  return /Lock timeout|timed out|timeout|server error|Service error|Internal error|too many times|temporarily|unavailable|try again|Rate Limit|Address unavailable/i.test(String(msg || ''));
+}
 
-// รหัสทีมบังคับ · ใส่ผิดเกิน 20 ครั้งใน 10 นาที → พักการตรวจรหัส 10 นาที (กันคนนอกสุ่มเดารหัส)
-function checkKey_(k) {
+// รหัสทีมบังคับ · กันคนนอกสุ่มเดารหัส:
+//  - เครื่องที่ใส่รหัสถูกแล้ว ได้ "บัตรเครื่อง" (tok) ที่เซิร์ฟเวอร์เซ็นไว้ → ส่งมาพร้อมรหัสทุกครั้ง ไม่โดนพักแม้มีคนอื่นใส่ผิด
+//  - คำขอที่ไม่มีบัตรเครื่อง: ใส่ผิดรวมกันเกิน 20 ครั้งใน 10 นาที → พักไว้ 10 นาที (นับแบบล็อก ไม่นับพลาด)
+//  - บัตรเครื่องใบไหนใส่รหัสผิดเกิน 20 ครั้งใน 10 นาที → ใบนั้นใช้ไม่ได้ชั่วคราว (ไปใช้กฎแบบไม่มีบัตร)
+var BAD_MAX = 20, BAD_SECS = 600;
+function checkKey_(k, tok) {
   var key = prop_('TEAM_KEY');
   if (!key) return { ok: false, noKey: true, error: 'ยังไม่ได้ตั้งรหัสทีม — เจ้าของ Google Sheet ต้องเปิดหน้า Apps Script แล้วกดเรียกใช้ setup 1 ครั้ง' };
   var given = String(k == null ? '' : k).trim();
   if (!given) return { ok: false, badKey: true, needKey: true, error: 'กรุณาใส่รหัสทีม' };  // ยังไม่ได้ใส่ (เปิดแอปครั้งแรก) ไม่นับว่าใส่ผิด
-  var c = CacheService.getScriptCache(), n = Number(c.get('BADKEY') || 0);
-  if (n >= 20) return { ok: false, locked: true, error: 'มีการใส่รหัสทีมผิดหลายครั้ง ระบบพักไว้ 10 นาที — รอสักครู่แล้วลองใหม่' };
-  if (given === key) return null;
-  c.put('BADKEY', String(n + 1), 600);
+  var c = CacheService.getScriptCache(), tid = tokId_(tok), slot = tid ? 'BADKEY_T_' + tid : 'BADKEY';
+  if (tid && Number(c.get(slot) || 0) >= BAD_MAX) { tid = ''; slot = 'BADKEY'; }   // บัตรนี้ใส่ผิดบ่อยเกิน → ใช้กฎแบบไม่มีบัตร
+  if (tid && given === key) return null;   // เครื่องที่มีบัตร + รหัสถูก → ผ่านเสมอ ไม่ต้องรอล็อก
+  var lock = cntLock_();
+  if (!lock.tryLock(5000)) return { ok: false, retry: true, error: 'ระบบกำลังยุ่ง — ลองใหม่อีกครั้ง' };
+  var bad;
+  try {
+    var n = Number(c.get(slot) || 0);
+    if (!tid && n >= BAD_MAX) return { ok: false, locked: true, error: 'มีการใส่รหัสทีมผิดหลายครั้ง ระบบพักไว้ 10 นาที — รอสักครู่แล้วลองใหม่' };
+    bad = given !== key;
+    if (bad) c.put(slot, String(n + 1), BAD_SECS);
+  } finally { lock.releaseLock(); }
+  if (!bad) return null;
   Utilities.sleep(700);
   return { ok: false, badKey: true, error: 'รหัสทีมไม่ถูกต้อง' };
+}
+// ล็อกสั้น ๆ สำหรับตัวนับใส่รหัสผิด — ใช้ล็อกของไฟล์ Sheet (คนละตัวกับล็อกตอนบันทึกงาน จะได้ไม่ต้องรอกัน)
+function cntLock_() {
+  var l = null;
+  try { l = LockService.getDocumentLock(); } catch (e) {}
+  return l || LockService.getScriptLock();
+}
+
+// ===== บัตรเครื่อง (device token) = รหัสสุ่ม + "." + ลายเซ็น HMAC-SHA256 (ความลับสร้างเองครั้งเดียว เก็บใน Script Properties) =====
+function b64u_(bytes) { return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, ''); }
+function tokSecret_() {
+  var p = PropertiesService.getScriptProperties(), s = p.getProperty('DEVICE_SECRET');
+  if (s) return s;
+  var lock = cntLock_();   // กันสองคำขอแรกสร้างความลับคนละค่าพร้อมกัน (ปกติ setup สร้างไว้แล้ว)
+  if (!lock.tryLock(5000)) return '';
+  try {
+    s = p.getProperty('DEVICE_SECRET');
+    if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('DEVICE_SECRET', s); }
+  } finally { lock.releaseLock(); }
+  return s;
+}
+function tokSig_(id, sec) { return b64u_(Utilities.computeHmacSha256Signature(id, sec)); }
+// ออกบัตรใหม่ ('' = ยังออกไม่ได้ตอนนี้ ไว้รอบหน้า)
+function tokMake_() {
+  var sec = tokSecret_(), id = Utilities.getUuid().replace(/-/g, '');
+  return sec ? id + '.' + tokSig_(id, sec) : '';
+}
+// คืนรหัสบัตร (ส่วนหน้า) ถ้าลายเซ็นถูก · ไม่ถูก/ไม่มี = ''
+function tokId_(t) {
+  var m = /^([0-9a-f]{32})\.([A-Za-z0-9_-]{40,50})$/.exec(String(t || ''));
+  var sec = m && PropertiesService.getScriptProperties().getProperty('DEVICE_SECRET');
+  if (!sec) return '';
+  var want = tokSig_(m[1], sec), got = m[2], diff = want.length ^ got.length;
+  for (var i = 0; i < want.length && i < got.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff ? '' : m[1];
 }
 
 function out_(o) {
