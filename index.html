@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='f143d059e8ec';
+window.APP_BUILD='67ccdc34bfaf';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180-apple.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -1474,7 +1474,7 @@ function vNorm(s){s=String(s||'');
  s=s.replace(TNRE,m=>thaiNum(m));
  s=s.replace(/\s*(?:ทับ|สแลช|slash)\s*/gi,'/').replace(/\s*\/\s*/g,'/');
  {const ni=s.search(/หมายเหตุ|โน้ต|โน๊ต/),hd=ni<0?s:s.slice(0,ni),tl=ni<0?'':s.slice(ni);   // แก้คำเพี้ยนเฉพาะส่วนคำสั่ง ไม่แตะข้อความหมายเหตุ
-  s=hd.replace(/(?:งาน)?(?:ใส่สาย|ต่อกลับ)(?:\s*(?:และ|กับ|หรือ|\/)?\s*(?:ใส่สาย|ต่อกลับ))?\s*(?:ที่)?\s*(?:ยังไม่เสร็จ|ยังไม่ได้ทำ|ยังไม่ทำ)/g,'งานยังไม่ใส่สาย').replace(/(?:ทิพย์|ทิพ|ทิป|ทริบ|ทิบ|ตริป|ทรีป)\s*(?=\d)/g,'ทริป ').replace(/ตัด(?:สาย|ไฟ|มิเตอร์|มิเตอ)?(?!สิน|ใจ|ทอน|กัน|ออก)/g,'ปลด')+tl}   // ภาษาพูด: ตัดสาย/ตัดไฟ = ปลด
+  s=hd.replace(/(ปลด|ถอด)สาย/g,'$1').replace(/กี่ราย(?!ละเอียด|ชื่อ|การ)/g,'กี่งาน ').replace(/(?:งาน)?(?:ใส่สาย|ต่อกลับ)(?:\s*(?:และ|กับ|หรือ|\/)?\s*(?:ใส่สาย|ต่อกลับ))?\s*(?:ที่)?\s*(?:ยังไม่เสร็จ|ยังไม่ได้ทำ|ยังไม่ทำ)/g,'งานยังไม่ใส่สาย').replace(/(?:ทิพย์|ทิพ|ทิป|ทริบ|ทิบ|ตริป|ทรีป)\s*(?=\d)/g,'ทริป ').replace(/ตัด(?:สาย|ไฟ|มิเตอร์|มิเตอ)?(?!สิน|ใจ|ทอน|กัน|ออก)/g,'ปลด')+tl}   // ภาษาพูด: ตัดสาย/ตัดไฟ = ปลด
  s=s.replace(/\s+/g,' ').trim();
  return s.replace(/\s*(?:ครับ|ค่ะ|คะ|นะ)?\s*ว่า$/,'').trim()}
 
@@ -1523,9 +1523,9 @@ const VKOF=w=>{w=w.toLowerCase();for(const [f,ws] of VK)if(ws.some(x=>x.toLowerC
 const VST=[['ยังไม่ได้ใส่สาย','rc',RC_WAIT],['ยังไม่ใส่สาย','rc',RC_WAIT],['ค้างใส่สาย','rc',RC_WAIT],['ใส่สายแล้ว','rc',RC_DONE],['ไม่พบงานปลด','rc',RC_NONE],
  ['ยังไม่ครบกำหนด','dp','ยังไม่ครบกำหนด'],['ครบกำหนด','dp','ครบกำหนด']];
 const VTYPES=['ใส่สาย','ต่อกลับ','เลิกใช้','ปลด','ถอด'];
-const VKIND=[['งานนัดหมาย','defer'],['นัดหมาย','defer'],['นัดชำระ','defer'],['งานไม่พบข้อมูล','nf'],['ไม่พบข้อมูล','nf'],['หาไม่เจอ','nf'],['หาไม่พบ','nf'],['ผ่อนผันค่าไฟ','defer'],['ผ่อนผัน','defer']];
+const VKIND=[['งานนัดหมาย','defer'],['นัดหมาย','defer'],['นัดชำระ','defer'],['งานไม่พบข้อมูล','nf'],['ไม่พบข้อมูล','nf'],['งานไม่ครบข้อมูล','nf'],['ไม่ครบข้อมูล','nf'],['งานไม่ทราบข้อมูล','nf'],['ไม่ทราบข้อมูล','nf'],['หาไม่เจอ','nf'],['หาไม่พบ','nf'],['ผ่อนผันค่าไฟ','defer'],['ผ่อนผัน','defer']];
 const VPAGES=[['หน้าหลัก','home'],['หน้าแรก','home'],['ค้นหางาน','search'],['หน้าค้นหา','search'],['เบอร์โทรศัพท์','phones'],['เบอร์โทร','phones'],['ผ่อนผันค่าไฟ','defer'],['ผ่อนผัน','defer'],
- ['ติดตามใส่สาย','track'],['ติดตาม','track'],['งานไม่พบข้อมูล','nf'],['ไม่พบข้อมูล','nf'],['เอ็มอาร์ยู','mru'],['mru','mru'],['รายงาน','report'],['จัดการรายชื่อ','workers'],['รายชื่อ','workers'],['จัดการผู้ปฏิบัติงาน','workers'],['ผู้ปฏิบัติงาน','workers'],['เพิ่มชื่อผู้ปฏิบัติงาน','workers'],['เพิ่มรายชื่อ','workers'],['เพิ่มชื่อ','workers'],['จัดการworkers','workers'],['workers','workers'],['ประวัติการแก้ไข','log'],['ประวัติ','log'],['ใครแก้','log'],['ตั้งค่า','settings'],['ตรวจระบบ','settings'],['ตรวจข้อมูล','check'],['ตรวจสอบข้อมูล','check'],['เช็คข้อมูล','check'],['เช็กข้อมูล','check'],['ข้อมูลที่ต้องแก้','check']];   // (v58) check = หน้าตรวจข้อมูล 🧹 (ckOpen)
+ ['ติดตามใส่สาย','track'],['ติดตาม','track'],['งานไม่พบข้อมูล','nf'],['ไม่พบข้อมูล','nf'],['งานไม่ครบข้อมูล','nf'],['ไม่ครบข้อมูล','nf'],['งานไม่ทราบข้อมูล','nf'],['ไม่ทราบข้อมูล','nf'],['เอ็มอาร์ยู','mru'],['mru','mru'],['รายงาน','report'],['จัดการรายชื่อ','workers'],['รายชื่อ','workers'],['จัดการผู้ปฏิบัติงาน','workers'],['ผู้ปฏิบัติงาน','workers'],['เพิ่มชื่อผู้ปฏิบัติงาน','workers'],['เพิ่มรายชื่อ','workers'],['เพิ่มชื่อ','workers'],['จัดการworkers','workers'],['workers','workers'],['ประวัติการแก้ไข','log'],['ประวัติ','log'],['ใครแก้','log'],['ตั้งค่า','settings'],['ตรวจระบบ','settings'],['ตรวจข้อมูล','check'],['ตรวจสอบข้อมูล','check'],['เช็คข้อมูล','check'],['เช็กข้อมูล','check'],['ข้อมูลที่ต้องแก้','check']];   // (v58) check = หน้าตรวจข้อมูล 🧹 (ckOpen)
 const vStrip=s=>String(s).replace(/[่้๊๋์็ํ]/g,'');
 function vLev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
@@ -1605,7 +1605,7 @@ function vParse(raw,names,ctx){names=(names||[]).slice().sort((a,b)=>b.length-a.
  const low=t.toLowerCase().replace(/\s/g,'');
  // คำสั่งสั้น
  const CMDS=[[/^(บันทึก|ยืนยัน|ตกลง|เซฟ|save)(เลย|ข้อมูล)?(ครับ|ค่ะ|คะ)?$/,'save'],[/^(ล้างค่า|ล้างข้อมูล|ล้างตัวกรอง|ล้างการค้นหา|ล้าง|รีเซ็ต|รีเซต|รีเซ็ท|reset|เคลียร์|เคลียร์ค่า)(ตัวกรอง|ค่า|การค้นหา)?(ทั้งหมด|ทุกอย่าง|หมด|ให้หมด)?(เลย)?(ครับ|ค่ะ)?$/,'clear'],[/^(รีเฟรช|รีเฟรชข้อมูล|โหลดใหม่)(ครับ|ค่ะ)?$/,'refresh'],[/^(ยกเลิก|ปิดหน้าต่าง)(ครับ|ค่ะ)?$/,'close'],[/^(ปิด|ปิดหน้า|ปิดรายการ|ปิดงาน|จบงาน|ปิดข้อมูล|ปิดหน้าข้อมูล|ปิดระบบ|ปิดผล|ปิดผลค้นหา|ปิดตาราง|ออกจากหน้า)(แท็บ|หน้าต่าง)?(ตั้งค่า|ตรวจระบบ|ตรวจข้อมูล|ตรวจสอบข้อมูล|ประวัติการแก้ไข|ประวัติ|รายงาน|รูปภาพ|รูป|กล้อง)?(นี้|นี่|เลย|ก่อน|ไป|ด้วย|ให้หน่อย|หน่อย)*(ครับ|ค่ะ|คะ)?$/,'closepage'],[/^(บันทึกใหม่|เพิ่มข้อมูล|บันทึกข้อมูลใหม่|บันทึกงาน|บันทึกงานใหม่|เพิ่มงาน|เพิ่มงานใหม่|เพิ่มข้อมูลใหม่|(เปิด|ไป|ไปที่|ขอ)?(หน้า|ฟอร์ม|หน้าฟอร์ม)?(บันทึก|กรอก)(งาน|ข้อมูล)?(ใหม่)?)(ให้หน่อย|หน่อย)?(ครับ|ค่ะ|คะ)?$/,'new'],[/^(ใช่|ใช่แล้ว|ถูกต้อง|ถูก|yes|เลือกอันแรก|เอาเลย|ลบเลย|ได้เลย)(ครับ|ค่ะ|คะ)?$/,'yes'],[/^(ไม่|ไม่ใช่|ไม่เอา|ไม่ต้อง|no)(ครับ|ค่ะ|คะ)?$/,'no'],
-  [/^(หน้าถัดไป|ถัดไป|หน้าต่อไป|next)(ครับ|ค่ะ)?$/,'next'],[/^(หน้าก่อน|หน้าที่แล้ว|ก่อนหน้า|ย้อนกลับ)(ครับ|ค่ะ)?$/,'prev'],[/^(ปิดเสียง|ปิดเสียงตอบ|เงียบ)(ครับ|ค่ะ)?$/,'mute'],[/^(เปิดเสียง|เปิดเสียงตอบ)(ครับ|ค่ะ)?$/,'unmute'],
+  [/^(หน้าถัดไป|ถัดไป|หน้าต่อไป|next)(ครับ|ค่ะ)?$/,'next'],[/^(เลื่อน|เลื่อนจอ|เลื่อนหน้าจอ)?(ขึ้น|ขึ้นบน|ขึ้นด้านบน|ขึ้นไป)(อีก|หน่อย|นิดนึง|ไป)?(ครับ|ค่ะ)?$/,'up'],[/^(เลื่อน|เลื่อนจอ|เลื่อนหน้าจอ)(ลง|ลงล่าง|ลงด้านล่าง|ลงไป)(อีก|หน่อย|นิดนึง|ไป)?(ครับ|ค่ะ)?$/,'down'],[/^(ขึ้น|กลับ|เลื่อน)?(ไป)?(บนสุด|ด้านบนสุด)(ครับ|ค่ะ)?$/,'top'],[/^(ลง|เลื่อน)?(ไป)?(ล่างสุด|ด้านล่างสุด)(ครับ|ค่ะ)?$/,'bottom'],[/^(หน้าก่อน|หน้าที่แล้ว|ก่อนหน้า|ย้อนกลับ)(ครับ|ค่ะ)?$/,'prev'],[/^(ปิดเสียง|ปิดเสียงตอบ|เงียบ)(ครับ|ค่ะ)?$/,'mute'],[/^(เปิดเสียง|เปิดเสียงตอบ)(ครับ|ค่ะ)?$/,'unmute'],
   [/^(ดาวน์โหลด|ดาวโหลด|โหลดไฟล์|ดาวน์โหลดเลย|download)(ครับ|ค่ะ)?$/,'download'],[/^(ช่วยด้วย|วิธีใช้|ทำอะไรได้บ้าง|สั่งอะไรได้บ้าง|help)(ครับ|ค่ะ)?$/,'help'],[/^(หยุด|หยุดฟัง|พอแล้ว|เลิกฟัง|พอก่อน|แค่นี้ก่อน)(ครับ|ค่ะ)?$/,'stop'],[/^(ล้างบทสนทนา|เริ่มคุยใหม่|ลืมที่คุย|ลืมที่คุยกัน)(ครับ|ค่ะ)?$/,'reset'],
   [/^(สแกน|สแกนเลข|สแกนเลขเครื่อง|สแกนเลขเครื่องวัด|สแกนมิเตอร์|ถ่ายรูปเลขเครื่อง|อ่านเลขจากรูป)(ครับ|ค่ะ)?$/,'scan'],[/^(ถ่ายรูป|แนบรูป|ถ่ายรูปแนบ|เพิ่มรูป)(ครับ|ค่ะ)?$/,'photo'],
   [/^(โหลดข้อมูลเก่า|โหลดข้อมูลทั้งหมด|โหลดทั้งหมด|ดูข้อมูลทั้งหมด|ข้อมูลเก่า)(ครับ|ค่ะ)?$/,'old'],[/^(สำรองข้อมูล|สำรองข้อมูลตอนนี้|แบ็คอัพ|backup)(ครับ|ค่ะ)?$/,'backup'],[/^(เปลี่ยนผู้ใช้|เปลี่ยนชื่อผู้ใช้|ใครใช้เครื่อง)(ครับ|ค่ะ)?$/,'me']];
@@ -1843,6 +1843,9 @@ function vFind(tg){tg=tg||{};const kd=VKN[tg.kind]?tg.kind:'jobs',m=digs(tg.mete
 function vDesc(kd,r){let d='';try{d=sayDM(PDATE[kd](r))}catch(e){}return (kd==='jobs'?'งาน'+g(r,'ประเภทงาน'):VKN[kd])+' เครื่อง '+g(r,'เครื่องวัดเลขที่')+(g(r,'บ้านเลขที่')?' บ้าน '+g(r,'บ้านเลขที่'):'')+(d?' วันที่ '+d:'')}
 function vNoConfirm(fn){const c=window.confirm;window.confirm=()=>true;try{fn()}finally{window.confirm=c}}   // ผู้ใช้พูด "ยืนยัน" แล้ว ไม่ต้องถามซ้ำ
 function vQuiet(fn){const a=window.alert;let said='';window.alert=m=>{said=String(m)};try{fn()}finally{window.alert=a}return said}   // เก็บข้อความเตือนมาพูดแทนป๊อปอัป
+// (v66) เลื่อนจอด้วยเสียง: หน้าต่างที่เปิดอยู่ (กล่อง .box ที่แสดง) ก่อน ไม่มีก็ทั้งหน้า
+function vScroll(c){const bx=[...document.querySelectorAll('.modal.show .box')].pop(),el=bx&&bx.scrollHeight>bx.clientHeight+4?bx:null,h=(el?el.clientHeight:innerHeight)*0.7;
+ const to=c==='top'?0:c==='bottom'?(el?el.scrollHeight:document.documentElement.scrollHeight):((el?el.scrollTop:scrollY)+(c==='up'?-h:h));if(el)el.scrollTo({top:to,behavior:'smooth'});else window.scrollTo({top:to,behavior:'smooth'})}
 function vPage(d){const fns={search:['goto','page'],phones:['goP3','p3'],defer:['goP4','p4'],mru:['goP6','p6'],track:['goP7','p7'],nf:['goP8','p8']}[view];if(!fns)return false;
  const cur={page,p3,p4,p6,p7,p8}[fns[1]];window[fns[0]](Math.max(1,cur+d));return true}
 const vNum=t=>{const m=String(t||'').match(/นับจริง\s*([\d,]+)/)||String(t||'').match(/จาก\s*([\d,]+)/);return m?+m[1].replace(/,/g,''):/ไม่มีรายการ/.test(t)?0:null};
@@ -1881,6 +1884,7 @@ function vExec(o,note,quiet){let msg='',sp='',bad=false,listen=false,sg=null;con
   else if(c==='closepage'){const open=vWinOpen();vCloseAll();if(open){msg=sp='ปิดแล้ว'}else if(view!=='home'){clearF();go('home');draw();msg='📄 ปิดหน้าข้อมูล กลับหน้าหลัก';sp='ปิดหน้าข้อมูลแล้ว กลับหน้าหลัก'}else msg=sp='อยู่หน้าหลักแล้ว'}   // "ปิดหน้านี้/ปิดรายการ/จบงาน/ปิดงาน" = ปิดหน้าข้อมูลที่เปิดอยู่
   else if(c==='close'||c==='no'){vCloseAll();msg=sp='ปิดแล้ว'}
   else if(c==='new'){vCloseAll();openM();msg='📝 เปิดฟอร์มบันทึกข้อมูลใหม่';sp='เปิดฟอร์มแล้ว พูดข้อมูลได้เลย';listen=true}
+  else if(c==='up'||c==='down'||c==='top'||c==='bottom'){vScroll(c);msg=sp={up:'เลื่อนขึ้นแล้ว',down:'เลื่อนลงแล้ว',top:'ขึ้นบนสุดแล้ว',bottom:'ลงล่างสุดแล้ว'}[c]}   // (v66)
   else if(c==='next'||c==='prev'){const ok=vPage(c==='next'?1:-1);msg=sp=ok?(c==='next'?'หน้าถัดไป':'หน้าก่อนหน้า'):'หน้านี้ไม่มีหลายหน้า'}
   else if(c==='mute'){if(!VMUTE)vMuteToggle();msg='🔇 ปิดเสียงตอบแล้ว'}
   else if(c==='unmute'){if(VMUTE)vMuteToggle();msg='🔊 เปิดเสียงตอบแล้ว';sp='เปิดเสียงตอบแล้ว'}
@@ -2560,7 +2564,7 @@ function lvIdle(){clearTimeout(LV.idleT);const ms=LV.wake?LVWAKEIDLE:LVIDLE;LV.i
 
 // ---- ตัดเสียงเงียบ/เสียงสะท้อน: ส่งเฉพาะช่วงที่มีคนพูด (ประหยัดเน็ต · ผู้ช่วยไม่ได้ยินเสียงตัวเองแล้วหยุดพูดกลางคัน) ----
 const lvHang=()=>Math.max(900,Math.min(2300,(+VSIL||1000)+300));   // เงียบนานเท่านี้ = พูดจบ (ตามตั้งค่า พูดจบแล้วรอกี่วินาที + 0.3)
-const lvSpeaking=()=>LV.play.length>0||!!LV.turnOn||lvNow()<(LV.tail||0)||!!(VTTS&&VTTS.speaking);   // v34: นับว่ายังพูดอยู่ตลอดรอบ + 0.7 วิหลังเสียงจบ (เดิมเสียงขาดช่วงนิดเดียว ไมค์เปิด → ได้ยินเสียงตัวเอง → ตัดกลางประโยค)   // ผู้ช่วยพูดอยู่ (เสียง Google หรือเสียงมือถือ)
+const lvSpeaking=()=>LV.play.length>0||(!!LV.turnOn&&(!LV.audEnd||lvNow()<LV.audEnd+3000))||lvNow()<(LV.tail||0)||!!(VTTS&&VTTS.speaking);   // (v66) รอบที่ผู้ช่วยยังพูดไม่จบ (เสียงขาดช่วงระหว่างรอเสียงก้อนถัดไป ≤3 วิ) ยังนับว่าพูดอยู่ — เดิมเสียงขาดช่วง → turnOn ถูกล้าง → ไมค์ส่งเสียงรอบข้าง → Google ตัดกลางประโยค   // v34: นับว่ายังพูดอยู่ตลอดรอบ + 0.7 วิหลังเสียงจบ (เดิมเสียงขาดช่วงนิดเดียว ไมค์เปิด → ได้ยินเสียงตัวเอง → ตัดกลางประโยค)   // ผู้ช่วยพูดอยู่ (เสียง Google หรือเสียงมือถือ)
 function lvGate(f,b64){const g=LV.g,n=lvNow();if(LVLOUD&&lvSpeaking()){g.open=false;g.pre=[];if(g.sent){lvSend({realtimeInput:{audioStreamEnd:true}});g.sent=false}return}   // ลำโพงดัง: ไม่ส่งเสียงตอนผู้ช่วยพูด (กันได้ยินเสียงตัวเอง)
  let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i];const rms=Math.sqrt(s/f.length);
  const speaking=lvSpeaking(),thr=speaking?Math.max(0.025+0.006*LVVOL,g.floor*7):Math.max(0.008,g.floor*3);   // เปิดเสียงดัง → เกณฑ์ตอนผู้ช่วยพูดสูงขึ้นตาม
@@ -2637,7 +2641,7 @@ function lvMsg(t){let m;try{m=JSON.parse(t)}catch(e){return}
   const q=LV.qa;LV.qa=[];q.forEach(b=>lvSend(lvAud(b)));if(q.length){LV.g.open=true;LV.g.sent=true;LV.g.until=lvNow()+900}   // เสียงที่พูดระหว่างรอต่อ ส่งตามไปเลย
   vStat.textContent=LV.wake?'👂 รอฟังอยู่ — เรียก “'+lvNm()+'” ได้เลย':'🎙️ คุยได้เลย — พูดแทรกได้ทุกเมื่อ · พูดว่า “พอแล้ว” หรือแตะ 🎤 เพื่อจบ';if(first)vTone('ok');return}
  const sc=m.serverContent;
- if(sc){if(sc.interrupted||sc.turnComplete){LV.turnOn=false;LV.spokeTurn=false;LV.phoneTurn=false}
+ if(sc){if(sc.interrupted||sc.turnComplete){LV.turnOn=false;LV.audEnd=0;LV.spokeTurn=false;LV.phoneTurn=false}
   if(sc.interrupted){lvFlush();LV.hold=[];LV.dropTurn=false;LV.quick=false}
   if(sc.inputTranscription&&sc.inputTranscription.text){if(!LV.turnOn){LV.spokeTurn=false;LV.phoneTurn=false}LV.heard+=sc.inputTranscription.text;if(LV.wake&&(LV.awake||lvIsWake(LV.heard)))lvAwake(true);if(LV.dropTurn&&!LV.quick)LV.dropTurn=false;vTxt.value=LV.heard.trim();LV.tEnd=lvNow();LV.waitAns=true;LV.callWait=true;lvIdle();clearTimeout(LV.specT);LV.specT=setTimeout(lvSpecRun,250)}
   const mute=(LV.wake&&!LV.awake)||LV.dropTurn;   // โหมดรอฟังและยังไม่มีใครเรียกชื่อ → ยังไม่เล่นเสียงตอบ (เก็บไว้ก่อน ถ้ายืนยันว่าเรียกชื่อในรอบนี้ค่อยเล่นทันที)
@@ -2725,9 +2729,9 @@ function lvLoudSet(on){LVLOUD=!!on;vLSset('rb_lvloud',LVLOUD?'1':'0')}   // ล�
 function lvVolSet(v){LVVOL=Math.max(0.5,Math.min(4,+v||2.5));vLSset('rb_lvvol',LVVOL);try{if(LV.outN)LV.outN.gain.value=LVVOL}catch(e){}}
 function lvPlay(b64){const c=LV.ctxOut;if(!c)return;let pcm;try{pcm=new Int16Array(lvUnB64(b64))}catch(e){return}if(!pcm.length)return;
  const buf=c.createBuffer(1,pcm.length,24000),ch=buf.getChannelData(0);for(let i=0;i<pcm.length;i++)ch[i]=pcm[i]/0x8000;
- LV.turnOn=true;LV.spokeTurn=true;const s=c.createBufferSource();s.buffer=buf;s.connect(lvOut(c));const at=LV.next>c.currentTime+0.02?LV.next:c.currentTime+0.12;s.start(at);LV.next=at+buf.duration;LV.play.push(s);vfab.classList.add('speak');   // เริ่มใหม่/เสียงมาไม่ทัน → เผื่อ 0.12 วิ ให้เล่นต่อเนื่องไม่กระตุก
- s.onended=()=>{LV.play=LV.play.filter(x=>x!==s);if(!LV.play.length){LV.tail=lvNow()+700;LV.turnOn=false;vfab.classList.remove('speak');if(LV.endAfter)lvEndSoon()}}}
-function lvFlush(){LV.play.forEach(s=>{try{s.onended=null;s.stop()}catch(e){}});LV.play=[];LV.next=0;LV.turnOn=false;LV.tail=0;vfab.classList.remove('speak')}
+ LV.turnOn=true;LV.spokeTurn=true;const s=c.createBufferSource();s.buffer=buf;s.connect(lvOut(c));const at=LV.next>c.currentTime+0.02?LV.next:c.currentTime+0.12;s.start(at);LV.next=at+buf.duration;LV.audEnd=lvNow()+(LV.next-c.currentTime)*1000;LV.play.push(s);vfab.classList.add('speak');   // เริ่มใหม่/เสียงมาไม่ทัน → เผื่อ 0.12 วิ ให้เล่นต่อเนื่องไม่กระตุก
+ s.onended=()=>{LV.play=LV.play.filter(x=>x!==s);if(!LV.play.length){LV.tail=lvNow()+700;vfab.classList.remove('speak');if(LV.endAfter)lvEndSoon()}}}
+function lvFlush(){LV.play.forEach(s=>{try{s.onended=null;s.stop()}catch(e){}});LV.play=[];LV.next=0;LV.turnOn=false;LV.audEnd=0;LV.tail=0;vfab.classList.remove('speak')}
 function lvEndSoon(ms){clearTimeout(LV.endT);LV.endT=setTimeout(()=>{if(LV.on||LV.st)lvStop('👋 จบการคุยแล้ว — แตะ 🎤 เพื่อคุยใหม่')},ms==null?(LV.play.length?600:300):ms)}
 // ---- สายหลุด / ต่อใหม่ / สลับรุ่น / ถอยกลับระบบเดิม ----
 function lvClosed(ws,e){if(ws!==LV.ws||LV.stopping)return;clearTimeout(LV.setupT);const why=String((e&&e.reason)||ws.__why||'')+(e&&e.code?' ('+e.code+')':'');
