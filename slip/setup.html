@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b24">
+<meta name="robots" content="noindex,nofollow">
+<title>วิธีตั้งค่า - ตรวจรูปใบปลดสาย</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="apple-touch-icon" href="icon-180-apple.png">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050b24;--p:#0a1642;--p2:#0f2163;--b:#1d3a8a;--t:#e8eeff;--m:#8fa3d6;--blue:#1e6bff;--cy:#22b8ff;--ok:#2ee66b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}body{background:radial-gradient(1200px 600px at 70% -10%,#1b2a7a55,transparent),var(--bg);color:var(--t);font-family:Kanit,'Noto Sans Thai',Thonburi,sans-serif;font-size:16px;line-height:1.55}
+button,input,textarea{font:inherit;color:inherit}
+.top{max-width:760px;margin:0 auto;padding:12px 14px 0;padding-top:calc(12px + env(safe-area-inset-top))}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--b);border-radius:14px;background:linear-gradient(90deg,#0a1a5a,#2a1a58 70%,#7a3a5a);position:relative;overflow:hidden}
+header>*:not(.art){position:relative}
+header .art{position:absolute;inset:0 0 0 auto;width:45%;height:100%;object-fit:cover;object-position:left center;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+header .logo{width:52px;height:52px;flex:none;border-radius:50%;filter:drop-shadow(0 2px 8px #000a)}
+header h1{flex:1;font-size:19px;font-weight:600;color:#cfe0ff;line-height:1.35}
+header h1 small{display:block;font-size:14px;color:#ffd23a;font-weight:500}
+.back{display:inline-block;margin-top:10px;color:#cfe0ff;text-decoration:none;background:#0b1a5a;border:1px solid #2a4aaa;border-radius:8px;padding:7px 14px;font-size:15px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.toc a{color:#cfe0ff;text-decoration:none;background:#0b1a5a;border:1px solid #2a4aaa;border-radius:99px;padding:4px 12px;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom))}
+.card{background:linear-gradient(180deg,#0a1646ee,#070f33ee);border:1px solid var(--b);border-radius:14px;padding:16px;margin-bottom:12px;scroll-margin-top:12px}
+.card.upd{border-color:#22b8ff;box-shadow:0 0 18px #22b8ff33}
+.sec{font-size:18px;font-weight:600;margin:22px 2px 10px;color:#cfe0ff;scroll-margin-top:12px}
+.sec small{font-size:14px;font-weight:400;color:var(--m)}
+.step{display:flex;gap:12px}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cy));display:grid;place-items:center;font-weight:600}
+.num.o{background:linear-gradient(135deg,#7c3aed,#a855f7)}
+.step h2,.card>h2{font-size:17px;font-weight:500;margin:4px 0 6px}
+.step p,.step li,.card li{color:#d5defa;font-size:15px}
+.step ol,.step ul,.card ol{padding-left:20px;margin-top:4px}
+.step li,.card li{margin:3px 0}
+.k{display:inline-block;max-width:100%;line-height:1.45;background:#071437;border:1px solid var(--b);border-radius:7px;padding:1px 7px;margin:1px 0;color:#fff;overflow-wrap:anywhere}
+.en{color:var(--m);font-size:13px}
+.btn{border:1px solid var(--b);border-radius:12px;padding:11px 16px;cursor:pointer;background:var(--p2);display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--t);margin-top:8px}
+.btn.pri{background:linear-gradient(90deg,#1e6bff,#2b8cff);border-color:#2b8cff;color:#fff;font-weight:500;box-shadow:0 0 14px #1e6bff66}
+.btn.big{width:100%;justify-content:center;font-size:18px;padding:14px}
+.tip{background:#3a2a07;border:1px solid #92400e;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.note{background:#071437;border:1px solid var(--b);border-radius:12px;padding:10px 12px;font-size:14.5px;color:#d5defa;margin-top:10px}
+.log{background:#02081c;border:1px solid var(--b);border-radius:10px;padding:10px 12px;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;white-space:pre-wrap;color:#cfe0ff}
+.log b{color:#ffd23a}
+.ok{color:#86efac}.err{color:#fca5a5}
+textarea{width:100%;height:220px;margin-top:8px;background:#071437;border:1px solid var(--b);border-radius:11px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.45;white-space:pre;resize:vertical}
+input{width:100%;background:#071437;border:1px solid var(--b);border-radius:11px;padding:11px 12px;font-size:16px;margin-top:8px;outline:none}
+input:focus{border-color:var(--cy)}
+details{margin-top:4px}details+details{margin-top:10px}
+details summary{cursor:pointer;color:var(--cy)}
+details>div{margin-top:8px;color:#d5defa;font-size:15px}
+.small{font-size:13.5px;color:var(--m)}
+a{color:var(--cy)}
+</style>
+</head>
+<body>
+<div class="top"><header><img class="art" src="hdr.jpg" alt=""><img class="logo" src="icon-192.png" alt=""><h1>วิธีตั้งค่าครั้งแรก<small>แอปตรวจรูปใบปลดสาย (แยกจากระบบบันทึกงาน)</small></h1></header>
+<a class="back" href="./">← กลับไปที่แอป</a></div>
+<main>
+<div class="card"><div class="step"><div class="num">1</div><div><h2>สร้าง Google Sheet ใหม่</h2>
+<ol><li>ใช้บัญชี Google <b>เดียวกับระบบบันทึกงานศิวภัทร</b></li><li>เปิด <span class="k">sheets.new</span> → ตั้งชื่อ <span class="k">ตรวจรูปใบปลดสาย</span></li></ol></div></div></div>
+<div class="card"><div class="step"><div class="num">2</div><div><h2>เปิด Apps Script แล้วส่ง "รหัสสคริปต์" ให้ Claude</h2>
+<ol><li>ในชีต: <span class="k">ส่วนขยาย</span> → <span class="k">Apps Script</span></li><li>ซ้ายมือกด ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> → คัดลอก <span class="k">รหัสสคริปต์</span> (Script ID) ส่งให้ Claude</li>
+<li>รหัสสคริปต์ไม่ใช่รหัสลับ ส่งในแชทได้ · Claude จะใส่โค้ดและสร้างลิงก์เว็บแอปให้เอง (ไม่ต้องวางโค้ด)</li></ol></div></div></div>
+<div class="card"><div class="step"><div class="num">3</div><div><h2>กดอนุญาตสิทธิ์ 1 ครั้ง</h2>
+<ol><li>หลัง Claude บอกว่าส่งโค้ดแล้ว: รีเฟรชหน้า Apps Script</li><li>แถบบนเลือกฟังก์ชัน <span class="k">setup</span> → กด <span class="k">▷ เรียกใช้</span></li>
+<li>กด <span class="k">ตรวจสอบสิทธิ์</span> → เลือกบัญชี → <span class="k">ขั้นสูง</span> → <span class="k">ไปที่ … (ไม่ปลอดภัย)</span> → <span class="k">อนุญาต</span></li>
+<li>ด้านล่างจะขึ้น <b>รหัสทีม</b> 6 หลัก — จดไว้ ใช้ตอนเปิดแอป</li></ol></div></div></div>
+<div class="card"><div class="step"><div class="num">4</div><div><h2>ใส่รหัส AI และรหัสบอท LINE</h2>
+<p>คัดลอกจากโปรเจกต์ Apps Script ของ<b>ระบบบันทึกงานศิวภัทร</b> (⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์):</p>
+<ol><li>ค่าของ <span class="k">KEY_GEMINI_KEY</span> → ในโปรเจกต์ใหม่กด <span class="k">เพิ่มพร็อพเพอร์ตี้ของสคริปต์</span> ชื่อ <span class="k">GEMINI_KEY</span></li>
+<li>ค่าของ <span class="k">KEY_LINE_TOKEN</span> → ชื่อ <span class="k">LINE_TOKEN</span> (ถ้าจะให้บอทเก็บรูปเอง)</li><li>กด <span class="k">บันทึกพร็อพเพอร์ตี้ของสคริปต์</span></li></ol>
+<p class="en">⚠️ ห้ามวางรหัสเหล่านี้ในแชท หรือส่งให้ใคร</p></div></div></div>
+<div class="card"><div class="step"><div class="num">5</div><div><h2>เปิดแอป</h2>
+<ol><li>เปิด <span class="k">spyclul3.github.io/work/slip</span> → ใส่ชื่อ + รหัสทีม (ลิงก์เว็บแอปใส่ไว้ให้แล้ว)</li><li>มือถือ: เมนูเบราว์เซอร์ → <span class="k">เพิ่มลงในหน้าจอหลัก</span></li></ol></div></div></div>
+<div class="card"><div class="step"><div class="num o">6</div><div><h2>(ถ้าใช้บอท LINE) ย้าย Webhook มาแอปนี้</h2>
+<ol><li><span class="k">developers.line.biz</span> → ช่องบอท → <span class="k">Messaging API</span> → <span class="k">Webhook URL</span></li><li>วางลิงก์เว็บแอปของแอปนี้ (Claude ส่งให้) → <span class="k">Update</span> · Use webhook เปิด</li>
+<li>กด Verify แล้วขึ้น error 302 ได้ — ปกติของ Apps Script ใช้งานได้จริง</li></ol></div></div></div>
+</main>
+</body>
+</html>

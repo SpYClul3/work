@@ -1,0 +1,553 @@
+/**
+ * ตรวจรูปใบปลดสาย — เซิร์ฟเวอร์ (Google Apps Script) · แอปแยกจากระบบบันทึกงานศิวภัทร
+ *
+ * ทำอะไร
+ *  - รูปใบปลดสาย 1 / งานเตือน ที่พนักงานส่งในกลุ่ม LINE (หรืออัปโหลดจากโฟลเดอร์ในคอม) → เก็บใน Google Drive
+ *    รูปใบปลดสาย / 2569 / 12 ธันวาคม / 11-12-2569 ปลด1 ทริป 500 บาส / 55190084 11-12-2569 ปลด1 ทริป 500 บาส.jpg
+ *  - AI (Gemini) อ่าน "เครื่องวัดเลขที่" แล้วเปลี่ยนชื่อไฟล์ให้ · รายการอยู่ในแท็บ Sheet "รูปใบปลด"
+ *  - ได้ใบปลดสาย 2 → ตรวจว่าเลขไหนมีรูปใบปลด 1 · เหลือกี่รายที่ไม่มีรูป
+ *
+ * วิธีติดตั้ง: https://spyclul3.github.io/work/slip/setup.html
+ * รหัสลับทุกตัวเก็บใน Script Properties (⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์) — ห้ามใส่ในไฟล์นี้บน GitHub
+ *   TEAM_KEY     รหัสทีม (กด setup แล้วระบบสร้างให้)
+ *   GEMINI_KEY   รหัส AI อ่านเลขเครื่องวัด (ใช้รหัสเดียวกับแอปศิวภัทรได้)
+ *   LINE_TOKEN   Channel access token ของบอท LINE (ตัวเดียวกับแอปศิวภัทรได้)
+ *   (ชื่อแบบแอปศิวภัทร KEY_TEAM_KEY / KEY_GEMINI_KEY / KEY_LINE_TOKEN ก็อ่านได้)
+ */
+
+// ===== ตั้ง/เปลี่ยนรหัส: พิมพ์ระหว่าง '' → 💾 บันทึก → เรียกใช้ saveKeys → ลบออกให้เหลือ '' → 💾 บันทึก =====
+// ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
+var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
+
+var VER = 1;
+var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
+var TZ = 'Asia/Bangkok';
+var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
+var SLIP_HEAD = ['ID', 'เวลาส่ง', 'วันที่', 'ประเภท', 'ทริปงาน', 'ผู้ส่ง', 'เครื่องวัดเลขที่', 'MRU', 'สถานะ', 'รูป', 'ที่มา', 'หมายเหตุ'];
+var SLIP_TYPES = ['ปลด1', 'งานเตือน'];
+var ST = { wait: 'รออ่าน', ok: 'อ่านแล้ว', bad: 'อ่านไม่ได้', hand: 'แก้เอง' };
+var DEFAULT_WORKERS = ['แจ็ค', 'บาส', 'เดียร์', 'ไมค์', 'เชษ', 'ก๊อต', 'เนส', 'เปรี้ยว'];
+var TH_MON = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+function saveKeys() {
+  var out = saveKeys_();
+  if (!out.length) out.push("(ยังไม่มีค่าใหม่ใน NEW_KEYS — พิมพ์รหัสระหว่าง '' แล้วกด 💾 บันทึก ก่อน)");
+  out.push('🔒 รหัสทีมตอนนี้: ' + (prop_('TEAM_KEY') || '(ยังไม่มี — กดเรียกใช้ setup)'));
+  ['GEMINI_KEY', 'LINE_TOKEN'].forEach(function (k) { out.push('· ' + k + ' ตอนนี้: ' + mask_(prop_(k))); });
+  Logger.log(out.join('\n'));
+}
+function saveKeys_() {
+  var p = PropertiesService.getScriptProperties(), out = [];
+  Object.keys(NEW_KEYS).forEach(function (k) {
+    var v = String(NEW_KEYS[k] || '').trim();
+    if (!v) return;
+    if (k === 'TEAM_KEY' && v.length < 4) { out.push('❌ รหัสทีมต้องยาวอย่างน้อย 4 ตัว — ยังไม่ได้เปลี่ยน'); return; }
+    p.setProperty(k, v);
+    p.deleteProperty('KEY_' + k);
+    if (k === 'TEAM_KEY') { CacheService.getScriptCache().remove('BADKEY'); out.push('✅ เปลี่ยนรหัสทีมเป็น: ' + v); }
+    else out.push('✅ บันทึก ' + k + ' = ' + mask_(v));
+  });
+  return out;
+}
+function mask_(v) { v = String(v || ''); return v ? v.slice(0, 4) + '…' + v.slice(-3) + ' (' + v.length + ' ตัว)' : '(ยังไม่มี)'; }
+function prop_(name) {
+  var p = PropertiesService.getScriptProperties();
+  return String(p.getProperty(name) || p.getProperty('KEY_' + name) || '').trim();
+}
+
+// ===== กด "เรียกใช้" ฟังก์ชันนี้ 1 ครั้งในหน้า Apps Script: สร้างตาราง + โฟลเดอร์ + รหัสทีม + ขอสิทธิ์ =====
+function setup() {
+  slipSheet_(); teamSheet_(); logSheet_(); slipRoot_();
+  var saved = saveKeys_(), key = prop_('TEAM_KEY'), made = false;
+  if (!key) { key = String(100000 + Math.floor(Math.random() * 900000)); PropertiesService.getScriptProperties().setProperty('TEAM_KEY', key); made = true; }
+  try { ScriptApp.getProjectTriggers(); } catch (e) { /* ขอสิทธิ์ตั้งเวลา */ }
+  Logger.log(saved.concat([
+    '✅ ตั้งค่าเสร็จแล้ว (' + APP_MARK + ' เวอร์ชัน ' + VER + ')',
+    '🔒 รหัสทีม: ' + key + (made ? '   ← สร้างให้ใหม่' : '') + '   (ใส่ในแอปครั้งแรกครั้งเดียว)',
+    prop_('GEMINI_KEY') ? '🤖 AI อ่านเลข: มีรหัสแล้ว (กด testAI เพื่อลอง)' : '🤖 AI อ่านเลข: ยังไม่ได้ตั้ง GEMINI_KEY ← ต้องตั้ง',
+    prop_('LINE_TOKEN') ? '💬 บอท LINE: มีรหัสแล้ว' : '💬 บอท LINE: ยังไม่ได้ตั้ง LINE_TOKEN (ไม่ตั้งก็อัปโหลดจากคอมได้)',
+    '📁 โฟลเดอร์รูปใน Google Drive: ' + SLIP_FOLDER
+  ]).join('\n'));
+  return key;
+}
+
+function doGet() { return out_({ ok: true, data: { app: 'slip', ver: VER } }); }
+
+// คำสั่งที่หน้าเว็บเรียกได้ (ต้องผ่านรหัสทีมทุกครั้ง)
+var API_ = { info: info_, list: list_, check: check_, set: set_, del: del_, add: add_, photo: photo_, readList: readList_, run: runApi_, addWorker: addWorker_ };
+var CUR_USER = '';
+
+function doPost(e) {
+  var req;
+  try { req = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'ข้อมูลไม่ถูกต้อง' }); }
+  if (req && Array.isArray(req.events)) {   // จาก LINE (webhook) — ไม่มีรหัสทีม · รูปต้องดึงจาก LINE ด้วย LINE_TOKEN ของเราเท่านั้น
+    try { lineWebhook_(req.events); } catch (x) { console.error(x); }
+    return out_({ ok: true });
+  }
+  var bad = checkKey_(req.key);
+  if (bad) return out_(bad);
+  var fn = API_[req.fn];
+  if (!fn) return out_({ ok: false, error: 'ไม่รู้จักคำสั่ง "' + clean_(req.fn).slice(0, 30) + '" (แอปกับ Apps Script อาจคนละเวอร์ชัน)' });
+  CUR_USER = clean_(req.who).slice(0, 40) || 'ไม่ระบุ';
+  try { return out_({ ok: true, data: fn(req.args || {}) }); }
+  catch (x) { return out_({ ok: false, error: String((x && x.message) || x) }); }
+}
+// รหัสทีมบังคับ · ใส่ผิดเกิน 20 ครั้งใน 10 นาที → พัก 10 นาที
+function checkKey_(k) {
+  var key = prop_('TEAM_KEY');
+  if (!key) return { ok: false, noKey: true, error: 'ยังไม่ได้ตั้งรหัสทีม — เจ้าของต้องเปิดหน้า Apps Script แล้วกดเรียกใช้ setup 1 ครั้ง' };
+  var given = String(k == null ? '' : k).trim();
+  if (!given) return { ok: false, badKey: true, needKey: true, error: 'กรุณาใส่รหัสทีม' };
+  var c = CacheService.getScriptCache(), n = Number(c.get('BADKEY') || 0);
+  if (n >= 20) return { ok: false, locked: true, error: 'ใส่รหัสทีมผิดหลายครั้ง ระบบพักไว้ 10 นาที' };
+  if (given === key) return null;
+  c.put('BADKEY', String(n + 1), 600);
+  Utilities.sleep(700);
+  return { ok: false, badKey: true, error: 'รหัสทีมไม่ถูกต้อง' };
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+// ===== เครื่องมือเล็ก ๆ =====
+function clean_(s) { return String(s == null ? '' : s).replace(/[\\/:*?"<>|\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function thDigits_(s) { return String(s == null ? '' : s).replace(/[๐-๙]/g, function (c) { return String('๐๑๒๓๔๕๖๗๘๙'.indexOf(c)); }); }
+function num_(s) { return thDigits_(s).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); }
+function pad2_(n) { return (n < 10 ? '0' : '') + n; }
+function dayTh_(d) { return d.slice(8, 10) + '-' + d.slice(5, 7) + '-' + (+d.slice(0, 4) + 543); }
+function today_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
+function stamp_(d) { return Utilities.formatDate(d || new Date(), TZ, 'd/M/yyyy, H:mm:ss'); }
+function withLock_(f) {
+  var l = LockService.getScriptLock();
+  l.waitLock(25000);
+  try { return f(); } finally { try { l.releaseLock(); } catch (e) { /* ข้าม */ } }
+}
+function tab_(name, head) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function logSheet_() { return tab_(LOG_TAB, ['เวลา', 'ผู้แก้', 'ทำอะไร', 'ID', 'เครื่องวัดเลขที่', 'รายละเอียด']); }
+function log_(act, id, meter, txt) {
+  try { logSheet_().appendRow([stamp_(), CUR_USER || 'ระบบ', act, id, meter, String(txt || '').slice(0, 300)]); } catch (e) { /* ข้าม */ }
+}
+
+// ===== พนักงาน (แท็บ "พนักงาน" คอลัมน์ A · เพิ่ม/ลบชื่อในชีตได้เลย) =====
+function teamSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(TEAM_TAB);
+  if (!sh) { sh = ss.insertSheet(TEAM_TAB); sh.getRange(1, 1, DEFAULT_WORKERS.length + 1, 1).setValues([['ชื่อ']].concat(DEFAULT_WORKERS.map(function (w) { return [w]; }))); sh.getRange(1, 1).setFontWeight('bold'); }
+  return sh;
+}
+function workers_() {
+  var sh = teamSheet_(), last = sh.getLastRow();
+  if (last < 2) return [];
+  var seen = {};
+  return sh.getRange(2, 1, last - 1, 1).getDisplayValues().map(function (r) { return clean_(r[0]); }).filter(function (x) { return x && !seen[x] && (seen[x] = 1); });
+}
+function addWorker_(a) {
+  var n = clean_(a.name).slice(0, 30);
+  if (!n) throw new Error('ใส่ชื่อก่อน');
+  withLock_(function () { if (workers_().indexOf(n) < 0) teamSheet_().appendRow([n]); });
+  return workers_();
+}
+// ชื่อใน LINE / ชื่อโฟลเดอร์ → ชื่อพนักงาน (ตรงกัน หรือมีชื่อพนักงานอยู่ในนั้น เช่น "บาส ศิวภัทร" → บาส)
+function who_(name) {
+  name = clean_(name).slice(0, 30);
+  if (!name) return '';
+  var ws = workers_();
+  if (ws.indexOf(name) >= 0) return name;
+  return ws.filter(function (x) { return x.length >= 2 && name.indexOf(x) >= 0; }).sort(function (a, b) { return b.length - a.length; })[0] || name;
+}
+
+// ===== แท็บ "รูปใบปลด" =====
+function slipSheet_() { return tab_(SLIP_TAB, SLIP_HEAD); }
+function slipHead_(sh) {
+  var h = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(function (x) { return String(x).trim(); }), n = h.length;
+  while (n && !h[n - 1]) n--;
+  h = h.slice(0, n);
+  var miss = SLIP_HEAD.filter(function (k) { return h.indexOf(k) < 0; });
+  if (miss.length) { sh.getRange(1, h.length + 1, 1, miss.length).setValues([miss]).setFontWeight('bold'); h = h.concat(miss); }
+  return h;
+}
+function rows_() {   // { sh, h, rows:[{_r: แถวในชีต, ...}] }
+  var sh = slipSheet_(), h = slipHead_(sh), last = sh.getLastRow(), rows = [];
+  if (last >= 2) sh.getRange(2, 1, last - 1, h.length).getDisplayValues().forEach(function (r, i) {
+    if (!r.some(function (x) { return x !== ''; })) return;
+    var o = { _r: i + 2 };
+    h.forEach(function (k, j) { o[k] = r[j]; });
+    rows.push(o);
+  });
+  return { sh: sh, h: h, rows: rows };
+}
+function put_(sh, h, rowNo, o) {
+  Object.keys(o).forEach(function (k) { var c = h.indexOf(k); if (c >= 0) sh.getRange(rowNo, c + 1).setNumberFormat('@').setValue(String(o[k] == null ? '' : o[k])); });
+}
+function arr_(r) { return [r.ID, r['เวลาส่ง'], r['วันที่'], r['ประเภท'], r['ทริปงาน'], r['ผู้ส่ง'], r['เครื่องวัดเลขที่'], r.MRU, r['สถานะ'], r['รูป'], r['ที่มา'], r['หมายเหตุ']]; }
+
+// ข้อความทริป: "ปลด1 ทริป 500" / "ปลดสาย 1 ทริป500 บาส" / "งานเตือน ทริป 300" / "เตือน ทริป 300"
+function label_(t) {
+  var x = thDigits_(t).replace(/\s+/g, ' ').trim();
+  var m = x.match(/^(ปลด\s*(?:สาย)?\s*(?:1|หนึ่ง)|(?:งาน\s*)?เตือน)\s*(?:ทริป|ทริบ|ทิป|trip)\s*(\d{2,4})(?:\s+(.{1,30}))?$/i);
+  if (!m) return null;
+  return { t: /เตือน/.test(m[1]) ? 'งานเตือน' : 'ปลด1', trip: m[2], name: clean_(m[3] || '').replace(/\d+/g, '').trim() };
+}
+
+// ===== Google Drive: รูปใบปลดสาย / 2569 / 12 ธันวาคม / 11-12-2569 ปลด1 ทริป 500 บาส =====
+var ROOT_ = null, DIRS_ = {};
+function slipRoot_() {
+  if (ROOT_) return ROOT_;
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('SLIP_ROOT');
+  if (id) { try { ROOT_ = DriveApp.getFolderById(id); if (!ROOT_.isTrashed()) return ROOT_; } catch (e) { ROOT_ = null; } }
+  ROOT_ = DriveApp.createFolder(SLIP_FOLDER);
+  p.setProperty('SLIP_ROOT', ROOT_.getId());
+  return ROOT_;
+}
+function sub_(p, name) { var it = p.getFoldersByName(name); return it.hasNext() ? it.next() : p.createFolder(name); }
+function dir_(o) {
+  var d = o['วันที่'], m = +d.slice(5, 7), nm = clean_(dayTh_(d) + ' ' + o['ประเภท'] + (o['ทริปงาน'] ? ' ทริป ' + o['ทริปงาน'] : '') + ' ' + (o['ผู้ส่ง'] || ''));
+  if (DIRS_[nm]) return DIRS_[nm];
+  var yf = sub_(slipRoot_(), String(+d.slice(0, 4) + 543)), mf = sub_(yf, pad2_(m) + ' ' + TH_MON[m - 1]);
+  return (DIRS_[nm] = sub_(mf, nm));
+}
+function name_(o, st) {
+  var head = num_(o['เครื่องวัดเลขที่']) || (st === ST.wait ? 'รออ่าน' : 'อ่านไม่ออก');
+  return clean_([head, dayTh_(o['วันที่']), o['ประเภท'], o['ทริปงาน'] ? 'ทริป ' + o['ทริปงาน'] : '', o['ผู้ส่ง']].filter(Boolean).join(' ')).slice(0, 110);
+}
+function free_(dir, base, self) {   // ชื่อซ้ำ (ถ่ายใบเดียวกัน 2 รูป) → "… (2).jpg"
+  for (var k = 1; k < 40; k++) {
+    var nm = base + (k > 1 ? ' (' + k + ')' : '') + '.jpg', it = dir.getFilesByName(nm), clash = false;
+    while (it.hasNext()) { var f = it.next(); if (f.getId() !== self && !f.isTrashed()) { clash = true; break; } }
+    if (!clash) return nm;
+  }
+  return base + ' ' + Date.now() + '.jpg';
+}
+// เปิดได้เฉพาะไฟล์ใต้โฟลเดอร์รูปใบปลดสาย (ไฟล์ → ทริป → เดือน → ปี → โฟลเดอร์หลัก)
+function file_(fid) {
+  var f;
+  try { f = DriveApp.getFileById(String(fid)); } catch (e) { return null; }
+  var root = slipRoot_().getId(), lv = [f];
+  for (var d = 0; d < 4 && lv.length; d++) {
+    var nx = [];
+    lv.forEach(function (x) { var ps = x.getParents(); while (ps.hasNext()) { var p = ps.next(); if (p.getId() === root) nx.ok = true; nx.push(p); } });
+    if (nx.ok) return f;
+    lv = nx;
+  }
+  return null;
+}
+function sync_(o, st) {   // ย้าย/ตั้งชื่อไฟล์ตามข้อมูลล่าสุด
+  try {
+    var f = file_(o['รูป']);
+    if (!f) return;
+    var dir = dir_(o), ps = f.getParents();
+    if (!(ps.hasNext() && ps.next().getId() === dir.getId())) f.moveTo(dir);
+    var nm = free_(dir, name_(o, st), f.getId());
+    if (f.getName() !== nm) f.setName(nm);
+  } catch (e) { /* ไฟล์หาย → ข้าม */ }
+}
+// เก็บรูปใหม่ → แถว "รออ่าน" · ID ซ้ำ (LINE ส่งซ้ำ / อัปโหลดโฟลเดอร์เดิมซ้ำ) = ไม่เก็บซ้ำ
+function save_(m, bytes) {
+  return withLock_(function () {
+    var S = rows_(), hit = S.rows.filter(function (r) { return r.ID === m.ID; })[0];
+    if (hit) return { dup: true, id: m.ID, row: arr_(hit) };
+    var o = {}, k;
+    for (k in m) o[k] = m[k];
+    o['เครื่องวัดเลขที่'] = ''; o.MRU = ''; o['สถานะ'] = ST.wait; o['หมายเหตุ'] = '';
+    var dir = dir_(o), f = dir.createFile(Utilities.newBlob(bytes, 'image/jpeg', free_(dir, name_(o, ST.wait), '')));
+    o['รูป'] = f.getId();
+    var rowNo = Math.max(2, S.sh.getLastRow() + 1);
+    S.sh.getRange(rowNo, 1, 1, S.h.length).setNumberFormat('@').setValues([S.h.map(function (x) { return String(o[x] == null ? '' : o[x]); })]);
+    return { id: m.ID, fileId: f.getId() };
+  });
+}
+
+// ===== LINE =====
+function lineWebhook_(events) {
+  events.forEach(function (ev) {
+    try {
+      if (ev.type === 'join') { reply_(ev.replyToken, helpTxt_()); return; }
+      if (ev.type !== 'message' || !ev.message) return;
+      if (ev.message.type === 'image') image_(ev);
+      else if (ev.message.type === 'text') text_(ev, thDigits_(ev.message.text).trim());
+    } catch (e) { console.error(e); }
+  });
+}
+function reply_(tok, text) {
+  var t = prop_('LINE_TOKEN');
+  if (!t || !tok) return;
+  UrlFetchApp.fetch('https://api.line.me/v2/bot/message/reply', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + t }, payload: JSON.stringify({ replyToken: tok, messages: [{ type: 'text', text: String(text).slice(0, 4900) }] }) });
+}
+function lineName_(src) {
+  var c = CacheService.getScriptCache(), k = 'LNM' + String(src.userId || ''), hit = c.get(k);
+  if (hit) return hit;
+  var n = '';
+  try {
+    var path = src.groupId ? 'group/' + src.groupId + '/member/' + src.userId : src.roomId ? 'room/' + src.roomId + '/member/' + src.userId : 'profile/' + src.userId;
+    var r = UrlFetchApp.fetch('https://api.line.me/v2/bot/' + path, { muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + prop_('LINE_TOKEN') } });
+    if (r.getResponseCode() === 200) n = String(JSON.parse(r.getContentText()).displayName || '');
+  } catch (e) { n = ''; }
+  if (n) c.put(k, n, 21600);
+  return n || 'ไม่ทราบชื่อ';
+}
+function lkey_(src) { return 'SLIPL_' + String(src.groupId || src.roomId || src.userId || '') + '_' + String(src.userId || ''); }
+function image_(ev) {
+  var src = ev.source || {}, p = PropertiesService.getScriptProperties(), key = lkey_(src), raw = p.getProperty(key), tok = prop_('LINE_TOKEN');
+  if (!raw || !tok) return false;
+  var L = null;
+  try { L = JSON.parse(raw); } catch (e) { L = null; }
+  if (!L || Date.now() - L.at > SLIP_LABEL_H * 3600000) { p.deleteProperty(key); return false; }
+  var cp = ev.message.contentProvider;
+  if (cp && cp.type && cp.type !== 'line') return false;
+  var r = UrlFetchApp.fetch('https://api-data.line.me/v2/bot/message/' + encodeURIComponent(ev.message.id) + '/content', { muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + tok } });
+  if (r.getResponseCode() !== 200) return false;
+  var ts = ev.timestamp ? new Date(+ev.timestamp) : new Date();
+  var res = save_({ ID: 'L' + ev.message.id, 'เวลาส่ง': stamp_(ts), 'วันที่': Utilities.formatDate(ts, TZ, 'yyyy-MM-dd'), 'ประเภท': L.t, 'ทริปงาน': L.trip, 'ผู้ส่ง': L.who, 'ที่มา': 'LINE' }, r.getBlob().getBytes());
+  if (res && !res.dup) kick_();
+  return true;
+}
+function text_(ev, t) {
+  var src = ev.source || {}, p = PropertiesService.getScriptProperties(), key = lkey_(src), L = label_(t);
+  if (L) {
+    var who = L.name ? who_(L.name) : who_(lineName_(src));
+    p.setProperty(key, JSON.stringify({ t: L.t, trip: L.trip, who: who, at: Date.now() }));
+    reply_(ev.replyToken, '✅ ' + who + ' · ' + L.t + ' ทริป ' + L.trip + '\nส่งรูปใบเข้ามาในแชทนี้ได้เลย (ไม่ต้องทำอัลบั้ม · เลือกหลายรูปส่งทีเดียวได้)\nส่งครบแล้วพิมพ์ "จบทริป"');
+    return true;
+  }
+  if (/^(จบ|ปิด)\s*ทริป$|^ส่งครบ(แล้ว)?$/.test(t)) {
+    var raw = p.getProperty(key);
+    if (!raw) { reply_(ev.replyToken, 'ยังไม่ได้เริ่มทริป — พิมพ์ เช่น "ปลด1 ทริป 500" ก่อนส่งรูป'); return true; }
+    var o = JSON.parse(raw), day = Utilities.formatDate(new Date(o.at), TZ, 'yyyy-MM-dd');
+    p.deleteProperty(key);
+    reply_(ev.replyToken, '📸 ' + o.who + ' · ' + o.t + ' ทริป ' + o.trip + '\n' + countTxt_(rows_().rows.filter(function (r) { return r['วันที่'] >= day && r['ประเภท'] === o.t && r['ทริปงาน'] === o.trip && r['ผู้ส่ง'] === o.who; })) + '\n(รูปที่ส่งหลังจากนี้จะไม่ถูกเก็บ จนกว่าจะพิมพ์ทริปใหม่)');
+    return true;
+  }
+  if (/^สรุป\s*(ปลด\s*1|ใบปลด|รูปใบปลด|รูป)$/.test(t)) { reply_(ev.replyToken, summary_(today_())); return true; }
+  if (/^(วิธีใช้|วิธีส่งรูป)$/.test(t)) { reply_(ev.replyToken, helpTxt_()); return true; }
+  return false;
+}
+function helpTxt_() {
+  return '📸 วิธีส่งรูปใบปลด\n1) พิมพ์ทริปก่อน เช่น "ปลด1 ทริป 500" หรือ "งานเตือน ทริป 300"\n2) ส่งรูปเข้าแชทตรง ๆ (ไม่ต้องทำอัลบั้ม)\n3) ส่งครบพิมพ์ "จบทริป"\nพิมพ์ "สรุปรูป" = ดูสรุปวันนี้';
+}
+function countTxt_(rows) {
+  var c = function (s) { return rows.filter(function (r) { return r['สถานะ'] === s; }).length; };
+  var ok = c(ST.ok) + c(ST.hand), bad = c(ST.bad), w = c(ST.wait);
+  return 'ได้ ' + rows.length + ' รูป · อ่านเลขแล้ว ' + ok + (w ? ' · ⏳ รออ่าน ' + w : '') + (bad ? ' · ⚠️ อ่านไม่ได้ ' + bad + ' (แก้ในแอป)' : '') + (w ? '\n(AI กำลังอ่านเลข ใช้เวลา 1-3 นาที — พิมพ์ "สรุปรูป" เพื่อดูผลอีกครั้ง)' : '');
+}
+function summary_(day) {
+  var rows = rows_().rows.filter(function (r) { return r['วันที่'] === day; }), g = {};
+  rows.forEach(function (r) { var k = r['ประเภท'] + ' ทริป ' + (r['ทริปงาน'] || '-') + ' · ' + (r['ผู้ส่ง'] || '-'); (g[k] = g[k] || []).push(r); });
+  var ks = Object.keys(g).sort();
+  return '📸 รูปใบปลด วันที่ ' + dayTh_(day).replace(/-/g, '/') + (ks.length ? '\n' + ks.map(function (k) { return '• ' + k + ': ' + countTxt_(g[k]); }).join('\n') : '\nยังไม่มีรูป');
+}
+
+// ===== คิวอ่านเลข: ตั้งเวลาเอง 1 นาทีหลังมีรูปใหม่ (ยังค้าง = ตั้งต่อ) =====
+function kick_(later) {
+  var p = PropertiesService.getScriptProperties(), at = +(p.getProperty('SLIP_KICK') || 0);
+  if (at && Date.now() - at < 15 * 60000) return;
+  try { ScriptApp.newTrigger('slipWork').timeBased().after(later ? 5 * 60000 : 60000).create(); p.setProperty('SLIP_KICK', String(Date.now())); } catch (e) { /* ไม่มีสิทธิ์ → แอปสั่งอ่านเอง */ }
+}
+function unkick_() {
+  try { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'slipWork') ScriptApp.deleteTrigger(t); }); } catch (e) { /* ข้าม */ }
+  PropertiesService.getScriptProperties().deleteProperty('SLIP_KICK');
+}
+function slipWork() { return run_(300000); }   // ระบบตั้งเวลาเรียก (ห้ามเปลี่ยนชื่อ)
+function readNow() { Logger.log(JSON.stringify(run_(300000))); }   // เจ้าของกดในหน้า Apps Script: อ่านรูปที่ค้างทันที
+
+function goodMeter_(x) { return /^\d{7,10}$/.test(x) && !/^4400/.test(x); }
+// อ่านเลขจากรูป: รุ่น Lite ก่อน (โควตาเยอะ) · ไม่ได้เลข → รุ่นอ่านรูปแม่น
+function ai_(b64) {
+  var prompt = 'รูปนี้เป็นรูปถ่ายเอกสารของการไฟฟ้านครหลวง (ใบแจ้ง/คำสั่งปลดสาย ใบแจ้งเตือน) ที่พนักงานนำไปส่งตามบ้าน · รูปอาจเอียง/หมุนข้าง/มีมือถือบัง ให้หมุนอ่านให้ถูก · ตอบ JSON เท่านั้น\n'
+    + 'meter = "เครื่องวัดเลขที่" (ปกติ 8 หลัก ตัวใหญ่ อยู่ติดคำว่า เครื่องวัดเลขที่) · ห้ามใช้เลขใต้บาร์โค้ด เลขใบสั่งงาน (ขึ้นต้น 4400 ยาว 12 หลัก) เลขบัญชีแสดงสัญญา CA เลข MRU หรือจำนวนเงิน\n'
+    + 'mru = ค่าในช่อง MRU (8 ตัว เช่น 77420016) · doc = ชื่อหัวเอกสาร · ถ้ามีหลายใบในรูปเดียว ใส่เลขอื่นใน more\n'
+    + '{"meter":"","mru":"","doc":"","more":[],"note":"ถ้าอ่านไม่ได้ บอกเหตุผลสั้น ๆ"}';
+  var parts = [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt }];
+  var pick = function (o) {
+    return { meter: num_(o.meter), mru: String(o.mru || '').replace(/[\s-]/g, '').toUpperCase().slice(0, 12),
+      more: (Array.isArray(o.more) ? o.more : []).map(num_).filter(goodMeter_).slice(0, 5), note: clean_(o.note).slice(0, 120) };
+  };
+  var a = null;
+  try { a = pick(gem_(parts, { lite: true }).out || {}); } catch (e) { a = null; }
+  if (a && goodMeter_(a.meter)) return a;
+  var b = pick(gem_(parts).out || {});   // ล้มทุกรุ่น = โยนต่อ (คิวไว้อ่านรอบหลัง)
+  if (!goodMeter_(b.meter) && a && a.note && !b.note) b.note = a.note;
+  return b;
+}
+function run_(budget) {
+  var t0 = Date.now(), tried = {}, cache = CacheService.getScriptCache(), done = 0, busy = '';
+  unkick_();
+  while (Date.now() - t0 < budget) {
+    var job = withLock_(function () {   // จองทีละรูป (ไม่ล็อกตอนรอ AI)
+      var j = rows_().rows.filter(function (r) { return r['สถานะ'] === ST.wait && !tried[r.ID] && !cache.get('SLIPC' + r.ID); })[0] || null;
+      if (j) cache.put('SLIPC' + j.ID, '1', 300);
+      return j;
+    });
+    if (!job) break;
+    tried[job.ID] = 1;
+    var res = null, st = ST.ok;
+    try {
+      var f = file_(job['รูป']);
+      if (!f) { res = { meter: '', mru: '', note: 'ไม่พบไฟล์รูป' }; st = ST.bad; }
+      else {
+        var bytes = f.getBlob().getBytes();
+        if (bytes.length > 3500000) { res = { meter: '', mru: '', note: 'รูปใหญ่เกิน' }; st = ST.bad; }
+        else { res = ai_(Utilities.base64Encode(bytes)); if (!goodMeter_(res.meter)) st = ST.bad; }
+      }
+    } catch (e) { cache.remove('SLIPC' + job.ID); busy = String((e && e.message) || e); break; }   // AI ไม่ว่าง → รอบหลัง
+    withLock_(function () {
+      var S = rows_(), o = S.rows.filter(function (r) { return r.ID === job.ID; })[0];
+      if (!o || o['สถานะ'] !== ST.wait) return;   // ถูกลบ/แก้เองระหว่างอ่าน
+      var ch = { 'เครื่องวัดเลขที่': st === ST.ok ? res.meter : '', MRU: res.mru || '', 'สถานะ': st,
+        'หมายเหตุ': [st === ST.bad ? (res.note || 'อ่านเลขไม่ได้') : '', res.more && res.more.length ? 'ในรูปมีเลขอื่นด้วย: ' + res.more.join(', ') : ''].filter(Boolean).join(' · ') };
+      put_(S.sh, S.h, o._r, ch);
+      for (var k in ch) o[k] = ch[k];
+      sync_(o, st);
+    });
+    done++;
+  }
+  var left = rows_().rows.filter(function (r) { return r['สถานะ'] === ST.wait; }).length;
+  if (left) kick_(!!busy);
+  return { done: done, left: left, busy: busy };
+}
+
+// ===== Gemini: ลองทีละรุ่นจนได้คำตอบ · จำรุ่นที่โควตาหมดไว้ข้ามชั่วคราว =====
+var GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
+var IMG_MODELS = ['gemini-3.6-flash', 'gemini-3.8-flash'];   // รุ่นที่อ่านรูปเก่งกว่า
+function gem_(parts, opt) {
+  opt = opt || {};
+  var key = prop_('GEMINI_KEY');
+  if (!key) throw new Error('ยังไม่ได้ตั้ง GEMINI_KEY ในหน้า Apps Script (⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์)');
+  var img = parts.some(function (p) { return p && p.inline_data; });
+  var models = opt.lite ? GEMINI_MODELS.slice() : img ? IMG_MODELS.concat(GEMINI_MODELS) : GEMINI_MODELS.slice();
+  var st = gemState_(key), now = Date.now(), fails = [], authN = 0, quotaN = 0;
+  var list = models.filter(function (m) { var s = st[m]; return !(s && s.until > now); });
+  for (var i = 0; i < list.length; i++) {
+    var m = list[i];
+    for (var t = 0; t < 2; t++) {
+      var gen = { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: opt.max || 800 };
+      if (t === 0) gen.thinkingConfig = /2\.5/.test(m) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' };
+      var res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+        method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+        payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gen })
+      });
+      var code = res.getResponseCode(), body = res.getContentText();
+      if (code === 200) {
+        var j = JSON.parse(body), c = (j.candidates || [])[0] || {}, ps = (c.content || {}).parts || [];
+        var txt = ps.map(function (p) { return p.text || ''; }).join('').replace(/^\s*```(?:json)?/, '').replace(/```\s*$/, '').trim();
+        try { if (txt) return { model: m, out: JSON.parse(txt) }; } catch (e) { /* ตอบไม่ครบ */ }
+        fails.push(m + ': ตอบไม่ครบ');
+        break;
+      }
+      if (code === 400 && gen.thinkingConfig) continue;
+      if (code === 401 || code === 403) { authN++; fails.push(m + ': รหัสใช้ไม่ได้'); gemMark_(key, m, 21600, 'รหัส'); break; }
+      if (code === 429) { quotaN++; gemMark_(key, m, /PerDay|per day/i.test(body) ? 6 * 3600 : 60, 'โควตา'); fails.push(m + ': โควตาหมด'); break; }
+      if (code === 404) { gemMark_(key, m, 21600, 'ไม่มีรุ่น'); fails.push(m + ': ไม่มีรุ่นนี้'); break; }
+      fails.push(m + ': ' + code);
+      break;
+    }
+  }
+  if (authN && authN === list.length) throw new Error('GEMINI_KEY ไม่ถูกต้อง หรือยังไม่เปิดใช้');
+  if (!list.length || quotaN === list.length) throw new Error('AI ใช้ครบโควตาฟรีแล้ว ระบบจะลองใหม่เอง');
+  throw new Error('AI อ่านไม่ได้ตอนนี้ (' + fails.join(' · ').slice(0, 160) + ')');
+}
+function gemState_(key) { try { return JSON.parse(CacheService.getScriptCache().get('GEM_ST' + key.slice(-6)) || '{}') || {}; } catch (e) { return {}; } }
+function gemMark_(key, m, secs, why) {
+  var st = gemState_(key), now = Date.now();
+  Object.keys(st).forEach(function (k) { if (!(st[k].until > now)) delete st[k]; });
+  st[m] = { until: now + secs * 1000, why: why };
+  CacheService.getScriptCache().put('GEM_ST' + key.slice(-6), JSON.stringify(st), 21600);
+}
+function testAI() {
+  try { Logger.log('✅ AI ใช้ได้ · รุ่น ' + gem_([{ text: 'ตอบเป็น JSON เท่านั้น: {"ok":true}' }]).model); }
+  catch (e) { Logger.log('⚠️ ' + ((e && e.message) || e)); }
+}
+
+// ===== คำสั่งจากหน้าเว็บ =====
+function info_() {
+  var trips = {};
+  rows_().rows.forEach(function (r) { if (r['ทริปงาน']) trips[r['ทริปงาน']] = 1; });
+  return { ver: VER, workers: workers_(), trips: Object.keys(trips).sort(), ai: !!prop_('GEMINI_KEY'), line: !!prop_('LINE_TOKEN') };
+}
+function list_(a) {
+  var from = String(a.from || ''), to = String(a.to || '9999'), rows = rows_().rows;
+  return { rows: rows.filter(function (r) { return r['วันที่'] >= from && r['วันที่'] <= to; }).map(arr_),
+    wait: rows.filter(function (r) { return r['สถานะ'] === ST.wait; }).length, bad: rows.filter(function (r) { return r['สถานะ'] === ST.bad; }).length };
+}
+// เลขใกล้เคียง: ต่าง 1 ตัว หรือสลับ 2 ตัวติดกัน (AI หรือคนพิมพ์ผิด)
+function near_(a, b) {
+  if (a.length !== b.length || a === b) return false;
+  var d = [];
+  for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) { d.push(i); if (d.length > 2) return false; }
+  return d.length === 1 || (d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]);
+}
+// ใบปลดสาย 2 → เลขไหนมีรูปใบปลด 1 (งานเตือนไม่นับ) · ไม่มี = หาเลขใกล้เคียง
+function check_(a) {
+  var all = rows_().rows, by = {}, seen = {};
+  all.forEach(function (r) { var k = num_(r['เครื่องวัดเลขที่']); if (r['ประเภท'] === 'ปลด1' && k) (by[k] = by[k] || []).push(arr_(r)); });
+  var keys = Object.keys(by);
+  var list = (Array.isArray(a.list) ? a.list : []).map(num_).filter(function (m) { return m && !seen[m] && (seen[m] = 1); }).slice(0, 5000).map(function (m) {
+    if (by[m]) return { m: m, hit: by[m] };
+    return { m: m, hit: [], near: keys.filter(function (k) { return near_(m, k); }).slice(0, 3).map(function (k) { return by[k][0]; }) };
+  });
+  return { list: list, wait: all.filter(function (r) { return r['สถานะ'] === ST.wait; }).length,
+    bad: all.filter(function (r) { return r['สถานะ'] === ST.bad && r['ประเภท'] === 'ปลด1'; }).length };
+}
+function set_(a) {
+  var ch = a.ch || {};
+  var out = withLock_(function () {
+    var S = rows_(), o = S.rows.filter(function (r) { return r.ID === String(a.id); })[0];
+    if (!o) throw new Error('ไม่พบรูปนี้ (อาจถูกลบไปแล้ว)');
+    var nw = {};
+    if (ch.meter != null) { var m = num_(ch.meter); if (m && !/^\d{7,10}$/.test(m)) throw new Error('เลขเครื่องวัดต้องเป็นตัวเลข 7-10 หลัก'); nw['เครื่องวัดเลขที่'] = m; nw['สถานะ'] = m ? ST.hand : ST.bad; nw['หมายเหตุ'] = ''; }
+    if (ch.type != null) { if (SLIP_TYPES.indexOf(ch.type) < 0) throw new Error('ประเภทไม่ถูกต้อง'); nw['ประเภท'] = ch.type; }
+    if (ch.trip != null) nw['ทริปงาน'] = num_(ch.trip).slice(0, 6);
+    if (ch.who != null) nw['ผู้ส่ง'] = clean_(ch.who).slice(0, 30);
+    if (ch.day != null) { if (!/^\d{4}-\d\d-\d\d$/.test(ch.day)) throw new Error('วันที่ไม่ถูกต้อง'); nw['วันที่'] = ch.day; }
+    if (ch.reread) { nw['สถานะ'] = ST.wait; nw['เครื่องวัดเลขที่'] = ''; nw['หมายเหตุ'] = ''; }
+    put_(S.sh, S.h, o._r, nw);
+    for (var k in nw) o[k] = nw[k];
+    sync_(o, o['สถานะ']);
+    log_('แก้รูปใบปลด', o.ID, o['เครื่องวัดเลขที่'], JSON.stringify(nw));
+    return arr_(o);
+  });
+  if (ch.reread) kick_();
+  return out;
+}
+function del_(a) {
+  withLock_(function () {
+    var S = rows_(), o = S.rows.filter(function (r) { return r.ID === String(a.id); })[0];
+    if (!o) return;
+    try { var f = file_(o['รูป']); if (f) f.setTrashed(true); } catch (e) { /* ไม่มีไฟล์แล้ว */ }
+    S.sh.deleteRow(o._r);
+    log_('ลบรูปใบปลด', o.ID, o['เครื่องวัดเลขที่'], o['ประเภท'] + ' ทริป ' + o['ทริปงาน'] + ' ' + o['ผู้ส่ง']);
+  });
+  return { ok: true };
+}
+// อัปโหลดจากเครื่อง (หน้าเว็บย่อรูปแล้วส่งทีละรูป) · key = รหัสกันส่งซ้ำ (อัปโหลดโฟลเดอร์เดิมซ้ำ = ไม่เพิ่มซ้ำ)
+function add_(a) {
+  var meta = a.meta || {}, b64 = String(a.b64 || '').replace(/^data:image\/\w+;base64,/, '');
+  if (!b64 || b64.length > 3000000) throw new Error('รูปว่างหรือใหญ่เกินไป');
+  if (SLIP_TYPES.indexOf(meta.type) < 0) throw new Error('ประเภทไม่ถูกต้อง');
+  var day = /^\d{4}-\d\d-\d\d$/.test(meta.day) ? meta.day : today_();
+  var key = String(meta.key || Utilities.getUuid()).replace(/[^\w-]/g, '').slice(0, 48);
+  var r = save_({ ID: 'U' + key, 'เวลาส่ง': stamp_(), 'วันที่': day, 'ประเภท': meta.type, 'ทริปงาน': num_(meta.trip).slice(0, 6),
+    'ผู้ส่ง': clean_(meta.who || CUR_USER).slice(0, 30), 'ที่มา': clean_('อัปโหลด ' + CUR_USER + (meta.from ? ' · ' + meta.from : '')).slice(0, 120) }, Utilities.base64Decode(b64));
+  if (r && !r.dup) kick_();
+  return r;
+}
+function photo_(a) {
+  var f = file_(a.id);
+  if (!f) throw new Error('ไม่พบรูป');
+  var b = null;
+  if (!a.full) { try { b = f.getThumbnail(); } catch (e) { b = null; } }
+  if (!b) b = f.getBlob();
+  return { id: a.id, src: 'data:' + (b.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(b.getBytes()) };
+}
+// ใบปลดสาย 2 เป็นรูปถ่าย/PDF → เลขเครื่องวัดทั้งหมดในเอกสาร
+function readList_(a) {
+  var mime = /^(image\/(jpeg|png)|application\/pdf)$/.test(String(a.mime)) ? String(a.mime) : 'image/jpeg';
+  var b64 = String(a.b64 || '').replace(/^data:[\w\/.+-]+;base64,/, '');
+  if (!b64 || b64.length > 14000000) throw new Error('ไฟล์ว่างหรือใหญ่เกินไป (ไม่เกิน 10 MB)');
+  var prompt = 'เอกสารนี้เป็นใบ/รายการคำสั่งปลดสาย ของการไฟฟ้านครหลวง (อาจมีหลายใบ หรือเป็นตารางหลายแถว) · อ่าน "เครื่องวัดเลขที่" (ปกติ 8 หลัก) ของทุกใบ/ทุกแถว ตามลำดับ ไม่ข้าม · '
+    + 'ห้ามใช้เลขใบสั่งงาน (4400… 12 หลัก) เลขบัญชี CA เลข MRU หรือจำนวนเงิน · ตอบ JSON เท่านั้น {"meters":["55190084"],"note":""}';
+  var r = gem_([{ inline_data: { mime_type: mime, data: b64 } }, { text: prompt }], { max: 8000 }), o = r.out || {}, seen = {};
+  return { meters: (Array.isArray(o.meters) ? o.meters : []).map(num_).filter(function (x) { return goodMeter_(x) && !seen[x] && (seen[x] = 1); }), note: clean_(o.note).slice(0, 200), model: r.model };
+}
+function runApi_() { return run_(20000); }

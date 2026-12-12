@@ -1,0 +1,188 @@
+// ทดสอบ Code.gs ของแอปตรวจรูปใบปลดสาย ด้วย Google Apps Script จำลอง (ไม่ต่อ Google จริง)
+// ใช้: node slip/tests/server_test.js
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'Code.gs'), 'utf8');
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } };
+
+function world() {
+  const props = {}, cache = {}, sheets = {}, files = {}, folders = {}, fetches = [], triggers = [];
+  let nid = 0;
+  const mkFolder = (name, parent) => {
+    const f = { id: 'D' + (++nid), name, parent, trashed: false };
+    f.getId = () => f.id; f.getName = () => f.name; f.isTrashed = () => f.trashed; f.getParents = () => it(f.parent ? [f.parent] : []);
+    f.getFoldersByName = n => it(Object.values(folders).filter(x => x.parent === f && x.name === n));
+    f.createFolder = n => mkFolder(n, f);
+    f.getFilesByName = n => it(Object.values(files).filter(x => x.dir === f && x.name === n));
+    f.createFile = blob => mkFile(blob, f);
+    folders[f.id] = f; return f;
+  };
+  const mkFile = (blob, dir) => {
+    const f = { id: 'F' + (++nid), name: blob.name, bytes: blob.bytes, dir, trashed: false };
+    f.getId = () => f.id; f.getName = () => f.name; f.setName = n => { f.name = n; }; f.isTrashed = () => f.trashed; f.setTrashed = v => { f.trashed = v; };
+    f.getParents = () => it(f.dir ? [f.dir] : []); f.moveTo = d => { f.dir = d; };
+    f.getBlob = () => ({ getBytes: () => f.bytes, getContentType: () => 'image/jpeg' }); f.getThumbnail = () => f.getBlob();
+    files[f.id] = f; return f;
+  };
+  folders.ROOTP = { getParents: () => it([]) };
+  const it = a => { let i = 0; return { hasNext: () => i < a.length, next: () => a[i++] }; };
+  const mkSheet = name => {
+    const d = []; const sh = { name, d };
+    const w = (r, c) => { while (d.length < r) d.push([]); };
+    sh.getLastRow = () => { let n = d.length; while (n && !d[n - 1].some(x => x !== '' && x != null)) n--; return n; };
+    sh.getLastColumn = () => Math.max(0, ...d.map(r => r.length));
+    sh.getRange = (r, c, nr, nc) => {
+      nr = nr || 1; nc = nc || 1;
+      const g = { };
+      g.getValues = g.getDisplayValues = () => { const o = []; for (let i = 0; i < nr; i++) { const row = []; for (let j = 0; j < nc; j++) { const v = (d[r - 1 + i] || [])[c - 1 + j]; row.push(v == null ? '' : String(v)); } o.push(row); } return o; };
+      g.setValues = vs => { w(r + nr - 1); vs.forEach((row, i) => row.forEach((v, j) => { d[r - 1 + i][c - 1 + j] = v; })); return g; };
+      g.setValue = v => g.setValues([[v]]);
+      g.setFontWeight = () => g; g.setNumberFormat = () => g;
+      return g;
+    };
+    sh.setFrozenRows = () => {}; sh.appendRow = row => { d.splice(sh.getLastRow(), 0, row.slice()); };
+    sh.deleteRow = r => { d.splice(r - 1, 1); };
+    sheets[name] = sh; return sh;
+  };
+  const G = {
+    console: { error: () => {}, log: () => {} },
+    Logger: { log: m => { G._log.push(String(m)); } }, _log: [],
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => sheets[n] || null, insertSheet: n => mkSheet(n) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = String(v); }, deleteProperty: k => { delete props[k]; } }) },
+    CacheService: { getScriptCache: () => ({ get: k => (k in cache ? cache[k] : null), put: (k, v) => { cache[k] = String(v); }, remove: k => { delete cache[k]; } }) },
+    LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
+    Utilities: {
+      formatDate: (d, tz, f) => { const t = new Date(d.getTime() + 7 * 3600e3), p = n => String(n).padStart(2, '0');
+        return f === 'yyyy-MM-dd' ? t.getUTCFullYear() + '-' + p(t.getUTCMonth() + 1) + '-' + p(t.getUTCDate()) : t.getUTCDate() + '/' + (t.getUTCMonth() + 1) + '/' + t.getUTCFullYear() + ', ' + t.getUTCHours() + ':' + p(t.getUTCMinutes()) + ':00'; },
+      newBlob: (bytes, type, name) => ({ bytes, type, name }), base64Encode: b => Buffer.from(b).toString('base64'), base64Decode: s => Array.from(Buffer.from(s, 'base64')),
+      getUuid: () => 'uuid' + (++nid), sleep: () => {}
+    },
+    DriveApp: { createFolder: n => mkFolder(n, null), getFolderById: id => { if (!folders[id]) throw new Error('no'); return folders[id]; }, getFileById: id => { if (!files[id]) throw new Error('no'); return files[id]; } },
+    ContentService: { createTextOutput: t => ({ t, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
+    ScriptApp: { newTrigger: fn => ({ timeBased: () => ({ after: ms => ({ create: () => { triggers.push({ fn, ms }); } }) }) }), getProjectTriggers: () => triggers.map(t => ({ getHandlerFunction: () => t.fn, t })), deleteTrigger: x => { triggers.splice(triggers.indexOf(x.t), 1); } },
+    UrlFetchApp: { fetch: (u, o) => { fetches.push({ u, o }); return G._net(u, o); } },
+    _net: () => ({ getResponseCode: () => 404, getContentText: () => '{}' })
+  };
+  vm.createContext(G);
+  vm.runInContext(SRC, G);
+  return { G, props, cache, sheets, files, folders, fetches, triggers };
+}
+const post = (G, body) => JSON.parse(G.doPost({ postData: { contents: JSON.stringify(body) } }).t);
+
+// ---- 1) รูปแบบโค้ด: ส่งอัตโนมัติได้ (ไม่มีรหัสลับ) ----
+const nk = SRC.match(/var NEW_KEYS\s*=\s*\{([^}]*)\}/);
+ok(nk && !/:\s*'[^']+'/.test(nk[1]), 'NEW_KEYS ต้องว่าง');
+ok(/function doPost\(/.test(SRC) && /function setup\(/.test(SRC) && /var VER\s*=\s*\d+/.test(SRC), 'มี doPost / setup / VER');
+ok(/แอปตรวจรูปใบปลดสาย/.test(SRC), 'มีคำเช็กโปรเจกต์');
+
+// ---- 2) setup + รหัสทีม ----
+let W = world();
+ok(post(W.G, { key: '', fn: 'list' }).noKey, 'ยังไม่ setup = noKey');
+const key = W.G.setup();
+ok(/^\d{6}$/.test(key) && W.props.TEAM_KEY === key, 'setup สร้างรหัสทีม 6 หลัก');
+ok(W.sheets['รูปใบปลด'] && W.sheets['พนักงาน'] && W.sheets['ประวัติการแก้ไข'], 'setup สร้างแท็บ');
+ok(W.props.SLIP_ROOT && W.folders[W.props.SLIP_ROOT].name === 'รูปใบปลดสาย', 'setup สร้างโฟลเดอร์');
+ok(post(W.G, { key: '', fn: 'list' }).needKey, 'รหัสว่าง = needKey (liveCheck)');
+ok(post(W.G, { key: '999', fn: 'list' }).badKey, 'รหัสผิด = badKey');
+ok(post(W.G, { key, fn: 'nope' }).error.indexOf('ไม่รู้จักคำสั่ง') === 0, 'คำสั่งแปลก');
+const inf = post(W.G, { key, fn: 'info' });
+ok(inf.ok && inf.data.workers.indexOf('บาส') >= 0 && inf.data.ai === false, 'info: รายชื่อพนักงาน');
+
+// ---- 3) ข้อความทริป ----
+const L = W.G.label_;
+ok(JSON.stringify(L('ปลด1 ทริป 500')) === JSON.stringify({ t: 'ปลด1', trip: '500', name: '' }), 'label ปลด1');
+ok(L('ปลดสาย 1 ทริป๕๐๐ บาส').trip === '500' && L('ปลดสาย 1 ทริป๕๐๐ บาส').name === 'บาส', 'label เลขไทย + ชื่อ');
+ok(L('งานเตือน ทริป 300').t === 'งานเตือน' && L('เตือน trip 42').trip === '42', 'label งานเตือน');
+ok(L('สวัสดีครับ') === null && L('ปลด1') === null, 'ข้อความอื่นไม่ใช่ทริป');
+ok(W.G.who_('บาส ศิวภัทร') === 'บาส' && W.G.who_('สมชาย') === 'สมชาย', 'ชื่อ LINE → พนักงาน');
+
+// ---- 4) LINE: ข้อความทริป → รูป → เก็บ Drive ----
+W.props.LINE_TOKEN = 'tok';
+const replies = [];
+W.G._net = (u, o) => {
+  if (/message\/reply/.test(u)) { replies.push(JSON.parse(o.payload).messages[0].text); return { getResponseCode: () => 200, getContentText: () => '{}' }; }
+  if (/member/.test(u)) return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ displayName: 'บาส ศิวภัทร' }) };
+  if (/api-data\.line\.me.*content/.test(u)) return { getResponseCode: () => 200, getBlob: () => ({ getBytes: () => [1, 2, 3] }) };
+  return { getResponseCode: () => 404, getContentText: () => '{}' };
+};
+const src = { type: 'group', groupId: 'G1', userId: 'U1' };
+const ts = Date.UTC(2026, 11, 11, 3, 0, 0);
+const ev = (m, extra) => Object.assign({ type: 'message', replyToken: 'r', source: src, timestamp: ts, message: m }, extra || {});
+// รูปก่อนพิมพ์ทริป = ไม่เก็บ
+ok(post(W.G, { events: [ev({ type: 'image', id: '100' })] }).ok, 'webhook ตอบ ok');
+ok(!W.sheets['รูปใบปลด'].getLastRow() || W.sheets['รูปใบปลด'].getLastRow() === 1, 'รูปก่อนพิมพ์ทริปไม่เก็บ');
+post(W.G, { events: [ev({ type: 'text', text: 'ปลด1 ทริป 500' })] });
+ok(/บาส · ปลด1 ทริป 500/.test(replies[0]), 'บอทตอบรับทริป');
+post(W.G, { events: [ev({ type: 'image', id: '101' }), ev({ type: 'image', id: '102' }), ev({ type: 'image', id: '101' })] });
+let rows = W.sheets['รูปใบปลด'].d;
+ok(rows.length === 3, 'เก็บ 2 รูป (ส่งซ้ำไม่เก็บซ้ำ)');
+ok(rows[1][0] === 'L101' && rows[1][2] === '2026-12-11' && rows[1][3] === 'ปลด1' && rows[1][4] === '500' && rows[1][5] === 'บาส' && rows[1][8] === 'รออ่าน', 'แถวรูปถูกต้อง');
+const f1 = W.files[rows[1][9]];
+ok(f1 && f1.name === 'รออ่าน 11-12-2569 ปลด1 ทริป 500 บาส.jpg', 'ชื่อไฟล์รออ่าน: ' + (f1 && f1.name));
+ok(W.files[rows[2][9]].name === 'รออ่าน 11-12-2569 ปลด1 ทริป 500 บาส (2).jpg', 'ชื่อซ้ำ → (2)');
+ok(f1.dir.name === '11-12-2569 ปลด1 ทริป 500 บาส' && f1.dir.parent.name === '12 ธันวาคม' && f1.dir.parent.parent.name === '2569', 'โฟลเดอร์ ปี/เดือน/ทริป');
+ok(W.triggers.length === 1 && W.triggers[0].fn === 'slipWork', 'ตั้งเวลาอ่านเลข');
+// คนอื่นในกลุ่มที่ไม่ได้พิมพ์ทริป → ไม่เก็บ
+post(W.G, { events: [ev({ type: 'image', id: '200' }, { source: { type: 'group', groupId: 'G1', userId: 'U2' } })] });
+ok(W.sheets['รูปใบปลด'].d.length === 3, 'รูปคนที่ไม่ได้พิมพ์ทริปไม่เก็บ');
+
+// ---- 5) AI อ่านเลข ----
+W.props.GEMINI_KEY = 'gk';
+let aiN = 0;
+W.G._net = (u, o) => {
+  if (/generativelanguage/.test(u)) { aiN++; const meter = aiN === 1 ? '55190084' : 'xx';
+    return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ meter, mru: '77A20022', note: meter === 'xx' ? 'รูปเบลอ' : '' }) }] } }] }) }; }
+  if (/message\/reply/.test(u)) { replies.push(JSON.parse(o.payload).messages[0].text); return { getResponseCode: () => 200 }; }
+  return { getResponseCode: () => 404, getContentText: () => '{}' };
+};
+const rr = W.G.run_(60000);
+ok(rr.done === 2 && rr.left === 0, 'อ่าน 2 รูป: ' + JSON.stringify(rr));
+rows = W.sheets['รูปใบปลด'].d;
+ok(rows[1][6] === '55190084' && rows[1][7] === '77A20022' && rows[1][8] === 'อ่านแล้ว', 'รูป 1 อ่านได้');
+ok(W.files[rows[1][9]].name === '55190084 11-12-2569 ปลด1 ทริป 500 บาส.jpg', 'เปลี่ยนชื่อไฟล์เป็นเลขเครื่องวัด');
+ok(rows[2][8] === 'อ่านไม่ได้' && /เบลอ/.test(rows[2][11]) && /^อ่านไม่ออก/.test(W.files[rows[2][9]].name), 'รูป 2 อ่านไม่ได้');
+ok(W.triggers.length === 0, 'ไม่มีค้าง = ลบตั้งเวลา');
+// จบทริป (ข้อความทริปพิมพ์วันเดียวกับรูป)
+{ const k = 'SLIPL_G1_U1', o = JSON.parse(W.props[k]); o.at = ts - 60000; W.props[k] = JSON.stringify(o); }
+post(W.G, { events: [ev({ type: 'text', text: 'จบทริป' })] });
+ok(/ได้ 2 รูป · อ่านเลขแล้ว 1/.test(replies[replies.length - 1]) && /อ่านไม่ได้ 1/.test(replies[replies.length - 1]), 'จบทริป สรุปรูป');
+post(W.G, { events: [ev({ type: 'image', id: '103' })] });
+ok(W.sheets['รูปใบปลด'].d.length === 3, 'หลังจบทริปไม่เก็บรูป');
+
+// ---- 6) แก้เลข / ตรวจใบปลด 2 ----
+const s1 = post(W.G, { key, fn: 'set', args: { id: 'L102', ch: { meter: '55190085' } } });
+ok(s1.ok && s1.data[6] === '55190085' && s1.data[8] === 'แก้เอง', 'แก้เลขเอง');
+ok(post(W.G, { key, fn: 'set', args: { id: 'L102', ch: { meter: '12ab' } } }).error, 'เลขสั้นเกิน = error');
+// อัปโหลดจากคอม (งานเตือน)
+const b64 = Buffer.from([9, 9, 9]).toString('base64');
+const a1 = post(W.G, { key, who: 'หัวหน้า', fn: 'add', args: { meta: { key: 'pabc', type: 'งานเตือน', trip: '300', who: 'เดียร์', day: '2026-12-10', from: 'ใบปลด/เดียร์/เตือน 300/a.jpg' }, b64 } });
+ok(a1.ok && a1.data.id === 'Upabc', 'อัปโหลดจากคอม');
+ok(post(W.G, { key, fn: 'add', args: { meta: { key: 'pabc', type: 'งานเตือน', trip: '300', who: 'เดียร์' }, b64 } }).data.dup, 'อัปโหลดซ้ำ = ไม่เพิ่ม');
+ok(post(W.G, { key, fn: 'add', args: { meta: { type: 'อื่น', trip: '1' }, b64 } }).error, 'ประเภทผิด = error');
+W.G._net = (u) => /generativelanguage/.test(u) ? { getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"meter":"42060452"}' }] } }] }) } : { getResponseCode: () => 404 };
+W.G.run_(60000);
+const ck = post(W.G, { key, fn: 'check', args: { list: ['55190084', '055190085', '42060452', '55190048', '55190094', '55190084'] } }).data;
+ok(ck.list.length === 5, 'ตัดเลขซ้ำ');
+ok(ck.list[0].hit.length === 1 && ck.list[1].hit.length === 1, 'มีรูปใบปลด 1');
+ok(ck.list[2].hit.length === 0, 'งานเตือนไม่นับเป็นรูปใบปลด 1');
+ok(ck.list[3].near.length === 1 && ck.list[3].near[0][6] === '55190084', 'เลขสลับ 2 ตัวติดกัน = ใกล้เคียง');
+ok(ck.list[4].near.length === 1, 'เลขต่าง 1 ตัว = ใกล้เคียง');
+ok(W.G.near_('12345678', '12345687') && !W.G.near_('12345678', '12345678') && !W.G.near_('12345678', '21345687'), 'near_');
+// ลิสต์ + ลบ
+const ls = post(W.G, { key, fn: 'list', args: { from: '2026-12-01', to: '2026-12-31' } }).data;
+ok(ls.rows.length === 3 && ls.wait === 0, 'list');
+ok(post(W.G, { key, fn: 'photo', args: { id: ls.rows[0][9] } }).data.src.indexOf('data:image/jpeg;base64,') === 0, 'ดูรูป');
+ok(post(W.G, { key, fn: 'photo', args: { id: 'F_nope' } }).error, 'รูปนอกโฟลเดอร์/ไม่มี = error');
+post(W.G, { key, fn: 'del', args: { id: 'Upabc' } });
+ok(W.sheets['รูปใบปลด'].d.length === 3, 'ลบรูป');
+ok(W.sheets['ประวัติการแก้ไข'].d.some(r => r[2] === 'ลบรูปใบปลด'), 'บันทึกประวัติ');
+
+// ---- 7) AI ไม่ว่าง → รอบหลัง ----
+post(W.G, { key, fn: 'add', args: { meta: { key: 'q1', type: 'ปลด1', trip: '42', who: 'แจ็ค' }, b64 } });
+W.triggers.length = 0; delete W.props.SLIP_KICK;
+W.G._net = (u) => /generativelanguage/.test(u) ? { getResponseCode: () => 429, getContentText: () => '{"error":{"message":"quota"}}' } : { getResponseCode: () => 404 };
+const r7 = W.G.run_(60000);
+ok(r7.done === 0 && r7.left === 1 && r7.busy && W.triggers.length === 1 && W.triggers[0].ms === 300000, 'AI ไม่ว่าง = ตั้งเวลา 5 นาที');
+
+console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
+process.exit(fail ? 1 : 0);
