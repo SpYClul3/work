@@ -352,6 +352,40 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     PD.items = keep; pdSave(); return { a, b, c, who: d.who, trip: d.trip, set: !!(d.whoSet && d.tripSet), txt }; });
   ok(pf.a === '11112222' && pf.b === '33334444' && pf.c === '33334444', 'กรองรายการค้าง คน/ทริป/ค้นหา: ' + JSON.stringify(pf));
   ok(pf.who === 'แจ็ค' && pf.trip === '700' && pf.set && /แจ็ค ทริป 700/.test(pf.txt), 'แก้คน/ทริปในรายการค้าง');
+  // รูปเลขเดียวกัน 2 รูปเปลี่ยนชื่อพร้อมกัน (ไม่มี move = ทางสำรอง copy+ลบ · ทุกคำสั่งช้า) → ต้องได้ 2 ไฟล์ ไม่ทับกัน
+  const rq = await pg.evaluate(async () => {
+    const slow = () => new Promise(r => setTimeout(r, Math.random() * 15));
+    const kids = new Map(), dir = { kind: 'directory', name: 'x', kids };
+    const mkF = (n, t) => { const f = { kind: 'file', name: n, data: t };
+      f.getFile = async () => { await slow(); return new File([f.data], f.name); };
+      f.createWritable = async () => { const parts = []; return { write: async b => { await slow(); parts.push(typeof b === 'string' ? b : await b.text()); }, close: async () => { await slow(); f.data = parts.join(''); } }; };
+      kids.set(n, f); return f; };
+    dir.getFileHandle = async (n, o) => { await slow(); const h = kids.get(n); if (h) return h; if (o && o.create) return mkF(n, ''); throw new DOMException('no', 'NotFoundError'); };
+    dir.removeEntry = async n => { await slow(); kids.delete(n); };
+    let lost = 0;
+    for (let t = 0; t < 15; t++) {
+      kids.clear(); const a = mkF('a.jpg', 'A'), b = mkF('b.jpg', 'B');
+      const fa = { h: a, dir, dirs: ['x'], name: 'a.jpg' }, fb = { h: b, dir, dirs: ['x'], name: 'b.jpg' };
+      await Promise.all([rename(fa, '55190084 12-12-2569 ปลด1.jpg'), rename(fb, '55190084 12-12-2569 ปลด1.jpg')]);
+      const data = Array.from(kids.values()).map(f => f.data).sort().join();
+      if (kids.size !== 2 || data !== 'A,B') lost++;
+    }
+    PC.log = []; return { lost, names: Array.from(kids.keys()).sort().join(' ; ') };
+  });
+  ok(rq.lost === 0 && /\(2\)/.test(rq.names), 'รูปเลขเดียวกันเปลี่ยนชื่อพร้อมกัน ไม่ทับกัน: ' + JSON.stringify(rq));
+  // จดชื่อเดิมระหว่างอ่าน (ไม่รอจบชุด): ครบ 10 รูป → เขียนไฟล์บันทึกทันที
+  const lg = await pg.evaluate(async () => {
+    await LGQ; const keep = PC.root; const files = new Map();
+    PC.root = { getFileHandle: async (n, o) => { let f = files.get(n); if (!f) { if (!(o && o.create)) throw new DOMException('no', 'NotFoundError'); f = { t: '' }; files.set(n, f); }
+      return { getFile: async () => new File([f.t], n), createWritable: async o2 => { let buf = o2 && o2.keepExistingData ? f.t : ''; return { seek: async p => { buf = buf.slice(0, p); }, write: async x => { buf += x; }, close: async () => { f.t = buf; } }; } }; } };
+    PC.log = []; LGT = Date.now();
+    for (let i = 0; i < 10; i++) { PC.log.push(['t', '.', 'p' + i + '.jpg', 'n' + i + '.jpg'].join('\t')); logSoon(); }
+    await LGQ; await new Promise(r => setTimeout(r, 50));
+    const t = (files.get(LOGN) || {}).t || ''; PC.root = keep; return { lines: t.trim().split('\n').length, left: PC.log.length };
+  });
+  ok(lg.lines === 11 && lg.left === 0, 'ครบ 10 รูปจดชื่อเดิมลงไฟล์ทันที: ' + JSON.stringify(lg));
+  // บัตรเครื่อง: เซิร์ฟเวอร์ให้ tok → เก็บไว้ส่งทุกครั้ง
+  ok(await pg.evaluate(() => /tok:LS\('tok'\)/.test(call.toString()) && /LSset\('tok',j\.tok\)/.test(call.toString())), 'หน้าเว็บเก็บและส่งบัตรเครื่อง');
   // เบราว์เซอร์ที่จัดไฟล์ในเครื่องไม่ได้ (มือถือ/Safari)
   const p2 = await br.newPage(); await p2.addInitScript(() => { delete window.showDirectoryPicker; });
   await p2.goto(URL0); await p2.waitForTimeout(300);

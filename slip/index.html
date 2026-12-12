@@ -117,15 +117,16 @@ let TT=null;
 function toast(t,ok){const e=$('toast');e.textContent=t;e.className=ok===false?'err':'';e.style.display='block';clearTimeout(TT);TT=setTimeout(()=>e.style.display='none',ok===false?5000:2600)}
 // เรียกเซิร์ฟเวอร์: คืน Promise ของ data · รหัสทีมผิด/ยังไม่ใส่ → เปิดหน้าตั้งค่า
 async function call(fn,args){const u=api();if(!u){openSet('ใส่ลิงก์เว็บแอป Apps Script ก่อน');throw new Error('ยังไม่ได้ใส่ลิงก์เว็บแอป')}
- let j;try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LS('key'),fn,args:args||{},who:LS('me')||'ไม่ระบุ'})});j=await r.json()}
+ let j;try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LS('key'),tok:LS('tok'),fn,args:args||{},who:LS('me')||'ไม่ระบุ'})});j=await r.json()}
  catch(e){throw new Error('ต่อเซิร์ฟเวอร์ไม่ได้ (เน็ตหลุด หรือลิงก์ผิด)')}
+ if(j.tok)LSset('tok',j.tok);   // บัตรเครื่อง: ใส่รหัสถูกแล้วได้บัตร → ไม่โดนพักเมื่อคนอื่นใส่รหัสผิด
  if(!j.ok){if(j.badKey||j.noKey)openSet(j.error);throw new Error(j.error||'ผิดพลาด')}
  return j.data}
 const callT=(fn,args)=>call(fn,args).catch(e=>{toast(String(e&&e.message||e),false);throw e});
 function openSet(msg){$('meIn').value=LS('me');$('keyIn').value=LS('key');$('apiIn').value=LS('api')||window.API_URL||'';$('setMsg').textContent=msg||'';$('setM').classList.add('show')}
 function closeSet(){$('setM').classList.remove('show')}
 function saveSet(){const u=$('apiIn').value.trim();if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){$('setMsg').textContent='❌ ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec';return}
- LSset('me',$('meIn').value.trim());LSset('key',$('keyIn').value.trim());LSset('api',u===window.API_URL?'':u);meShow();closeSet();INFO=null;loadInfo();tab(S.tab)}
+ LSset('me',$('meIn').value.trim());LSset('key',$('keyIn').value.trim());if(u!==api())LSset('tok','');LSset('api',u===window.API_URL?'':u);meShow();closeSet();INFO=null;loadInfo();tab(S.tab)}
 async function newKey(){const a=$('nk1').value.trim(),b=$('nk2').value.trim(),m=$('setMsg');
  if(!/^[0-9A-Za-z]{4,20}$/.test(a)){m.textContent='❌ รหัสใหม่ต้องเป็นตัวเลข/ตัวอักษรอังกฤษ 4-20 ตัว';return}
  if(a!==b){m.textContent='❌ รหัสใหม่ 2 ช่องไม่ตรงกัน';return}
@@ -481,11 +482,14 @@ async function rvNo(){const f=RV.list[RV.i];if(!f)return;if(f.st!=='bad'&&!await
 // เปลี่ยนชื่อไฟล์ในโฟลเดอร์เดิม · ชื่อชน (ใบเดียวกันถ่าย 2 รูป) → "… (2).jpg" · จดชื่อเดิมไว้ในไฟล์บันทึก
 async function exists(dir,n){try{await dir.getFileHandle(n);return true}catch(e){return false}}
 async function freeName(dir,n,self){if(n===self||!await exists(dir,n))return n;const ext=extOf(n),b=n.slice(0,n.length-ext.length);for(let i=2;i<500;i++){const c=b+' ('+i+')'+ext;if(c===self||!await exists(dir,c))return c}throw new Error('ชื่อซ้ำเยอะเกิน')}
-async function rename(f,want){want=await freeName(f.dir,want,f.name);if(want===f.name)return;const from=f.name;
+// เปลี่ยนชื่อทีละรูปเท่านั้น (อ่านพร้อมกัน 3 รูป) · กันรูปเลขเดียวกัน 2 รูปเห็นชื่อว่างพร้อมกันแล้วทับกันจนรูปหาย
+let RNQ=Promise.resolve();
+function rename(f,want){const p=RNQ.then(()=>rename0(f,want));RNQ=p.catch(()=>{});return p}
+async function rename0(f,want){want=await freeName(f.dir,want,f.name);if(want===f.name)return;const from=f.name;
  if(typeof f.h.move==='function'){await f.h.move(want)}
  else{const src=await f.h.getFile(),nh=await f.dir.getFileHandle(want,{create:true}),w=await nh.createWritable();await w.write(src);await w.close();await f.dir.removeEntry(from)}
  try{f.h=await f.dir.getFileHandle(want)}catch(e){}
- const k0=mkey(f);f.name=want;if(PC.meta&&PC.meta[k0]){PC.meta[mkey(f)]=PC.meta[k0];delete PC.meta[k0];PC.metaDirty=1}PC.log.push([new Date().toLocaleString('th-TH'),f.dirs.join('/')||'.',from,want].join('\t'))}
+ const k0=mkey(f);f.name=want;if(PC.meta&&PC.meta[k0]){PC.meta[mkey(f)]=PC.meta[k0];delete PC.meta[k0];PC.metaDirty=1}PC.log.push([new Date().toLocaleString('th-TH'),f.dirs.join('/')||'.',from,want].join('\t'));logSoon()}
 async function pcFixNames(){const L=PC.files.filter(f=>f.fix);if(!L.length||S.busy)return;S.busy=true;let n=0,er=0;
  for(const f of L){try{await rename(f,nameFor(f.meter,{type:f.type,trip:f.trip,who:fnClean(f.who),day:f.day},extOf(f.name)));f.fix=0;n++}catch(e){er++}}
  await logFlush();S.busy=false;toast('ปรับชื่อไฟล์แล้ว '+n+' รูป'+(er?' · ไม่สำเร็จ '+er:''),!er);pcDraw()}
@@ -496,7 +500,11 @@ const LOGN='_ชื่อเดิม (แอปตรวจใบปลด).txt
 const mkey=f=>f.dirs.concat(f.name).join('/');
 function metaPut(f,x){const o={};['part','name','addr','mru','note','more','pick','why'].forEach(k=>{const v=x[k];if(v&&(!Array.isArray(v)||v.length))o[k]=v});f.x=Object.keys(o).length?o:null;if(f.x)PC.meta[mkey(f)]=f.x;else delete PC.meta[mkey(f)];PC.metaDirty=1}
 async function metaSave(){if(!PC.metaDirty||!PC.root)return;PC.metaDirty=0;try{const h=await PC.root.getFileHandle(METAN,{create:true}),w=await h.createWritable();await w.write(JSON.stringify(PC.meta));await w.close()}catch(e){}}
-async function logFlush(){await metaSave();if(!PC.log.length||!PC.root)return;const t=PC.log.join('\n')+'\n';PC.log=[];
+// จดชื่อเดิม/ข้อมูลรูประหว่างอ่าน (ทุก 10 รูป หรือ 15 วินาที) ไม่รอจบชุด · ปิดคอมกลางคันยังมีบันทึกชื่อเดิม · เขียนไฟล์ทีละครั้ง
+let LGQ=Promise.resolve(),LGT=0;
+function logSoon(){if(PC.log.length>=10||Date.now()-LGT>15000)logFlush()}
+function logFlush(){LGT=Date.now();const p=LGQ.then(logFlush0);LGQ=p.catch(()=>{});return p}
+async function logFlush0(){await metaSave();if(!PC.log.length||!PC.root)return;const t=PC.log.join('\n')+'\n';PC.log=[];
  try{const h=await PC.root.getFileHandle(LOGN,{create:true}),sz=(await h.getFile()).size,w=await h.createWritable({keepExistingData:true});await w.seek(sz);await w.write((sz?'':'เวลา\tโฟลเดอร์\tชื่อเดิม\tชื่อใหม่\n')+t);await w.close()}catch(e){}}
 
 // อ่านเลขทีละรูป (พร้อมกัน 3 รูป) → เปลี่ยนชื่อทันที · ใช้ AI ฟรี:
@@ -711,7 +719,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-12i';
+const BUILD='2026-12-12j';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});

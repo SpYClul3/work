@@ -55,7 +55,9 @@ function world() {
       formatDate: (d, tz, f) => { const t = new Date(d.getTime() + 7 * 3600e3), p = n => String(n).padStart(2, '0');
         return f === 'yyyy-MM-dd' ? t.getUTCFullYear() + '-' + p(t.getUTCMonth() + 1) + '-' + p(t.getUTCDate()) : t.getUTCDate() + '/' + (t.getUTCMonth() + 1) + '/' + t.getUTCFullYear() + ', ' + t.getUTCHours() + ':' + p(t.getUTCMinutes()) + ':00'; },
       newBlob: (bytes, type, name) => ({ bytes, type, name }), base64Encode: b => Buffer.from(b).toString('base64'), base64Decode: s => Array.from(Buffer.from(s, 'base64')),
-      getUuid: () => 'uuid' + (++nid), sleep: () => {}
+      getUuid: () => require('crypto').randomUUID(), sleep: () => {},
+      computeHmacSha256Signature: (v, k) => Array.from(require('crypto').createHmac('sha256', k).update(v).digest()),
+      base64EncodeWebSafe: b => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_')
     },
     DriveApp: { createFolder: n => mkFolder(n, null), getFolderById: id => { if (!folders[id]) throw new Error('no'); return folders[id]; }, getFileById: id => { if (!files[id]) throw new Error('no'); return files[id]; } },
     ContentService: { createTextOutput: t => ({ t, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
@@ -275,5 +277,25 @@ ok(/gemini-3\.6-flash/.test(W.fetches[W.fetches.length - 1].u), 'อ่านแ
 W.G._net = (u, o) => /generativelanguage/.test(u) ? reply('{"meter":"","pick":"99998888"}') : { getResponseCode: () => 404, getContentText: () => '{}' };
 ok(post(W.G, { key: k15, fn: 'readPhoto', args: { b64: 'AAAA', cands: ['55190099'] } }).data.pick === '', 'AI ตอบเลขที่ไม่อยู่ในรายการ = ไม่รับ');
 
+// ---- บัตรเครื่อง: คนนอกใส่รหัสผิดจนพัก เครื่องทีมที่มีบัตรยังใช้ได้ ----
+{
+  const T = world(), K = T.G.setup();
+  ok(T.props.DEVICE_SECRET && T.props.DEVICE_SECRET.length > 40, 'setup สร้างความลับบัตรเครื่อง');
+  const r1 = post(T.G, { key: K, fn: 'info' });
+  ok(r1.ok && /^[0-9a-f]{32}\.[A-Za-z0-9_-]{40,50}$/.test(r1.tok || ''), 'รหัสถูก = ได้บัตรเครื่อง');
+  const tok = r1.tok;
+  ok(!post(T.G, { key: K, tok, fn: 'info' }).tok, 'มีบัตรอยู่แล้ว = ไม่ออกใหม่');
+  for (let i = 0; i < 25; i++) post(T.G, { key: 'x' + i, fn: 'info' });
+  ok(post(T.G, { key: K, fn: 'info' }).locked, 'ไม่มีบัตร: ใส่ผิดเกิน 20 ครั้ง = พัก แม้รหัสถูก');
+  ok(post(T.G, { key: K, tok, fn: 'info' }).ok, 'มีบัตร: ไม่โดนพักเพราะคนอื่นใส่ผิด');
+  ok(post(T.G, { key: 'ผิด', tok, fn: 'info' }).badKey, 'มีบัตรแต่รหัสผิด = ไม่ผ่าน');
+  const fake = tok.slice(0, 33) + (tok.charAt(33) === 'A' ? 'B' : 'A') + tok.slice(34);
+  ok(post(T.G, { key: K, tok: fake, fn: 'info' }).locked, 'บัตรปลอม = ใช้กฎแบบไม่มีบัตร');
+  const T2 = world(), K2 = T2.G.setup(), t2 = post(T2.G, { key: K2, fn: 'info' }).tok;
+  for (let i = 0; i < 21; i++) post(T2.G, { key: 'y' + i, tok: t2, fn: 'info' });
+  ok(post(T2.G, { key: K2, tok: t2, fn: 'info' }).ok === true, 'บัตรนี้ใส่ผิดเยอะ แต่ไม่มีบัตรอื่นใส่ผิด = รหัสถูกยังใช้ได้');
+  for (let i = 0; i < 21; i++) post(T2.G, { key: 'z' + i, fn: 'info' });
+  ok(post(T2.G, { key: K2, tok: t2, fn: 'info' }).locked, 'บัตรที่ใส่ผิดเกิน 20 ครั้ง = ไม่ได้รับยกเว้นตอนพัก');
+}
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);
