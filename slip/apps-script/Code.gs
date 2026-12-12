@@ -78,7 +78,7 @@ function setupState_() {
   // เปลี่ยนรหัส = เช็กใหม่ทันที (กุญแจแคชผูกกับรหัสแบบแฮช ไม่เก็บตัวรหัส)
   var raw = prop_('TEAM_KEY') + '|' + prop_('GEMINI_KEY') + '|' + prop_('LINE_TOKEN'), h = 5381;
   for (var i = 0; i < raw.length; i++) h = ((h * 33) ^ raw.charCodeAt(i)) >>> 0;
-  var ck = 'SETUPST' + h.toString(36);
+  var ck = 'SETUPST' + VER + h.toString(36);
   var c = CacheService.getScriptCache(), hit = c.get(ck);
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* อ่านใหม่ */ } }
   var st = { team: !!prop_('TEAM_KEY'), ai: 'none', line: 'none', webhook: 'none' };
