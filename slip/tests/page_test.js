@@ -97,6 +97,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
       f.move = async nn => { if (dir.kids.has(nn)) throw new Error('มีชื่อนี้แล้ว'); dir.kids.delete(f.name); f.name = nn; dir.kids.set(nn, f); };
       f.createWritable = async o => { let parts = o && o.keepExistingData ? [await f.blob.text()] : [], pos = 0; return { seek: async p => { pos = p; }, write: async t => { parts.push(typeof t === 'string' ? t : await t.text()); }, close: async () => { f.blob = new Blob(parts); } }; };
       dir.kids.set(name, f); return f; };
+    window.__mk = { mkDir, mkFile, jpg }; window.__mkSrc = 1;
     const T = Date.UTC(2026, 11, 10, 5);
     const root = mkDir('ใบปลด'), d1 = root.sub('12-12-2569').sub('บาส ปลด1 ทริป 500'), d2 = root.sub('งานเตือน ทริป 300 เดียร์');
     mkFile(d1, 'a.jpg', await jpg(20), T); mkFile(d1, 'b.jpg', await jpg(21), T); mkFile(d1, 'c.JPG', await jpg(22), T);
@@ -304,6 +305,36 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     const CY = cycles(), n = autoCyc(['42002732', '42021501', '9'], CY); S.inTxt = '42002732\n42021501'; S.cyc = null; S.trip = 'auto'; const sel = cySel();
     PC.files = keep; S.inTxt = ''; return { rounds: CY.list.length, n, sel }; });
   ok(/ทริป 42 · 2 รูป/.test(ac.sel) && !/>รอบ</.test(ac.sel), 'ช่องทริปบอกจำนวนรูป ไม่มีช่องรอบ: ' + JSON.stringify([ac.rounds, ac.n]));
+  // โฟลเดอร์เดือน → ทริป → คน · รูปที่ตั้งชื่อแล้วถูกย้ายไปทริป/คนอื่น = ยึดโฟลเดอร์ + ปุ่มปรับชื่อ
+  const mv = await pg.evaluate(async () => {
+    const jpg = async w => { const c = document.createElement('canvas'); c.width = w; c.height = 30; c.getContext('2d').fillRect(0, 0, 9, 9); return await new Promise(r => c.toBlob(r, 'image/jpeg')); };
+    const mkDir = (name) => { const d = { kind: 'directory', name, kids: new Map() };
+      d.entries = async function* () { for (const [n, h] of Array.from(d.kids)) yield [n, h]; };
+      d.getFileHandle = async (n, o) => { const h = d.kids.get(n); if (h && h.kind === 'file') return h; if (o && o.create) return mkFile(d, n, new Blob([]), Date.now()); throw new DOMException('no', 'NotFoundError'); };
+      d.removeEntry = async n => { if (!d.kids.delete(n)) throw new DOMException('no', 'NotFoundError'); };
+      d.queryPermission = async () => 'granted'; d.requestPermission = async () => 'granted';
+      d.sub = n => { const x = mkDir(n); d.kids.set(n, x); return x; }; return d; };
+    const mkFile = (dir, name, blob, lm) => { const f = { kind: 'file', name, blob, lm };
+      f.getFile = async () => new File([f.blob], f.name, { lastModified: f.lm, type: 'image/jpeg' });
+      f.move = async nn => { if (dir.kids.has(nn)) throw new Error('มีชื่อนี้แล้ว'); dir.kids.delete(f.name); f.name = nn; dir.kids.set(nn, f); };
+      f.createWritable = async o => { let parts = o && o.keepExistingData ? [await f.blob.text()] : [], pos = 0; return { seek: async p => { pos = p; }, write: async t => { parts.push(typeof t === 'string' ? t : await t.text()); }, close: async () => { f.blob = new Blob(parts); } }; };
+      dir.kids.set(name, f); return f; };
+    const keep = { root: PC.root, files: PC.files, groups: PC.groups, saved: S.tab, ready: PC.ready };
+    const root = mkDir('ใบปลด ธันวาคม 69'), d7 = root.sub('ทริป 700'), dd = d7.sub('เดียร์'), db = d7.sub('บาส');
+    mkFile(dd, '55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg', await jpg(20), Date.now()); mkFile(db, '42060452 12-12-2569 ปลด1 ทริป 700 บาส.jpg', await jpg(20), Date.now());
+    PC.root = root; PC.groups = []; try { await pcScan(); tab('pc'); } catch (e) { return { err: String(e.stack) }; }
+    const f1 = PC.files.find(f => f.meter === '55190084'), f2 = PC.files.find(f => f.meter === '42060452'), r = { t: f1.trip, w: f1.who, fix: f1.fix, fix2: f2.fix, bar: !!document.getElementById('fixB') };
+    await pcFixNames(); r.names = Array.from(dd.kids.keys()).join(); r.after = PC.files.filter(f => f.fix).length;
+    PC.root = keep.root; PC.files = keep.files; PC.groups = keep.groups; PC.ready = keep.ready; tab(keep.saved); return r; });
+  ok(mv.t === '700' && mv.w === 'เดียร์' && mv.fix === 1 && mv.fix2 === 0 && mv.bar, 'รูปถูกย้ายโฟลเดอร์ = ยึดทริป/คนตามโฟลเดอร์: ' + JSON.stringify(mv));
+  ok(/^55190084 12-12-2569 ปลด1 ทริป 700 เดียร์\.jpg/.test(mv.names) && mv.after === 0, 'ปุ่มปรับชื่อไฟล์ให้ตรงโฟลเดอร์: ' + mv.names);
+  // ดึงรายการค้างจากโฟลเดอร์เดือนก่อน (รวม ไม่ลบของเดิม)
+  const im = await pg.evaluate(async () => { const keep = PD.items, sp = window.showDirectoryPicker;
+    const prev = { name: 'ใบปลด พฤศจิกายน 69', getFileHandle: async n => ({ getFile: async () => new File([JSON.stringify({ items: { '77778888': { who: 'บาส', trip: '300', added: '2026-11-28' }, '11112222': { who: 'x' } } })], n) }) };
+    window.showDirectoryPicker = async () => prev; PD.items = { '11112222': { who: 'เดียร์', trip: '500', added: '2026-12-01' } };
+    await pdImport(); const r = { keys: Object.keys(PD.items).sort().join(), keepWho: PD.items['11112222'].who, from: (PD.items['77778888'] || {}).from };
+    window.showDirectoryPicker = sp; PD.items = keep; await pdSave(); return r; });
+  ok(im.keys === '11112222,77778888' && im.keepWho === 'เดียร์' && im.from === 'ใบปลด พฤศจิกายน 69', 'ดึงรายการค้างจากเดือนก่อน: ' + JSON.stringify(im));
   // เลือกไฟล์ผ่านปุ่มจริง (เคยพัง: ชื่อคำสั่ง files ชนกับของเบราว์เซอร์) · .xls แบบเก่า · .xls ที่เป็นตารางเว็บ · หัวคอลัมน์ "หมายเลขมิเตอร์"
   const FD = path.join(__dirname, 'files');
   for (const [fn, want, m0, who] of [['old-biff.xls', 200, '55000001', 'เดียร์'], ['web-table.xls', 2, '55190084', ''], ['meter-header.xlsx', 200, '55000001', 'เดียร์']]) {

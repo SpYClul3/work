@@ -109,6 +109,7 @@ h4{margin:14px 0 2px;color:#cfe0ff}
 const $=id=>document.getElementById(id);
 const LS=k=>{try{return localStorage.getItem('sp_'+k)||''}catch(e){return''}};
 const LSset=(k,v)=>{try{if(v)localStorage.setItem('sp_'+k,v);else localStorage.removeItem('sp_'+k)}catch(e){}};
+const jq=v=>esc(JSON.stringify(String(v==null?'':v)));// ใส่ข้อความใน onclick ได้ปลอดภัย (ชื่อมี ' หรือ \ ก็ไม่พัง)
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=n=>(n<10?'0':'')+n;
 const api=()=>(LS('api')||window.API_URL||'').trim();
@@ -152,6 +153,9 @@ function cnt(){const e=$('inT');if(!e)return;S.inTxt=e.value;const n=nums(e.valu
 function addNums(a){const e=$('inT'),have=nums(e.value),add=a.filter(x=>have.indexOf(x)<0);if(add.length)e.value=(e.value.trim()?e.value.trim()+'\n':'')+add.join('\n');cnt();return add.length}
 function msg(t){const e=$('msg');if(e)e.innerHTML=t}
 // ตารางจาก Excel/CSV: มีหัวคอลัมน์ "เครื่องวัด…" = เอาคอลัมน์นั้น · ไม่มี = เลข 8 หลักทุกช่อง
+// ชื่อผู้ปฏิบัติงานจากไฟล์ (เช่น "นายบาส ใจดี") → ใช้ชื่อเดียวกับโฟลเดอร์/รายชื่อทีม ("บาส") จะได้อยู่กลุ่มเดียวกัน
+function canonWho(v){v=fnClean(v).slice(0,40);const ks={};wk().forEach(w=>ks[w]=1);PC.files.forEach(f=>{if(f.who)ks[f.who]=1});
+ const hit=Object.keys(ks).filter(w=>w.length>=2&&v.indexOf(w)>=0).sort((a,b)=>b.length-a.length)[0];return hit||v.slice(0,30)}
 const MHEAD=/เครื่องวัด|มิเตอร์|มิเตอ|หมายเลขเครื่อง|meter|PEA\s*No/i;
 function fromTable(rows){rows=rows.map(r=>Array.from(r||[],c=>c==null?'':String(c)));let hc=-1,hr=-1;rows.slice(0,40).some((r,i)=>r.some((c,j)=>{if(MHEAD.test(c)&&!/ใกล้เคียง|ยี่ห้อ|ขนาด|ชนิด|แบบ|รุ่น/.test(c)&&c.length<40){hr=i;hc=j;return true}return false}));
  if(hc<0){const cnt={};rows.forEach(r=>r.forEach((c,j)=>{const t=norm(thDig(c));if(/^\d{7,10}$/.test(t)&&!/^4400/.test(t))cnt[j]=(cnt[j]||0)+1}));const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
@@ -159,7 +163,7 @@ function fromTable(rows){rows=rows.map(r=>Array.from(r||[],c=>c==null?'':String(
  if(hc>=0){const H=rows[hr]||[],col=re=>H.findIndex((h,j)=>j!==hc&&re.test(h||'')),cw=col(/พนักงาน|ผู้ปฏิบัติ|ผู้รับผิดชอบ|ช่าง|ผู้ส่ง|ผู้ตัด|ผู้ปลด/),cm=col(/MRU|สายจด/i),ct=col(/ทริป|trip/i),dc=H.map((h,j)=>j!==hc&&/ชื่อ|ที่อยู่|ที่ตั้ง|บ้านเลขที่|ซอย|ถนน|แขวง|เขต|บัญชี|CA|สาย|ทริป/i.test(h||'')&&!/ใกล้เคียง|เครื่องวัด/.test(h)&&j!==cw&&j!==cm&&j!==ct?j:-1).filter(j=>j>=0);
 
   rows.slice(hr+1).forEach(r=>{const m=nums(r[hc]||'')[0];if(!m)return;const t=dc.map(j=>String(r[j]==null?'':r[j]).trim()).filter(Boolean).join(' · ').slice(0,140);if(t)S.info[m]=t;
-   if(cw>=0&&String(r[cw]||'').trim())S.own[m]=fnClean(r[cw]).slice(0,30);if(cm>=0&&String(r[cm]||'').trim())S.mru[m]=String(r[cm]).replace(/\s/g,'').toUpperCase();if(ct>=0&&tIx(r[ct])>=0)S.tripOf[m]=norm(r[ct])});
+   if(cw>=0&&String(r[cw]||'').trim())S.own[m]=canonWho(r[cw]);if(cm>=0&&String(r[cm]||'').trim())S.mru[m]=String(r[cm]).replace(/\s/g,'').toUpperCase();if(ct>=0&&tIx(r[ct])>=0)S.tripOf[m]=norm(r[ct])});
   return nums(rows.slice(hr+1).map(r=>r[hc]||'').join('\n'))}
  return nums(rows.map(r=>r.join(' ')).join('\n')).filter(m=>m.length===8)}
 async function unzip(buf){const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
@@ -271,6 +275,8 @@ function albumOf(name){const m=/^LINE_ALBUM_(.+?)(?:_(\d{6}))?_\d+\.[A-Za-z]+$/i
  let day='';if(m[2]){const y=2000+ +m[2].slice(0,2),mo=+m[2].slice(2,4),d=+m[2].slice(4,6);if(mo>=1&&mo<=12&&d>=1&&d<=31)day=y+'-'+P(mo)+'-'+P(d)}
  return {album:m[1].replace(/_/g,' ').trim(),day}}
 // เดาประเภท/ทริป/คน/วันที่ จากชื่อโฟลเดอร์ เช่น "บาส/ปลด1 ทริป 500" · "12-12-2569/บาส ปลด1 ทริป 500" · "งานเตือน/300/เดียร์"
+// มีชื่อคนจากรายชื่อทีมในชื่อโฟลเดอร์จริงไหม (ไม่ใช่เดาจากคำท้าย)
+const hasWho=(dirs,ws)=>{const t=thDig(dirs.join(' / '));return ws.some(w=>w.length>=2&&t.indexOf(w)>=0)};
 function guess(dirs,ws){const txt=thDig(dirs.join(' / '));let day='',rest=txt;
  const dm=rest.match(/(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/);if(dm){let y=+dm[3];if(y<100)y+=2500;if(y>2400)y-=543;const d=+dm[1],m=+dm[2];if(m>=1&&m<=12&&d>=1&&d<=31)day=y+'-'+P(m)+'-'+P(d);rest=rest.replace(dm[0],' ')}
  const type=/เตือน/.test(rest)?'งานเตือน':'ปลด1';
@@ -304,6 +310,11 @@ async function pcScan(){if(!PC.root||PC.scanning)return;PC.scanning=true;if(S.ta
  const by={};
  for(const f of files){f.x=PC.meta[mkey(f)]||null;const d=doneOf(f.name),al=d?null:albumOf(f.name);Object.assign(f,d||{st:'new',meter:''});f.album=al&&al.album||'';
   const k=f.dirs.join('/')+(f.album?' · อัลบั้ม '+f.album:'');(by[k]=by[k]||{key:k,dirs:f.dirs,album:f.album,files:[]}).files.push(f);if(al&&al.day)by[k].aday=al.day}
+ // รูปที่ตั้งชื่อแล้วแต่ถูกย้ายไปโฟลเดอร์ทริป/คนอื่น: ยึดตามโฟลเดอร์ (ชื่อไฟล์เก่า = แก้ได้ด้วยปุ่ม "ปรับชื่อให้ตรงโฟลเดอร์")
+ const gc={};for(const f of files){if(f.st==='new')continue;const dk=f.dirs.join('/');const g0=gc[dk]||(gc[dk]=guess(f.dirs,ws));f.fix=0;
+  if(g0.trip&&tIx(g0.trip)>=0&&norm(g0.trip)!==norm(f.trip)){f.trip=norm(g0.trip);f.fix=1}
+  if(g0.who&&hasWho(f.dirs,ws)&&g0.who!==f.who){f.who=g0.who;f.fix=1}
+  if(g0.type==='งานเตือน'&&f.type!=='งานเตือน'){f.type='งานเตือน';f.fix=1}}
  const old={};PC.groups.forEach(g=>old[g.key]=g);
  PC.groups=Object.keys(by).sort().map(k=>{const g=by[k],o=old[k];if(o){['type','trip','who','day','on'].forEach(x=>g[x]=o[x]);return g}
   const dn=g.files.find(f=>f.st!=='new');
@@ -325,6 +336,7 @@ function pcDraw(){const el=$('body');
  const onNew=PC.groups.filter(g=>g.on).reduce((s,g)=>s+g.files.filter(f=>f.st==='new').length,0);
  el.innerHTML=`<div class="row"><b style="flex:1">📂 ${esc(PC.root.name)}</b><button type="button" class="btn sm" onclick="pcScan()">🔄 อ่านโฟลเดอร์ใหม่</button><button type="button" class="btn sm" onclick="pcPick()">📁 เปลี่ยนโฟลเดอร์</button></div>
  <div class="sl2"><div><b>${nNew}</b>ยังไม่ได้อ่าน</div><div class="g"><b>${nOk}</b>✅ ตั้งชื่อแล้ว</div><div class="r"><b>${nBad}</b>⚠️ อ่านไม่ออก</div></div>
+ ${F.some(f=>f.fix)?`<div class="qbar">📝 <b>${F.filter(f=>f.fix).length}</b> รูปชื่อไฟล์ไม่ตรงกับโฟลเดอร์ที่อยู่ (ถูกย้ายมาจากทริป/คนอื่น) — ตอนตรวจแอปยึดตามโฟลเดอร์แล้ว <button type="button" class="btn sm" id="fixB" onclick="pcFixNames()" ${S.busy?'disabled':''}>ปรับชื่อไฟล์ให้ตรงโฟลเดอร์</button></div>`:''}
  ${nBad?`<div class="row"><button type="button" class="btn f" id="rvB" onclick="rvBad()">✏️ พิมพ์เลขรูปที่อ่านไม่ออก ${nBad} รูป</button><span class="dpl">เปิดรูปใหญ่ทีละรูป พิมพ์เลขแล้วกด Enter</span></div>`:''}
  ${F.length?'':'<div class="empty">ไม่พบรูป (.jpg .png) ในโฟลเดอร์นี้</div>'}
  ${nNew?`<div class="row"><button type="button" class="btn f" id="goB" onclick="pcGo()" ${S.busy||!onNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลขและเปลี่ยนชื่อ '+onNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}<span class="dpl" id="goP">${esc(S.goMsg||'')}</span>${S.againAt&&!S.busy?`<button type="button" class="btn sm" onclick="clearTimeout(S.again);S.againAt=0;S.goMsg='';pcDraw()">✖ ไม่ต้องลองต่อเอง</button>`:''}</div>
@@ -474,6 +486,9 @@ async function rename(f,want){want=await freeName(f.dir,want,f.name);if(want===f
  else{const src=await f.h.getFile(),nh=await f.dir.getFileHandle(want,{create:true}),w=await nh.createWritable();await w.write(src);await w.close();await f.dir.removeEntry(from)}
  try{f.h=await f.dir.getFileHandle(want)}catch(e){}
  const k0=mkey(f);f.name=want;if(PC.meta&&PC.meta[k0]){PC.meta[mkey(f)]=PC.meta[k0];delete PC.meta[k0];PC.metaDirty=1}PC.log.push([new Date().toLocaleString('th-TH'),f.dirs.join('/')||'.',from,want].join('\t'))}
+async function pcFixNames(){const L=PC.files.filter(f=>f.fix);if(!L.length||S.busy)return;S.busy=true;let n=0,er=0;
+ for(const f of L){try{await rename(f,nameFor(f.meter,{type:f.type,trip:f.trip,who:fnClean(f.who),day:f.day},extOf(f.name)));f.fix=0;n++}catch(e){er++}}
+ await logFlush();S.busy=false;toast('ปรับชื่อไฟล์แล้ว '+n+' รูป'+(er?' · ไม่สำเร็จ '+er:''),!er);pcDraw()}
 async function fSet(f,meter,g){const gg={type:g.type,trip:norm(g.trip),who:fnClean(g.who),day:g.day};
  await rename(f,nameFor(meter,gg,extOf(f.name)));Object.assign(f,{meter:meter||'',st:meter?'ok':'bad'},gg)}
 const LOGN='_ชื่อเดิม (แอปตรวจใบปลด).txt',METAN='_ข้อมูลรูป (แอปตรวจใบปลด).json';
@@ -526,6 +541,12 @@ function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเ�
  <div id="msg" class="dpl"></div><div id="res"></div>`;$('inT').value=S.inTxt;cnt();if(S.res)resDraw()}
 // ===== ใบปลด 2 ค้างตรวจ: รายที่ยังไม่มีรูป เก็บไว้เอง (ไฟล์ในโฟลเดอร์ + เครื่องนี้) · ครั้งหน้ากดตรวจซ้ำได้เลย · มีรูปแล้ว = เอาออกเอง =====
 const PDN='_ใบปลด2 ค้างรูป (แอปตรวจใบปลด).json';
+// ดึงรายการค้างจากโฟลเดอร์เดือนก่อน (แต่ละเดือนเปิดคนละโฟลเดอร์ → รายการค้างอยู่ในโฟลเดอร์เดือนก่อน) · รวมเข้ากับที่มี ไม่ลบของเดิม
+async function pdImport(){if(!pcOk())return;let h;try{h=await window.showDirectoryPicker({id:'slipPrev',mode:'read'})}catch(e){return}
+ let o=null;try{o=JSON.parse(await (await (await h.getFileHandle(PDN)).getFile()).text())}catch(e){}
+ if(!o||!o.items){toast('โฟลเดอร์ "'+h.name+'" ไม่มีรายการค้างตรวจ — เลือกโฟลเดอร์ของเดือนก่อน (โฟลเดอร์ใหญ่ที่เคยเปิดในแอป)',false);return}
+ let n=0;Object.keys(o.items).forEach(m=>{if(!PD.items[m]){PD.items[m]=o.items[m];PD.items[m].from=h.name;n++}});
+ await pdSave();pdRedraw();toast(n?'ดึงรายการค้างจาก "'+h.name+'" แล้ว '+n+' ราย':'รายการจาก "'+h.name+'" มีอยู่แล้วทั้งหมด')}
 const PD={items:{},msg:''};
 const pdMin=()=>Object.values(PD.items).map(x=>x.since||'').sort()[0]||'';
 async function pdLoad(){let o=null;try{const h=await PC.root.getFileHandle(PDN);o=JSON.parse(await (await h.getFile()).text())}catch(e){}
@@ -542,6 +563,7 @@ function pdUpdate(r,meta){const today=day0(0);let add=0,done=0;
  if(add||done||!meta)pdSave()}
 // ตัวกรองรายการค้าง: เลือกคน / ทริป / พิมพ์ค้นหา (เลข ชื่อ ที่อยู่)
 const PF={who:'*',trip:'*',q:'',open:false};
+const pdImpBtn=()=>pcOk()&&PC.ready?`<button type="button" class="btn sm" onclick="pdImport()" title="เลือกโฟลเดอร์ใหญ่ของเดือนก่อน">📥 ดึงรายการค้างจากโฟลเดอร์เดือนก่อน</button>`:'';
 const pdKeys=()=>Object.keys(PD.items).filter(m=>{const x=PD.items[m],q=thDig(PF.q.trim()).toLowerCase();
  if(PF.who!=='*'&&(x.who||'')!==PF.who)return false;if(PF.trip!=='*'&&(x.trip||'')!==PF.trip)return false;
  return !q||(m+' '+(x.info||'')+' '+(x.who||'')).toLowerCase().indexOf(q)>=0}).sort((a,b)=>tIx(PD.items[a].trip)-tIx(PD.items[b].trip)||(PD.items[a].added||'').localeCompare(PD.items[b].added||'')||a.localeCompare(b));
@@ -563,14 +585,14 @@ const pdTxt=k=>{const gs=pdGroups(k==null?pdKeys():null).filter(g=>k==null||g.k=
 function pdList(){const ks=pdKeys(),tot=Object.keys(PD.items).length,ws=whoList(),ar=m=>"'"+m+"'";
  const opt=(cur,list,none)=>`<option value="">${none}</option>`+list.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')+(cur&&list.indexOf(cur)<0?`<option selected>${esc(cur)}</option>`:'');
  return `<div id="pdL"><div class="dpl" style="margin:6px 0">แสดง <b>${ks.length}</b> จาก ${tot} ราย${pdFil()?' · <a href="#" onclick="PF.who=\'*\';PF.trip=\'*\';PF.q=\'\';pdRedraw();return false">ดูทั้งหมด</a>':''}</div>
- ${pdGroups(ks).map(g=>`<div class="pgh"><b>${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้ผู้ปฏิบัติงาน'}${g.trip?' · ทริป '+esc(g.trip):' · ไม่รู้ทริป'} — ${g.ms.length} ราย</b><button type="button" class="btn sm" onclick="copyTxt(pdTxt('${esc(g.k)}'),'คัดลอกแล้ว')">📋 คัดลอก</button><button type="button" class="btn sm" onclick="lineShare(pdTxt('${esc(g.k)}'))">💬 ส่ง LINE</button></div>
+ ${pdGroups(ks).map(g=>`<div class="pgh"><b>${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้ผู้ปฏิบัติงาน'}${g.trip?' · ทริป '+esc(g.trip):' · ไม่รู้ทริป'} — ${g.ms.length} ราย</b><button type="button" class="btn sm" onclick="copyTxt(pdTxt(${jq(g.k)}),'คัดลอกแล้ว')">📋 คัดลอก</button><button type="button" class="btn sm" onclick="lineShare(pdTxt(${jq(g.k)}))">💬 ส่ง LINE</button></div>
  <table class="pdt"><tr><th>#</th><th>เลขเครื่องวัด</th><th>ชื่อ / ที่อยู่</th><th>ผู้ปฏิบัติงาน</th><th>ทริป</th><th>ค้างตั้งแต่</th><th></th></tr>${g.ms.map((m,i)=>{const x=PD.items[m];return `<tr><td>${i+1}</td><td class="m">${esc(m)}</td>
  <td><input class="pdi" value="${esc(x.info||'')}" placeholder="พิมพ์ชื่อ/ที่อยู่" onchange="pdSet(${ar(m)},'info',this.value)"></td>
  <td><select onchange="pdSet(${ar(m)},'who',this.value)">${opt(x.who||'',ws,'— ยังไม่รู้ —')}</select>${x.who&&!x.whoSet?'<div class="dpl">(แอปเดา)</div>':''}</td>
  <td><select onchange="pdSet(${ar(m)},'trip',this.value)">${opt(x.trip||'',TRIPS,'— ไม่รู้ —')}</select></td>
  <td>${thD(x.added)}${x.added<day0(30)?' <span style="color:#ff8a8a">(เกิน 30 วัน)</span>':''}${x.last&&x.last!==x.added?'<div class="dpl">ตรวจล่าสุด '+thD(x.last)+'</div>':''}</td>
  <td><button type="button" class="btn sm" onclick="pdDel(${ar(m)})" title="เอาออก (ลูกค้าจ่ายแล้ว/ยกเลิก)">✖</button></td></tr>`}).join('')}</table>`).join('')||'<div class="dpl" style="padding:10px">ไม่มีรายการที่ตรงกับที่เลือก</div>'}</div>`}
-function pdBox(){const ks=Object.keys(PD.items);if(!ks.length)return '';const old=ks.filter(m=>PD.items[m].added<day0(30)).length,G=pdGroups(),ws={},ts={};
+function pdBox(){const ks=Object.keys(PD.items);if(!ks.length)return PC.ready?`<div class="row" style="margin:4px 0">${pdImpBtn()}<span class="dpl">ขึ้นเดือนใหม่/เปิดโฟลเดอร์ใหม่ ถ้ามีรายการค้างของเดือนก่อน กดดึงมาตรวจต่อได้</span></div>`:'';const old=ks.filter(m=>PD.items[m].added<day0(30)).length,G=pdGroups(),ws={},ts={};
  ks.forEach(m=>{ws[PD.items[m].who||'']=1;ts[PD.items[m].trip||'']=1});
  const wo=Object.keys(ws).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,'th')),to=Object.keys(ts).sort((a,b)=>tIx(a)-tIx(b));
  return `<div class="qbar" style="background:#102a5a;border-color:#2a6aca;display:block"><div class="row" style="margin:0"><b style="flex:1">📌 ใบปลด 2 ค้างตรวจ ${ks.length} ราย${old?' (ค้างเกิน 30 วัน '+old+')':''}</b><button type="button" class="btn f sm" id="pdB" onclick="pdRecheck(1)">🔄 ตรวจรายการค้างอีกครั้ง${pdFil()?' (เฉพาะที่เลือกดู)':''}</button></div>
@@ -579,7 +601,7 @@ function pdBox(){const ks=Object.keys(PD.items);if(!ks.length)return '';const ol
  <div class="row" style="margin-top:6px"><span class="dpl">ผู้ปฏิบัติงาน</span><select onchange="pdF('who',this.value)"><option value="*">ทุกผู้ปฏิบัติงาน</option>${wo.map(w=>`<option value="${esc(w)}"${PF.who===w?' selected':''}>${w?esc(w):'ยังไม่รู้ผู้ปฏิบัติงาน'}</option>`).join('')}</select>
  <span class="dpl">ทริป</span><select onchange="pdF('trip',this.value)"><option value="*">ทุกทริป</option>${to.map(t=>`<option value="${esc(t)}"${PF.trip===t?' selected':''}>${t?esc(t):'ไม่รู้ทริป'}</option>`).join('')}</select>
  <input type="search" placeholder="🔍 ค้นหา เลข / ชื่อ / ที่อยู่" value="${esc(PF.q)}" oninput="pdF('q',this.value)" style="flex:1;min-width:220px">
- <button type="button" class="btn sm" onclick="copyTxt(pdTxt(),'คัดลอกรายการค้างแล้ว')">📋 คัดลอกที่เลือกดู</button><button type="button" class="btn sm" onclick="lineShare(pdTxt())">💬 ส่ง LINE</button><button type="button" class="btn sm" onclick="pdClear()">🗑️ ล้าง${pdFil()?'ที่เลือกดู':'ทั้งหมด'}</button></div>
+ <button type="button" class="btn sm" onclick="copyTxt(pdTxt(),'คัดลอกรายการค้างแล้ว')">📋 คัดลอกที่เลือกดู</button><button type="button" class="btn sm" onclick="lineShare(pdTxt())">💬 ส่ง LINE</button>${pdImpBtn()}<button type="button" class="btn sm" onclick="pdClear()">🗑️ ล้าง${pdFil()?'ที่เลือกดู':'ทั้งหมด'}</button></div>
  ${pdList()}</details></div>`}
 function cySel(){const tv=S.trip||'auto',tc={};PC.files.forEach(f=>{if(f.st==='ok'&&f.type==='ปลด1'&&f.meter){const t=norm(f.trip)||'?';tc[t]=(tc[t]||0)+1}});
  const ex=Object.keys(tc).filter(t=>t!=='?'&&TRIPS.indexOf(t)<0),tl=TRIPS.concat(ex),go="chkDraw();if(nums(S.inTxt).length&&PC.ready)check()";
@@ -695,7 +717,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-12g';
+const BUILD='2026-12-12h';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
