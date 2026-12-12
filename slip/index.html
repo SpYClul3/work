@@ -63,6 +63,8 @@ h4{margin:14px 0 2px;color:#cfe0ff}
 .rvS .hint{font-size:13px;color:var(--m)}.rvS .nt{font-size:14px;background:#3a2a05;border:1px solid #8a6a10;border-radius:8px;padding:5px 8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{background:#102470;border:1px solid #2a4aaa;border-radius:99px;padding:3px 11px;cursor:pointer;font-size:15px}.chips button:first-child.k{border-color:var(--cy)}
 .kb{font-size:12.5px;color:var(--m);line-height:1.7}.kb kbd{background:#102470;border:1px solid #2a4aaa;border-radius:5px;padding:0 5px;font:inherit;color:var(--t)}
+.upb{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99;background:#1f7a3a;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 4px 18px #0008;cursor:pointer;font-size:15px;max-width:92vw;text-align:center}
+@media (max-width:520px){.slr .s{min-width:100%;order:3}.gt{font-size:12px}.gt td,.gt th{padding:4px 3px}}
 @media (max-width:760px){#rv{flex-direction:column}.rvS{width:auto;border-left:0;border-top:1px solid var(--b);max-height:52vh}#rvIn{font-size:24px}}
 </style>
 </head>
@@ -299,6 +301,8 @@ function cands(f){const x=f.x||{},miss=missList(),out=[];if(!miss.length)return 
   const info=S.info[m]||'';
   if(info&&nt.length){const it=nmTok(info.split(' · ')[0]),same=nt.filter(w=>it.indexOf(w)>=0).length;if(same){sc+=same>=2?60:30;why.push(same>=2?'ชื่อ-นามสกุลตรง':'ชื่อตรงบางส่วน')}}
   if(info&&hn&&houseNo(info.split(' · ').slice(1).join(' '))===hn){sc+=20;why.push('บ้านเลขที่ตรง '+hn)}
+  if(sc>0&&f.trip&&S.tripOf[m]&&norm(S.tripOf[m])===norm(f.trip)){sc+=10;why.push('ทริปเดียวกัน')}
+  if(sc>0&&f.who&&S.own[m]===f.who){sc+=10;why.push('งานของคนเดียวกัน')}
   if(sc>=30)out.push({m,sc,why:why.join(' + ')})});
  return out.sort((a,b)=>b.sc-a.sc).slice(0,4)}
 // ปรับภาพให้ชัด (ขาวดำ + เร่งความต่างสี) ก่อนให้ AI อ่านใหม่
@@ -504,18 +508,20 @@ function ownMap(r,mOf){const mw={};PC.files.forEach(f=>{const mr=f.x&&f.x.mru;if
   else{const tr=S.tripOf[x.m]||r.trip||(PD.items[x.m]&&PD.items[x.m].trip)||'',pi=PD.items[x.m],mr=S.mru[x.m];
    const fromF=f=>({who:f.who||'',trip:tr||norm(f.trip)});
    if(S.own[x.m])o={who:S.own[x.m],trip:tr,how:'ตามที่กำหนด'};
-   else if(pi&&pi.who)o={who:pi.who,trip:tr||pi.trip||'',how:pi.whoSet?'ตามที่เลือกไว้':'ตามที่เดาไว้ครั้งก่อน'};
+   else if(pi&&pi.who&&pi.whoSet)o={who:pi.who,trip:tr||pi.trip||'',how:'ตามที่เลือกไว้'};
    else if(mr&&mw[mr]){const k=Object.keys(mw[mr]).sort((a,b)=>mw[mr][b]-mw[mr][a])[0].split('|');o={who:k[0],trip:tr||k[1],how:'เดาจาก MRU '+mr+' (สายเดียวกับรูปของคนนี้)'}}
    else if(mOf[x.m])o=Object.assign(fromF(mOf[x.m].f),{how:'เดาจากรูปที่อ่านไม่ออกที่อาจเป็นเลขนี้'});
    else if(x.near&&x.near.length)o=Object.assign(fromF(x.near[0]),{how:'เดาจากรูปเลขใกล้เคียง'});
    else if(x.old)o=Object.assign({who:x.old.who||'',trip:tr},{how:'เดาจากคนที่ส่งรูปรอบก่อน'});
    else if(x.warn)o=Object.assign({who:x.warn.who||'',trip:tr},{how:'เดาจากคนที่ส่งรูปงานเตือน'});
+   else if(pi&&pi.who)o={who:pi.who,trip:tr||pi.trip||'',how:'ตามที่เดาไว้ครั้งก่อน'};
    else o={who:'',trip:tr,how:''}}
-  x.own=o;const k=o.who+'|'+o.trip;(G[k]=G[k]||{who:o.who,trip:o.trip,no:[],yes:[]})[x.hit.length?'yes':'no'].push(x)});
+  x.own=o;const k=o.who+'|'+o.trip;(G[k]=G[k]||{who:o.who,trip:o.trip,no:[],yes:[],bad:0})[x.hit.length?'yes':'no'].push(x)});
+ PC.files.forEach(f=>{if(f.st!=='bad'||f.type!=='ปลด1'||(r.inC&&!r.inC(f)))return;const k=(f.who||'')+'|'+norm(f.trip),k2=(f.who||'')+'|'+(r.trip||'');(G[k]||G[k2]||(G[k]={who:f.who||'',trip:norm(f.trip),no:[],yes:[],bad:0})).bad++});
  const tk=t=>{const i=tIx(t);return i<0?99:i};
  return {groups:Object.values(G).sort((a,b)=>(!a.who)-(!b.who)||(b.no.length>0)-(a.no.length>0)||a.who.localeCompare(b.who,'th')||tk(a.trip)-tk(b.trip))}}
-const gTxt=(g,short)=>(short?'':'ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1 · ')+(g.who?'👤 '+g.who:'❓ ยังไม่รู้ว่าของใคร')+(g.trip?' ทริป '+g.trip:'')+' — '+g.no.length+' ราย\n'+g.no.map((x,i)=>(i+1)+'. '+x.m+(S.info[x.m]?' '+S.info[x.m]:'')+(x.warn?' (มีแค่รูปงานเตือน)':'')).join('\n');
-const grpSum=()=>'สรุปใบปลด 2 แยกตามคน ('+(S.res&&S.res.scope||'')+')\n'+(S.grp||[]).map(g=>(g.who||'ยังไม่รู้')+(g.trip?' ทริป '+g.trip:'')+': ใบปลด 2 '+(g.no.length+g.yes.length)+' · มีรูป '+g.yes.length+' · ไม่มีรูป '+g.no.length).join('\n');
+const gTxt=(g,short)=>(short?'':'ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1 · ')+(g.who?'👤 '+g.who:'❓ ยังไม่รู้ว่าของใคร')+(g.trip?' ทริป '+g.trip:'')+' — '+g.no.length+' ราย\n'+g.no.map((x,i)=>(i+1)+'. '+x.m+(S.info[x.m]?' '+S.info[x.m]:'')+(x.warn?' (มีแค่รูปงานเตือน)':'')).join('\n')+(g.bad?'\n⚠️ รูปใบปลด 1 ที่อ่านเลขไม่ออก '+g.bad+' รูป (ช่วยถ่ายใหม่ให้เห็นเลขชัด)':'');
+const grpSum=()=>'สรุปใบปลด 2 แยกตามคน ('+(S.res&&S.res.scope||'')+')\n'+(S.grp||[]).map(g=>(g.who||'ยังไม่รู้')+(g.trip?' ทริป '+g.trip:'')+': ใบปลด 2 '+(g.no.length+g.yes.length)+' · มีรูป '+g.yes.length+' · ไม่มีรูป '+g.no.length+(g.bad?' · รูปอ่านไม่ออก '+g.bad:'')).join('\n');
 function setOwn(m,w){if(!w)return;S.own[m]=w;const it=PD.items[m];if(it){it.who=w;it.whoSet=1;pdSave()}resDraw();toast('ตั้ง '+m+' เป็นของ '+w+' แล้ว')}
 function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no=L.filter(x=>!x.hit.length),yes=L.filter(x=>x.hit.length),nn=no.filter(x=>x.near&&x.near.length),ix=f=>PC.files.indexOf(f),ot=yes.filter(x=>x.other).length;
  const inf=m=>S.info[m]||'',unk=r.wait+r.bad;
@@ -533,7 +539,7 @@ function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no
  // ---- แยกตามคน + ทริป ----
  const ow=ownMap(r,mOf);S.grp=ow.groups;let pdc=0;no.forEach(x=>{const it=PD.items[x.m];if(it&&!it.whoSet&&x.own.who&&(it.who!==x.own.who||it.trip!==(x.own.trip||it.trip))){it.who=x.own.who;if(x.own.trip)it.trip=x.own.trip;pdc++}});if(pdc){pdSave();if($('pdW'))$('pdW').innerHTML=pdBox()}
  if(ow.groups.length>1||ow.groups.some(g=>g.who)){h+=`<div class="slg" style="cursor:default"><b>👥 สรุปแยกตามคน/ทริป</b><button type="button" class="btn sm" onclick="copyTxt(grpSum(),'คัดลอกสรุปแล้ว')">📋 คัดลอกสรุป</button><button type="button" class="btn sm" onclick="lineShare(grpSum())">💬 ส่ง LINE</button></div>
-  <table class="gt"><tr><th>คน</th><th>ทริป</th><th>ใบปลด 2</th><th>✅ มีรูป</th><th>❌ ไม่มีรูป</th></tr>${ow.groups.map((g,i)=>`<tr${g.no.length?' class="bad"':''} onclick="document.getElementById('g${i}').scrollIntoView({behavior:'smooth'})"><td>${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้'}</td><td>${esc(g.trip||'-')}</td><td>${g.no.length+g.yes.length}</td><td>${g.yes.length}</td><td><b>${g.no.length}</b></td></tr>`).join('')}</table>`}
+  <table class="gt"><tr><th>คน</th><th>ทริป</th><th>ใบปลด 2</th><th>✅ มีรูป</th><th>❌ ไม่มีรูป</th><th>⚠️ รูปอ่านไม่ออก</th></tr>${ow.groups.map((g,i)=>`<tr${g.no.length?' class="bad"':''} onclick="document.getElementById('g${i}').scrollIntoView({behavior:'smooth'})"><td>${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้'}</td><td>${esc(g.trip||'-')}</td><td>${g.no.length+g.yes.length}</td><td>${g.yes.length}</td><td><b>${g.no.length}</b></td><td>${g.bad||'-'}</td></tr>`).join('')}</table>`}
  S.noTxt='ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: '+no.length+' ราย (จาก '+L.length+')\n'+ow.groups.filter(g=>g.no.length).map(g=>gTxt(g,1)).join('\n');
  if(no.length)h+=`<div class="row"><button type="button" class="btn sm" onclick="copyTxt(S.noTxt,'คัดลอกรายการที่ไม่มีรูปแล้ว')">📋 คัดลอกทั้งหมด</button><button type="button" class="btn sm" onclick="lineShare(S.noTxt)">💬 ส่ง LINE ทั้งหมด</button><button type="button" class="btn sm" onclick="xls()">📊 Excel</button></div>`;
  const noRow=(x,i)=>`<div class="slr bad"><span class="dpl" style="min-width:26px">${i+1}.</span><span class="m">${esc(x.m)}</span><span class="s">${inf(x.m)?'🏠 '+esc(inf(x.m))+'<br>':''}${x.own.how?'<span class="dpl">👤 '+esc(x.own.how)+'</span><br>':''}${x.old?'📅 มีรูปแค่<b>รอบก่อน</b> ('+hitTxt(x.old)+') รอบนี้ยังไม่มีรูป <button type="button" class="btn sm" onclick="fView('+ix(x.old)+')">🖼️ ดูรูป</button><br>':''}${x.warn?'📎 มีแค่รูป<b>งานเตือน</b> ('+hitTxt(x.warn)+') ยังไม่มีรูปใบปลด 1 <button type="button" class="btn sm" onclick="fView('+ix(x.warn)+')">🖼️ ดูรูป</button><br>':''}${mOf[x.m]?'🔗 อาจเป็นรูปที่อ่านไม่ออก ('+esc(mOf[x.m].k.why)+') <button type="button" class="btn sm" onclick="fView('+ix(mOf[x.m].f)+')">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo('+ix(mOf[x.m].f)+',\''+x.m+'\')">✔ ใช่ ใช้เลข '+esc(x.m)+'</button><br>':''}${x.near&&x.near.length?x.near.map(f=>`อาจเป็นรูป <b>${esc(f.meter)}</b> (${hitTxt(f)}) — AI อาจอ่านเลขเพี้ยน <button type="button" class="btn sm" onclick="fView(${ix(f)})">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo(${ix(f)},'${esc(x.m)}')">✔ ใช่ ใช้เลข ${esc(x.m)}</button>`).join('<br>'):x.warn||x.old||mOf[x.m]?'':'ไม่มีรูป'}</span><select class="own" title="เป็นของใคร" onchange="setOwn('${x.m}',this.value)"><option value="">${x.own.who?'เปลี่ยนคน…':'เลือกคน…'}</option>${whoList().map(w=>`<option${w===x.own.who?' selected':''}>${esc(w)}</option>`).join('')}</select></div>`;
@@ -577,6 +583,11 @@ try{PD.items=(JSON.parse(LS('pend')||'null')||{}).items||{}}catch(e){}
 meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
+const BUILD='2026-12-12b';
+async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
+ if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
+setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
 </script>
 </body>
 </html>

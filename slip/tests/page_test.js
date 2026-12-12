@@ -269,6 +269,22 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.click('#nkB');
   await pg.waitForFunction(() => /เปลี่ยนรหัสทีมแล้ว/.test(document.getElementById('setMsg').textContent));
   ok(await pg.evaluate(() => localStorage.getItem('sp_key')) === '24682468', 'เครื่องนี้ใช้รหัสใหม่ต่อเลย');
+  // ลำดับการเดาเจ้าของ: MRU ใหม่ชนะการเดาครั้งก่อน · ที่เลือกเองชนะทุกอย่าง · นับรูปอ่านไม่ออกแยกคน · ทริป/คนเดียวกันช่วยจับคู่
+  const ow = await pg.evaluate(() => { const keep = { f: PC.files, pd: PD.items, mru: S.mru, own: S.own, to: S.tripOf };
+    const mk = (who, trip, meter, st, mru) => ({ st, type: 'ปลด1', day: '2026-12-10', trip, who, meter, dirs: [], name: (meter || 'x') + '.jpg', x: mru ? { mru } : { part: '7777????' } });
+    PC.files = [mk('บาส', '500', '70000001', 'ok', 'MRU1'), mk('เดียร์', '500', '', 'bad'), mk('เดียร์', '500', '', 'bad')];
+    PD.items = { '70000002': { who: 'แจ็ค', trip: '500', added: '2026-12-01', since: '2026-12-01' }, '70000003': { who: 'แจ็ค', whoSet: 1, trip: '500', added: '2026-12-01', since: '2026-12-01' } };
+    S.mru = { '70000002': 'MRU1', '70000003': 'MRU1' }; S.own = {}; S.tripOf = {};
+    const r = { list: [{ m: '70000001', hit: [PC.files[0]] }, { m: '70000002', hit: [] }, { m: '70000003', hit: [] }, { m: '77770000', hit: [] }], trip: '500', inC: () => true };
+    const G = ownMap(r, {}).groups, w = m => r.list.find(x => x.m === m).own.who, bad = G.filter(g => g.who === 'เดียร์').concat(G.filter(g => !g.who)).map(g => g.bad);
+    const ml = S.res; S.res = { list: [{ m: '77770000', hit: [] }, { m: '77779999', hit: [] }] }; const c1 = cands(PC.files[1]).length; S.own['77770000'] = 'เดียร์'; S.tripOf['77770000'] = '500';
+    const c2 = (cands(PC.files[1])[0] || {}).why || ''; S.res = ml;
+    PC.files = keep.f; PD.items = keep.pd; S.mru = keep.mru; S.own = keep.own; S.tripOf = keep.to;
+    return { a: w('70000002'), b: w('70000003'), bad, txt: gTxt(G.find(g => !g.who) || G[0]), c1, c2 }; });
+  ok(ow.a === 'บาส', 'MRU ใหม่ชนะการเดาครั้งก่อน: ' + ow.a);
+  ok(ow.b === 'แจ็ค', 'ที่เลือกเองชนะ MRU: ' + ow.b);
+  ok(ow.bad.indexOf(2) >= 0, 'นับรูปอ่านไม่ออก 2 รูปในกลุ่ม: ' + JSON.stringify(ow.bad));
+  ok(/ทริปเดียวกัน/.test(ow.c2) && /งานของคนเดียวกัน/.test(ow.c2), 'ทริป/คนเดียวกันช่วยจับคู่: ' + ow.c2);
   // เบราว์เซอร์ที่จัดไฟล์ในเครื่องไม่ได้ (มือถือ/Safari)
   const p2 = await br.newPage(); await p2.addInitScript(() => { delete window.showDirectoryPicker; });
   await p2.goto(URL0); await p2.waitForTimeout(300);
