@@ -12,6 +12,7 @@
  *   TEAM_KEY            รหัสทีม (บังคับ · กด setup แล้วระบบสร้างให้ 6 หลัก · เปลี่ยนได้ด้วย NEW_KEYS + saveKeys ด้านล่าง)
  *   GEMINI_KEY          (ไม่บังคับ) รหัส AI ของปุ่ม 📷 สแกนใบสั่งงาน/หน้ามิเตอร์ — ใช้รหัสเดียวกับแอปศิวภัทรได้
  *   LINE_TOKEN, LINE_TO (ไม่บังคับ) ส่งสรุปงานเข้ากลุ่ม LINE ทุกวัน — คัดลอกค่าจากโปรเจกต์แอปศิวภัทรได้ แล้วกด setupDaily
+ *   DEVICE_SECRET       ระบบสร้างเอง (ห้ามแก้/ห้ามส่งให้ใคร) ใช้เซ็น "บัตรเครื่อง" ของเครื่องที่ใส่รหัสทีมถูกแล้ว — ลบทิ้ง = ทุกเครื่องได้บัตรใหม่เองตอนเปิดแอป
  *   (ชื่อแบบแอปศิวภัทร KEY_GEMINI_KEY / KEY_LINE_TOKEN ก็อ่านได้ · รหัสทีมใช้ชื่อ TEAM_KEY — ถ้ามี KEY_TEAM_KEY ด้วย ระบบใช้ TEAM_KEY)
  */
 
@@ -63,7 +64,7 @@ function mask_(v) {
   return (v.length > 10 ? v.slice(0, 4) + '…' + v.slice(-3) : v.slice(0, 2) + '…') + ' (' + v.length + ' ตัว)';
 }
 
-var VER = 4;
+var VER = 5;
 var TZ = 'Asia/Bangkok';
 var SHEET = 'งานเปลี่ยนมิเตอร์', LOG_SHEET = 'ประวัติการแก้ไข', TEAM_SHEET = 'ผู้ปฏิบัติงาน';
 var TYPES = ['งานเปลี่ยนมิเตอร์', 'งานติดตั้งไฟใหม่'];
@@ -106,6 +107,7 @@ function setup() {
   logSheet_();
   teamSheet_();
   folder_();
+  tokSecret_();   // ความลับสำหรับเซ็นบัตรเครื่อง (สร้างครั้งเดียว)
   var bk = ensureBackup_(true);
   var saved = saveKeys_();   // พิมพ์รหัสไว้ใน NEW_KEYS แล้วกด setup ก็ได้ผลเหมือน saveKeys
   var key = prop_('TEAM_KEY'), made = false;
@@ -145,33 +147,100 @@ function doPost(e) {
   var req;
   try { req = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'ข้อมูลไม่ถูกต้อง' }); }
   HM_ = null;
-  var bad = checkKey_(req.key);
+  var bad = checkKey_(req.key, req.tok);
   if (bad) return out_(bad);
+  var tok = '';
+  try { if (!tokId_(req.tok)) tok = tokMake_(); } catch (x) {}   // รหัสถูกแต่ยังไม่มีบัตรเครื่อง (หรือบัตรใช้ไม่ได้) → ออกบัตรใหม่ให้
+  var res = run_(req);
+  if (tok) res.tok = tok;
+  return out_(res);
+}
+function run_(req) {
   var fn = API_[req.fn];
-  if (!fn) return out_({ ok: false, error: 'ไม่รู้จักคำสั่ง "' + clean_(req.fn, 30) + '" (โค้ดในแอปกับใน Apps Script อาจคนละเวอร์ชัน)' });
+  if (!fn) return { ok: false, unknownFn: true, error: 'ไม่รู้จักคำสั่ง "' + clean_(req.fn, 30) + '" (โค้ดในแอปกับใน Apps Script อาจคนละเวอร์ชัน)' };
   var lock = null;
   try {
-    if (WRITE_[req.fn]) { lock = LockService.getScriptLock(); lock.waitLock(20000); }
-    return out_({ ok: true, data: fn(req.args || {}, clean_(req.who, 60) || 'ไม่ระบุ') });
+    if (WRITE_[req.fn] && !SELF_LOCK_[req.fn]) { lock = LockService.getScriptLock(); if (!lock.tryLock(LOCK_MS)) throw busy_(); }
+    return { ok: true, data: fn(req.args || {}, clean_(req.who, 60) || 'ไม่ระบุ') };
   } catch (x) {
-    return out_({ ok: false, error: String(x && x.message || x) });
+    var msg = String(x && x.message || x);
+    return { ok: false, error: msg, conflict: !!(x && x.conflict), retry: !!(x && x.retry) || transient_(msg) };
   } finally {
     if (lock) { try { lock.releaseLock(); } catch (x) {} }
   }
 }
+var LOCK_MS = 20000;
+var SELF_LOCK_ = { save: 1 };   // save ล็อกเอง (อัปโหลดรูปนอกล็อก ไม่ให้เครื่องอื่นต้องรอนาน)
+function busy_() {
+  var e = new Error('มีคนกำลังบันทึกงานอยู่หลายเครื่องพร้อมกัน — ระบบจะส่งให้ใหม่เอง');
+  e.retry = true;
+  return e;
+}
+// ข้อผิดพลาดชั่วคราวของ Google (ลองใหม่ภายหลังได้ ไม่ใช่ข้อมูลผิด)
+function transient_(msg) {
+  return /Lock timeout|timed out|timeout|server error|Service error|Internal error|too many times|temporarily|unavailable|try again|Rate Limit|Address unavailable/i.test(String(msg || ''));
+}
 
-// รหัสทีมบังคับ · ใส่ผิดเกิน 20 ครั้งใน 10 นาที → พักการตรวจรหัส 10 นาที (กันคนนอกสุ่มเดารหัส)
-function checkKey_(k) {
+// รหัสทีมบังคับ · กันคนนอกสุ่มเดารหัส:
+//  - เครื่องที่ใส่รหัสถูกแล้ว ได้ "บัตรเครื่อง" (tok) ที่เซิร์ฟเวอร์เซ็นไว้ → ส่งมาพร้อมรหัสทุกครั้ง ไม่โดนพักแม้มีคนอื่นใส่ผิด
+//  - คำขอที่ไม่มีบัตรเครื่อง: ใส่ผิดรวมกันเกิน 20 ครั้งใน 10 นาที → พักไว้ 10 นาที (นับแบบล็อก ไม่นับพลาด)
+//  - บัตรเครื่องใบไหนใส่รหัสผิดเกิน 20 ครั้งใน 10 นาที → ใบนั้นใช้ไม่ได้ชั่วคราว (ไปใช้กฎแบบไม่มีบัตร)
+var BAD_MAX = 20, BAD_SECS = 600;
+function checkKey_(k, tok) {
   var key = prop_('TEAM_KEY');
   if (!key) return { ok: false, noKey: true, error: 'ยังไม่ได้ตั้งรหัสทีม — เจ้าของ Google Sheet ต้องเปิดหน้า Apps Script แล้วกดเรียกใช้ setup 1 ครั้ง' };
   var given = String(k == null ? '' : k).trim();
   if (!given) return { ok: false, badKey: true, needKey: true, error: 'กรุณาใส่รหัสทีม' };  // ยังไม่ได้ใส่ (เปิดแอปครั้งแรก) ไม่นับว่าใส่ผิด
-  var c = CacheService.getScriptCache(), n = Number(c.get('BADKEY') || 0);
-  if (n >= 20) return { ok: false, locked: true, error: 'มีการใส่รหัสทีมผิดหลายครั้ง ระบบพักไว้ 10 นาที — รอสักครู่แล้วลองใหม่' };
-  if (given === key) return null;
-  c.put('BADKEY', String(n + 1), 600);
+  var c = CacheService.getScriptCache(), tid = tokId_(tok), slot = tid ? 'BADKEY_T_' + tid : 'BADKEY';
+  if (tid && Number(c.get(slot) || 0) >= BAD_MAX) { tid = ''; slot = 'BADKEY'; }   // บัตรนี้ใส่ผิดบ่อยเกิน → ใช้กฎแบบไม่มีบัตร
+  if (tid && given === key) return null;   // เครื่องที่มีบัตร + รหัสถูก → ผ่านเสมอ ไม่ต้องรอล็อก
+  var lock = cntLock_();
+  if (!lock.tryLock(5000)) return { ok: false, retry: true, error: 'ระบบกำลังยุ่ง — ลองใหม่อีกครั้ง' };
+  var bad;
+  try {
+    var n = Number(c.get(slot) || 0);
+    if (!tid && n >= BAD_MAX) return { ok: false, locked: true, error: 'มีการใส่รหัสทีมผิดหลายครั้ง ระบบพักไว้ 10 นาที — รอสักครู่แล้วลองใหม่' };
+    bad = given !== key;
+    if (bad) c.put(slot, String(n + 1), BAD_SECS);
+  } finally { lock.releaseLock(); }
+  if (!bad) return null;
   Utilities.sleep(700);
   return { ok: false, badKey: true, error: 'รหัสทีมไม่ถูกต้อง' };
+}
+// ล็อกสั้น ๆ สำหรับตัวนับใส่รหัสผิด — ใช้ล็อกของไฟล์ Sheet (คนละตัวกับล็อกตอนบันทึกงาน จะได้ไม่ต้องรอกัน)
+function cntLock_() {
+  var l = null;
+  try { l = LockService.getDocumentLock(); } catch (e) {}
+  return l || LockService.getScriptLock();
+}
+
+// ===== บัตรเครื่อง (device token) = รหัสสุ่ม + "." + ลายเซ็น HMAC-SHA256 (ความลับสร้างเองครั้งเดียว เก็บใน Script Properties) =====
+function b64u_(bytes) { return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, ''); }
+function tokSecret_() {
+  var p = PropertiesService.getScriptProperties(), s = p.getProperty('DEVICE_SECRET');
+  if (s) return s;
+  var lock = cntLock_();   // กันสองคำขอแรกสร้างความลับคนละค่าพร้อมกัน (ปกติ setup สร้างไว้แล้ว)
+  if (!lock.tryLock(5000)) return '';
+  try {
+    s = p.getProperty('DEVICE_SECRET');
+    if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('DEVICE_SECRET', s); }
+  } finally { lock.releaseLock(); }
+  return s;
+}
+function tokSig_(id, sec) { return b64u_(Utilities.computeHmacSha256Signature(id, sec)); }
+// ออกบัตรใหม่ ('' = ยังออกไม่ได้ตอนนี้ ไว้รอบหน้า)
+function tokMake_() {
+  var sec = tokSecret_(), id = Utilities.getUuid().replace(/-/g, '');
+  return sec ? id + '.' + tokSig_(id, sec) : '';
+}
+// คืนรหัสบัตร (ส่วนหน้า) ถ้าลายเซ็นถูก · ไม่ถูก/ไม่มี = ''
+function tokId_(t) {
+  var m = /^([0-9a-f]{32})\.([A-Za-z0-9_-]{40,50})$/.exec(String(t || ''));
+  var sec = m && PropertiesService.getScriptProperties().getProperty('DEVICE_SECRET');
+  if (!sec) return '';
+  var want = tokSig_(m[1], sec), got = m[2], diff = want.length ^ got.length;
+  for (var i = 0; i < want.length && i < got.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff ? '' : m[1];
 }
 
 function out_(o) {
@@ -290,9 +359,67 @@ function list_() {
   };
 }
 
-// d = {id, isNew, base? (= v ของรายการตอนโหลด), type, status, company, trip, order, meter, reading, newMeter, newReading, size, phase,
+// d = {id, isNew, base? (= v ของรายการตอนที่เครื่องนี้เริ่มแก้), type, status, company, trip, order, meter, reading, newMeter, newReading, size, phase,
 //      customer, house, phone, worker, date, appt, note, keep:[fileId], add:[{data: base64 jpeg}]}
+// ขั้นตอน: ตรวจข้อมูล → อ่านแถวล่าสุด (ชนกัน = แจ้งเลย) → อัปโหลดรูปนอกล็อก → ล็อก → หาแถวด้วย ID อีกครั้ง → ตรวจชนกันอีกครั้ง → เขียน
 function save_(d, who) {
+  var f = saveFields_(d), id = f.id, sh = sheet_(), hm = cols_(sh);
+  // รูปใหม่ + ลายนิ้วมือ (md5) — ส่งซ้ำตอนเน็ตหลุด จะใช้ไฟล์เดิม ไม่อัปโหลดซ้ำ
+  var adds = (d.add || []).map(function (p) {
+    var b64 = String(p && p.data || '').replace(/^data:image\/\w+;base64,/, '');
+    if (!b64) return null;
+    var bytes = Utilities.base64Decode(b64);
+    return { bytes: bytes, md5: md5_(bytes) };
+  }).filter(Boolean);
+
+  var cur = rowOf_(sh, hm, id), have = photoMd5_(cur.old, adds.length);
+  var p = plan_(d, f, cur.old, adds, have, who);   // ชนกัน/ไม่พบ → แจ้งเลย ไม่อัปโหลดรูป
+  if (p.same) return withVer_(cur.old);            // ส่งซ้ำ ข้อมูลเหมือนเดิม → ถือว่าบันทึกแล้ว
+
+  // อัปโหลดรูป (ช้า) นอกล็อก — เครื่องอื่นบันทึกต่อได้ไม่ต้องรอ
+  // (แบบแอปศิวภัทร) โฟลเดอร์ รูปงานเปลี่ยนมิเตอร์ / ปี พ.ศ. / "12 ธันวาคม" · ชื่อ "55012345 10-12-2569 เปลี่ยนมิเตอร์ บาส 1.jpg"
+  var up = {}, upIds = [];
+  try {
+    if (p.need.length) {
+      var fol = photoDir_(f.date), pr = { meter: f.meter, date: f.date, type: f.type, worker: f.worker }, ids = p.o.photos.split(',');
+      p.need.forEach(function (a) {
+        var file = fol.createFile(Utilities.newBlob(a.bytes, 'image/jpeg', photoFree_(fol, pr, ids.indexOf('?' + a.md5) + 1)));
+        upIds.push(file.getId());
+        up[a.md5] = file.getId();
+        try { file.setDescription('md5:' + a.md5); } catch (e) {}
+        try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}   // ให้แอปแสดงรูปได้
+      });
+    }
+  } catch (e) { upIds.forEach(photoTrash_); throw e; }
+
+  var lock = LockService.getScriptLock(), ok = false, cur2;
+  if (!lock.tryLock(LOCK_MS)) { upIds.forEach(photoTrash_); throw busy_(); }
+  try {
+    cur2 = rowOf_(sh, hm, id);   // หาแถวใหม่ตอนถือล็อก (ระหว่างอัปโหลด อาจมีคนลบ/เพิ่มแถวทำให้แถวเลื่อน)
+    var have2 = cur2.old && cur.old && cur2.old.photos === cur.old.photos ? have : photoMd5_(cur2.old, adds.length), h = {};
+    Object.keys(have2).forEach(function (m) { h[m] = have2[m]; });
+    Object.keys(up).forEach(function (m) { h[m] = up[m]; });
+    p = plan_(d, f, cur2.old, adds, h, who);
+    if (!p.same) {
+      writeRow_(sh, hm, cur2.row || sh.getLastRow() + 1, p.o);
+      log_(who, cur2.old ? 'แก้ไข' : 'เพิ่ม', id, cur2.old ? diff_(cur2.old, p.o) : desc_(p.o));
+    }
+    ok = true;
+  } finally {
+    lock.releaseLock();
+    if (!ok) upIds.forEach(photoTrash_);   // ชนกัน/ผิดพลาด → ไม่ทิ้งรูปค้างใน Drive
+  }
+  var o = p.same ? cur2.old : p.o, fin = String(o.photos || '').split(',').filter(String);
+  upIds.forEach(function (x) { if (fin.indexOf(x) < 0) photoTrash_(x); });
+  if (!p.same) {
+    p.drop.forEach(photoTrash_);   // รูปที่เครื่องนี้เอาออก (เฉพาะเมื่อรู้แน่ว่าเห็นรายการรุ่นล่าสุด)
+    if (fin.some(function (x) { return upIds.indexOf(x) < 0; })) { try { photoSync_(o); } catch (e) {} }   // แก้เลขเครื่อง/วันที่/ประเภท/คน หรือเอารูปออก → ชื่อ/โฟลเดอร์รูปเดิมตาม
+  }
+  return withVer_(o);
+}
+
+// ตรวจข้อมูลจากหน้าเว็บ (ยังไม่แตะชีต) · ผิด = throw ข้อความภาษาไทย
+function saveFields_(d) {
   var type = String(d.type || ''), status = String(d.status || '') || STATUSES[0];
   if (TYPES.indexOf(type) < 0) throw new Error('กรุณาเลือกประเภทงาน');
   if (STATUSES.indexOf(status) < 0) throw new Error('สถานะงานไม่ถูกต้อง');
@@ -315,46 +442,71 @@ function save_(d, who) {
   var newReading = chg ? unit_(d.newReading, 'หน่วยเริ่มต้นเครื่องใหม่') : '';
   var id = clean_(d.id, 40);
   if (!/^M[0-9A-Za-z]{6,38}$/.test(id)) throw new Error('รหัสรายการไม่ถูกต้อง');
-
-  var sh = sheet_(), hm = cols_(sh), row = findRow_(sh, hm, id);
-  // รายการใหม่ที่ส่งซ้ำ (เน็ตหลุดแล้วส่งใหม่) → ถือว่าบันทึกแล้ว ไม่เพิ่มแถวซ้ำ
-  if (d.isNew && row) return withVer_(obj_(hm, sh.getRange(row, 1, 1, hm.n).getValues()[0]));
-  if (!d.isNew && !row) throw new Error('ไม่พบรายการนี้ (อาจถูกลบไปแล้ว)');
-  var old = row ? obj_(hm, sh.getRange(row, 1, 1, hm.n).getValues()[0]) : null;
-  // กันแก้ทับกัน: base = รหัสเนื้อหาของรายการตอนที่เครื่องนี้โหลดมา ถ้าไม่ตรง แปลว่ามีคนแก้ไปก่อนแล้ว
-  if (old && d.base && String(d.base) !== ver_(old)) {
-    throw new Error('มีคนแก้ไขรายการนี้ไปก่อนแล้ว (' + (old.edited || old.at) + ') — กด 🔄 โหลดข้อมูลใหม่ แล้วแก้อีกครั้ง');
-  }
-
-  // รูป: เก็บรูปเดิมที่ยังเลือกไว้ + อัปโหลดรูปใหม่ไป Google Drive (รูปที่เอาออกจะลบหลังบันทึกสำเร็จ)
-  var oldIds = old && old.photos ? old.photos.split(',').filter(String) : [];
-  var keep = (d.keep || []).map(String).filter(function (x) { return oldIds.indexOf(x) >= 0; });
-  var add = (d.add || []).slice(0, Math.max(0, MAX_PHOTOS - keep.length));
-  // (แบบแอปศิวภัทร) โฟลเดอร์ รูปงานเปลี่ยนมิเตอร์ / ปี พ.ศ. / "12 ธันวาคม" · ชื่อ "55012345 10-12-2569 เปลี่ยนมิเตอร์ บาส 1.jpg"
-  var pr = { meter: meter, date: date, type: type, worker: clean_(d.worker, 60) };
-  var fol = add.length ? photoDir_(date) : null;
-  var newIds = add.map(function (p, i) {
-    var b64 = String(p && p.data || '').replace(/^data:image\/\w+;base64,/, '');
-    if (!b64) return '';
-    var name = photoFree_(fol, pr, keep.length + i + 1);
-    var f = fol.createFile(Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', name));
-    try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}   // ให้แอปแสดงรูปได้
-    return f.getId();
-  }).filter(String);
-
-  var now = now_();
-  var o = {
+  return {
     id: id, type: type, status: status, company: String(d.company), trip: String(d.trip), order: clean_(d.order, 40),
     meter: meter, reading: reading, newMeter: newMeter, newReading: newReading, size: size, phase: phase,
     customer: clean_(d.customer, 120), house: clean_(d.house, 80), phone: clean_(d.phone, 80), worker: clean_(d.worker, 60),
-    date: date, appt: appt, note: note, photos: keep.concat(newIds).join(','),
-    by: old ? (old.by || who) : who, at: old ? (old.at || now) : now, edited: old ? now : ''
+    date: date, appt: appt, note: note
   };
-  writeRow_(sh, hm, row || sh.getLastRow() + 1, o);
-  oldIds.forEach(function (x) { if (keep.indexOf(x) < 0) photoTrash_(x); });
-  if (keep.length) { try { photoSync_(o); } catch (e) {} }   // แก้เลขเครื่อง/วันที่/ประเภท/คน หรือเอารูปออก → ชื่อ/โฟลเดอร์รูปเดิมตาม
-  log_(who, old ? 'แก้ไข' : 'เพิ่ม', id, old ? diff_(old, o) : desc_(o));
-  return withVer_(o);
+}
+
+// ช่องที่ไม่บังคับ: แอปรุ่นเก่าที่ไม่รู้จักช่องไหน (ไม่ได้ส่งมา) → เก็บค่าเดิมไว้ ไม่ลบทิ้ง
+var OPT_KEYS = ['order', 'reading', 'newMeter', 'newReading', 'size', 'phase', 'customer', 'house', 'phone', 'note'];
+
+// วางแผนการบันทึกกับแถวปัจจุบัน (old = null คือยังไม่มีแถว) · have = {md5: fileId} รูปที่มีอยู่แล้ว
+// คืน {o: ข้อมูลที่จะเขียน, need: รูปที่ยังต้องอัปโหลด, same: ไม่มีอะไรเปลี่ยน, drop: รูปเดิมที่จะทิ้ง}
+function plan_(d, f, old, adds, have, who) {
+  var isNew = !!d.isNew, base = String(d.base || '');
+  if (!old && !isNew) throw new Error('ไม่พบรายการนี้ (อาจถูกลบไปแล้ว)');
+  var oldIds = old && old.photos ? old.photos.split(',').filter(String) : [];
+  // งานใหม่ที่ส่งซ้ำ: รูปในแถวมาจากการส่งครั้งก่อนของเครื่องนี้เอง → ใช้ตามที่ส่งมาล่าสุด
+  var keep = isNew ? [] : (d.keep || []).map(String).filter(function (x) { return oldIds.indexOf(x) >= 0; });
+  // แอป/คิวรุ่นเก่าไม่ส่ง base มา → ไม่รู้ว่ารูปที่ไม่อยู่ใน keep เครื่องนี้เอาออกเอง หรือคนอื่นเพิ่งเพิ่ม → เก็บไว้ทั้งหมด
+  var ids = keep.concat(old && !isNew && !base ? oldIds.filter(function (x) { return keep.indexOf(x) < 0; }) : []), need = [];
+  adds.forEach(function (a) {
+    if (ids.length >= MAX_PHOTOS) return;
+    var fid = have[a.md5];
+    if (fid) { if (ids.indexOf(fid) < 0) ids.push(fid); return; }
+    if (ids.indexOf('?' + a.md5) >= 0) return;   // รูปเดียวกันสองครั้ง
+    need.push(a);
+    ids.push('?' + a.md5);   // ที่ว่างรอรหัสไฟล์หลังอัปโหลด
+  });
+  var now = now_(), o = {};
+  Object.keys(f).forEach(function (k) { o[k] = f[k]; });
+  if (old) OPT_KEYS.forEach(function (k) { if (!(k in d)) o[k] = old[k]; });
+  if (o.type !== TYPES[0]) { o.newMeter = ''; o.newReading = ''; }
+  o.photos = ids.join(',');
+  o.by = old ? (old.by || who) : who;
+  o.at = old ? (old.at || now) : now;
+  o.edited = old ? (isNew ? old.edited : now) : '';
+  var same = !!old && !need.length && KEYS.every(function (k) {
+    return k === 'by' || k === 'at' || k === 'edited' || String(old[k] == null ? '' : old[k]) === String(o[k] == null ? '' : o[k]);
+  });
+  // กันแก้ทับกัน: มีคนแก้ไปหลังจากที่เครื่องนี้เริ่มแก้ (base ไม่ตรง) · งานใหม่ที่ส่งซ้ำแต่มีคนแก้ไปแล้ว (edited ไม่ว่าง)
+  if (old && !same && (isNew ? !!old.edited : (base && base !== ver_(old)))) {
+    var e = new Error('มีคนแก้ไขรายการนี้ไปก่อนแล้ว (' + (old.edited || old.at) + ') — กด 🔄 โหลดข้อมูลใหม่ แล้วแก้อีกครั้ง');
+    e.conflict = true;
+    throw e;
+  }
+  var drop = old && !same && (isNew || base) ? oldIds.filter(function (x) { return ids.indexOf(x) < 0; }) : [];
+  return { o: o, need: need, same: same, drop: drop };
+}
+
+function rowOf_(sh, hm, id) {
+  var row = findRow_(sh, hm, id);
+  return { row: row, old: row ? obj_(hm, sh.getRange(row, 1, 1, hm.n).getValues()[0]) : null };
+}
+function md5_(bytes) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, bytes).map(function (b) { return ((b + 256) % 256 + 256).toString(16).slice(1); }).join('');
+}
+// ลายนิ้วมือของรูปที่อยู่ในแถวแล้ว {md5: fileId} (อ่านจากคำอธิบายไฟล์ — รูปเก่าก่อนเวอร์ชัน 5 ไม่มี)
+function photoMd5_(old, n) {
+  var m = {};
+  if (!old || !n) return m;
+  String(old.photos || '').split(',').filter(String).forEach(function (fid) {
+    try { var x = /md5:([0-9a-f]{32})/.exec(DriveApp.getFileById(fid).getDescription() || ''); if (x) m[x[1]] = fid; } catch (e) {}
+  });
+  return m;
 }
 
 function remove_(d, who) {

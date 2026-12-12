@@ -647,6 +647,7 @@ const DEF_WORKERS=['แจ็ค','บาส','เดียร์','ไมค์
 const PROBLEMS=['ไม่มีคนอยู่บ้าน','ลูกค้าขอเลื่อน','หาบ้านไม่เจอ','เข้าพื้นที่ไม่ได้','ลูกค้าไม่ยินยอม','มิเตอร์/อุปกรณ์ไม่พร้อม','จุดติดตั้งไม่พร้อม','รอการไฟฟ้าตรวจ'];
 const KEYS=['id','type','status','company','trip','order','meter','reading','newMeter','newReading','size','phase','customer','house','phone','worker','date','appt','note','photos','by','at','edited'];
 const MAXPH=10,CHG=TYPES[0],NEW=TYPES[1],DONE=STATUSES[0];
+const APP_VER=5;   // รุ่นของแอปนี้ = รุ่นเซิร์ฟเวอร์ (VER ใน Code.gs) ที่คู่กัน · เซิร์ฟเวอร์รุ่นเก่ากว่า → งานที่ส่งไม่ผ่านเพราะ "ไม่รู้จักคำสั่ง" จะรอส่งใหม่ ไม่หาย
 // รูปที่ควรถ่ายของแต่ละงาน (แตะหัวข้อ = ถ่ายรูปนั้น · ชื่อรูปจะประทับลงในรูป)
 const SHOTS={[CHG]:['เครื่องเดิม','เครื่องใหม่','ซีล','หน้าบ้าน'],[NEW]:['เครื่องที่ติดตั้ง','จุดติดตั้ง','ซีล','หน้าบ้าน'],'':['เครื่องวัด','ซีล','หน้าบ้าน']};
 const SHOT_X=['ใบสั่งงาน'];
@@ -687,8 +688,9 @@ const iDel=(s,k)=>idb(s,'readwrite',x=>x.delete(k));
 const iGet=(s,k)=>idb(s,'readonly',x=>x.get(k));
 
 // ---------- รูปแบบข้อมูล ----------
-function norm(x){
+function norm(x,keepX){   // keepX = ข้อมูลจากเซิร์ฟเวอร์: เก็บช่องที่แอปรุ่นนี้ยังไม่รู้จักไว้ด้วย (เซิร์ฟเวอร์รุ่นใหม่กว่า)
  const r={};KEYS.forEach(k=>r[k]=k==='photos'?x[k]:String(x[k]==null?'':x[k]));
+ if(keepX)for(const k in x)if(!(k in r)&&k!=='v'&&k[0]!=='_'&&/^(string|number)$/.test(typeof x[k]))r[k]=String(x[k]);
  r.photos=Array.isArray(r.photos)?r.photos.slice():String(r.photos||'').split(',').filter(Boolean);
  r.status=STATUSES.includes(r.status)?r.status:DONE;   // ข้อมูลก่อนมีช่องสถานะ = เสร็จแล้ว
  if(x.v)r.v=String(x.v);if(x._q)r._q=1;
@@ -697,16 +699,18 @@ function norm(x){
 // เซิร์ฟเวอร์เวอร์ชันแรก (คีย์เป็นชื่อหัวคอลัมน์ภาษาไทย)
 const H1={'ID':'id','ประเภทงาน':'type','บริษัท':'company','ทริปงาน':'trip','เครื่องวัดเลขที่':'meter','บ้านเลขที่':'house','ผู้ปฏิบัติงาน':'worker','วันที่ปฏิบัติงาน':'date','เบอร์โทร':'phone','หมายเหตุ':'note','รูป':'photos','ผู้บันทึก':'by','เวลาบันทึก':'at','แก้ไขล่าสุด':'edited'};
 function fromV1(o){const x={};for(const h in H1)x[H1[h]]=o[h];return norm(x)}
-const fromSrv=o=>o&&o.ID!==undefined&&o.id===undefined?fromV1(o):norm(o);
+const fromSrv=o=>o&&o.ID!==undefined&&o.id===undefined?fromV1(o):norm(o,1);
 const phSrc=(p,big)=>p.startsWith('data:')?p:'https://drive.google.com/thumbnail?id='+encodeURIComponent(p)+'&sz=w'+(big?1600:400);
 
 // ---------- เรียกเซิร์ฟเวอร์ ----------
 async function call(fn,args,typed){   // typed = รหัสที่เพิ่งพิมพ์ (ไม่ใช่รหัสที่เครื่องจำไว้)
- const r=await fetch(api(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LS('key'),fn,args,who:LS('me')||'ไม่ระบุ'})});
+ const r=await fetch(api(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LS('key'),tok:LS('tok'),fn,args,who:LS('me')||'ไม่ระบุ'})});
  if(!r.ok)throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ('+r.status+')');
- let j;try{j=await r.json()}catch(e){const er=new Error('ลิงก์ Apps Script ไม่ถูกต้อง หรือยังไม่ได้ทำให้ใช้งานได้แบบ "ทุกคน"');er.server=true;throw er}
+ let j;try{j=await r.json()}catch(e){const er=new Error('ลิงก์ Apps Script ไม่ถูกต้อง หรือยังไม่ได้ทำให้ใช้งานได้แบบ "ทุกคน"');er.server=true;er.retry=SRV.ver>0;throw er}   // เคยต่อได้แล้ว = น่าจะเป็นปัญหาชั่วคราวของ Google
+ if(j.tok)LSset('tok',j.tok);   // บัตรเครื่อง: ใส่รหัสถูกแล้วได้บัตร → ไม่โดนพักเมื่อคนอื่นใส่รหัสผิด
  if(!j.ok){
   const e=new Error(j.error||'เกิดข้อผิดพลาด');e.server=true;e.badKey=!!j.badKey;e.noKey=!!j.noKey;e.locked=!!j.locked;
+  e.retry=!!j.retry;e.conflict=!!j.conflict||/มีคนแก้ไข/.test(e.message);e.unknownFn=!!j.unknownFn||/ไม่รู้จักคำสั่ง/.test(e.message);
   if(j.badKey){LSset('key','');askKey(j.needKey?'':typed?j.error:'รหัสที่เครื่องนี้จำไว้ใช้ไม่ได้แล้ว (หัวหน้าทีมอาจเปลี่ยนรหัส) — ใส่รหัสใหม่')}
   if(j.noKey||j.locked)srvBan(j.error);
   throw e;
@@ -714,6 +718,9 @@ async function call(fn,args,typed){   // typed = รหัสที่เพิ�
  return j.data;
 }
 const keyErr=e=>e&&(e.badKey||e.noKey||e.locked);
+// ส่งไม่ได้ตอนนี้แต่ข้อมูลไม่ผิด (ไม่มีเน็ต / ระบบพักรหัส / เซิร์ฟเวอร์ยุ่ง / เซิร์ฟเวอร์ยังเป็นรุ่นเก่า) → เก็บไว้ส่งใหม่ภายหลัง
+const later=e=>!!e&&(!e.server||e.locked||e.retry||e.unknownFn);
+const CONFLICT_MSG='มีคนแก้งานนี้ไปก่อนแล้ว — เปิดดูแล้วบันทึกใหม่';
 
 // ---------- รหัสทีม ----------
 function askKey(msg){
@@ -736,7 +743,7 @@ function srvBan(t){const b=$('srvBan');b.hidden=!t;b.innerHTML=t?'⚠️ '+t:''}
 // ---------- โหลดข้อมูล ----------
 async function applyList(d){
  if(Array.isArray(d)){DATA=d.map(fromV1);SRV={ver:1,ai:false,line:false,workers:[]}}   // เซิร์ฟเวอร์เวอร์ชันเก่า
- else{DATA=(d.rows||[]).map(a=>{const o={};d.cols.forEach((k,i)=>o[k]=a[i]);return norm(o)});SRV={ver:d.ver||2,ai:!!d.ai,line:!!d.line,daily:!!d.daily,hour:d.hour||18,workers:d.workers||[],backup:d.backup||null}}
+ else{DATA=(d.rows||[]).map(a=>{const o={};d.cols.forEach((k,i)=>o[k]=a[i]);return norm(o,1)});SRV={ver:d.ver||2,ai:!!d.ai,line:!!d.line,daily:!!d.daily,hour:d.hour||18,workers:d.workers||[],backup:d.backup||null}}
  saveCache();await mergeQueue();drawAll();pill();oldSrv();
 }
 const saveCache=()=>iPut('kv','cache_'+api(),{rows:DATA.filter(x=>!x._q),srv:SRV}).catch(()=>{});
@@ -744,7 +751,7 @@ function oldSrv(){if(!demo()&&SRV.ver===1)srvBan('โค้ด Apps Script ย�
 async function reload(manual){
  pill();
  if(demo()){DATA=(await iGetAll('local')).map(norm);SRV={ver:2,ai:false,line:false,workers:localTeam()};await mergeQueue();drawAll();if(manual)toast('โหลดแล้ว (โหมดทดลอง)','ok');return}
- if(!DATA.length){const c=await iGet('kv','cache_'+api()).catch(()=>null);if(c){if(Array.isArray(c))DATA=c.map(norm);else{DATA=(c.rows||[]).map(norm);SRV=c.srv||SRV}await mergeQueue();drawAll()}}
+ if(!DATA.length){const c=await iGet('kv','cache_'+api()).catch(()=>null);if(c){if(Array.isArray(c))DATA=c.map(x=>norm(x));else{DATA=(c.rows||[]).map(x=>norm(x,1));SRV=c.srv||SRV}await mergeQueue();drawAll()}}
  try{
   setPill('⏳ กำลังโหลด','wait');
   const d=await call('list',{});srvBan('');
@@ -765,26 +772,44 @@ async function mergeQueue(){
 }
 function qBan(n){const b=$('qBan');b.style.display=n?'block':'none';b.innerHTML='📤 มี <b>'+n+'</b> รายการรอส่ง (ไม่มีเน็ต) — ระบบจะส่งให้เองเมื่อเน็ตกลับมา <button class="btn sm" onclick="flush(true)">ส่งตอนนี้</button>'}
 // รายการที่ส่งตอนเน็ตกลับมาแล้วเซิร์ฟเวอร์ไม่รับ (เช่น มีคนแก้ไปก่อน) → ไม่ทิ้ง เก็บไว้ให้เปิดมาแก้แล้วบันทึกใหม่
-let FAIL=[];
+let FAIL=[],FIXQ='';   // FIXQ = รายการในคิวที่เปิดมาแก้อยู่ในฟอร์ม (ลบออกจากคิวเมื่อบันทึกใหม่สำเร็จ)
 function failDraw(a){
  FAIL=a||[];const b=$('failBan');b.hidden=!FAIL.length;if(!FAIL.length){b.innerHTML='';return}
  b.innerHTML='⚠️ มี <b>'+FAIL.length+'</b> รายการที่บันทึกตอนไม่มีเน็ต แล้วส่งไม่สำเร็จ — ข้อมูลยังอยู่ในเครื่องนี้'
-  +FAIL.map((it,i)=>'<div class="frow"><span>เครื่อง <b>'+esc(it.args.meter||'-')+'</b> · '+esc(it.err)+'</span><span><button class="btn sm pri" onclick="failOpen('+i+')">✏️ เปิดมาแก้</button> <button class="btn sm" onclick="failDrop('+i+')">ทิ้ง</button></span></div>').join('');
+  +FAIL.map((it,i)=>'<div class="frow"><span>'+(it.fn==='remove'?'ลบงาน ':'')+'เครื่อง <b>'+esc(it.args.meter||'-')+'</b> · '+esc(it.err)+'</span><span>'
+   +(it.fn==='remove'?'<button class="btn sm pri" onclick="failRetry('+i+')">🔁 ลองอีกครั้ง</button>':it.ek===FIXQ?'<button class="btn sm pri" onclick="go(\'add\')">✏️ กำลังแก้อยู่</button>':'<button class="btn sm pri" onclick="failOpen('+i+')">✏️ เปิดมาแก้</button>')
+   +' <button class="btn sm" onclick="failDrop('+i+')">ทิ้ง</button></span></div>').join('');
 }
+// ฟอร์มมีข้อมูลที่ยังไม่ได้บันทึก (เกณฑ์เดียวกับที่จำฟอร์มไว้)
+function formDirty(){return !!EDIT||PH.length>0||DIRTY.some(k=>$('f_'+k).value.trim())}
+const FL={type:'ประเภทงาน',status:'สถานะ',company:'บริษัท',trip:'ทริป',order:'เลขที่ใบสั่งงาน',meter:'เลขเครื่องวัด',reading:'หน่วย',newMeter:'เครื่องวัดใหม่',newReading:'หน่วยเครื่องใหม่',size:'ขนาดมิเตอร์',phase:'เฟส',customer:'ชื่อผู้ใช้ไฟ',house:'บ้านเลขที่',phone:'เบอร์โทร',worker:'ผู้ปฏิบัติงาน',date:'วันที่ปฏิบัติงาน',appt:'วันที่นัด',note:'หมายเหตุ'};
+// เปิดรายการที่ส่งไม่สำเร็จมาแก้ · รายการในคิวยังอยู่จนกว่าจะบันทึกใหม่สำเร็จ (หรือกดทิ้ง)
 async function failOpen(i){
  const it=FAIL[i];if(!it)return;const a=it.args;
- if(!a.isNew&&DATA.some(x=>x.id===a.id&&!x._q)){if(!editRec(a.id))return}else{resetForm(true);FID=a.isNew?a.id:''}
- FF.forEach(k=>{if(a[k]!=null)$('f_'+k).value=a[k]});fillWorker(a.worker||'');setStatus(a.status||DONE);
- if(EDIT)PH=PH.filter(p=>p.kind!=='old'||(a.keep||[]).includes(p.id));else PH=[];
+ if(it.fn!=='save'){failRetry(i);return}
+ if(FIXQ===it.ek){go('add');return}
+ if(formDirty()&&!await ask('ล้างฟอร์มที่กรอกค้างไว้?','ข้อมูลที่กรอกค้างไว้ในหน้าบันทึกงาน'+(PH.length?' และรูป '+PH.length+' รูป':'')+' จะหายไป แล้วเปิดรายการที่ส่งไม่สำเร็จมาแทน','เปิดรายการนี้','ยกเลิก',true))return;
+ const cur=!a.isNew&&DATA.find(x=>x.id===a.id&&!x._q),o=it.orig||null,both=[];
+ resetForm(true);
+ if(cur){if(!editRec(a.id))return}else FID=a.isNew?a.id:'';
+ // แก้งานเดิม: เอาข้อมูลล่าสุดในระบบเป็นหลัก แล้วใส่เฉพาะช่องที่เครื่องนี้แก้ (ช่องที่คนอื่นแก้จะไม่หาย)
+ const sv=v=>String(v==null?'':v),val=k=>{if(!cur||!o||o[k]===undefined)return a[k];if(sv(a[k])===sv(o[k]))return cur[k];if(sv(cur[k])!==sv(o[k])&&sv(cur[k])!==sv(a[k]))both.push(FL[k]||k);return a[k]};
+ FF.forEach(k=>{const v=val(k);if(v!=null)$('f_'+k).value=v});fillWorker(val('worker')||'');setStatus(val('status')||DONE);
+ if(cur){const was=o&&Array.isArray(o.photos)?o.photos:null;PH=PH.filter(p=>p.kind!=='old'||(a.keep||[]).includes(p.id)||(was&&!was.includes(p.id)))}else PH=[];   // รูปที่คนอื่นเพิ่มไว้ยังอยู่
  (a.add||[]).forEach(p=>PH.push({kind:'new',data:p.data,label:'',t:Date.now(),st:1}));
- typeUI();drawPh();chkPhone();chkOrder();draftSave(true);
- await iDel('queue',it.ek);await mergeQueue();go('add');
- toast('เปิดรายการที่ส่งไม่สำเร็จแล้ว — ตรวจแล้วกดบันทึกอีกครั้ง','ok');
+ FIXQ=it.ek;typeUI();drawPh();chkPhone();chkOrder();draftSave(true);failDraw(FAIL);go('add');
+ if(both.length)ask('⚠️ ตรวจก่อนบันทึก','ช่องเหล่านี้มีคนแก้ไปแล้วด้วย: <b>'+esc(both.join(', '))+'</b><p class="small" style="margin-top:8px">ในฟอร์มเป็นค่าที่เครื่องนี้กรอกไว้ — ตรวจให้ถูกแล้วกดบันทึกอีกครั้ง</p>','ตกลง','ปิด');
+ else toast(cur?'เปิดรายการแล้ว (รวมกับข้อมูลล่าสุดแล้ว) — ตรวจแล้วกดบันทึกอีกครั้ง':'เปิดรายการที่ส่งไม่สำเร็จแล้ว — ตรวจแล้วกดบันทึกอีกครั้ง','ok');
+}
+async function failRetry(i){
+ const it=FAIL[i];if(!it)return;const x={...it};delete x.err;delete x.ek;
+ await iPut('queue',it.ek,x);await mergeQueue();drawAll();flush(true);
 }
 async function failDrop(i){
- const it=FAIL[i];if(!it)return;
- if(!await ask('ทิ้งรายการนี้?','เครื่อง <b>'+esc(it.args.meter||'-')+'</b> ที่บันทึกตอนไม่มีเน็ตจะหายไป (รวมรูป) และกู้คืนไม่ได้','ทิ้งรายการ','ยกเลิก',true))return;
- await iDel('queue',it.ek);await mergeQueue();drawAll();toast('ทิ้งแล้ว','ok');
+ const it=FAIL[i];if(!it)return;const del=it.fn==='remove';
+ if(!await ask(del?'ยกเลิกการลบ?':'ทิ้งรายการนี้?',del?'งานเครื่อง <b>'+esc(it.args.meter||'-')+'</b> จะยังอยู่ในระบบ (ไม่ถูกลบ)':'เครื่อง <b>'+esc(it.args.meter||'-')+'</b> ที่บันทึกตอนไม่มีเน็ตจะหายไป (รวมรูป) และกู้คืนไม่ได้',del?'ยกเลิกการลบ':'ทิ้งรายการ','ปิด',!del))return;
+ await iDel('queue',it.ek);if(it.ek===FIXQ){FIXQ='';draftSave(true)}
+ await mergeQueue();drawAll();toast(del?'ยกเลิกการลบแล้ว':'ทิ้งแล้ว','ok');
 }
 let FLUSHING=false;
 async function flush(manual){
@@ -794,7 +819,12 @@ async function flush(manual){
   for(const k of keys||[]){
    const it=await iGet('queue',k);if(!it||it.err)continue;
    try{await call(it.fn,it.args);await iDel('queue',k)}
-   catch(e){if(keyErr(e))break;if(e.server){if(it.fn==='remove'){await iDel('queue',k);continue}await iPut('queue',k,{...it,err:e.message,ek:k});toast('ส่งรายการค้างไม่สำเร็จ: '+e.message+' — ข้อมูลยังอยู่ในเครื่อง','err')}else{if(manual)toast('ยังต่อเน็ตไม่ได้','err');break}}
+   catch(e){
+    if(e.badKey||e.noKey)break;   // รอใส่รหัสทีม
+    if(later(e)){if(manual)toast(e.server?'ยังส่งไม่ได้: '+e.message+' — ระบบจะลองใหม่เอง':'ยังต่อเน็ตไม่ได้','err');break}   // ไว้ลองรอบหน้า (เรียงลำดับเดิม)
+    const msg=e.conflict?CONFLICT_MSG:e.message;   // ส่งไม่ผ่านจริง → เก็บไว้ให้เปิดดู ไม่ทิ้ง
+    await iPut('queue',k,{...it,err:msg,ek:k});toast((it.fn==='remove'?'ลบงานที่ค้างไม่สำเร็จ: ':'ส่งรายการค้างไม่สำเร็จ: ')+msg+' — ข้อมูลยังอยู่ในเครื่อง','err');
+   }
   }
  }finally{FLUSHING=false}
  const qa=await iGetAll('queue').catch(()=>[]),left=qa.filter(it=>!it.err).length;failDraw(qa.filter(it=>it.err));
@@ -926,7 +956,7 @@ function typeUI(){
 }
 function resetForm(cancelEdit){
  const keep={type:$('f_type').value,company:$('f_company').value,trip:$('f_trip').value,worker:$('f_worker').value,date:$('f_date').value};
- $('frm').reset();$('stampChk').checked=LS('stamp')!=='off';PH=[];EDIT=null;SCAN_PH='';FID='';PH_LABEL='';$('editBar').classList.remove('on');$('saveBtn').innerHTML='💾 บันทึกงาน';
+ $('frm').reset();$('stampChk').checked=LS('stamp')!=='off';PH=[];EDIT=null;SCAN_PH='';FID='';PH_LABEL='';FIXQ='';failDraw(FAIL);$('editBar').classList.remove('on');$('saveBtn').innerHTML='💾 บันทึกงาน';
  $('scanRes').innerHTML='<p class="small">ถ่ายรูปใบสั่งงานหรือหน้าเครื่องวัด แล้ว AI จะช่วยกรอกช่องที่ยังว่างให้ (ตรวจอีกครั้งก่อนบันทึก)</p>';
  // จำค่าที่มักซ้ำกัน เพื่อลงงานต่อเนื่องได้เร็ว
  const last=JSON.parse(LS('last')||'{}');
@@ -1087,10 +1117,17 @@ async function save(){
    await iPut('local',rec.id,rec);DATA=DATA.filter(x=>x.id!==rec.id).concat(rec);
   }else{
    try{const r=fromSrv(await call('save',args));DATA=DATA.filter(x=>x.id!==r.id).concat(r);saveCache()}
-   catch(e){if(e.server)throw e;await iPut('queue',Date.now()+'_'+args.id,{fn:'save',args:{...args,base:''}});await mergeQueue();queued=true}
+   catch(e){
+    if(!later(e))throw e;   // ข้อมูลผิด/มีคนแก้ไปก่อน → แจ้ง ข้อมูลในฟอร์มยังอยู่
+    // ส่งไม่ได้ตอนนี้ → เก็บไว้ส่งทีหลัง พร้อม base (รุ่นที่เริ่มแก้) ไว้กันแก้ทับ + ค่าเดิมก่อนแก้ ไว้รวมกับข้อมูลล่าสุดถ้าชนกัน
+    const orig=EDIT&&EDIT.type!==undefined?{...EDIT,photos:(EDIT.photos||[]).slice()}:null;
+    await iPut('queue',Date.now()+'_'+args.id,{fn:'save',args,orig});queued=e.server?e.message:'off';
+   }
+   if(FIXQ){await iDel('queue',FIXQ).catch(()=>{});FIXQ=''}   // รายการที่เปิดมาแก้ → บันทึก/เข้าคิวใหม่แล้ว จึงเอาอันเดิมออก
+   await mergeQueue();
   }
   LSset('last',JSON.stringify({type:d.type,company:d.company,trip:d.trip,worker:d.worker,date:d.date,t:Date.now()}));
-  if(queued)toast('📴 ไม่มีเน็ต — เก็บไว้ในเครื่อง จะส่งให้เองเมื่อเน็ตกลับมา','err');else toast((EDIT?'✅ แก้ไขเรียบร้อย':'✅ บันทึกเรียบร้อย')+' · เครื่อง '+d.meter,'ok');
+  if(queued)toast(queued==='off'?'📴 ไม่มีเน็ต — เก็บไว้ในเครื่อง จะส่งให้เองเมื่อเน็ตกลับมา':'⏳ ยังส่งไม่ได้ ('+queued+') — เก็บไว้ในเครื่อง ระบบจะส่งให้เอง','err');else toast((EDIT?'✅ แก้ไขเรียบร้อย':'✅ บันทึกเรียบร้อย')+' · เครื่อง '+d.meter,'ok');
   const wasEdit=!!EDIT;resetForm();drawAll();
   if(wasEdit)go('find');else window.scrollTo({top:0,behavior:'smooth'});
  }catch(e){
@@ -1125,10 +1162,17 @@ async function delRec(id){
  if(!await ask('ลบรายการนี้?','<b>'+esc(r.type)+'</b> · เครื่องวัด <b>'+esc(r.meter)+'</b> · '+thDate(r.date)+'<p class="small" style="margin-top:8px">รูปที่แนบจะถูกลบด้วย และกู้คืนไม่ได้</p>','ลบรายการ','ยกเลิก',true))return;
  closeDlg();
  try{
+  let qd=false;
   if(demo())await iDel('local',id);
-  else if(r._q){const ks=await idb('queue','readonly',s=>s.getAllKeys());for(const k of ks)if(String(k).endsWith('_'+id))await iDel('queue',k)}
-  else{try{await call('remove',{id})}catch(e){if(e.server)throw e;await iPut('queue',Date.now()+'_del_'+id,{fn:'remove',args:{id}})}}
-  DATA=DATA.filter(x=>x.id!==id);saveCache();drawAll();toast('ลบแล้ว','ok');
+  else{
+   if(r._q){const ks=await idb('queue','readonly',s=>s.getAllKeys());for(const k of ks)if(String(k).endsWith('_'+id))await iDel('queue',k);if(FIXQ&&String(FIXQ).endsWith('_'+id))FIXQ=''}
+   // งานที่ยังรอส่งก็อาจมีในระบบแล้ว (แก้งานเดิม หรือส่งงานใหม่ไปถึงแล้วแต่เน็ตหลุดก่อนได้คำตอบ) → สั่งลบที่เซิร์ฟเวอร์ด้วยเสมอ
+   const qDel=()=>iPut('queue',Date.now()+'_del_'+id,{fn:'remove',args:{id,meter:r.meter}});
+   if(FLUSHING){await qDel();qd=true}   // กำลังส่งคิวอยู่ → ต่อท้ายคิว จะได้ลบหลังงานที่กำลังส่ง
+   else{try{await call('remove',{id})}catch(e){if(!r._q&&!later(e))throw e;await qDel();qd=true}}
+   await mergeQueue();
+  }
+  DATA=DATA.filter(x=>x.id!==id);saveCache();drawAll();toast(qd?'ลบแล้ว (จะลบในระบบให้เมื่อส่งได้)':'ลบแล้ว','ok');
  }catch(e){toast('ลบไม่สำเร็จ: '+e.message,'err')}
 }
 
@@ -1143,7 +1187,7 @@ function draftSave(now){
  const run=()=>{
   const f={};FF.forEach(k=>f[k]=$('f_'+k).value);f.worker=$('f_worker').value;f.status=$('f_status').value;
   try{
-   if(EDIT||PH.length||DIRTY.some(k=>f[k].trim())){if(!EDIT&&!FID)FID=newId();LSset('draft',JSON.stringify({t:Date.now(),f,id:FID,edit:EDIT&&{id:EDIT.id,v:EDIT.v||'',at:EDIT.at,by:EDIT.by,meter:EDIT.meter}}))}
+   if(EDIT||PH.length||DIRTY.some(k=>f[k].trim())){if(!EDIT&&!FID)FID=newId();LSset('draft',JSON.stringify({t:Date.now(),f,id:FID,fq:FIXQ,edit:EDIT&&{id:EDIT.id,v:EDIT.v||'',at:EDIT.at,by:EDIT.by,meter:EDIT.meter}}))}
    else localStorage.removeItem('mt_draft');
   }catch(e){}
  };
@@ -1161,7 +1205,7 @@ async function draftLoad(){
   const f=d.f,pr=await iGet('kv','draft_ph').catch(()=>null),ph=pr&&pr.id===(d.edit?d.edit.id:d.id)?pr.ph:[];
   FF.forEach(k=>{if(f[k]!=null)$('f_'+k).value=f[k]});
   fillWorker(f.worker&&f.worker!=='__add'?f.worker:'');setStatus(f.status||DONE);
-  PH=Array.isArray(ph)?ph:[];EDIT=d.edit||null;FID=EDIT?'':(d.id||'');
+  PH=Array.isArray(ph)?ph:[];EDIT=d.edit||null;FID=EDIT?'':(d.id||'');FIXQ=d.fq||'';
   if(EDIT){$('editBar').classList.add('on');$('editMeter').textContent=EDIT.meter;$('saveBtn').innerHTML='💾 บันทึกการแก้ไข'}
   typeUI();drawPh();chkPhone();chkOrder();
   const t=new Date(d.t);$('draftTime').textContent='(กรอกไว้เมื่อ '+thAt(ymd(t)+' '+pad(t.getHours())+':'+pad(t.getMinutes()))+')';
@@ -1416,7 +1460,7 @@ function drawAll(){
 }
 function info(){
  const n=DATA.filter(x=>!x._q).length;
- $('info').innerHTML='โหมด: <b>'+(demo()?'ทดลอง (เก็บในเครื่องนี้)':'Google Sheet')+'</b><br>จำนวนรายการ: <b>'+n+'</b>'+(demo()?'':'<br>เซิร์ฟเวอร์: <b>'+(SRV.ver?'เวอร์ชัน '+SRV.ver+(SRV.ver<2?' (ควรอัปเดต)':''):'-')+'</b>');
+ $('info').innerHTML='โหมด: <b>'+(demo()?'ทดลอง (เก็บในเครื่องนี้)':'Google Sheet')+'</b><br>จำนวนรายการ: <b>'+n+'</b>'+(demo()?'':'<br>เซิร์ฟเวอร์: <b>'+(SRV.ver?'เวอร์ชัน '+SRV.ver+(SRV.ver<2?' (ควรอัปเดต)':SRV.ver<APP_VER?' (รออัปเดตอัตโนมัติ ภายใน 1 ชม.)':''):'-')+'</b> · แอป: <b>เวอร์ชัน '+APP_VER+'</b>');
  $('demoClear').style.display=demo()&&n?'':'none';
  const off='<a class="lnk" href="setup.html#ai">ดูวิธีเปิดใช้ ›</a>';
  $('extras').innerHTML=demo()?'ใช้ได้เมื่อเชื่อมต่อ Google Sheet แล้ว':!SRV.ver?'ยังไม่ได้โหลดข้อมูลจากเซิร์ฟเวอร์':SRV.ver<2?'ต้องอัปเดตโค้ด Apps Script ก่อน <a class="lnk" href="setup.html#update">ดูวิธี ›</a>':
@@ -1472,7 +1516,7 @@ function drawReport(){
   +'<p class="rnote">งานค้างทั้งหมดทุกช่วงเวลา: <b>'+DATA.filter(isPend).length+'</b> งาน'+(()=>{const t=addDays(today(),1),n=DATA.filter(x=>x.status==='นัดใหม่'&&x.appt===t).length;return n?' · นัดพรุ่งนี้ <b>'+n+'</b> งาน':''})()+'</p>';
 }
 function exportReport(){
- const rows=repRows(),rg=rangeOf(RSEL,'r1','r2'),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',L=[];
+ const rows=repRows(),rg=rangeOf(RSEL,'r1','r2'),q=csvQ,L=[];
  const sec=(title,m,label,fmt)=>{L.push('',q(title));L.push([label,'เปลี่ยนมิเตอร์','ติดตั้งไฟใหม่','รวมเสร็จ','ค้าง'].map(q).join(','));m.forEach((o,k)=>L.push([fmt?fmt(k):k,o.c,o.n,o.c+o.n,o.p].map(q).join(',')))};
  L.push(q('รายงานงานเปลี่ยนมิเตอร์ / ติดตั้งไฟใหม่'),q('ช่วง: '+(rg?thDate(rg[0])+' – '+thDate(rg[1]):'ทั้งหมด')+($('r_company').value?' · บริษัท '+$('r_company').value:'')),q('ออกรายงาน: '+nowStr()+' โดย '+(LS('me')||'-')));
  const mc=new Map(COMPANIES.map(c=>[c,{c:0,n:0,p:0}]));tally(rows,x=>x.company).forEach((v,k)=>mc.set(k,v));sec('บริษัท',mc,'บริษัท');
@@ -1609,11 +1653,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('dpk'))dpClose
 function download(text,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
+// ค่าที่ขึ้นต้นด้วย = + - @ (หรือแท็บ/ขึ้นบรรทัด) เปิดใน Excel แล้วกลายเป็นสูตรได้ → ใส่ ' นำหน้า
+const csvSafe=v=>{const t=String(v==null?'':v);return/^[=+\-@\t\r\n]/.test(t)?"'"+t:t};
+const csvQ=v=>'"'+csvSafe(v).replace(/"/g,'""')+'"';
 function exportCsv(rows,name){
  if(!rows.length){toast('ไม่มีรายการให้ส่งออก','err');return}
  const head=['ประเภทงาน','สถานะ','บริษัท','ทริปงาน','เลขที่ใบสั่งงาน','เครื่องวัดเลขที่ (เดิม/ที่ติดตั้ง)','หน่วยที่อ่านได้','เครื่องวัดใหม่','หน่วยเครื่องใหม่','ขนาดมิเตอร์','เฟส','ชื่อผู้ใช้ไฟ','บ้านเลขที่','เบอร์โทร','ผู้ปฏิบัติงาน','วันที่ปฏิบัติงาน','วันที่นัด','หมายเหตุ','จำนวนรูป','ลิงก์รูป','ผู้บันทึก','เวลาบันทึก','แก้ไขล่าสุด'];
- const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
- const tx=v=>v?'="'+String(v).replace(/"/g,'""')+'"':'""';   // กัน Excel ตัด 0 นำหน้า
+ const q=csvQ;
+ const tx=v=>v?'="'+String(v).replace(/"/g,'""')+'"':'""';   // กัน Excel ตัด 0 นำหน้า (ข้อความในเครื่องหมายคำพูด ไม่ถูกคำนวณ)
  const lines=[head.map(q).join(',')].concat(rows.map(x=>[q(x.type),q(x.status),q(x.company),q(x.trip),tx(x.order),tx(x.meter),tx(x.reading),tx(x.newMeter),tx(x.newReading),q(x.size),q(x.phase),q(x.customer),q(x.house),tx(x.phone),q(x.worker),q(thDate(x.date)),q(thDate(x.appt)),q(x.note),q((x.photos||[]).length),q((x.photos||[]).filter(p=>!p.startsWith('data:')).map(p=>'https://drive.google.com/file/d/'+p+'/view').join(' ')),q(x.by),q(x.at),q(x.edited)].join(',')));
  download(lines.join('\r\n'),name+'_'+today()+'.csv');
  toast('ส่งออก '+rows.length+' รายการ','ok');
@@ -1698,6 +1745,7 @@ function clock(){const d=new Date();$('clock').innerHTML='วันที่ '+p
 async function saveConn(){
  const u=$('apiIn').value.trim(),k=$('keyIn').value.trim();
  if(u&&!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){$('connMsg').textContent='❌ ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec';return}
+ if(u!==api())LSset('tok','');   // คนละเซิร์ฟเวอร์ = บัตรเครื่องเดิมใช้ไม่ได้
  LSset('api',u);LSset('key',k);DATA=[];SRV={ver:0,ai:false,line:false,workers:[]};srvBan('');
  if(!u){$('connMsg').textContent='ใช้โหมดทดลอง (เก็บในเครื่องนี้)';reload();return}
  $('connMsg').textContent='⏳ กำลังทดสอบ…';
