@@ -202,7 +202,10 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   ok(/เหลือ 3 ราย ที่ไม่มีรูปใบปลด 1/.test(await pg.textContent('#sumB')), 'สรุปตัวใหญ่: เหลือกี่รายที่ไม่มีรูป');
   ok(/12345678🏠 นายสมชาย ใจดี · 12\/3 ซ.สุขุมวิท 5/.test((await pg.textContent('#res')).replace(/\s+/g, ' ').replace(/ 🏠/g, '🏠')) && !/350/.test(await pg.textContent('#res')), 'บอกชื่อ/ที่อยู่จากไฟล์ใบปลด 2 (ไม่เอาจำนวนเงิน)');
   ok(/มีแค่รูปงานเตือน/.test(await pg.textContent('#res')), 'มีแค่รูปงานเตือน = บอกให้รู้');
-  ok(await pg.evaluate(() => /^ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: 3 ราย \(จาก 5\)\n1\. 42060452 \(มีแค่รูปงานเตือน\)\n2\. 55190091\n3\. 12345678 นายสมชาย/.test(S.noTxt)), 'ข้อความคัดลอก/ส่ง LINE มีลำดับ + ชื่อ: ' + await pg.evaluate(() => S.noTxt));
+  ok(await pg.evaluate(() => /^ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: 3 ราย \(จาก 5\)\n👤 เดียร์ — 1 ราย\n1\. 42060452 \(มีแค่รูปงานเตือน\)\n👤 บาส ทริป 500 — 1 ราย\n1\. 55190091\n❓ ยังไม่รู้ว่าของใคร — 1 ราย\n1\. 12345678 นายสมชาย/.test(S.noTxt)), 'ข้อความคัดลอก/ส่ง LINE แยกตามคน + ชื่อ: ' + await pg.evaluate(() => S.noTxt));
+  ok(/👥 สรุปแยกตามคน\/ทริป/.test(await pg.textContent('#res')) && (await pg.$$('.gt tr')).length === 5, 'ตารางสรุปตามคน (เดียร์ · บาส 500 · บาส 37 · ยังไม่รู้)');
+  await pg.selectOption('.grp:has-text("ยังไม่รู้ว่าของใคร") select.own', 'แจ็ค');
+  ok(/👤 แจ็ค/.test(await pg.textContent('#res')) && await pg.evaluate(() => S.own['12345678'] === 'แจ็ค' && PD.items['12345678'].who === 'แจ็ค'), 'เลือกคนให้รายที่ยังไม่รู้ = ย้ายไปกลุ่มคนนั้น + จำไว้ในค้างตรวจ');
   ok((await pg.$$eval('.sl2 b', e => e.map(x => x.textContent))).join(',') === '5,2,3', 'ตรวจ: 5 / มีรูป 2 / ไม่มีรูป 3 (งานเตือนไม่นับ)');
   ok(/อาจเป็นรูป 55190099/.test(await pg.textContent('#res')) && /ยังไม่ได้อ่านเลข 1 รูป/.test(await pg.textContent('#res')), 'เลขใกล้เคียง + เตือนรูปที่ยังไม่อ่าน');
   await pg.click('text=✔ ใช่ ใช้เลข 55190091');
