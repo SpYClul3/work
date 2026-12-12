@@ -200,12 +200,12 @@ ok(g0.setup.team === true && g0.setup.ai === 'none' && g0.setup.line === 'none',
 W.props.GEMINI_KEY = 'AQ.secretgem'; W.props.LINE_TOKEN = 'secrettok';
 W.G._net = (u, o) => {
   if (/generativelanguage.*models\?/.test(u)) return { getResponseCode: () => o.headers['x-goog-api-key'] === 'AQ.secretgem' ? 200 : 400, getContentText: () => '{}' };
-  if (/bot\/info/.test(u)) return { getResponseCode: () => 200, getContentText: () => '{}' };
+  if (/bot\/info/.test(u)) return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ displayName: 'ตรวจรูปใบปลด' }) };
   if (/webhook\/endpoint/.test(u)) return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ endpoint: 'https://script.google.com/macros/s/OLD/exec', active: true }) };
   return { getResponseCode: () => 404, getContentText: () => '{}' };
 };
 let g1 = JSON.parse(W.G.doGet().t);
-ok(g1.data.setup.ai === 'ok' && g1.data.setup.line === 'ok' && g1.data.setup.webhook === 'other', 'สถานะ: AI/LINE ใช้ได้ · Webhook ยังชี้ที่อื่น');
+ok(g1.data.setup.ai === 'ok' && g1.data.setup.line === 'ok' && g1.data.setup.webhook === 'other' && g1.data.setup.bot === 'ตรวจรูปใบปลด', 'สถานะ: AI/LINE ใช้ได้ · Webhook ยังชี้ที่อื่น');
 ok(JSON.stringify(g1).indexOf('secret') < 0 && JSON.stringify(g1).indexOf('OLD') < 0, 'สถานะไม่บอกรหัส/ลิงก์');
 const nf = W.fetches.length; W.G.doGet();
 ok(W.fetches.length === nf, 'สถานะจำไว้ ไม่เรียกซ้ำทุกครั้ง');

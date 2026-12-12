@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 4;
+var VER = 5;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -95,6 +95,7 @@ function setupState_() {
       var h = { muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t } };
       var b = UrlFetchApp.fetch('https://api.line.me/v2/bot/info', h);
       st.line = b.getResponseCode() === 200 ? 'ok' : 'bad';
+      if (st.line === 'ok') { try { st.bot = String(JSON.parse(b.getContentText() || '{}').displayName || ''); } catch (e) { /* ไม่มีชื่อ */ } }   // ชื่อบอท (เปิดเผยอยู่แล้ว) ไว้ดูว่าเป็นบอทตัวไหน
       if (st.line === 'ok') {
         var w = UrlFetchApp.fetch('https://api.line.me/v2/bot/channel/webhook/endpoint', h);
         if (w.getResponseCode() === 200) {
