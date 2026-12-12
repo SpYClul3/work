@@ -262,5 +262,18 @@ W.G._net = (u) => /generativelanguage/.test(u) ? (nRL++ < 3 ? reply('{"rows":[["
 const rl2 = post(W.G, { key: k14, fn: 'readList', args: { b64: 'AAAA', mime: 'application/pdf' } });
 ok(rl2.ok && rl2.data.meters.join(',') === '55190084', 'readList: ตอบยาวเกินไม่ครบ → อ่านแค่เลข');
 
+// ---- 13) รูปอ่านไม่ออก: เลขบางส่วน/ชื่อ/ที่อยู่ · ให้ AI เทียบกับใบปลด 2 · อ่านใหม่แบบละเอียด ----
+W = world(); const k15 = W.G.setup(); W.props.GEMINI_KEY = 'g';
+let lastBody = '';
+W.G._net = (u, o) => { if (!/generativelanguage/.test(u)) return { getResponseCode: () => 404, getContentText: () => '{}' }; lastBody = o.payload;
+  return reply(JSON.stringify({ meter: '', part: '5519??99', name: 'นางสาวมาลี ศรีสุข', addr: '45/1 ถ.พระราม 4', pick: /55190099/.test(o.payload) ? '55190099' : '11112222', why: 'เลขตรง 6 ใน 8 + ชื่อตรง', note: 'นิ้วบัง' })); };
+const r15 = post(W.G, { key: k15, fn: 'readPhoto', args: { b64: 'AAAA' } });
+ok(r15.ok && r15.data.meter === '' && r15.data.part === '5519??99' && r15.data.name === 'นางสาวมาลี ศรีสุข' && r15.data.addr === '45/1 ถ.พระราม 4' && r15.data.pick === '', 'อ่านไม่ออก = ได้เลขบางส่วน + ชื่อ + ที่อยู่ (ไม่มีรายการ = ไม่ pick)');
+const r16 = post(W.G, { key: k15, fn: 'readPhoto', args: { b64: 'AAAA', deep: true, cands: ['55190099 นางสาวมาลี ศรีสุข', '12345678 นายสมชาย'] } });
+ok(r16.ok && r16.data.pick === '55190099' && /ชื่อตรง/.test(r16.data.why) && /12345678 นายสมชาย/.test(lastBody), 'ให้ AI เทียบกับใบปลด 2 = ได้เลขที่น่าจะตรง + เหตุผล');
+ok(/gemini-3\.6-flash/.test(W.fetches[W.fetches.length - 1].u), 'อ่านแบบละเอียด = ใช้รุ่นอ่านรูปแม่น');
+W.G._net = (u, o) => /generativelanguage/.test(u) ? reply('{"meter":"","pick":"99998888"}') : { getResponseCode: () => 404, getContentText: () => '{}' };
+ok(post(W.G, { key: k15, fn: 'readPhoto', args: { b64: 'AAAA', cands: ['55190099'] } }).data.pick === '', 'AI ตอบเลขที่ไม่อยู่ในรายการ = ไม่รับ');
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

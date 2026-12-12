@@ -25,7 +25,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     else if (b.fn === 'check') res = { ok: true, data: { wait: 0, bad: 1, list: b.args.list.map(m => m === '55190084' ? { m, hit: [rows[0]] } : m === '55190048' ? { m, hit: [], near: [rows[0]] } : { m, hit: [], near: [] }) } };
     else if (b.fn === 'list') res = { ok: true, data: { rows, wait: 0, bad: 1 } };
     else if (b.fn === 'add') res = { ok: true, data: b.args.meta.key === 'dupkey' ? { dup: true } : { id: 'U' + b.args.meta.key } };
-    else if (b.fn === 'readPhoto') { const w = jpgW(b.args.b64); res = w === 25 ? { ok: false, error: 'AI ใช้ครบโควตาฟรีวันนี้แล้ว (เริ่มนับใหม่ประมาณ 14:00-15:00 น.) ระบบจะลองใหม่เอง' } : (w === 27 && !MIN.n++) ? { ok: false, error: 'AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ' } : { ok: true, data: { meter: ({ 20: '55190084', 22: '55190084', 23: '42060452', 24: '97143939', 27: '31415926' })[w] || '', note: w === 21 ? 'รูปเบลอ' : '', more: w === 21 ? ['55190099'] : [] } }; }
+    else if (b.fn === 'readPhoto') { const w = jpgW(b.args.b64); res = w === 25 ? { ok: false, error: 'AI ใช้ครบโควตาฟรีวันนี้แล้ว (เริ่มนับใหม่ประมาณ 14:00-15:00 น.) ระบบจะลองใหม่เอง' } : w === 28 ? { ok: true, data: b.args.deep ? { meter: '', pick: /12345678/.test((b.args.cands || []).join()) ? '12345678' : '', why: 'ชื่อตรง', part: '1234??78' } : { meter: '', note: 'นิ้วบัง', part: '1234?6?8', name: 'นายสมชาย ใจดี', addr: '12/3 ซ.สุขุมวิท 5' } } : (w === 27 && !MIN.n++) ? { ok: false, error: 'AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ' } : { ok: true, data: { meter: ({ 20: '55190084', 22: '55190084', 23: '42060452', 24: '97143939', 27: '31415926' })[w] || '', note: w === 21 ? 'รูปเบลอ' : '', more: w === 21 ? ['55190099'] : [] } }; }
     else if (b.fn === 'setKey') res = b.args.key === '24682468' ? { ok: true, data: { ok: true } } : { ok: false, error: 'x' };
     else if (b.fn === 'set') res = { ok: true, data: rows[0] };
     else res = { ok: false, error: 'ไม่รู้จักคำสั่ง' };
@@ -121,7 +121,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   const names = await pg.evaluate(() => { const o = []; const w = (d, p) => d.kids.forEach((h, n) => h.kind === 'file' ? o.push(p + n) : w(h, p + n + '/')); w(window.__root, ''); return o.sort(); });
   const want = ['12-12-2569/บาส ปลด1 ทริป 500/55190084 12-12-2569 ปลด1 ทริป 500 บาส (2).jpg', '12-12-2569/บาส ปลด1 ทริป 500/55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg',
     '12-12-2569/บาส ปลด1 ทริป 500/อ่านไม่ออก 12-12-2569 ปลด1 ทริป 500 บาส.jpg', '55190048 11-12-2569 ปลด1 ทริป 37 บาส.jpg', '97143939 11-12-2569 ปลด1 ทริป 42 แจ็ค.jpg',
-    '_ชื่อเดิม (แอปตรวจใบปลด).txt', 'notes.txt', 'งานเตือน ทริป 300 เดียร์/42060452 10-12-2569 งานเตือน ทริป 300 เดียร์.jpg'].sort();
+    '_ข้อมูลรูป (แอปตรวจใบปลด).json', '_ชื่อเดิม (แอปตรวจใบปลด).txt', 'notes.txt', 'งานเตือน ทริป 300 เดียร์/42060452 10-12-2569 งานเตือน ทริป 300 เดียร์.jpg'].sort();
   ok(JSON.stringify(names) === JSON.stringify(want), 'เปลี่ยนชื่อไฟล์ในโฟลเดอร์: ' + names.join(' ; '));
   ok(calls.filter(c => c.fn === 'readPhoto').length === 5, 'อ่าน AI เฉพาะรูปที่ยังไม่ตั้งชื่อ (5)');
   const logT = await pg.evaluate(async () => await window.__root.kids.get('_ชื่อเดิม (แอปตรวจใบปลด).txt').blob.text());
@@ -203,10 +203,31 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.fill('#rvIn', '2345');
   ok(/12345678 🎯/.test(await pg.textContent('#rvCh')), 'พิมพ์บางส่วน = แนะนำเลขใบปลด 2 ที่ยังไม่มีรูป');
   await pg.keyboard.press('Escape');
+  // ---- รูปอ่านไม่ออก → จับคู่กับใบปลด 2 ----
+  await pg.evaluate(async () => { window.__mk(window.__d1, 'q.jpg', await window.__jpg(28), Date.now()); });
+  await pg.click('text=📁 จัดรูปในคอม');
+  await pg.click('text=🔄 อ่านโฟลเดอร์ใหม่');
+  await pg.waitForSelector('#goB');
+  await pg.evaluate(() => { PC.groups.forEach(g => g.on = /บาส ปลด1 ทริป 500/.test(g.key)); });
+  await pg.click('#goB');
+  await pg.waitForFunction(() => !S.busy && PC.files.some(f => f.x && f.x.part === '1234?6?8'), null, { timeout: 15000 });
+  ok(await pg.evaluate(async () => /1234\?6\?8/.test(await window.__root.kids.get('_ข้อมูลรูป (แอปตรวจใบปลด).json').blob.text())), 'เก็บสิ่งที่ AI เห็นไว้ในไฟล์ข้อมูลรูป');
+  await pg.click('text=🔎 ตรวจใบปลด 2');
+  await pg.click('text=🔎 ตรวจ >> nth=1');
+  await pg.waitForSelector('text=🔗 รูปใบปลด 1 ที่อ่านไม่ออก');
+  const r1 = (await pg.textContent('#res')).replace(/\s+/g, ' ');
+  ok(/AI เห็น: เลขที่เห็น 1234\?6\?8 · ชื่อ นายสมชาย ใจดี/.test(r1) && /น่าจะเป็น 12345678 .*เลขตรง 6 ใน 8 ตัว \+ ชื่อ-นามสกุลตรง \+ บ้านเลขที่ตรง 12\/3/.test(r1), 'จับคู่จากเลขบางส่วน + ชื่อ + บ้านเลขที่: ' + r1.slice(r1.indexOf('🔗'), r1.indexOf('🔗') + 400));
+  await pg.click('text=🤖 ให้ AI ดูใหม่แบบละเอียด');
+  await pg.waitForFunction(() => /เทียบกับใบปลด 2 เจอ 1 รูป/.test(document.getElementById('res').textContent), null, { timeout: 15000 });
+  ok(/AI เทียบแล้วตรง \(ชื่อตรง\)/.test(await pg.textContent('#res')) && calls.some(c => c.fn === 'readPhoto' && c.args.deep && c.args.cands.some(x => /^12345678 นายสมชาย/.test(x))), 'AI ดูใหม่ + ส่งรายการใบปลด 2 (มีชื่อ) ให้เทียบ');
+  await pg.click('text=✔ ใช่ ใช้เลข 12345678');
+  await pg.waitForFunction(() => window.__d1.kids.has('12345678 12-12-2569 ปลด1 ทริป 500 บาส.jpg'));
+  await pg.waitForFunction(() => !/🔗 รูปใบปลด 1 ที่อ่านไม่ออก/.test(document.getElementById('res').textContent));
+  ok(await pg.evaluate(async () => /12345678 12-12-2569/.test(await window.__root.kids.get('_ข้อมูลรูป (แอปตรวจใบปลด).json').blob.text())), 'ยืนยัน = เปลี่ยนชื่อ + ย้ายข้อมูลรูปตามชื่อใหม่');
   const dl = pg.waitForEvent('download');
   await pg.click('text=📊 Excel');
   const d = await dl; const csvT = require('fs').readFileSync(await d.path(), 'utf8');
-  ok(/ไม่มีรูปใบปลด 1/.test(csvT) && /12345678","นายสมชาย ใจดี · 12\/3/.test(csvT) && /42060452/.test(csvT), 'ส่งออก Excel');
+  ok(/ไม่มีรูปใบปลด 1/.test(csvT) && !/12345678/.test(csvT) && /42060452/.test(csvT), 'ส่งออก Excel');
   await pg.click('text=❔ วิธีใช้');
   ok(/บันทึกรูปจาก LINE ลงคอม/.test(await pg.textContent('#body')), 'หน้าวิธีใช้');
   // ---- เปลี่ยนรหัสทีม ----

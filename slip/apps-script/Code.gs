@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 8;
+var VER = 9;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -393,26 +393,39 @@ function slipWork() { return run_(300000); }   // ระบบตั้งเว
 function readNow() { Logger.log(JSON.stringify(run_(300000))); }   // เจ้าของกดในหน้า Apps Script: อ่านรูปที่ค้างทันที
 
 // หน้าเว็บส่งรูปจากโฟลเดอร์ในคอมมาให้อ่านเลข (ไม่เก็บรูป ไม่ลงชีต) · AI ไม่ว่าง = error ให้หน้าเว็บลองใหม่
+// a.deep = อ่านใหม่แบบละเอียด (รุ่นอ่านรูปแม่นก่อน) · a.cands = เลขใบปลด 2 ที่ยังไม่มีรูป (+ชื่อ) ให้ AI เทียบ → pick (ต้องให้คนกดยืนยันในหน้าเว็บ)
 function readPhoto_(a) {
   var b = String(a.b64 || '').replace(/^data:[^,]*,/, '');
   if (!b) throw new Error('ไม่มีรูป');
   if (b.length > 4800000) throw new Error('รูปใหญ่เกิน');
-  var r = ai_(b);
-  return { meter: goodMeter_(r.meter) ? r.meter : '', mru: r.mru || '', more: r.more || [], note: goodMeter_(r.meter) ? '' : (r.note || 'อ่านเลขไม่ได้') };
+  var cands = (Array.isArray(a.cands) ? a.cands : []).slice(0, 300).map(function (x) { return String(x || '').replace(/[\r\n\t<>]+/g, ' ').slice(0, 120).trim(); }).filter(Boolean);
+  var r = ai_(b, { deep: !!a.deep, cands: cands });
+  var ok = goodMeter_(r.meter), ids = {};
+  cands.forEach(function (c) { var m = num_(c.split(' ')[0]); if (goodMeter_(m)) ids[m] = 1; });
+  var pick = ids[r.pick] ? r.pick : '';
+  return { meter: ok ? r.meter : '', mru: r.mru || '', more: r.more || [], note: ok ? '' : (r.note || 'อ่านเลขไม่ได้'),
+    name: r.name || '', addr: r.addr || '', part: r.part || '', pick: pick, why: pick ? r.why || '' : '' };
 }
 function goodMeter_(x) { return /^\d{7,10}$/.test(x) && !/^4400/.test(x); }
 // อ่านเลขจากรูป: รุ่น Lite ก่อน (โควตาเยอะ) · ไม่ได้เลข → รุ่นอ่านรูปแม่น
-function ai_(b64) {
+function ai_(b64, opt) {
+  opt = opt || {};
   var prompt = 'รูปนี้เป็นรูปถ่ายเอกสารของการไฟฟ้านครหลวง (ใบแจ้ง/คำสั่งปลดสาย ใบแจ้งเตือน) ที่พนักงานนำไปส่งตามบ้าน · รูปอาจเอียง/หมุนข้าง/มีมือถือบัง ให้หมุนอ่านให้ถูก · ตอบ JSON เท่านั้น\n'
-    + 'meter = "เครื่องวัดเลขที่" (ปกติ 8 หลัก ตัวใหญ่ อยู่ติดคำว่า เครื่องวัดเลขที่) · ห้ามใช้เลขใต้บาร์โค้ด เลขใบสั่งงาน (ขึ้นต้น 4400 ยาว 12 หลัก) เลขบัญชีแสดงสัญญา CA เลข MRU หรือจำนวนเงิน\n'
+    + 'meter = "เครื่องวัดเลขที่" (ปกติ 8 หลัก ตัวใหญ่ อยู่ติดคำว่า เครื่องวัดเลขที่) · ห้ามใช้เลขใต้บาร์โค้ด เลขใบสั่งงาน (ขึ้นต้น 4400 ยาว 12 หลัก) เลขบัญชีแสดงสัญญา CA เลข MRU หรือจำนวนเงิน · ไม่ชัดทุกตัวให้ meter ว่าง ห้ามเดา\n'
+    + 'part = เลขเครื่องวัดเท่าที่เห็น ตัวที่ไม่ชัดใส่ ? (เช่น 5519??99) · name = ชื่อผู้ใช้ไฟ · addr = ที่อยู่สั้น ๆ (บ้านเลขที่ ซอย ถนน)\n'
     + 'mru = ค่าในช่อง MRU (8 ตัว เช่น 77420016) · doc = ชื่อหัวเอกสาร · ถ้ามีหลายใบในรูปเดียว ใส่เลขอื่นใน more\n'
-    + '{"meter":"","mru":"","doc":"","more":[],"note":"ถ้าอ่านไม่ได้ บอกเหตุผลสั้น ๆ"}';
+    + (opt.cands && opt.cands.length ? 'รายการใบปลด 2 ที่ยังหารูปไม่เจอ (เลขเครื่องวัด ชื่อ ที่อยู่):\n' + opt.cands.join('\n')
+      + '\nถ้าเลข/ชื่อ/ที่อยู่ในรูปตรงกับรายการใดชัดเจน ใส่เลขนั้นใน pick และเหตุผลสั้น ๆ ใน why (เช่น "เลขตรง 6 ใน 8 ตัว + ชื่อตรง") · ไม่ตรงชัดเจนให้ pick ว่าง ห้ามเดา\n' : '')
+    + '{"meter":"","part":"","name":"","addr":"","mru":"","doc":"","more":[],"pick":"","why":"","note":"ถ้าอ่านไม่ได้ บอกเหตุผลสั้น ๆ"}';
   var parts = [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt }];
+  var tx = function (v) { return String(v == null ? '' : v).replace(/[\r\n\t<>]+/g, ' ').replace(/\s+/g, ' ').trim(); };
   var pick = function (o) {
     return { meter: num_(o.meter), mru: String(o.mru || '').replace(/[\s-]/g, '').toUpperCase().slice(0, 12),
-      more: (Array.isArray(o.more) ? o.more : []).map(num_).filter(goodMeter_).slice(0, 5), note: clean_(o.note).slice(0, 120) };
+      more: (Array.isArray(o.more) ? o.more : []).map(num_).filter(goodMeter_).slice(0, 5), note: clean_(o.note).slice(0, 120),
+      part: thDigits_(o.part).replace(/[^0-9?]/g, '').slice(0, 10), name: tx(o.name).slice(0, 60), addr: tx(o.addr).slice(0, 80), pick: num_(o.pick), why: tx(o.why).slice(0, 100) };
   };
   // ประหยัดโควตาฟรี: รุ่น Lite อ่านก่อน · ได้เลขแล้วจบ · ไม่ได้เลข → ลองรุ่นอ่านรูปแม่น (20 รูป/วัน) ครั้งเดียว ไม่วนกลับไปใช้ Lite ซ้ำ
+  if (opt.deep) return pick(gem_(parts).out || {});   // อ่านใหม่แบบละเอียด: รุ่นอ่านรูปแม่นก่อน (หมด → รุ่น Lite)
   var a = null, ea = null;
   try { a = pick(gem_(parts, { lite: true }).out || {}); } catch (e) { ea = e; }
   if (a && goodMeter_(a.meter)) return a;
