@@ -197,7 +197,7 @@ W = world(); W.G.setup();
 W.G.ScriptApp.getService = () => ({ getUrl: () => 'https://script.google.com/macros/s/DEPX/exec' });
 let g0 = JSON.parse(W.G.doGet().t).data;
 ok(g0.setup.team === true && g0.setup.ai === 'none' && g0.setup.line === 'none', 'สถานะ: ยังไม่ใส่ AI/LINE');
-W.props.GEMINI_KEY = 'AQ.secretgem'; W.props.LINE_TOKEN = 'secrettok'; delete W.cache.SETUPST;
+W.props.GEMINI_KEY = 'AQ.secretgem'; W.props.LINE_TOKEN = 'secrettok';
 W.G._net = (u, o) => {
   if (/generativelanguage.*models\?/.test(u)) return { getResponseCode: () => o.headers['x-goog-api-key'] === 'AQ.secretgem' ? 200 : 400, getContentText: () => '{}' };
   if (/bot\/info/.test(u)) return { getResponseCode: () => 200, getContentText: () => '{}' };
@@ -209,7 +209,7 @@ ok(g1.data.setup.ai === 'ok' && g1.data.setup.line === 'ok' && g1.data.setup.web
 ok(JSON.stringify(g1).indexOf('secret') < 0 && JSON.stringify(g1).indexOf('OLD') < 0, 'สถานะไม่บอกรหัส/ลิงก์');
 const nf = W.fetches.length; W.G.doGet();
 ok(W.fetches.length === nf, 'สถานะจำไว้ ไม่เรียกซ้ำทุกครั้ง');
-delete W.cache.SETUPST; W.props.GEMINI_KEY = 'bad';
+W.props.GEMINI_KEY = 'bad';
 W.G._net = ((n) => (u, o) => /webhook\/endpoint/.test(u) ? { getResponseCode: () => 200, getContentText: () => JSON.stringify({ endpoint: 'https://script.google.com/macros/s/DEPX/exec', active: true }) } : n(u, o))(W.G._net);
 let g2 = JSON.parse(W.G.doGet().t).data.setup;
 ok(g2.ai === 'bad' && g2.webhook === 'here', 'สถานะ: รหัส AI ผิด · Webhook ชี้มาที่แอปนี้');

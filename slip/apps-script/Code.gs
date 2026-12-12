@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 3;
+var VER = 4;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -75,7 +75,11 @@ function doGet() { return out_({ ok: true, data: { app: 'slip', ver: VER, setup:
 
 // สถานะการตั้งค่า (ไม่ต้องใช้รหัสทีม): บอกแค่ ใช้ได้/ไม่ได้ ไม่บอกค่ารหัส · จำผล 30 นาที กันเรียกถี่
 function setupState_() {
-  var c = CacheService.getScriptCache(), hit = c.get('SETUPST');
+  // เปลี่ยนรหัส = เช็กใหม่ทันที (กุญแจแคชผูกกับรหัสแบบแฮช ไม่เก็บตัวรหัส)
+  var raw = prop_('TEAM_KEY') + '|' + prop_('GEMINI_KEY') + '|' + prop_('LINE_TOKEN'), h = 5381;
+  for (var i = 0; i < raw.length; i++) h = ((h * 33) ^ raw.charCodeAt(i)) >>> 0;
+  var ck = 'SETUPST' + h.toString(36);
+  var c = CacheService.getScriptCache(), hit = c.get(ck);
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* อ่านใหม่ */ } }
   var st = { team: !!prop_('TEAM_KEY'), ai: 'none', line: 'none', webhook: 'none' };
   var g = prop_('GEMINI_KEY');
@@ -102,7 +106,7 @@ function setupState_() {
       }
     } catch (e) { st.line = st.line === 'none' ? 'err' : st.line; }
   }
-  c.put('SETUPST', JSON.stringify(st), 1800);
+  c.put(ck, JSON.stringify(st), 1800);
   return st;
 }
 
