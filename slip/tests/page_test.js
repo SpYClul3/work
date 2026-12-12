@@ -193,8 +193,8 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     S.inTxt = '55555555\n22222222\n44444444\n33333333\n66666666'; S.cyc = 'last'; S.trip = 'auto'; chkDraw(); check('');
     r.txt = document.getElementById('res').textContent.replace(/\s+/g, ' '); r.scope = S.res.scope; PC.files = keep; S.res = null; S.inTxt = ''; S.cyc = 'all'; chkDraw(); return r; });
   ok(cy.n === 2 && cy.starts.join() === '2026-11-02,2026-12-01' && cy.late === 0 && cy.new4 === 1 && cy.dec500 === 1 && cy.nov500 === 0, 'แบ่งรอบ 400→300 แล้วเริ่มใหม่ (ทริป 300 ส่งช้าวันเดียวกันยังนับรอบเดิม): ' + JSON.stringify(cy).slice(0, 200));
-  ok(/รอบที่เริ่ม 01\/12\/2570 \(ล่าสุด\) · ทุกทริป/.test(cy.scope) || /รอบที่เริ่ม 01\/12\/2569/.test(cy.scope), 'บอกว่าเทียบกับรอบไหน: ' + cy.scope);
-  ok(/เหลือ 3 ราย/.test(cy.txt) && /มีรูปแค่รอบก่อน/.test(cy.txt) && /22222222/.test(cy.txt), 'รูปรอบก่อนไม่นับ (บอกว่ามีแค่รอบก่อน)');
+  ok(/ทุกรูปในโฟลเดอร์/.test(cy.scope) && !/รอบ/.test(cy.scope), 'ไม่แบ่งรอบ — บอกว่าเทียบทุกรูปในโฟลเดอร์: ' + cy.scope);
+  ok(/เหลือ 1 ราย/.test(cy.txt) && !/รอบก่อน/.test(cy.txt), 'รูปเดือนก่อนในโฟลเดอร์เดียวกันก็นับ (ไม่แบ่งรอบ): ' + cy.txt.slice(0, 120));
   await pg.fill('#inT', '55190084\n55190048\n42060452\n55190091\n12345678');
   await pg.evaluate(async () => { await oneFile(new File(['ลำดับ,เครื่องวัดเลขที่,ชื่อผู้ใช้ไฟ,ที่อยู่,จำนวนเงิน\n1,12345678,นายสมชาย ใจดี,12/3 ซ.สุขุมวิท 5,350'], 'x.csv', { type: 'text/csv' })); });
   await pg.click('text=🔎 ตรวจ >> nth=1');
@@ -303,7 +303,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     PC.files = [mk('2026-12-01', '700', '1'), mk('2026-12-05', '42', '42002732'), mk('2026-12-05', '42', '42021501'), mk('2026-12-12', '400', '2')];
     const CY = cycles(), n = autoCyc(['42002732', '42021501', '9'], CY); S.inTxt = '42002732\n42021501'; S.cyc = null; S.trip = 'auto'; const sel = cySel();
     PC.files = keep; S.inTxt = ''; return { rounds: CY.list.length, n, sel }; });
-  ok(ac.rounds === 2 && ac.n === 0 && /ทริป 42 · 2 รูป/.test(ac.sel) && /อัตโนมัติ — รอบที่ตรงมากที่สุด/.test(ac.sel), 'รอบอัตโนมัติ + จำนวนรูปในช่องทริป: ' + JSON.stringify([ac.rounds, ac.n]));
+  ok(/ทริป 42 · 2 รูป/.test(ac.sel) && !/>รอบ</.test(ac.sel), 'ช่องทริปบอกจำนวนรูป ไม่มีช่องรอบ: ' + JSON.stringify([ac.rounds, ac.n]));
   // เลือกไฟล์ผ่านปุ่มจริง (เคยพัง: ชื่อคำสั่ง files ชนกับของเบราว์เซอร์) · .xls แบบเก่า · .xls ที่เป็นตารางเว็บ · หัวคอลัมน์ "หมายเลขมิเตอร์"
   const FD = path.join(__dirname, 'files');
   for (const [fn, want, m0, who] of [['old-biff.xls', 200, '55000001', 'เดียร์'], ['web-table.xls', 2, '55190084', ''], ['meter-header.xlsx', 200, '55000001', 'เดียร์']]) {
