@@ -10,7 +10,7 @@ function world() {
   let nid = 0;
   const mkFolder = (name, parent) => {
     const f = { id: 'D' + (++nid), name, parent, trashed: false };
-    f.getId = () => f.id; f.getName = () => f.name; f.isTrashed = () => f.trashed; f.getParents = () => it(f.parent ? [f.parent] : []);
+    f.getId = () => f.id; f.getName = () => f.name; f.isTrashed = () => f.trashed; f.setTrashed = v => { f.trashed = v; }; f.getParents = () => it(f.parent ? [f.parent] : []);
     f.getFoldersByName = n => it(Object.values(folders).filter(x => x.parent === f && x.name === n));
     f.createFolder = n => mkFolder(n, f);
     f.getFilesByName = n => it(Object.values(files).filter(x => x.dir === f && x.name === n));
@@ -213,6 +213,20 @@ W.props.GEMINI_KEY = 'bad';
 W.G._net = ((n) => (u, o) => /webhook\/endpoint/.test(u) ? { getResponseCode: () => 200, getContentText: () => JSON.stringify({ endpoint: 'https://script.google.com/macros/s/DEPX/exec', active: true }) } : n(u, o))(W.G._net);
 let g2 = JSON.parse(W.G.doGet().t).data.setup;
 ok(g2.ai === 'bad' && g2.webhook === 'here', 'สถานะ: รหัส AI ผิด · Webhook ชี้มาที่แอปนี้');
+
+// ---- 9) ล้างโฟลเดอร์ทดลองเก่า (ครั้งเดียว · เฉพาะ ID ที่ล็อกไว้) ----
+W = world(); W.G.setup();
+const OLD = W.G.OLD_TEST_DIR, mine = W.folders[W.props.SLIP_ROOT];
+const old = { id: OLD, name: 'รูปใบปลดสาย', trashed: false }; old.getName = () => old.name; old.isTrashed = () => old.trashed; old.setTrashed = v => { old.trashed = v; };
+W.folders[OLD] = old;
+W.G.doGet();
+ok(old.trashed && !mine.trashed && W.props.CLEAN_OLD1 === 'ย้ายไปถังขยะแล้ว', 'ย้ายโฟลเดอร์เก่าไปถังขยะ ไม่แตะโฟลเดอร์ของแอป');
+old.trashed = false; W.G.doGet();
+ok(!old.trashed, 'ทำครั้งเดียว');
+W = world(); W.G.setup(); W.props.SLIP_ROOT = W.G.OLD_TEST_DIR;
+const o2 = { name: 'รูปใบปลดสาย', trashed: false }; o2.getName = () => o2.name; o2.isTrashed = () => o2.trashed; o2.setTrashed = v => { o2.trashed = v; }; o2.getId = () => W.G.OLD_TEST_DIR;
+W.folders[W.G.OLD_TEST_DIR] = o2; W.G.doGet();
+ok(!o2.trashed, 'ถ้าเป็นโฟลเดอร์ของแอปเอง = ไม่ลบ');
 
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);
