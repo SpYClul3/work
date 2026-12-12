@@ -238,6 +238,22 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.click('text=📊 Excel');
   const d = await dl; const csvT = require('fs').readFileSync(await d.path(), 'utf8');
   ok(/ไม่มีรูปใบปลด 1/.test(csvT) && !/12345678/.test(csvT) && /42060452/.test(csvT), 'ส่งออก Excel');
+  // ---- ใบปลด 2 ค้างตรวจ ----
+  const pk = await pg.evaluate(() => Object.keys(PD.items));
+  ok(pk.length >= 1 && pk.indexOf('42060452') >= 0 && await pg.evaluate(async () => !!window.__root.kids.get('_ใบปลด2 ค้างรูป (แอปตรวจใบปลด).json')), 'รายที่ไม่มีรูป เก็บเข้าค้างตรวจ (ไฟล์ในโฟลเดอร์): ' + pk.join(','));
+  await pg.click('button:text-is("ล้าง")');
+  ok((await pg.inputValue('#inT')) === '' && /ค้างตรวจ \d+ ราย/.test(await pg.textContent('#pdW')), 'ล้างช่องแล้ว รายการค้างยังอยู่');
+  const pm = pk.filter(m => m !== '42060452')[0] || pk[0];
+  await pg.evaluate(async (m) => window.__mk(window.__d1, m + ' 12-12-2569 ปลด1 ทริป 500 บาส.jpg', await window.__jpg(30), Date.now()), pm);
+  await pg.evaluate(() => pcScan());
+  await pg.waitForFunction(() => PC.ready && !PC.scanning);
+  await pg.click('#pdB');
+  await pg.waitForSelector('#sumB');
+  ok((await pg.inputValue('#inT')).split('\n').length === pk.length && /รายการค้างตรวจ/.test(await pg.textContent('#res')), 'กดตรวจรายการค้าง = ใส่เลขให้เอง ไม่ต้องใส่ใหม่');
+  ok(/ค้างตรวจที่มีรูปแล้ว 1 ราย/.test(await pg.textContent('#res')) && await pg.evaluate(m => !PD.items[m], pm), 'ได้รูปแล้ว = เอาออกจากค้างตรวจเอง');
+  await pg.reload(); await pg.waitForTimeout(400);
+  const left = await pg.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('sp_pend') || '{}').items) || {}));
+  ok(JSON.stringify(left) === JSON.stringify(pk.filter(m => m !== pm)), 'เปิดแอปใหม่ รายการค้างยังอยู่: ' + left.join(','));
   await pg.click('text=❔ วิธีใช้');
   ok(/บันทึกรูปจาก LINE ลงคอม/.test(await pg.textContent('#body')), 'หน้าวิธีใช้');
   // ---- เปลี่ยนรหัสทีม ----

@@ -251,7 +251,7 @@ async function pcScan(){if(!PC.root||PC.scanning)return;PC.scanning=true;if(S.ta
   g.on=true;return g});
  // วันที่จากไฟล์ (วันที่บันทึกลงคอม) เมื่อชื่อโฟลเดอร์ไม่มีวันที่
  for(const g of PC.groups)if(!g.day){let t=Date.now();for(const f of g.lm.slice(0,40)){try{t=Math.min(t,(await f.h.getFile()).lastModified||t)}catch(e){}}g.day=ymd(t);g.dayGuess=1}
- PC.files=files;PC.ready=true;PC.scanning=false;if(S.tab==='pc')pcDraw();else if(S.tab==='chk'&&S.res)check()}
+ await pdLoad();PC.files=files;PC.ready=true;PC.scanning=false;if(S.tab==='pc')pcDraw();else if(S.tab==='chk'&&S.res)check()}
 
 function pcDraw(){const el=$('body');
  if(!pcOk()){el.innerHTML=`<div class="empty">📁 การจัดรูปในโฟลเดอร์ ต้องเปิดแอปนี้ใน <b>Chrome</b> หรือ <b>Edge</b> บน<b>คอมพิวเตอร์</b><br>(มือถือ/Safari เปลี่ยนชื่อไฟล์ในเครื่องไม่ได้)</div>`;return}
@@ -434,13 +434,37 @@ async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;con
 
 // ===== ตรวจใบปลด 2 (เทียบกับชื่อไฟล์ในโฟลเดอร์คอม) =====
 function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเครื่องวัดจาก<b>ใบปลดสาย 2</b> แล้วกด <b>ตรวจ</b> — เทียบกับรูปใบปลด 1 ในโฟลเดอร์คอม บอกว่าเหลือกี่รายที่<b>ไม่มีรูป</b> (งานเตือนไม่นับ)<br>วาง/พิมพ์เลข หรือถ่ายรูปใบ / เลือกไฟล์ Excel, CSV, PDF</div>
- ${PC.ready?`<div class="dpl">📂 เทียบกับโฟลเดอร์ "${esc(PC.root.name)}" · รูปใบปลด 1 ที่ตั้งชื่อแล้ว ${PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1').length} รูป</div>${cySel()}`:`<div class="qbar">📁 ยังไม่ได้เปิดโฟลเดอร์รูปใบปลด 1 <button type="button" class="btn sm" onclick="${PC.saved?'pcReopen()':'tab(\'pc\')'}">${PC.saved?'📂 เปิดโฟลเดอร์ "'+esc(PC.saved)+'"':'ไปเลือกโฟลเดอร์'}</button></div>`}
+ ${PC.ready?`<div class="dpl">📂 เทียบกับโฟลเดอร์ "${esc(PC.root.name)}" · รูปใบปลด 1 ที่ตั้งชื่อแล้ว ${PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1').length} รูป</div><div id="pdW">${pdBox()}</div>${cySel()}`:`<div class="qbar">📁 ยังไม่ได้เปิดโฟลเดอร์รูปใบปลด 1 <button type="button" class="btn sm" onclick="${PC.saved?'pcReopen()':'tab(\'pc\')'}">${PC.saved?'📂 เปิดโฟลเดอร์ "'+esc(PC.saved)+'"':'ไปเลือกโฟลเดอร์'}</button></div>`}
  <textarea id="inT" placeholder="55190084&#10;55190085&#10;…" oninput="cnt()"></textarea><div class="dpl" id="cntT"></div>
- <div class="row"><button type="button" class="btn" onclick="$('cam').click()">📷 รูปใบปลด 2</button><button type="button" class="btn" onclick="$('fl').click()">📄 เลือกไฟล์</button><button type="button" class="btn f" onclick="check('')">🔎 ตรวจ</button><button type="button" class="btn" onclick="$('inT').value='';cnt();S.res=null;S.info={};$('res').innerHTML='';msg('')">ล้าง</button></div>
+ <div class="row"><button type="button" class="btn" onclick="$('cam').click()">📷 รูปใบปลด 2</button><button type="button" class="btn" onclick="$('fl').click()">📄 เลือกไฟล์</button><button type="button" class="btn f" onclick="check('')">🔎 ตรวจ</button><button type="button" class="btn" onclick="$('inT').value='';cnt();S.res=null;S.info={};if(S.cyc==='pend')S.cyc='last';$('res').innerHTML='';msg('')">ล้าง</button></div>
  <input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="files(this)"><input type="file" id="fl" accept=".xlsx,.csv,.txt,.pdf,image/*" multiple style="display:none" onchange="files(this)">
  <div id="msg" class="dpl"></div><div id="res"></div>`;$('inT').value=S.inTxt;cnt();if(S.res)resDraw()}
+// ===== ใบปลด 2 ค้างตรวจ: รายที่ยังไม่มีรูป เก็บไว้เอง (ไฟล์ในโฟลเดอร์ + เครื่องนี้) · ครั้งหน้ากดตรวจซ้ำได้เลย · มีรูปแล้ว = เอาออกเอง =====
+const PDN='_ใบปลด2 ค้างรูป (แอปตรวจใบปลด).json';
+const PD={items:{},msg:''};
+const pdMin=()=>Object.values(PD.items).map(x=>x.since||'').sort()[0]||'';
+async function pdLoad(){let o=null;try{const h=await PC.root.getFileHandle(PDN);o=JSON.parse(await (await h.getFile()).text())}catch(e){}
+ if(!o)try{o=JSON.parse(LS('pend')||'null')}catch(e){}PD.items=(o&&o.items)||{}}
+async function pdSave(){const t=JSON.stringify({items:PD.items});LSset('pend',Object.keys(PD.items).length?t:'');
+ if(PC.root)try{const h=await PC.root.getFileHandle(PDN,{create:true}),w=await h.createWritable();await w.write(t);await w.close()}catch(e){}}
+// หลังตรวจทุกครั้ง: รายที่ไม่มีรูป → เพิ่มเข้าค้างตรวจ · รายที่ค้างอยู่แล้วมีรูปแล้ว → เอาออก
+function pdUpdate(r,meta){const today=day0(0);let add=0,done=0;
+ r.list.forEach(x=>{const it=PD.items[x.m];
+  if(x.hit.length){if(it){delete PD.items[x.m];done++}}
+  else if(meta){if(!it){PD.items[x.m]={since:meta.since||'',trip:meta.trip||'',added:today,info:S.info[x.m]||''};add++}else{if(S.info[x.m])it.info=S.info[x.m]}PD.items[x.m].last=today}
+  else if(it)it.last=today});
+ PD.msg=(add?'📌 เก็บเข้ารายการค้างตรวจ '+add+' ราย':'')+(done?(add?' · ':'')+'✅ ค้างตรวจที่มีรูปแล้ว '+done+' ราย (เอาออกให้แล้ว)':'');
+ if(add||done||!meta)pdSave()}
+function pdRecheck(){const ks=Object.keys(PD.items);if(!ks.length)return;S.inTxt=ks.join('\n');ks.forEach(m=>{if(PD.items[m].info&&!S.info[m])S.info[m]=PD.items[m].info});S.cyc='pend';chkDraw();check('🔄 ตรวจรายการค้าง '+ks.length+' ราย')}
+function pdDel(m){if(!confirm('เอาเลข '+m+' ออกจากรายการค้างตรวจ? (เช่น ลูกค้าจ่ายแล้ว/ยกเลิก)'))return;delete PD.items[m];pdSave();chkDraw()}
+function pdClear(){if(!confirm('ล้างรายการค้างตรวจทั้งหมด '+Object.keys(PD.items).length+' ราย?'))return;PD.items={};pdSave();chkDraw()}
+const pdTxt=()=>{const ks=Object.keys(PD.items);return 'ใบปลดสาย 2 ค้างตรวจ (ยังไม่มีรูปใบปลด 1): '+ks.length+' ราย\n'+ks.map((m,i)=>{const x=PD.items[m];return (i+1)+'. '+m+(x.info?' '+x.info:'')+(x.trip?' · ทริป '+x.trip:'')+' · ค้างตั้งแต่ '+thD(x.added)}).join('\n')};
+function pdBox(){const ks=Object.keys(PD.items);if(!ks.length)return '';const old=ks.filter(m=>PD.items[m].added<day0(30)).length;
+ return `<div class="qbar" style="background:#102a5a;border-color:#2a6aca;display:block"><div class="row" style="margin:0"><b style="flex:1">📌 ใบปลด 2 ค้างตรวจ ${ks.length} ราย${old?' (ค้างเกิน 30 วัน '+old+')':''}</b><button type="button" class="btn f sm" id="pdB" onclick="pdRecheck()">🔄 ตรวจรายการค้างอีกครั้ง</button></div>
+ <details><summary class="dpl" style="cursor:pointer">ดูรายการ / คัดลอก / เอาออก</summary><div class="row"><button type="button" class="btn sm" onclick="copyTxt(pdTxt(),'คัดลอกรายการค้างแล้ว')">📋 คัดลอก</button><button type="button" class="btn sm" onclick="lineShare(pdTxt())">💬 ส่ง LINE</button><button type="button" class="btn sm" onclick="pdClear()">🗑️ ล้างทั้งหมด</button></div>
+ ${ks.map((m,i)=>{const x=PD.items[m];return `<div class="slr"><span class="dpl" style="min-width:26px">${i+1}.</span><span class="m">${esc(m)}</span><span class="s">${x.info?'🏠 '+esc(x.info)+' · ':''}${x.trip?'ทริป '+esc(x.trip)+' · ':''}ค้างตั้งแต่ ${thD(x.added)}${x.last&&x.last!==x.added?' · ตรวจล่าสุด '+thD(x.last):''}</span><button type="button" class="btn sm" onclick="pdDel('${m}')" title="เอาออก">✖</button></div>`}).join('')}</details></div>`}
 function cySel(){const C=cycles().list,cv=S.cyc==null?'last':S.cyc,tv=S.trip||'auto';
- return `<div class="row"><span class="dpl">รอบ</span><select onchange="S.cyc=this.value;if(S.res)check()"><option value="last"${cv==='last'?' selected':''}>ล่าสุด${C.length?' — '+esc(C[C.length-1].label.replace(' (ล่าสุด)','')):''}</option>${C.slice(0,-1).reverse().map(c=>`<option value="${c.n}"${String(cv)===String(c.n)?' selected':''}>${esc(c.label)} ถึง ${thD(c.end)}</option>`).join('')}<option value="all"${cv==='all'?' selected':''}>ทุกรอบ</option></select>
+ return `<div class="row"><span class="dpl">รอบ</span><select onchange="S.cyc=this.value;if(S.res)check()"><option value="last"${cv==='last'?' selected':''}>ล่าสุด${C.length?' — '+esc(C[C.length-1].label.replace(' (ล่าสุด)','')):''}</option>${C.slice(0,-1).reverse().map(c=>`<option value="${c.n}"${String(cv)===String(c.n)?' selected':''}>${esc(c.label)} ถึง ${thD(c.end)}</option>`).join('')}<option value="all"${cv==='all'?' selected':''}>ทุกรอบ</option>${Object.keys(PD.items).length||cv==='pend'?`<option value="pend"${cv==='pend'?' selected':''}>📌 รายการค้างตรวจ (ตั้งแต่วันที่ค้าง)</option>`:''}</select>
  <span class="dpl">ทริป</span><select onchange="S.trip=this.value;if(S.res)check()"><option value="auto"${tv==='auto'?' selected':''}>อัตโนมัติ</option>${TRIPS.map(t=>`<option${tv===t?' selected':''}>${t}</option>`).join('')}<option value="all"${tv==='all'?' selected':''}>ทุกทริป</option></select></div>`}
 // เลขใกล้เคียง: ต่าง 1 ตัว หรือสลับ 2 ตัวติดกัน (AI อ่านเพี้ยน/คนพิมพ์ผิด)
 function near(a,b){if(a.length!==b.length||a===b)return false;const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i]){d.push(i);if(d.length>2)return false}
@@ -448,9 +472,10 @@ function near(a,b){if(a.length!==b.length||a===b)return false;const d=[];for(let
 function check(note){const e=$('inT'),a=nums(e?e.value:S.inTxt);if(!a.length){toast('ยังไม่มีเลขเครื่องวัด',false);return}
  if(!PC.ready){toast('เปิดโฟลเดอร์รูปใบปลด 1 ก่อน',false);if(PC.saved)pcReopen();else tab('pc');return}
  // เทียบเฉพาะรูปใบปลด 1 ของรอบที่เลือก (ค่าเริ่ม = รอบล่าสุด) และทริปที่เลือก (อัตโนมัติ = ทริปที่ตรงมากที่สุด)
- const CY=cycles(),cn=S.cyc==null||S.cyc==='last'?CY.list.length-1:S.cyc==='all'?-2:+S.cyc,inC=f=>cn===-2||CY.of(f)===cn;
+ const CY=cycles(),pm=S.cyc==='pend',cn=pm?-3:S.cyc==null||S.cyc==='last'?CY.list.length-1:S.cyc==='all'?-2:+S.cyc,
+  inC=pm?f=>f.day>=(PD.items[f.meter]?PD.items[f.meter].since:pdMin()):f=>cn===-2||CY.of(f)===cn;
  const P1=PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1'&&f.meter),pool=P1.filter(inC);
- let tr=S.trip||'auto',auto='';
+ let tr=pm?'all':S.trip||'auto',auto='';
  if(tr==='auto'){const c={};a.forEach(m=>pool.forEach(f=>{if(f.meter===m)c[norm(f.trip)]=(c[norm(f.trip)]||0)+1}));const best=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
   const tot=Object.values(c).reduce((x,y)=>x+y,0);tr=best&&c[best]>=tot*.6?best:'all';auto=tr}
  const inT=f=>tr==='all'||norm(f.trip)===tr,by={},oth={},old={},wn={};
@@ -460,13 +485,14 @@ function check(note){const e=$('inT'),a=nums(e?e.value:S.inTxt);if(!a.length){to
  const ks=Object.keys(by);
  S.res={list:a.map(m=>by[m]?{m,hit:by[m]}:oth[m]?{m,hit:oth[m],other:1}:{m,hit:[],warn:wn[m]||null,old:old[m]||null,near:ks.filter(k=>near(m,k)).slice(0,3).map(k=>by[k][0])}),
   wait:PC.files.filter(f=>f.st==='new').length,bad:PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1'&&inC(f)).length,
-  scope:(cn===-2?'ทุกรอบ':CY.list[cn]?CY.list[cn].label:'')+' · '+(tr==='all'?'ทุกทริป':'ทริป '+tr)+(auto?' (เลือกให้อัตโนมัติ)':''),inC};
+  scope:(pm?'รายการค้างตรวจ — รูปตั้งแต่วันที่เริ่มค้างของแต่ละราย':cn===-2?'ทุกรอบ':CY.list[cn]?CY.list[cn].label:'')+' · '+(tr==='all'?'ทุกทริป':'ทริป '+tr)+(auto?' (เลือกให้อัตโนมัติ)':''),inC};
+ pdUpdate(S.res,pm?null:{since:cn>=0&&CY.list[cn]?CY.list[cn].start:'',trip:tr==='all'?'':tr});
  if(typeof note==='string')msg(note);resDraw();const sb=$('sumB');if(sb&&note&&sb.scrollIntoView)sb.scrollIntoView({behavior:'smooth',block:'center'})}
 const hitTxt=f=>esc([f.who||'-',f.type+(f.trip?' ทริป '+f.trip:''),thD(f.day)].join(' · '));
 function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no=L.filter(x=>!x.hit.length),yes=L.filter(x=>x.hit.length),nn=no.filter(x=>x.near&&x.near.length),ix=f=>PC.files.indexOf(f),ot=yes.filter(x=>x.other).length;
  const inf=m=>S.info[m]||'',unk=r.wait+r.bad;
  let h=`<div class="sl2"><div><b>${L.length}</b>ใบปลด 2 ทั้งหมด</div><div class="g"><b>${yes.length}</b>✅ มีรูปใบปลด 1</div><div class="r"><b>${no.length}</b>❌ ไม่มีรูป</div></div>`;
- if(r.scope)h+=`<div class="dpl">🔎 เทียบกับรูปใบปลด 1: <b>${esc(r.scope)}</b></div>`;
+ if(r.scope)h+=`<div class="dpl">🔎 เทียบกับรูปใบปลด 1: <b>${esc(r.scope)}</b></div>`;if(PD.msg)h+=`<div class="dpl">${esc(PD.msg)} — ครั้งหน้ากด 🔄 ตรวจรายการค้างอีกครั้ง ไม่ต้องใส่เลขใหม่</div>`;if($('pdW'))$('pdW').innerHTML=pdBox();
  h+=no.length?`<div class="sum bad" id="sumB">❌ เหลือ <b>${no.length}</b> ราย ที่<b>ไม่มีรูปใบปลด 1</b> (จากใบปลด 2 ทั้งหมด ${L.length} ราย)${ot?`<small>📂 มีรูปแต่อยู่คนละทริป ${ot} ราย (นับว่ามีรูป — ดูรายการ ✅ ด้านล่าง)</small>`:''}${unk?`<small>⚠️ ยังมีรูปที่ไม่รู้เลข ${unk} รูป — บางรายในนี้อาจมีรูปอยู่แล้ว ให้พิมพ์เลขรูปเหล่านั้นก่อน แล้วตรวจอีกครั้ง</small>`:'<small>รูปในโฟลเดอร์อ่านเลขครบแล้ว — รายการนี้คือไม่มีรูปจริง</small>'}</div>`
   :`<div class="sum good" id="sumB">✅ ครบทุกราย — ใบปลด 2 ทั้ง ${L.length} ราย มีรูปใบปลด 1 แล้ว${ot?`<small>📂 มีรูปแต่อยู่คนละทริป ${ot} ราย</small>`:''}</div>`;
  if(r.wait||r.bad)h+=`<div class="qbar">⚠️ ${r.wait?'ยังไม่ได้อ่านเลข '+r.wait+' รูป ':''}${r.bad?'มีรูปใบปลด 1 ที่อ่านไม่ออก '+r.bad+' รูป ':''}— ผลอาจยังไม่ครบ ${r.bad?`<button type="button" class="btn sm" onclick="rvOpen(rvSort(PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1')))">✏️ พิมพ์เลขรูปที่อ่านไม่ออก</button>`:''}<button type="button" class="btn sm" onclick="tab('pc')">ไปจัดรูป</button></div>`;
@@ -503,6 +529,7 @@ function helpDraw(){$('body').innerHTML=`<div class="slh">
  · <b>AI ฟรี</b> อ่านได้ประมาณ 1,500 รูป/วัน · ติดจำกัดต่อนาที แอปรอแล้วอ่านต่อเอง · โควตาวันนี้หมด แอปหยุดและ<b>ลองต่อเองทุก 30 นาที</b>ถ้าเปิดหน้านี้ทิ้งไว้ (โควตาเริ่มใหม่ประมาณ 14:00-15:00 น.) · ระหว่างอ่าน จอจะไม่ดับเอง<br>
  · บันทึกรูปเพิ่มทีหลัง → กด <b>🔄 อ่านโฟลเดอร์ใหม่</b> · รูปที่ตั้งชื่อแล้วไม่อ่านซ้ำ · ชื่อเดิมจดไว้ในไฟล์ <code>${esc(LOGN)}</code><br><br>
  <b>3) เมื่อได้ใบปลดสาย 2</b><br>
+ · รายที่ตรวจแล้ว<b>ยังไม่มีรูป</b> แอปเก็บเข้า <b>📌 ค้างตรวจ</b> ให้เอง (พร้อมชื่อ/ที่อยู่) · ได้รูปเพิ่มทีหลัง กด <b>🔄 ตรวจรายการค้างอีกครั้ง</b> ไม่ต้องใส่รูป/ไฟล์/เลขใหม่ · มีรูปแล้วแอปเอาออกจากรายการเอง · ลูกค้าจ่ายแล้ว/ยกเลิก กด ✖ เอาออก<br>
  · ทริปวนทุกเดือน: <b>${TRIPS.join(' → ')}</b> จบแล้วเริ่ม 400 ใหม่ · แอปแบ่ง<b>รอบ</b>ให้เองจากวันที่+ทริปของรูป แล้วเทียบเฉพาะ<b>รอบล่าสุด</b> (รูปเดือนก่อนไม่นับ · บอกว่า "มีรูปแค่รอบก่อน") · ทริปเลือกอัตโนมัติ หรือเลือกเองได้ · รูปที่อยู่คนละทริปนับว่ามีรูป แต่บอกให้รู้<br>
  · แท็บ 🔎 ตรวจใบปลด 2 → วางเลข / รูปใบ / ไฟล์ Excel·PDF → กด <b>🔎 ตรวจ</b><br>
  · บอกทันทีว่าเหลือกี่รายที่<b>ไม่มีรูปใบปลด 1</b> (งานเตือนไม่นับ) · เลขที่ต่าง 1 ตัว แอปถามว่าใช่รูปเดียวกันไหม · คัดลอก / ส่ง LINE / Excel ได้<br>
@@ -511,6 +538,7 @@ function helpDraw(){$('body').innerHTML=`<div class="slh">
  · กันปัญหาตั้งแต่ต้น: กด <button type="button" class="btn sm" onclick="copyTxt(GUIDE,'คัดลอกวิธีถ่ายรูปแล้ว')">📋 วิธีถ่ายรูปให้พนักงาน</button> แล้ววางในกลุ่ม LINE<br>
  · ตรวจใบปลด 2 ก่อน แล้วค่อยพิมพ์เลขรูปที่อ่านไม่ออก → พิมพ์แค่ 3-4 ตัว แอปขึ้นเลขใบปลด 2 ที่ยังไม่มีรูปให้เลือก (🎯) กด Tab ได้เลย</div>`}
 
+try{PD.items=(JSON.parse(LS('pend')||'null')||{}).items||{}}catch(e){}
 meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
