@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 10;
+var VER = 11;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -57,7 +57,7 @@ function prop_(name) {
 
 // ===== กด "เรียกใช้" ฟังก์ชันนี้ 1 ครั้งในหน้า Apps Script: สร้างตาราง + โฟลเดอร์ + รหัสทีม + ขอสิทธิ์ =====
 function setup() {
-  slipSheet_(); teamSheet_(); logSheet_(); slipRoot_();
+  slipSheet_(); teamSheet_(); logSheet_(); slipRoot_(); tokSecret_();
   var saved = saveKeys_(), key = prop_('TEAM_KEY'), made = false;
   if (!key) { key = String(100000 + Math.floor(Math.random() * 900000)); PropertiesService.getScriptProperties().setProperty('TEAM_KEY', key); made = true; }
   try { ScriptApp.getProjectTriggers(); } catch (e) { /* ขอสิทธิ์ตั้งเวลา */ }
@@ -123,26 +123,59 @@ function doPost(e) {
     try { lineWebhook_(req.events); } catch (x) { console.error(x); }
     return out_({ ok: true });
   }
-  var bad = checkKey_(req.key);
+  var bad = checkKey_(req.key, req.tok);
   if (bad) return out_(bad);
+  var tok = '';
+  try { if (!tokId_(req.tok)) tok = tokMake_(); } catch (x) { /* ออกบัตรรอบหน้า */ }   // รหัสถูกแต่ยังไม่มีบัตรเครื่อง
   var fn = API_[req.fn];
   if (!fn) return out_({ ok: false, error: 'ไม่รู้จักคำสั่ง "' + clean_(req.fn).slice(0, 30) + '" (แอปกับ Apps Script อาจคนละเวอร์ชัน)' });
   CUR_USER = clean_(req.who).slice(0, 40) || 'ไม่ระบุ';
-  try { return out_({ ok: true, data: fn(req.args || {}) }); }
-  catch (x) { return out_({ ok: false, error: String((x && x.message) || x) }); }
+  var res;
+  try { res = { ok: true, data: fn(req.args || {}) }; }
+  catch (x) { res = { ok: false, error: String((x && x.message) || x) }; }
+  if (tok) res.tok = tok;
+  return out_(res);
 }
-// รหัสทีมบังคับ · ใส่ผิดเกิน 20 ครั้งใน 10 นาที → พัก 10 นาที
-function checkKey_(k) {
+// รหัสทีมบังคับ · กันคนนอกสุ่มเดารหัส:
+//  - เครื่องที่ใส่รหัสถูกแล้ว ได้ "บัตรเครื่อง" (tok) ที่เซิร์ฟเวอร์เซ็นไว้ → ส่งมาพร้อมรหัสทุกครั้ง ไม่โดนพักแม้มีคนอื่นใส่ผิด
+//  - คำขอที่ไม่มีบัตรเครื่อง: ใส่ผิดรวมกันเกิน 20 ครั้งใน 10 นาที → พักไว้ 10 นาที
+//  - บัตรเครื่องใบไหนใส่รหัสผิดเกิน 20 ครั้งใน 10 นาที → ใบนั้นใช้กฎแบบไม่มีบัตรชั่วคราว
+var BAD_MAX = 20, BAD_SECS = 600;
+function checkKey_(k, tok) {
   var key = prop_('TEAM_KEY');
   if (!key) return { ok: false, noKey: true, error: 'ยังไม่ได้ตั้งรหัสทีม — เจ้าของต้องเปิดหน้า Apps Script แล้วกดเรียกใช้ setup 1 ครั้ง' };
   var given = String(k == null ? '' : k).trim();
   if (!given) return { ok: false, badKey: true, needKey: true, error: 'กรุณาใส่รหัสทีม' };
-  var c = CacheService.getScriptCache(), n = Number(c.get('BADKEY') || 0);
-  if (n >= 20) return { ok: false, locked: true, error: 'ใส่รหัสทีมผิดหลายครั้ง ระบบพักไว้ 10 นาที' };
+  var c = CacheService.getScriptCache(), tid = tokId_(tok), slot = tid ? 'BADKEY_T_' + tid : 'BADKEY';
+  if (tid && Number(c.get(slot) || 0) >= BAD_MAX) { tid = ''; slot = 'BADKEY'; }   // บัตรนี้ใส่ผิดบ่อยเกิน → ใช้กฎแบบไม่มีบัตร
+  if (tid && given === key) return null;   // เครื่องที่มีบัตร + รหัสถูก → ผ่านเสมอ
+  var n = Number(c.get(slot) || 0);
+  if (!tid && n >= BAD_MAX) return { ok: false, locked: true, error: 'มีการใส่รหัสทีมผิดหลายครั้ง ระบบพักไว้ 10 นาที — รอสักครู่แล้วลองใหม่' };
   if (given === key) return null;
-  c.put('BADKEY', String(n + 1), 600);
+  c.put(slot, String(n + 1), BAD_SECS);
   Utilities.sleep(700);
   return { ok: false, badKey: true, error: 'รหัสทีมไม่ถูกต้อง' };
+}
+// ===== บัตรเครื่อง = รหัสสุ่ม + "." + ลายเซ็น HMAC-SHA256 (ความลับสร้างเองครั้งเดียว เก็บใน Script Properties) =====
+function b64u_(bytes) { return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, ''); }
+function tokSecret_() {
+  var p = PropertiesService.getScriptProperties(), s = p.getProperty('DEVICE_SECRET');
+  if (s) return s;
+  return withLock_(function () {   // กันสองคำขอแรกสร้างความลับคนละค่าพร้อมกัน
+    var s2 = p.getProperty('DEVICE_SECRET');
+    if (!s2) { s2 = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('DEVICE_SECRET', s2); }
+    return s2;
+  });
+}
+function tokSig_(id, sec) { return b64u_(Utilities.computeHmacSha256Signature(id, sec)); }
+function tokMake_() { var sec = tokSecret_(), id = Utilities.getUuid().replace(/-/g, '').toLowerCase(); return sec && /^[0-9a-f]{32}$/.test(id) ? id + '.' + tokSig_(id, sec) : ''; }
+function tokId_(t) {   // ลายเซ็นถูก = รหัสบัตร · ไม่ถูก/ไม่มี = ''
+  var m = /^([0-9a-f]{32})\.([A-Za-z0-9_-]{40,50})$/.exec(String(t || ''));
+  var sec = m && PropertiesService.getScriptProperties().getProperty('DEVICE_SECRET');
+  if (!sec) return '';
+  var want = tokSig_(m[1], sec), got = m[2], diff = want.length ^ got.length;
+  for (var i = 0; i < want.length && i < got.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff ? '' : m[1];
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 

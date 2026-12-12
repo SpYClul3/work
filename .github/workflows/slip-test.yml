@@ -1,0 +1,27 @@
+# ทดสอบแอปตรวจรูปใบปลดสาย (slip/) ทุกครั้งที่แก้ — ไม่ส่งขึ้นระบบ
+name: ทดสอบแอปใบปลดสาย
+on:
+  pull_request:
+    paths: ['slip/**', '.github/workflows/slip-test.yml']
+  push:
+    branches: [main]
+    paths: ['slip/**', '.github/workflows/slip-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: ทดสอบเซิร์ฟเวอร์ (Apps Script จำลอง)
+        run: node slip/tests/server_test.js
+      - name: ติดตั้งเบราว์เซอร์ทดสอบ
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: ทดสอบหน้าเว็บ
+        run: node slip/tests/page_test.js
