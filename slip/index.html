@@ -48,7 +48,9 @@ select.own{max-width:130px;font-size:13px;padding:3px 6px}
 .modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}.modal.show{display:flex}
 .modal .box{background:#0a1646;border:1px solid var(--b);border-radius:14px;padding:16px;width:min(460px,100%);max-height:92vh;overflow:auto}
 .modal h3{margin-bottom:8px}.modal label{display:block;margin:8px 0 3px;font-size:14px;color:var(--m)}.modal input{width:100%}
-#zv{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:30;cursor:zoom-out}#zv.show{display:flex}#zv img{max-width:100%;max-height:100%;object-fit:contain}
+#zv{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:30;overflow:hidden;cursor:zoom-in;user-select:none}#zv.show{display:flex}#zv.zm{cursor:grab}#zv.drag{cursor:grabbing}#zv img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;transition:transform .08s}#zv.drag img{transition:none}
+.zvt{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:#0b1640e6;border:1px solid #2a4a9a;border-radius:12px;padding:6px 10px;z-index:2}.zvt .dpl{min-width:48px;text-align:center}
+.zvh{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#aab}
 #zv .cap{position:absolute;top:10px;left:0;right:0;text-align:center;font-weight:600;text-shadow:0 1px 4px #000}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f2163;border:1px solid #2a4aaa;border-radius:10px;padding:9px 16px;z-index:40;display:none;max-width:92vw;text-align:center}#toast.err{background:#5a1020;border-color:#a03040}
 h4{margin:14px 0 2px;color:#cfe0ff}
@@ -86,7 +88,9 @@ h4{margin:14px 0 2px;color:#cfe0ff}
  <div class="row" style="justify-content:flex-end"><button class="btn f" id="nkB" type="button" onclick="newKey()">เปลี่ยนรหัสทีม</button></div></details>
  <div class="dpl" id="setMsg" style="margin-top:8px"></div>
  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeSet()">ปิด</button><button class="btn f" id="saveB" onclick="saveSet()">บันทึก</button></div></div></div>
-<div id="zv" onclick="this.classList.remove('show')"><div class="cap" id="zvCap"></div><img id="zvImg" alt=""></div>
+<div id="zv"><div class="cap" id="zvCap"></div><img id="zvImg" alt="" draggable="false">
+ <div class="zvt"><button type="button" class="btn sm" onclick="zvZoom(1.4)" title="ซูมเข้า (+ หรือหมุนลูกกลิ้งเมาส์)">➕ ซูมเข้า</button><button type="button" class="btn sm" onclick="zvZoom(1/1.4)" title="ซูมออก (-)">➖ ซูมออก</button><button type="button" class="btn sm" onclick="zvFit()" title="พอดีจอ (F)">🔲 พอดีจอ</button><button type="button" class="btn sm" onclick="zvRot()" title="หมุน (R)">🔄 หมุน</button><button type="button" class="btn sm" id="zvE" onclick="zvEnh()" title="ปรับให้ชัด (E)">✨ ปรับชัด</button><span class="dpl" id="zvP">100%</span><button type="button" class="btn sm" onclick="zvClose()" title="ปิด (Esc)">✖ ปิด</button></div>
+ <div class="zvh">หมุนลูกกลิ้งเมาส์ = ซูมตรงจุดที่ชี้ · ดับเบิลคลิก = ซูม 3 เท่า/กลับ · ลากรูป = เลื่อนดู · Esc = ปิด</div></div>
 <div id="rv"><div id="rvSt"><img id="rvImg" alt=""><div class="ld" id="rvLd">⏳ กำลังเปิดรูป…</div>
  <div class="tools"><button type="button" class="btn sm" onclick="rvRot(-90)" title="หมุนซ้าย">⟲</button><button type="button" class="btn sm" onclick="rvRot(90)" title="หมุนขวา (R)">⟳ หมุน</button><button type="button" class="btn sm" onclick="rvZoom(1.4)">🔍+</button><button type="button" class="btn sm" onclick="rvZoom(1/1.4)">🔍−</button><button type="button" class="btn sm" onclick="rvFit()" title="F">⤢ พอดีจอ</button><button type="button" class="btn sm" onclick="rvEnh()" title="E">✨ ปรับภาพให้ชัด</button></div></div>
  <div class="rvS"><div class="row" style="margin:0"><b style="flex:1" id="rvT">✏️ พิมพ์เลขจากรูป</b><button type="button" class="btn sm" onclick="rvClose()" title="Esc">✖ ปิด</button></div>
@@ -333,7 +337,28 @@ function fRow(f){const j=PC.files.indexOf(f);
 function gTog(i){const g=PC.groups[i],bd=g.files.some(f=>f.st==='bad'),nw=g.files.some(f=>f.st==='new');S.open[g.key]=!(S.open[g.key]!=null?S.open[g.key]:bd&&!nw);grpDraw()}
 function copyG(i){const g=PC.groups[i],ok=g.files.filter(f=>f.st==='ok'),bd=g.files.filter(f=>f.st==='bad').length;
  copyTxt([thD(g.day),g.type,g.trip?'ทริป '+g.trip:'',g.who].filter(Boolean).join(' ')+' ('+g.files.length+' รูป'+(bd?' อ่านไม่ออก '+bd:'')+')\n'+ok.map(f=>f.meter).join('\n'),'คัดลอกเลขเครื่องวัด '+ok.length+' เลขแล้ว')}
-async function fView(j){const f=PC.files[j];if(!f)return;try{const b=await f.h.getFile();const u=URL.createObjectURL(b);$('zvImg').onload=()=>URL.revokeObjectURL(u);$('zvImg').src=u;$('zvCap').textContent=f.meter||f.name;$('zv').classList.add('show')}catch(e){toast('เปิดรูปไม่ได้ (ไฟล์ถูกย้าย/ลบ?) — กด 🔄 อ่านโฟลเดอร์ใหม่',false)}}
+// ดูรูปเต็มจอ: ซูม (ลูกกลิ้งเมาส์/ปุ่ม/ดับเบิลคลิก) · ลากเลื่อน · หมุน · ปรับชัด
+const ZV={z:1,x:0,y:0,rot:0,enh:false};
+function zvApply(){const im=$('zvImg'),v=$('zv');let k=1;if(ZV.rot%180&&im.naturalWidth){const W=v.clientWidth,H=v.clientHeight,s0=Math.min(W/im.naturalWidth,H/im.naturalHeight,1),dw=im.naturalWidth*s0,dh=im.naturalHeight*s0;k=Math.min(W/dh,H/dw,1)}
+ im.style.transform=`translate(${ZV.x}px,${ZV.y}px) scale(${ZV.z*k}) rotate(${ZV.rot}deg)`;im.style.filter=ZV.enh?'grayscale(1) contrast(1.8) brightness(1.08)':'';
+ v.classList.toggle('zm',ZV.z>1);if($('zvP'))$('zvP').textContent=Math.round(ZV.z*100)+'%';if($('zvE'))$('zvE').classList.toggle('f',ZV.enh)}
+function zvZoom(k,cx,cy){const v=$('zv'),r=v.getBoundingClientRect();if(cx==null){cx=r.width/2;cy=r.height/2}else{cx-=r.left;cy-=r.top}
+ const z=Math.max(1,Math.min(10,ZV.z*k));k=z/ZV.z;const ox=cx-r.width/2,oy=cy-r.height/2;ZV.x=ox-(ox-ZV.x)*k;ZV.y=oy-(oy-ZV.y)*k;ZV.z=z;if(z===1)ZV.x=ZV.y=0;zvApply()}
+const zvFit=()=>{ZV.z=1;ZV.x=ZV.y=0;zvApply()},zvRot=()=>{ZV.rot=(ZV.rot+90)%360;ZV.x=ZV.y=0;zvApply()},zvEnh=()=>{ZV.enh=!ZV.enh;zvApply()};
+function zvClose(){$('zv').classList.remove('show');$('zvImg').removeAttribute('src')}
+(()=>{const v=$('zv');let d=null,moved=false;
+ v.addEventListener('wheel',e=>{if(!v.classList.contains('show'))return;e.preventDefault();zvZoom(e.deltaY<0?1.25:1/1.25,e.clientX,e.clientY)},{passive:false});
+ v.addEventListener('dblclick',e=>{if(e.target.closest('.zvt'))return;if(ZV.z>1)zvFit();else zvZoom(3,e.clientX,e.clientY)});
+ v.addEventListener('pointerdown',e=>{if(e.target.closest('.zvt')||e.button!==0)return;d={x:e.clientX,y:e.clientY,ox:ZV.x,oy:ZV.y};moved=false;v.setPointerCapture(e.pointerId)});
+ v.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;v.classList.add('drag')}if(moved&&ZV.z>1){ZV.x=d.ox+dx;ZV.y=d.oy+dy;zvApply()}});
+ v.addEventListener('pointerup',e=>{const was=d;d=null;v.classList.remove('drag');if(!was||moved||e.target.closest('.zvt'))return;
+  // คลิกเดียวนอกรูปตอนไม่ได้ซูม = ปิด (แบบเดิม) · คลิกบนรูป = ไม่ปิด (ดับเบิลคลิกเพื่อซูม)
+  if(ZV.z===1&&e.target!==$('zvImg'))setTimeout(()=>{if(!d)zvClose()},250)});
+ document.addEventListener('keydown',e=>{if(!v.classList.contains('show'))return;const k=e.key;
+  if(k==='Escape'){e.preventDefault();zvClose()}else if(k==='+'||k==='='){e.preventDefault();zvZoom(1.4)}else if(k==='-'){e.preventDefault();zvZoom(1/1.4)}
+  else if(k==='r'||k==='R'||k==='พ'){e.preventDefault();zvRot()}else if(k==='f'||k==='F'||k==='ด'||k==='0'){e.preventDefault();zvFit()}else if(k==='e'||k==='E'||k==='ำ'){e.preventDefault();zvEnh()}});
+ window.addEventListener('resize',()=>{if(v.classList.contains('show'))zvApply()})})();
+async function fView(j){const f=PC.files[j];if(!f)return;try{const b=await f.h.getFile();const u=URL.createObjectURL(b);$('zvImg').onload=()=>URL.revokeObjectURL(u);$('zvImg').src=u;$('zvCap').textContent=(f.meter||f.name)+(f.who?' · '+f.who:'')+(f.trip?' · ทริป '+f.trip:'');ZV.z=1;ZV.x=ZV.y=0;ZV.rot=0;ZV.enh=false;zvApply();$('zv').classList.add('show')}catch(e){toast('เปิดรูปไม่ได้ (ไฟล์ถูกย้าย/ลบ?) — กด 🔄 อ่านโฟลเดอร์ใหม่',false)}}
 function fEdit(j){const f=PC.files[j];if(!f)return;const g=PC.groups.find(x=>x.files.indexOf(f)>=0);rvOpen(g?rvSort(g.files.filter(x=>x.st!=='new')):[f],f)}
 
 // ===== จับคู่รูปที่อ่านไม่ออกกับใบปลด 2 ที่ยังไม่มีรูป: เลขบางส่วน (5519??99) · ชื่อ · บ้านเลขที่ · เลขอื่นในรูป · AI เทียบให้ =====
@@ -663,7 +688,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-12d';
+const BUILD='2026-12-12e';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});

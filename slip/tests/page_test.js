@@ -285,6 +285,19 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   ok(ow.b === 'แจ็ค', 'ที่เลือกเองชนะ MRU: ' + ow.b);
   ok(ow.bad.indexOf(2) >= 0, 'นับรูปอ่านไม่ออก 2 รูปในกลุ่ม: ' + JSON.stringify(ow.bad));
   ok(/ทริปเดียวกัน/.test(ow.c2) && /งานของคนเดียวกัน/.test(ow.c2), 'ทริป/คนเดียวกันช่วยจับคู่: ' + ow.c2);
+  // ดูรูปเต็มจอ: ซูมด้วยลูกกลิ้ง · ลากเลื่อน · ดับเบิลคลิก · ปุ่ม · Esc ปิด
+  await pg.evaluate(async () => { const c = document.createElement('canvas'); c.width = 800; c.height = 600; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 800, 600); x.fillStyle = '#000'; x.font = '60px sans-serif'; x.fillText('55190084', 200, 300);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg')); PC.files.push({ st: 'ok', meter: '55190084', name: 'z.jpg', who: 'บาส', trip: '500', dirs: [], h: { getFile: async () => b } }); await fView(PC.files.length - 1); });
+  await pg.waitForSelector('#zv.show'); await pg.waitForTimeout(200);
+  await pg.mouse.move(400, 300); await pg.mouse.wheel(0, -300); await pg.waitForTimeout(100);
+  const z1 = await pg.evaluate(() => ZV.z);
+  await pg.mouse.down(); await pg.mouse.move(450, 340, { steps: 5 }); await pg.mouse.up(); await pg.waitForTimeout(300);
+  const z2 = await pg.evaluate(() => ({ x: ZV.x, open: document.getElementById('zv').classList.contains('show') }));
+  await pg.click('.zvt button:has-text("พอดีจอ")'); const z3 = await pg.evaluate(() => ZV.z);
+  await pg.click('.zvt button:has-text("ซูมเข้า")'); await pg.keyboard.press('r'); const z4 = await pg.evaluate(() => [ZV.z > 1, ZV.rot, document.getElementById('zvP').textContent]);
+  await pg.keyboard.press('Escape'); const z5 = await pg.isVisible('#zv.show');
+  await pg.evaluate(() => PC.files.pop());
+  ok(z1 > 1 && z2.x !== 0 && z2.open && z3 === 1 && z4[0] && z4[1] === 90 && /%/.test(z4[2]) && !z5, 'ดูรูป ซูม/ลาก/หมุน/ปิด: ' + JSON.stringify([z1, z2, z3, z4, z5]));
   // เลือกไฟล์ผ่านปุ่มจริง (เคยพัง: ชื่อคำสั่ง files ชนกับของเบราว์เซอร์) · .xls แบบเก่า · .xls ที่เป็นตารางเว็บ · หัวคอลัมน์ "หมายเลขมิเตอร์"
   const FD = path.join(__dirname, 'files');
   for (const [fn, want, m0, who] of [['old-biff.xls', 200, '55000001', 'เดียร์'], ['web-table.xls', 2, '55190084', ''], ['meter-header.xlsx', 200, '55000001', 'เดียร์']]) {
