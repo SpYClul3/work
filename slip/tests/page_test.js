@@ -328,13 +328,14 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     PC.root = keep.root; PC.files = keep.files; PC.groups = keep.groups; PC.ready = keep.ready; tab(keep.saved); return r; });
   ok(mv.t === '700' && mv.w === 'เดียร์' && mv.fix === 1 && mv.fix2 === 0 && mv.bar, 'รูปถูกย้ายโฟลเดอร์ = ยึดทริป/คนตามโฟลเดอร์: ' + JSON.stringify(mv));
   ok(/^55190084 12-12-2569 ปลด1 ทริป 700 เดียร์\.jpg/.test(mv.names) && mv.after === 0, 'ปุ่มปรับชื่อไฟล์ให้ตรงโฟลเดอร์: ' + mv.names);
-  // ดึงรายการค้างจากโฟลเดอร์เดือนก่อน (รวม ไม่ลบของเดิม)
-  const im = await pg.evaluate(async () => { const keep = PD.items, sp = window.showDirectoryPicker;
-    const prev = { name: 'ใบปลด พฤศจิกายน 69', getFileHandle: async n => ({ getFile: async () => new File([JSON.stringify({ items: { '77778888': { who: 'บาส', trip: '300', added: '2026-11-28' }, '11112222': { who: 'x' } } })], n) }) };
-    window.showDirectoryPicker = async () => prev; PD.items = { '11112222': { who: 'เดียร์', trip: '500', added: '2026-12-01' } };
-    await pdImport(); const r = { keys: Object.keys(PD.items).sort().join(), keepWho: PD.items['11112222'].who, from: (PD.items['77778888'] || {}).from };
-    window.showDirectoryPicker = sp; PD.items = keep; await pdSave(); return r; });
-  ok(im.keys === '11112222,77778888' && im.keepWho === 'เดียร์' && im.from === 'ใบปลด พฤศจิกายน 69', 'ดึงรายการค้างจากเดือนก่อน: ' + JSON.stringify(im));
+  // รายการค้างเป็นของโฟลเดอร์นั้น: เปิดโฟลเดอร์เดือนอื่น (ไม่มีไฟล์ค้าง) = ไม่ยกรายการเดิมมา · เปิดโฟลเดอร์เดิม = กลับมา
+  const pmo = await pg.evaluate(async () => { const keep = { r: PC.root, it: PD.items };
+    const mk = name => ({ name, getFileHandle: async () => { throw new DOMException('no', 'NotFoundError'); } });
+    PC.root = mk('ใบปลด พฤศจิกายน 69'); PD.items = { '77778888': { who: 'บาส', trip: '300', added: '2026-11-28' } }; await pdSave();
+    PC.root = mk('ใบปลด ธันวาคม 69'); await pdLoad(); const dec = Object.keys(PD.items).length;
+    PC.root = mk('ใบปลด พฤศจิกายน 69'); await pdLoad(); const nov = Object.keys(PD.items).join();
+    PC.root = keep.r; PD.items = keep.it; await pdSave(); return { dec, nov }; });
+  ok(pmo.dec === 0 && pmo.nov === "77778888", "รายการค้างไม่ข้ามเดือน: " + JSON.stringify(pmo));
   // เลือกไฟล์ผ่านปุ่มจริง (เคยพัง: ชื่อคำสั่ง files ชนกับของเบราว์เซอร์) · .xls แบบเก่า · .xls ที่เป็นตารางเว็บ · หัวคอลัมน์ "หมายเลขมิเตอร์"
   const FD = path.join(__dirname, 'files');
   for (const [fn, want, m0, who] of [['old-biff.xls', 200, '55000001', 'เดียร์'], ['web-table.xls', 2, '55190084', ''], ['meter-header.xlsx', 200, '55000001', 'เดียร์']]) {

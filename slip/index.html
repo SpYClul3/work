@@ -541,17 +541,12 @@ function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเ�
  <div id="msg" class="dpl"></div><div id="res"></div>`;$('inT').value=S.inTxt;cnt();if(S.res)resDraw()}
 // ===== ใบปลด 2 ค้างตรวจ: รายที่ยังไม่มีรูป เก็บไว้เอง (ไฟล์ในโฟลเดอร์ + เครื่องนี้) · ครั้งหน้ากดตรวจซ้ำได้เลย · มีรูปแล้ว = เอาออกเอง =====
 const PDN='_ใบปลด2 ค้างรูป (แอปตรวจใบปลด).json';
-// ดึงรายการค้างจากโฟลเดอร์เดือนก่อน (แต่ละเดือนเปิดคนละโฟลเดอร์ → รายการค้างอยู่ในโฟลเดอร์เดือนก่อน) · รวมเข้ากับที่มี ไม่ลบของเดิม
-async function pdImport(){if(!pcOk())return;let h;try{h=await window.showDirectoryPicker({id:'slipPrev',mode:'read'})}catch(e){return}
- let o=null;try{o=JSON.parse(await (await (await h.getFileHandle(PDN)).getFile()).text())}catch(e){}
- if(!o||!o.items){toast('โฟลเดอร์ "'+h.name+'" ไม่มีรายการค้างตรวจ — เลือกโฟลเดอร์ของเดือนก่อน (โฟลเดอร์ใหญ่ที่เคยเปิดในแอป)',false);return}
- let n=0;Object.keys(o.items).forEach(m=>{if(!PD.items[m]){PD.items[m]=o.items[m];PD.items[m].from=h.name;n++}});
- await pdSave();pdRedraw();toast(n?'ดึงรายการค้างจาก "'+h.name+'" แล้ว '+n+' ราย':'รายการจาก "'+h.name+'" มีอยู่แล้วทั้งหมด')}
-const PD={items:{},msg:''};
+const PD={items:{},msg:'',root:''};
 const pdMin=()=>Object.values(PD.items).map(x=>x.since||'').sort()[0]||'';
 async function pdLoad(){let o=null;try{const h=await PC.root.getFileHandle(PDN);o=JSON.parse(await (await h.getFile()).text())}catch(e){}
- if(!o)try{o=JSON.parse(LS('pend')||'null')}catch(e){}PD.items=(o&&o.items)||{}}
-async function pdSave(){const t=JSON.stringify({items:PD.items});LSset('pend',Object.keys(PD.items).length?t:'');
+ // รายการค้างเป็นของโฟลเดอร์ (เดือน) นั้นเท่านั้น — เปิดโฟลเดอร์เดือนอื่นไม่ยกมา
+ if(!o)try{const b=JSON.parse(LS('pend')||'null');if(b&&b.root&&PC.root&&b.root===PC.root.name)o=b}catch(e){}PD.items=(o&&o.items)||{};PD.root=PC.root?PC.root.name:''}
+async function pdSave(){const t=JSON.stringify({root:PC.root?PC.root.name:(PD.root||''),items:PD.items});LSset('pend',Object.keys(PD.items).length?t:'');
  if(PC.root)try{const h=await PC.root.getFileHandle(PDN,{create:true}),w=await h.createWritable();await w.write(t);await w.close()}catch(e){}}
 // หลังตรวจทุกครั้ง: รายที่ไม่มีรูป → เพิ่มเข้าค้างตรวจ · รายที่ค้างอยู่แล้วมีรูปแล้ว → เอาออก
 function pdUpdate(r,meta){const today=day0(0);let add=0,done=0;
@@ -563,7 +558,6 @@ function pdUpdate(r,meta){const today=day0(0);let add=0,done=0;
  if(add||done||!meta)pdSave()}
 // ตัวกรองรายการค้าง: เลือกคน / ทริป / พิมพ์ค้นหา (เลข ชื่อ ที่อยู่)
 const PF={who:'*',trip:'*',q:'',open:false};
-const pdImpBtn=()=>pcOk()&&PC.ready?`<button type="button" class="btn sm" onclick="pdImport()" title="เลือกโฟลเดอร์ใหญ่ของเดือนก่อน">📥 ดึงรายการค้างจากโฟลเดอร์เดือนก่อน</button>`:'';
 const pdKeys=()=>Object.keys(PD.items).filter(m=>{const x=PD.items[m],q=thDig(PF.q.trim()).toLowerCase();
  if(PF.who!=='*'&&(x.who||'')!==PF.who)return false;if(PF.trip!=='*'&&(x.trip||'')!==PF.trip)return false;
  return !q||(m+' '+(x.info||'')+' '+(x.who||'')).toLowerCase().indexOf(q)>=0}).sort((a,b)=>tIx(PD.items[a].trip)-tIx(PD.items[b].trip)||(PD.items[a].added||'').localeCompare(PD.items[b].added||'')||a.localeCompare(b));
@@ -592,16 +586,16 @@ function pdList(){const ks=pdKeys(),tot=Object.keys(PD.items).length,ws=whoList(
  <td><select onchange="pdSet(${ar(m)},'trip',this.value)">${opt(x.trip||'',TRIPS,'— ไม่รู้ —')}</select></td>
  <td>${thD(x.added)}${x.added<day0(30)?' <span style="color:#ff8a8a">(เกิน 30 วัน)</span>':''}${x.last&&x.last!==x.added?'<div class="dpl">ตรวจล่าสุด '+thD(x.last)+'</div>':''}</td>
  <td><button type="button" class="btn sm" onclick="pdDel(${ar(m)})" title="เอาออก (ลูกค้าจ่ายแล้ว/ยกเลิก)">✖</button></td></tr>`}).join('')}</table>`).join('')||'<div class="dpl" style="padding:10px">ไม่มีรายการที่ตรงกับที่เลือก</div>'}</div>`}
-function pdBox(){const ks=Object.keys(PD.items);if(!ks.length)return PC.ready?`<div class="row" style="margin:4px 0">${pdImpBtn()}<span class="dpl">ขึ้นเดือนใหม่/เปิดโฟลเดอร์ใหม่ ถ้ามีรายการค้างของเดือนก่อน กดดึงมาตรวจต่อได้</span></div>`:'';const old=ks.filter(m=>PD.items[m].added<day0(30)).length,G=pdGroups(),ws={},ts={};
+function pdBox(){const ks=Object.keys(PD.items);if(!ks.length)return '';const old=ks.filter(m=>PD.items[m].added<day0(30)).length,G=pdGroups(),ws={},ts={};
  ks.forEach(m=>{ws[PD.items[m].who||'']=1;ts[PD.items[m].trip||'']=1});
  const wo=Object.keys(ws).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,'th')),to=Object.keys(ts).sort((a,b)=>tIx(a)-tIx(b));
- return `<div class="qbar" style="background:#102a5a;border-color:#2a6aca;display:block"><div class="row" style="margin:0"><b style="flex:1">📌 ใบปลด 2 ค้างตรวจ ${ks.length} ราย${old?' (ค้างเกิน 30 วัน '+old+')':''}</b><button type="button" class="btn f sm" id="pdB" onclick="pdRecheck(1)">🔄 ตรวจรายการค้างอีกครั้ง${pdFil()?' (เฉพาะที่เลือกดู)':''}</button></div>
+ return `<div class="qbar" style="background:#102a5a;border-color:#2a6aca;display:block"><div class="row" style="margin:0"><b style="flex:1">📌 ใบปลด 2 ค้างตรวจ ${ks.length} ราย${PD.root?' <span class="dpl" style="font-weight:400">· โฟลเดอร์ "'+esc(PD.root)+'"</span>':''}${old?' (ค้างเกิน 30 วัน '+old+')':''}</b><button type="button" class="btn f sm" id="pdB" onclick="pdRecheck(1)">🔄 ตรวจรายการค้างอีกครั้ง${pdFil()?' (เฉพาะที่เลือกดู)':''}</button></div>
  <div class="pchips">${G.map(g=>`<button type="button" class="chip${PF.who===g.who&&PF.trip===g.trip?' on':''}" onclick="PF.who=${esc(JSON.stringify(g.who))};PF.trip=${esc(JSON.stringify(g.trip))};PF.open=true;pdRedraw()">${esc((g.who||'ยังไม่รู้ผู้ปฏิบัติงาน')+(g.trip?' · ทริป '+g.trip:''))} <b>${g.ms.length}</b></button>`).join('')}</div>
  <details${PF.open?' open':''} ontoggle="PF.open=this.open"><summary class="dpl" style="cursor:pointer">ดูรายการ / เลือกดูตามผู้ปฏิบัติงาน-ทริป / แก้ชื่อ-ผู้ปฏิบัติงาน-ทริป / เอาออก</summary>
  <div class="row" style="margin-top:6px"><span class="dpl">ผู้ปฏิบัติงาน</span><select onchange="pdF('who',this.value)"><option value="*">ทุกผู้ปฏิบัติงาน</option>${wo.map(w=>`<option value="${esc(w)}"${PF.who===w?' selected':''}>${w?esc(w):'ยังไม่รู้ผู้ปฏิบัติงาน'}</option>`).join('')}</select>
  <span class="dpl">ทริป</span><select onchange="pdF('trip',this.value)"><option value="*">ทุกทริป</option>${to.map(t=>`<option value="${esc(t)}"${PF.trip===t?' selected':''}>${t?esc(t):'ไม่รู้ทริป'}</option>`).join('')}</select>
  <input type="search" placeholder="🔍 ค้นหา เลข / ชื่อ / ที่อยู่" value="${esc(PF.q)}" oninput="pdF('q',this.value)" style="flex:1;min-width:220px">
- <button type="button" class="btn sm" onclick="copyTxt(pdTxt(),'คัดลอกรายการค้างแล้ว')">📋 คัดลอกที่เลือกดู</button><button type="button" class="btn sm" onclick="lineShare(pdTxt())">💬 ส่ง LINE</button>${pdImpBtn()}<button type="button" class="btn sm" onclick="pdClear()">🗑️ ล้าง${pdFil()?'ที่เลือกดู':'ทั้งหมด'}</button></div>
+ <button type="button" class="btn sm" onclick="copyTxt(pdTxt(),'คัดลอกรายการค้างแล้ว')">📋 คัดลอกที่เลือกดู</button><button type="button" class="btn sm" onclick="lineShare(pdTxt())">💬 ส่ง LINE</button><button type="button" class="btn sm" onclick="pdClear()">🗑️ ล้าง${pdFil()?'ที่เลือกดู':'ทั้งหมด'}</button></div>
  ${pdList()}</details></div>`}
 function cySel(){const tv=S.trip||'auto',tc={};PC.files.forEach(f=>{if(f.st==='ok'&&f.type==='ปลด1'&&f.meter){const t=norm(f.trip)||'?';tc[t]=(tc[t]||0)+1}});
  const ex=Object.keys(tc).filter(t=>t!=='?'&&TRIPS.indexOf(t)<0),tl=TRIPS.concat(ex),go="chkDraw();if(nums(S.inTxt).length&&PC.ready)check()";
@@ -712,12 +706,12 @@ function helpDraw(){$('body').innerHTML=`<div class="slh">
  · กันปัญหาตั้งแต่ต้น: กด <button type="button" class="btn sm" onclick="copyTxt(GUIDE,'คัดลอกวิธีถ่ายรูปแล้ว')">📋 วิธีถ่ายรูปให้พนักงาน</button> แล้ววางในกลุ่ม LINE<br>
  · ตรวจใบปลด 2 ก่อน แล้วค่อยพิมพ์เลขรูปที่อ่านไม่ออก → พิมพ์แค่ 3-4 ตัว แอปขึ้นเลขใบปลด 2 ที่ยังไม่มีรูปให้เลือก (🎯) กด Tab ได้เลย</div>`}
 
-try{PD.items=(JSON.parse(LS('pend')||'null')||{}).items||{}}catch(e){}
+try{const b=JSON.parse(LS('pend')||'null')||{};if(b.root){PD.items=b.items||{};PD.root=b.root}}catch(e){}
 meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-12h';
+const BUILD='2026-12-12i';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
