@@ -109,23 +109,11 @@ const norm=s=>thDig(s).replace(/\D/g,'').replace(/^0+(?=\d)/,'');
 function copyTxt(t,msg){const done=()=>toast(msg||'คัดลอกแล้ว');const old=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()};
  try{navigator.clipboard.writeText(t).then(done,old)}catch(e){old()}}
 function lineShare(t){window.open('https://line.me/R/share?text='+encodeURIComponent(t),'_blank')}
-function view(fid,cap){if(!fid){toast('ไม่มีรูป',false);return}toast('⏳ กำลังโหลดรูป…');callT('photo',{id:fid,full:true}).then(r=>{$('zvImg').src=r.src;$('zvCap').textContent=cap||'';$('zv').classList.add('show')}).catch(()=>{})}
 // ย่อรูปก่อนส่ง (ด้านยาวสุด max px) → dataURL jpeg
 function imgSmall(file,max,q){return new Promise(ok=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
 
-// ===== แท็บ =====
-const S={tab:'chk',res:null,list:null,from:'',to:'',open:{},runs:0,busy:false,groups:[],inTxt:''};
-const TABS=[['chk','🔎 ตรวจใบปลด 2'],['list','📸 รูปใบปลด 1'],['up','💻 อัปโหลดจากคอม'],['help','❔ วิธีใช้']];
-function tab(t){S.tab=t;$('tabs').innerHTML=TABS.map(x=>`<button type="button" class="tab${x[0]===t?' on':''}" onclick="tab('${x[0]}')">${x[1]}</button>`).join('');
- if(t==='chk')chkDraw();else if(t==='list'){listDraw();listLoad()}else if(t==='up')upDraw();else helpDraw()}
-
-// ---- 1) ตรวจใบปลด 2 ----
-function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเครื่องวัดจาก<b>ใบปลดสาย 2</b> แล้วกด <b>ตรวจ</b> — บอกว่าเลขไหน<b>มีรูปใบปลด 1</b> และเหลือกี่รายที่<b>ไม่มีรูป</b> (งานเตือนไม่นับ)<br>วาง/พิมพ์เลข หรือถ่ายรูปใบ / เลือกไฟล์ Excel, CSV, PDF</div>
- <textarea id="inT" placeholder="55190084&#10;55190085&#10;…" oninput="cnt()"></textarea><div class="dpl" id="cntT"></div>
- <div class="row"><button type="button" class="btn" onclick="$('cam').click()">📷 ถ่ายรูปใบปลด 2</button><button type="button" class="btn" onclick="$('fl').click()">📄 เลือกไฟล์</button><button type="button" class="btn f" onclick="check('')">🔎 ตรวจ</button><button type="button" class="btn" onclick="$('inT').value='';cnt();S.res=null;$('res').innerHTML='';msg('')">ล้าง</button></div>
- <input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="files(this)"><input type="file" id="fl" accept=".xlsx,.csv,.txt,.pdf,image/*" multiple style="display:none" onchange="files(this)">
- <div id="msg" class="dpl"></div><div id="res"></div>`;$('inT').value=S.inTxt;cnt();if(S.res)resDraw()}
+// ---- อ่านเลขจากใบปลด 2 (วาง/พิมพ์ · Excel · CSV · PDF · รูป) ----
 function nums(t){const seen={},out=[];(thDig(t).match(/\d+/g)||[]).forEach(x=>{const m=norm(x);if(/^\d{7,10}$/.test(m)&&!/^4400/.test(m)&&!seen[m]){seen[m]=1;out.push(m)}});return out}
 function cnt(){const e=$('inT');if(!e)return;S.inTxt=e.value;const n=nums(e.value).length;$('cntT').textContent=n?'พบเลขเครื่องวัด '+n+' เลข':''}
 function addNums(a){const e=$('inT'),have=nums(e.value),add=a.filter(x=>have.indexOf(x)<0);if(add.length)e.value=(e.value.trim()?e.value.trim()+'\n':'')+add.join('\n');cnt();return add.length}
@@ -161,46 +149,32 @@ async function files(inp){const fs=Array.from(inp.files||[]);inp.value='';if(!fs
  for(let i=0;i<fs.length;i++){msg('⏳ กำลังอ่าน '+esc(fs[i].name||'รูป')+(fs.length>1?' ('+(i+1)+'/'+fs.length+')':'')+' …');
   try{const a=await oneFile(fs[i]);n+=addNums(a);if(!a.length)err.push((fs[i].name||'รูป')+': ไม่พบเลขเครื่องวัด')}catch(e){err.push((fs[i].name||'รูป')+': '+(e&&e.message||e))}}
  const note=(n?'✅ ได้เลข '+n+' เลข — ตรวจดูในช่องด้านบน (แก้/ลบได้)':'ไม่ได้เลขใหม่')+(err.length?'<br>⚠️ '+err.map(esc).join('<br>⚠️ '):'');msg(note);if(n)check(note)}
-function check(note){const a=nums($('inT').value);if(!a.length){toast('ยังไม่มีเลขเครื่องวัด',false);return}note=typeof note==='string'?note:'';msg('⏳ กำลังตรวจ '+a.length+' เลข …');
- callT('check',{list:a}).then(r=>{S.res=r;msg(note);resDraw()}).catch(()=>msg(note))}
-const hitTxt=h=>esc((h[5]||'-')+' · '+h[3]+(h[4]?' ทริป '+h[4]:'')+' · '+thD(h[2]));
-function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no=L.filter(x=>!x.hit.length),yes=L.filter(x=>x.hit.length),nn=no.filter(x=>x.near&&x.near.length);
- let h=`<div class="sl2"><div><b>${L.length}</b>ใบปลด 2 ทั้งหมด</div><div class="g"><b>${yes.length}</b>✅ มีรูปใบปลด 1</div><div class="r"><b>${no.length}</b>❌ ไม่มีรูป</div></div>`;
- if(r.wait||r.bad)h+=`<div class="qbar">⚠️ ${r.wait?'ยังรออ่านเลขอีก '+r.wait+' รูป ':''}${r.bad?'มีรูปใบปลด 1 ที่อ่านเลขไม่ได้ '+r.bad+' รูป ':''}— ผลอาจยังไม่ครบ <button type="button" class="btn sm" onclick="tab('list')">ไปดู/แก้</button></div>`;
- if(no.length){S.noTxt='ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: '+no.length+' ราย (จาก '+L.length+')\n'+no.map(x=>x.m).join('\n');
-  h+=`<div class="slg" style="cursor:default"><b>❌ ไม่มีรูปใบปลด 1 — ${no.length} ราย${nn.length?' (มีเลขใกล้เคียง '+nn.length+')':''}</b><button type="button" class="btn sm" onclick="copyTxt(S.noTxt,'คัดลอกเลขที่ไม่มีรูปแล้ว')">📋 คัดลอกเลข</button><button type="button" class="btn sm" onclick="lineShare(S.noTxt)">💬 ส่ง LINE</button></div>`;
-  h+=no.map(x=>`<div class="slr bad"><span class="m">${esc(x.m)}</span><span class="s">${x.near&&x.near.length?x.near.map(n=>`อาจเป็นรูป <b>${esc(n[6])}</b> (${hitTxt(n)}) — AI อาจอ่านเลขเพี้ยน <button type="button" class="btn sm" onclick="view('${esc(n[9])}','${esc(n[6])}')">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo('${esc(n[0])}','${esc(x.m)}')">✔ ใช่ ใช้เลข ${esc(x.m)}</button>`).join('<br>'):'ไม่มีรูป'}</span></div>`).join('')}
- if(yes.length)h+=`<details${no.length?'':' open'}><summary class="slg"><b>✅ มีรูปใบปลด 1 — ${yes.length} ราย</b></summary>`+yes.map(x=>`<div class="slr"><span class="m">${esc(x.m)}</span><span class="s">${x.hit.map(hitTxt).join(' · ')}</span><button type="button" class="btn sm" onclick="view('${esc(x.hit[0][9])}','${esc(x.m)}')">🖼️ ดูรูป</button></div>`).join('')+'</details>';
- el.innerHTML=h}
-function fixTo(id,m){callT('set',{id,ch:{meter:m}}).then(()=>{toast('แก้เลขรูปเป็น '+m+' แล้ว');S.list=null;check()}).catch(()=>{})}
 
-// ---- 2) รูปใบปลด 1 แยกวัน/ทริป/คน ----
-function listDraw(){if(!S.from){S.from=day0(6);S.to=day0(0)}
- $('body').innerHTML=`<div class="row"><span>ตั้งแต่</span><input type="date" id="fFrom" value="${S.from}"><span>ถึง</span><input type="date" id="fTo" value="${S.to}"><button type="button" class="btn f" onclick="S.from=$('fFrom').value;S.to=$('fTo').value;listLoad()">แสดง</button></div><div id="top"></div><div id="lst" class="dpl">⏳ กำลังโหลด…</div>`;if(S.list)listRows()}
-function listLoad(){call('list',{from:S.from,to:S.to}).then(r=>{S.list=r;if(S.tab!=='list')return;listRows();if(r.wait&&S.runs<30)runNow(true)}).catch(e=>{const el=$('lst');if(el)el.textContent='โหลดไม่ได้: '+(e&&e.message||e)})}
-function runNow(auto){S.runs++;const e=$('top');if(e)e.innerHTML='<div class="qbar">⏳ AI กำลังอ่านเลขเครื่องวัดจากรูป… (เปิดหน้านี้ค้างไว้ได้ ระบบอ่านต่อให้เอง)</div>';
- call('run').then(r=>{if(r.busy&&!r.done){if(e)e.innerHTML=`<div class="qbar">⚠️ AI ยังไม่ว่าง (${esc(r.busy).slice(0,90)}) — ระบบจะลองอ่านเองอีกครั้งใน 5 นาที</div>`;return}if(!auto||r.done)listLoad()}).catch(()=>{})}
-function listRows(){const r=S.list,el=$('lst'),top=$('top');if(!el||!r)return;el.className='';
- if(top)top.innerHTML=(r.wait?`<div class="qbar">⏳ รออ่านเลข ${r.wait} รูป <button type="button" class="btn sm" onclick="S.runs=0;runNow()">อ่านตอนนี้</button></div>`:'')+(r.bad?`<div class="qbar">⚠️ อ่านเลขไม่ได้ ${r.bad} รูป (ทุกวัน) — แตะ ✏️ แล้วพิมพ์เลขจากรูป</div>`:'');
- if(!r.rows.length){el.innerHTML='<div class="empty">ยังไม่มีรูปใบปลดในช่วงนี้</div>';return}
- const g={};r.rows.forEach(x=>{const k=x[2]+'|'+x[3]+'|'+x[4]+'|'+x[5];(g[k]=g[k]||[]).push(x)});
- const ks=Object.keys(g).sort((a,b)=>a<b?1:-1),day={};S.grp=g;S.gk=ks;
- el.innerHTML=ks.map((k,gi)=>{const a=g[k],p=k.split('|'),bad=a.filter(x=>x[8]==='อ่านไม่ได้').length,wt=a.filter(x=>x[8]==='รออ่าน').length,op=S.open[k]!=null?S.open[k]:bad>0;
-  const hd=day[p[0]]?'':(day[p[0]]=1,`<h4>📅 ${thD(p[0])}</h4>`);
-  return hd+`<div class="slg" onclick="tog(${gi})"><b>${esc(p[1])}${p[2]?' ทริป '+esc(p[2]):''} · ${esc(p[3]||'-')} — ${a.length} รูป${bad?' · ⚠️ อ่านไม่ได้ '+bad:''}${wt?' · ⏳ '+wt:''}</b><button type="button" class="btn sm" onclick="event.stopPropagation();copyGrp(${gi})">📋 คัดลอกเลข</button><span>${op?'▲':'▼'}</span></div>`
-   +(op?a.slice().sort((x,y)=>(x[8]==='อ่านไม่ได้'?0:1)-(y[8]==='อ่านไม่ได้'?0:1)).map(rowHtml).join(''):'')}).join('')}
-function rowHtml(x){const bad=x[8]==='อ่านไม่ได้',wt=x[8]==='รออ่าน';
- return `<div class="slr${bad?' bad':''}"><span class="m">${bad?'⚠️ อ่านไม่ได้':wt?'⏳ รออ่าน':esc(x[6])}</span><span class="s">${esc([x[8]==='แก้เอง'?'แก้เอง':'',x[11],String(x[1]||'').split(', ')[1]||'',x[10]==='LINE'?'':x[10]].filter(Boolean).join(' · '))}</span><button type="button" class="btn sm" onclick="view('${esc(x[9])}','${esc(x[6]||'')}')">🖼️</button><button type="button" class="btn sm" onclick="edit('${esc(x[0])}','${esc(x[6])}')">✏️ เลข</button><button type="button" class="btn sm" onclick="del('${esc(x[0])}')">🗑️</button></div>`}
-function tog(gi){const k=S.gk[gi],a=S.grp[k]||[];S.open[k]=!(S.open[k]!=null?S.open[k]:a.some(x=>x[8]==='อ่านไม่ได้'));listRows()}
-function copyGrp(gi){const k=S.gk[gi],a=S.grp[k]||[],p=k.split('|'),ok=a.filter(x=>x[6]),bad=a.length-ok.length;
- copyTxt(thD(p[0])+' '+p[1]+(p[2]?' ทริป '+p[2]:'')+' '+p[3]+' ('+a.length+' รูป'+(bad?' อ่านไม่ได้ '+bad:'')+')\n'+ok.map(x=>x[6]).join('\n'),'คัดลอกเลขเครื่องวัด '+ok.length+' เลขแล้ว')}
-function edit(id,cur){const v=prompt('เลขเครื่องวัดในรูปนี้ (ดูจากรูป):',cur||'');if(v==null)return;const m=norm(v);if(m&&!/^\d{7,10}$/.test(m)){toast('เลขเครื่องวัดต้องเป็นตัวเลข 7-10 หลัก',false);return}
- callT('set',{id,ch:{meter:m}}).then(()=>{toast(m?'บันทึกเลข '+m+' แล้ว':'ล้างเลขแล้ว');listLoad()}).catch(()=>{})}
-function del(id){if(!confirm('ลบรูปนี้? (ใช้เมื่อเป็นรูปที่ไม่ใช่ใบปลด หรือส่งซ้ำ)'))return;callT('del',{id}).then(()=>{toast('ลบรูปแล้ว');listLoad()}).catch(()=>{})}
+// ===== แท็บ =====
+const S={tab:'pc',res:null,inTxt:'',busy:false,open:{},stop:false};
+const TABS=[['pc','📁 จัดรูปในคอม'],['chk','🔎 ตรวจใบปลด 2'],['help','❔ วิธีใช้']];
+function tab(t){S.tab=t;$('tabs').innerHTML=TABS.map(x=>`<button type="button" class="tab${x[0]===t?' on':''}" onclick="tab('${x[0]}')">${x[1]}</button>`).join('');
+ if(t==='chk')chkDraw();else if(t==='pc')pcDraw();else helpDraw()}
 
-// ---- 3) อัปโหลดจากคอม: เลือกโฟลเดอร์ใหญ่ทีเดียว → แยกกลุ่มตามโฟลเดอร์ย่อย (คน / ทริป) ----
+// ===== โฟลเดอร์ในคอม (Chrome/Edge บนคอม: อ่าน + เปลี่ยนชื่อไฟล์ในโฟลเดอร์ที่เลือกเท่านั้น) =====
 const IMG_RE=/\.(jpe?g|png|webp)$/i;
-// เดาประเภท/ทริป/คน/วันที่ จากชื่อโฟลเดอร์ เช่น "บาส/ปลด1 ทริป 500" · "ปลด1 ทริป 500 บาส" · "งานเตือน/300/เดียร์" · "11-12-69 ปลด1 ทริป 42 แจ็ค"
+const PC={root:null,files:[],groups:[],ready:false,scanning:false,log:[]};
+const pcOk=()=>typeof window.showDirectoryPicker==='function';
+// จำโฟลเดอร์ที่เลือกไว้ (IndexedDB) — เปิดแอปครั้งหน้าไม่ต้องเลือกใหม่
+function idb(){return new Promise((ok,bad)=>{const r=indexedDB.open('slip-pc',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error)})}
+async function hGet(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction('h').objectStore('h').get('root');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function hSet(h){try{const d=await idb();d.transaction('h','readwrite').objectStore('h').put(h,'root')}catch(e){}}
+const dTh=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d.slice(8,10)+'-'+d.slice(5,7)+'-'+(+d.slice(0,4)+543):'';
+const fnClean=s=>String(s||'').replace(/[\\/:*?"<>|\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();
+// ชื่อที่แอปตั้งให้แล้ว: "55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg" · "อ่านไม่ออก 12-12-2569 ปลด1 …"
+const DONE_RE=/^(\d{7,10}|อ่านไม่ออก) (\d{2})-(\d{2})-(\d{4}) (ปลด1|งานเตือน)(?: ทริป (\d{1,4}))?(?: (.+?))?(?: \(\d+\))?\.[A-Za-z]+$/;
+function doneOf(name){const m=DONE_RE.exec(name);if(!m)return null;const y=+m[4]-543;
+ return {meter:m[1]==='อ่านไม่ออก'?'':m[1],st:m[1]==='อ่านไม่ออก'?'bad':'ok',day:y+'-'+m[3]+'-'+m[2],type:m[5],trip:m[6]||'',who:m[7]||''}}
+// ไฟล์จากอัลบั้ม LINE บนคอม: "LINE_ALBUM_<ชื่ออัลบั้ม>_<ปีเดือนวัน>_<ลำดับ>.jpg"
+function albumOf(name){const m=/^LINE_ALBUM_(.+?)(?:_(\d{6}))?_\d+\.[A-Za-z]+$/i.exec(name);if(!m)return null;
+ let day='';if(m[2]){const y=2000+ +m[2].slice(0,2),mo=+m[2].slice(2,4),d=+m[2].slice(4,6);if(mo>=1&&mo<=12&&d>=1&&d<=31)day=y+'-'+P(mo)+'-'+P(d)}
+ return {album:m[1].replace(/_/g,' ').trim(),day}}
+// เดาประเภท/ทริป/คน/วันที่ จากชื่อโฟลเดอร์ เช่น "บาส/ปลด1 ทริป 500" · "12-12-2569/บาส ปลด1 ทริป 500" · "งานเตือน/300/เดียร์"
 function guess(dirs,ws){const txt=thDig(dirs.join(' / '));let day='',rest=txt;
  const dm=rest.match(/(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/);if(dm){let y=+dm[3];if(y<100)y+=2500;if(y>2400)y-=543;const d=+dm[1],m=+dm[2];if(m>=1&&m<=12&&d>=1&&d<=31)day=y+'-'+P(m)+'-'+P(d);rest=rest.replace(dm[0],' ')}
  const type=/เตือน/.test(rest)?'งานเตือน':'ปลด1';
@@ -208,55 +182,146 @@ function guess(dirs,ws){const txt=thDig(dirs.join(' / '));let day='',rest=txt;
  let who=ws.filter(w=>w.length>=2&&txt.indexOf(w)>=0).sort((a,b)=>b.length-a.length)[0]||'';
  if(!who){const last=dirs.map(d=>thDig(d).replace(/(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/g,' ').replace(/ปลด\s*(สาย)?\s*1|งาน\s*เตือน|เตือน|ใบปลด\s*(สาย)?|รูป|(ทริป|ทริบ|ทิป|trip)\s*\d*|\d+/gi,' ').replace(/[_\-.()]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);who=last.length?last[last.length-1].slice(0,30):''}
  return {type,trip,who,day}}
-function upDraw(){const ws=wk();
- $('body').innerHTML=`<div class="slh"><b>อัปโหลดรูปที่บันทึกจาก LINE ไว้ในคอม</b> — ระบบเก็บลง Google Drive, AI อ่านเลขเครื่องวัด แล้วเปลี่ยนชื่อไฟล์ให้<br>
- 1) กด <b>📁 เลือกโฟลเดอร์</b> → เลือกโฟลเดอร์ใหญ่ที่มีโฟลเดอร์ย่อยของแต่ละคน/ทริป (เช่น <code>ใบปลด/บาส/ปลด1 ทริป 500</code>)<br>
- 2) ตรวจ <b>ประเภท · ทริป · คน · วันที่</b> ของแต่ละโฟลเดอร์ (ระบบเดาจากชื่อโฟลเดอร์ แก้ได้) → กด <b>⬆️ อัปโหลด</b><br>
- · อัปโหลดโฟลเดอร์เดิมซ้ำได้ รูปที่เคยส่งแล้วจะไม่ซ้ำ · บนมือถือใช้ <b>🖼️ เลือกรูป</b> ทีละทริป</div>
- <div class="row"><button type="button" class="btn f" onclick="$('upDir').click()">📁 เลือกโฟลเดอร์</button><button type="button" class="btn" onclick="$('upF').click()">🖼️ เลือกรูป</button><span class="dpl" id="upSum"></span></div>
- <input type="file" id="upDir" webkitdirectory directory multiple style="display:none" onchange="upPick(this)"><input type="file" id="upF" accept="image/*" multiple style="display:none" onchange="upPick(this)">
- <datalist id="wkL">${ws.map(w=>`<option value="${esc(w)}">`).join('')}</datalist>
- <div id="grps"></div><div class="row" id="upAct" style="display:none"><button type="button" class="btn f" id="upB" onclick="upGo()">⬆️ อัปโหลด</button><span id="upP" class="dpl"></span></div>`;if(S.groups.length)grpDraw()}
-function upPick(inp){const fs=Array.from(inp.files||[]).filter(f=>IMG_RE.test(f.name||'')||String(f.type).indexOf('image/')===0);const skip=(inp.files||[]).length-fs.length;inp.value='';
- if(!fs.length){toast('ไม่พบรูปในที่เลือก (รับ .jpg .png)',false);return}
- const by={};fs.forEach(f=>{const rp=String(f.webkitRelativePath||f.name).split('/');const dirs=rp.slice(0,-1);const k=dirs.join('/')||'(รูปที่เลือก)';(by[k]=by[k]||{dirs,files:[]}).files.push(f)});
- const ws=wk(),keys=Object.keys(by).sort();
- S.groups=keys.map(k=>{const g=by[k],gs=guess(g.dirs,ws);
-  if(!gs.day){const t=Math.min(...g.files.map(f=>f.lastModified||Date.now()));const d=new Date(t);gs.day=d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate())}
-  return Object.assign({path:k,files:g.files,on:true,done:0},gs)});
- $('upSum').textContent='พบ '+fs.length+' รูป ใน '+S.groups.length+' โฟลเดอร์'+(skip?' (ข้ามไฟล์ที่ไม่ใช่รูป '+skip+')':'');grpDraw()}
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate())};
+const nameFor=(meter,g,ext)=>fnClean([meter||'อ่านไม่ออก',dTh(g.day),g.type,g.trip?'ทริป '+g.trip:'',g.who].filter(Boolean).join(' '))+ext;
+const extOf=n=>((/\.[A-Za-z]+$/.exec(n)||['.jpg'])[0]).toLowerCase().replace('.jpeg','.jpg');
+
+async function pcPick(){if(!pcOk()){toast('ต้องใช้ Chrome หรือ Edge บนคอมพิวเตอร์',false);return}
+ let h;try{h=await window.showDirectoryPicker({id:'slip',mode:'readwrite'})}catch(e){return}
+ if(!await pcPerm(h,true))return;PC.root=h;PC.saved=h.name;PC.groups=[];hSet(h);S.open={};await pcScan()}
+async function pcPerm(h,ask){try{const o={mode:'readwrite'};if(await h.queryPermission(o)==='granted')return true;if(!ask)return false;return await h.requestPermission(o)==='granted'}catch(e){return false}}
+async function pcReopen(){const h=await hGet();if(!h){pcPick();return}if(!await pcPerm(h,true)){toast('ไม่ได้รับอนุญาตให้แก้ไฟล์ในโฟลเดอร์',false);return}PC.root=h;await pcScan()}
+async function pcInit(){if(PC.root||!pcOk())return;const h=await hGet();if(!h)return;PC.saved=h.name;if(await pcPerm(h,false)){PC.root=h;await pcScan()}else if(S.tab==='pc')pcDraw()}
+
+// ไล่อ่านทุกโฟลเดอร์ย่อย (ไม่เปิดรูป แค่ดูชื่อไฟล์) → จัดกลุ่มตามโฟลเดอร์ (+ อัลบั้ม LINE)
+async function pcScan(){if(!PC.root||PC.scanning)return;PC.scanning=true;if(S.tab==='pc')pcDraw();
+ const files=[],ws=wk();
+ const walk=async(dir,dirs,depth)=>{for await(const [name,h] of dir.entries()){if(name.charAt(0)==='.')continue;
+  if(h.kind==='directory'){if(depth<6)await walk(h,dirs.concat(name),depth+1)}
+  else if(IMG_RE.test(name))files.push({h,dir,dirs,name})}};
+ try{await walk(PC.root,[],0)}catch(e){toast('อ่านโฟลเดอร์ไม่ได้: '+(e&&e.message||e),false)}
+ const by={};
+ for(const f of files){const d=doneOf(f.name),al=d?null:albumOf(f.name);Object.assign(f,d||{st:'new',meter:''});f.album=al&&al.album||'';
+  const k=f.dirs.join('/')+(f.album?' · อัลบั้ม '+f.album:'');(by[k]=by[k]||{key:k,dirs:f.dirs,album:f.album,files:[]}).files.push(f);if(al&&al.day)by[k].aday=al.day}
+ const old={};PC.groups.forEach(g=>old[g.key]=g);
+ PC.groups=Object.keys(by).sort().map(k=>{const g=by[k],o=old[k];if(o){['type','trip','who','day','on'].forEach(x=>g[x]=o[x]);return g}
+  const dn=g.files.find(f=>f.st!=='new');
+  if(dn)Object.assign(g,{type:dn.type,trip:dn.trip,who:dn.who,day:dn.day});
+  else{Object.assign(g,guess(g.dirs.concat(g.album?[g.album]:[]),ws));if(!g.day)g.day=g.aday||''}
+  if(!g.day){const nw=g.files.filter(f=>f.st==='new');g.lm=nw.length?nw:g.files}
+  g.on=true;return g});
+ // วันที่จากไฟล์ (วันที่บันทึกลงคอม) เมื่อชื่อโฟลเดอร์ไม่มีวันที่
+ for(const g of PC.groups)if(!g.day){let t=Date.now();for(const f of g.lm.slice(0,40)){try{t=Math.min(t,(await f.h.getFile()).lastModified||t)}catch(e){}}g.day=ymd(t);g.dayGuess=1}
+ PC.files=files;PC.ready=true;PC.scanning=false;if(S.tab==='pc')pcDraw();else if(S.tab==='chk'&&S.res)check()}
+
+function pcDraw(){const el=$('body');
+ if(!pcOk()){el.innerHTML=`<div class="empty">📁 การจัดรูปในโฟลเดอร์ ต้องเปิดแอปนี้ใน <b>Chrome</b> หรือ <b>Edge</b> บน<b>คอมพิวเตอร์</b><br>(มือถือ/Safari เปลี่ยนชื่อไฟล์ในเครื่องไม่ได้)</div>`;return}
+ if(!PC.root){el.innerHTML=`<div class="slh"><b>จัดรูปใบปลดในโฟลเดอร์บนคอม</b> — AI อ่านเลขเครื่องวัดจากรูป แล้ว<b>เปลี่ยนชื่อไฟล์</b>ให้ เช่น <code>55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg</code><br>
+  เลือก<b>โฟลเดอร์ใหญ่</b>ที่เก็บรูปใบปลด (ข้างในแยกโฟลเดอร์ย่อยตามคน/ทริปได้) — แอปแก้ได้เฉพาะในโฟลเดอร์ที่เลือก</div>
+  <div class="row"><button type="button" class="btn f" onclick="pcPick()">📁 เลือกโฟลเดอร์ใบปลด</button>${PC.saved?`<button type="button" class="btn" onclick="pcReopen()">📂 เปิดโฟลเดอร์เดิม "${esc(PC.saved)}"</button>`:''}</div>`;return}
+ if(PC.scanning){el.innerHTML='<div class="empty">⏳ กำลังดูรูปในโฟลเดอร์ "'+esc(PC.root.name)+'" …</div>';return}
+ const F=PC.files,nNew=F.filter(f=>f.st==='new').length,nOk=F.filter(f=>f.st==='ok').length,nBad=F.filter(f=>f.st==='bad').length;
+ const onNew=PC.groups.filter(g=>g.on).reduce((s,g)=>s+g.files.filter(f=>f.st==='new').length,0);
+ el.innerHTML=`<div class="row"><b style="flex:1">📂 ${esc(PC.root.name)}</b><button type="button" class="btn sm" onclick="pcScan()">🔄 อ่านโฟลเดอร์ใหม่</button><button type="button" class="btn sm" onclick="pcPick()">📁 เปลี่ยนโฟลเดอร์</button></div>
+ <div class="sl2"><div><b>${nNew}</b>ยังไม่ได้อ่าน</div><div class="g"><b>${nOk}</b>✅ ตั้งชื่อแล้ว</div><div class="r"><b>${nBad}</b>⚠️ อ่านไม่ออก</div></div>
+ ${F.length?'':'<div class="empty">ไม่พบรูป (.jpg .png) ในโฟลเดอร์นี้</div>'}
+ ${nNew?`<div class="row"><button type="button" class="btn f" id="goB" onclick="pcGo()" ${S.busy||!onNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลขและเปลี่ยนชื่อ '+onNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}<span class="dpl" id="goP">${esc(S.goMsg||'')}</span></div>
+  <div class="dpl">ตรวจ <b>ประเภท · ทริป · คน · วันที่</b> ของแต่ละโฟลเดอร์ก่อนกด (แอปเดาจากชื่อโฟลเดอร์ แก้ได้) — ใช้ตั้งชื่อไฟล์</div>`:(S.goMsg?`<div class="dpl">${esc(S.goMsg)}</div>`:'')}
+ <datalist id="wkL">${wk().map(w=>`<option value="${esc(w)}">`).join('')}</datalist><div id="grps"></div>`;grpDraw()}
 function grpDraw(){const el=$('grps');if(!el)return;
- el.innerHTML=S.groups.map((g,i)=>`<div class="grp${g.on?'':' off'}"><div class="row" style="margin:0"><label style="display:flex;gap:6px;align-items:center;flex:1"><input type="checkbox" ${g.on?'checked':''} onchange="S.groups[${i}].on=this.checked;grpDraw()"><b>📁 ${esc(g.path)}</b></label><span class="dpl">${g.files.length} รูป${g.done?' · ส่งแล้ว '+g.done:''}</span></div>
-  <div class="row"><select onchange="S.groups[${i}].type=this.value"><option${g.type==='ปลด1'?' selected':''}>ปลด1</option><option${g.type==='งานเตือน'?' selected':''}>งานเตือน</option></select><input value="${esc(g.trip)}" placeholder="ทริป เช่น 500" inputmode="numeric" oninput="S.groups[${i}].trip=this.value"><input value="${esc(g.who)}" placeholder="ชื่อพนักงาน" list="wkL" oninput="S.groups[${i}].who=this.value"><input type="date" value="${esc(g.day)}" onchange="S.groups[${i}].day=this.value"></div></div>`).join('');
- const n=S.groups.filter(g=>g.on).reduce((s,g)=>s+g.files.length,0);$('upAct').style.display=S.groups.length?'':'none';$('upB').textContent=n?'⬆️ อัปโหลด '+n+' รูป':'⬆️ อัปโหลด';$('upB').disabled=!n||S.busy}
-async function fkey(f,path){const s=path+'|'+f.name+'|'+f.size+'|'+(f.lastModified||0);try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return 'p'+Array.from(new Uint8Array(b)).slice(0,20).map(x=>x.toString(16).padStart(2,'0')).join('')}
- catch(e){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return 'p'+(h>>>0).toString(16)+f.size}}
-async function upGo(){if(S.busy)return;const gs=S.groups.filter(g=>g.on);
- for(const g of gs){g.trip=norm(g.trip);g.who=String(g.who||'').trim();if(!g.trip||!g.who){toast('โฟลเดอร์ "'+g.path+'" ยังไม่มี'+(g.trip?'ชื่อพนักงาน':'ทริป'),false);grpDraw();return}}
- const jobs=[];gs.forEach(g=>g.files.forEach(f=>jobs.push({g,f})));
- S.busy=true;grpDraw();let ok=0,dup=0,i=0;const bad=[],P0=$('upP');
- const one=async()=>{while(i<jobs.length){const j=jobs[i++];if(P0)P0.textContent='⏳ อัปโหลด '+(ok+dup+bad.length+1)+'/'+jobs.length+' …';
-  try{const d=await imgSmall(j.f,2000,.88);if(!d)throw new Error('เปิดรูปไม่ได้');
-   const r=await call('add',{meta:{key:await fkey(j.f,j.g.path),type:j.g.type,trip:j.g.trip,who:j.g.who,day:j.g.day,from:j.g.path+'/'+j.f.name},b64:d});
-   if(r&&r.dup)dup++;else ok++;j.g.done++}catch(e){bad.push(j.f.name+': '+(e&&e.message||e))}}};
- await Promise.all([one(),one(),one()]);
- S.busy=false;grpDraw();if(P0)P0.innerHTML='✅ อัปโหลดแล้ว '+ok+' รูป'+(dup?' · เคยส่งแล้ว '+dup+' รูป (ไม่ซ้ำ)':'')+(bad.length?'<br>⚠️ ไม่สำเร็จ '+bad.length+' รูป (กดอัปโหลดอีกครั้งได้): '+bad.slice(0,5).map(esc).join(' · '):'')+(ok?'<br>AI กำลังอ่านเลข — ดูผลที่แท็บ 📸 รูปใบปลด 1':'');
- if(ok){const ds=gs.map(g=>g.day).sort();S.from=S.from&&S.from<ds[0]?S.from:ds[0];S.to=S.to&&S.to>ds[ds.length-1]?S.to:ds[ds.length-1];S.runs=0;S.list=null;gs.forEach(g=>{S.open[g.day+'|'+g.type+'|'+g.trip+'|'+g.who]=true})}}
+ el.innerHTML=PC.groups.map((g,i)=>{const nw=g.files.filter(f=>f.st==='new').length,bd=g.files.filter(f=>f.st==='bad').length,ok=g.files.length-nw-bd,op=S.open[g.key]!=null?S.open[g.key]:bd>0&&!nw;
+  return `<div class="grp${g.on||!nw?'':' off'}"><div class="row" style="margin:0">${nw?`<input type="checkbox" ${g.on?'checked':''} onchange="PC.groups[${i}].on=this.checked;pcDraw()" title="อ่านโฟลเดอร์นี้">`:''}<b style="flex:1;cursor:pointer" onclick="gTog(${i})">📁 ${esc(g.key||'(โฟลเดอร์หลัก)')} ${op?'▲':'▼'}</b><span class="dpl">${g.files.length} รูป${ok?' · ✅ '+ok:''}${bd?' · ⚠️ อ่านไม่ออก '+bd:''}${nw?' · ยังไม่อ่าน '+nw:''}</span><button type="button" class="btn sm" onclick="copyG(${i})">📋 คัดลอกเลข</button></div>
+  ${nw?`<div class="row"><select onchange="PC.groups[${i}].type=this.value"><option${g.type==='ปลด1'?' selected':''}>ปลด1</option><option${g.type==='งานเตือน'?' selected':''}>งานเตือน</option></select><input value="${esc(g.trip)}" placeholder="ทริป เช่น 500" inputmode="numeric" oninput="PC.groups[${i}].trip=this.value"><input value="${esc(g.who)}" placeholder="ชื่อพนักงาน" list="wkL" oninput="PC.groups[${i}].who=this.value"><input type="date" value="${esc(g.day)}" title="${g.dayGuess?'วันที่บันทึกรูปลงคอม — แก้ได้':''}" onchange="PC.groups[${i}].day=this.value;PC.groups[${i}].dayGuess=0"></div>`:''}
+  ${op?g.files.slice().sort((a,b)=>(a.st==='bad'?0:1)-(b.st==='bad'?0:1)||(a.name<b.name?-1:1)).map(f=>fRow(f)).join(''):''}</div>`}).join('')}
+function fRow(f){const j=PC.files.indexOf(f);
+ return `<div class="slr${f.st==='bad'?' bad':''}"><span class="m">${f.st==='ok'?esc(f.meter):f.st==='bad'?'⚠️ อ่านไม่ออก':'ยังไม่อ่าน'}</span><span class="s">${esc(f.name)}${f.note?' · '+esc(f.note):''}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button>${f.st!=='new'?`<button type="button" class="btn sm" onclick="fEdit(${j})">✏️ แก้เลข</button>`:''}</div>`}
+function gTog(i){const g=PC.groups[i],bd=g.files.some(f=>f.st==='bad'),nw=g.files.some(f=>f.st==='new');S.open[g.key]=!(S.open[g.key]!=null?S.open[g.key]:bd&&!nw);grpDraw()}
+function copyG(i){const g=PC.groups[i],ok=g.files.filter(f=>f.st==='ok'),bd=g.files.filter(f=>f.st==='bad').length;
+ copyTxt([thD(g.day),g.type,g.trip?'ทริป '+g.trip:'',g.who].filter(Boolean).join(' ')+' ('+g.files.length+' รูป'+(bd?' อ่านไม่ออก '+bd:'')+')\n'+ok.map(f=>f.meter).join('\n'),'คัดลอกเลขเครื่องวัด '+ok.length+' เลขแล้ว')}
+async function fView(j){const f=PC.files[j];if(!f)return;try{const b=await f.h.getFile();const u=URL.createObjectURL(b);$('zvImg').onload=()=>URL.revokeObjectURL(u);$('zvImg').src=u;$('zvCap').textContent=f.meter||f.name;$('zv').classList.add('show')}catch(e){toast('เปิดรูปไม่ได้ (ไฟล์ถูกย้าย/ลบ?) — กด 🔄 อ่านโฟลเดอร์ใหม่',false)}}
+async function fEdit(j){const f=PC.files[j];if(!f)return;const v=prompt('เลขเครื่องวัดในรูปนี้ (ดูจากรูป · เว้นว่าง = อ่านไม่ออก):',f.meter||'');if(v==null)return;const m=norm(v);
+ if(m&&!/^\d{7,10}$/.test(m)){toast('เลขเครื่องวัดต้องเป็นตัวเลข 7-10 หลัก',false);return}
+ try{await fSet(f,m,f);await logFlush();toast(m?'ตั้งชื่อเป็น '+f.name+' แล้ว':'ตั้งเป็นอ่านไม่ออกแล้ว');if(S.tab==='chk'&&S.res)check();else pcDraw()}catch(e){toast('เปลี่ยนชื่อไม่ได้: '+(e&&e.message||e),false)}}
 
-// ---- 4) วิธีใช้ ----
+// เปลี่ยนชื่อไฟล์ในโฟลเดอร์เดิม · ชื่อชน (ใบเดียวกันถ่าย 2 รูป) → "… (2).jpg" · จดชื่อเดิมไว้ในไฟล์บันทึก
+async function exists(dir,n){try{await dir.getFileHandle(n);return true}catch(e){return false}}
+async function freeName(dir,n,self){if(n===self||!await exists(dir,n))return n;const ext=extOf(n),b=n.slice(0,n.length-ext.length);for(let i=2;i<500;i++){const c=b+' ('+i+')'+ext;if(c===self||!await exists(dir,c))return c}throw new Error('ชื่อซ้ำเยอะเกิน')}
+async function rename(f,want){want=await freeName(f.dir,want,f.name);if(want===f.name)return;const from=f.name;
+ if(typeof f.h.move==='function'){await f.h.move(want)}
+ else{const src=await f.h.getFile(),nh=await f.dir.getFileHandle(want,{create:true}),w=await nh.createWritable();await w.write(src);await w.close();await f.dir.removeEntry(from)}
+ try{f.h=await f.dir.getFileHandle(want)}catch(e){}
+ f.name=want;PC.log.push([new Date().toLocaleString('th-TH'),f.dirs.join('/')||'.',from,want].join('\t'))}
+async function fSet(f,meter,g){const gg={type:g.type,trip:norm(g.trip),who:fnClean(g.who),day:g.day};
+ await rename(f,nameFor(meter,gg,extOf(f.name)));Object.assign(f,{meter:meter||'',st:meter?'ok':'bad'},gg)}
+const LOGN='_ชื่อเดิม (แอปตรวจใบปลด).txt';
+async function logFlush(){if(!PC.log.length||!PC.root)return;const t=PC.log.join('\n')+'\n';PC.log=[];
+ try{const h=await PC.root.getFileHandle(LOGN,{create:true}),sz=(await h.getFile()).size,w=await h.createWritable({keepExistingData:true});await w.seek(sz);await w.write((sz?'':'เวลา\tโฟลเดอร์\tชื่อเดิม\tชื่อใหม่\n')+t);await w.close()}catch(e){}}
+
+// อ่านเลขทีละรูป (พร้อมกัน 3 รูป) → เปลี่ยนชื่อทันที · AI เต็ม/ไม่ว่าง = หยุด กดต่อภายหลังได้ (รูปที่ทำแล้วไม่อ่านซ้ำ)
+async function pcGo(){if(S.busy)return;const gs=PC.groups.filter(g=>g.on&&g.files.some(f=>f.st==='new'));
+ for(const g of gs){g.trip=norm(g.trip);g.who=fnClean(g.who);if(!g.day){toast('โฟลเดอร์ "'+g.key+'" ยังไม่มีวันที่',false);return}}
+ const jobs=[];gs.forEach(g=>g.files.filter(f=>f.st==='new').forEach(f=>jobs.push({g,f})));if(!jobs.length)return;
+ S.busy=true;S.stop=false;S.goMsg='';pcDraw();let i=0,ok=0,bad=0,stopWhy='';const err=[];
+ const P0=()=>{const e=$('goP');if(e)e.textContent='⏳ '+(ok+bad+err.length)+'/'+jobs.length+' รูป · ✅ '+ok+(bad?' · ⚠️ อ่านไม่ออก '+bad:'')};
+ const one=async()=>{while(i<jobs.length&&!S.stop&&!stopWhy){const j=jobs[i++];P0();
+  try{const d=await imgSmall(await j.f.h.getFile(),2000,.88);if(!d)throw new Error('เปิดรูปไม่ได้');
+   let r;try{r=await call('readPhoto',{b64:d})}catch(e){const m=String(e&&e.message||e);if(/โควตา|ไม่ว่าง|อ่านไม่ได้ตอนนี้|รหัส|ต่อเซิร์ฟเวอร์/.test(m)){stopWhy=m;i--;return}throw e}
+   await fSet(j.f,r.meter,j.g);if(r.meter)ok++;else{bad++;j.f.note=r.note||''}}
+  catch(e){err.push(j.f.name+': '+(e&&e.message||e))}}};
+ await Promise.all([one(),one(),one()]);await logFlush();
+ S.busy=false;const left=jobs.filter(x=>x.f.st==='new').length;
+ S.goMsg='✅ ตั้งชื่อแล้ว '+ok+' รูป'+(bad?' · ⚠️ อ่านไม่ออก '+bad+' รูป (เปิดโฟลเดอร์ดู แล้วกด ✏️ แก้เลข)':'')+(err.length?' · ไม่สำเร็จ '+err.length+' รูป: '+err.slice(0,3).join(' · '):'')
+  +(stopWhy?' · ⏸ หยุดไว้: '+stopWhy.slice(0,120)+' — เหลือ '+left+' รูป กดอ่านต่อได้ภายหลัง':S.stop&&left?' · ⏸ หยุดแล้ว เหลือ '+left+' รูป':'');
+ if(bad)gs.forEach(g=>{if(g.files.some(f=>f.st==='bad'))S.open[g.key]=true});pcDraw()}
+
+// ===== ตรวจใบปลด 2 (เทียบกับชื่อไฟล์ในโฟลเดอร์คอม) =====
+function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเครื่องวัดจาก<b>ใบปลดสาย 2</b> แล้วกด <b>ตรวจ</b> — เทียบกับรูปใบปลด 1 ในโฟลเดอร์คอม บอกว่าเหลือกี่รายที่<b>ไม่มีรูป</b> (งานเตือนไม่นับ)<br>วาง/พิมพ์เลข หรือถ่ายรูปใบ / เลือกไฟล์ Excel, CSV, PDF</div>
+ ${PC.ready?`<div class="dpl">📂 เทียบกับโฟลเดอร์ "${esc(PC.root.name)}" · รูปใบปลด 1 ที่ตั้งชื่อแล้ว ${PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1').length} รูป</div>`:`<div class="qbar">📁 ยังไม่ได้เปิดโฟลเดอร์รูปใบปลด 1 <button type="button" class="btn sm" onclick="${PC.saved?'pcReopen()':'tab(\'pc\')'}">${PC.saved?'📂 เปิดโฟลเดอร์ "'+esc(PC.saved)+'"':'ไปเลือกโฟลเดอร์'}</button></div>`}
+ <textarea id="inT" placeholder="55190084&#10;55190085&#10;…" oninput="cnt()"></textarea><div class="dpl" id="cntT"></div>
+ <div class="row"><button type="button" class="btn" onclick="$('cam').click()">📷 รูปใบปลด 2</button><button type="button" class="btn" onclick="$('fl').click()">📄 เลือกไฟล์</button><button type="button" class="btn f" onclick="check('')">🔎 ตรวจ</button><button type="button" class="btn" onclick="$('inT').value='';cnt();S.res=null;$('res').innerHTML='';msg('')">ล้าง</button></div>
+ <input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="files(this)"><input type="file" id="fl" accept=".xlsx,.csv,.txt,.pdf,image/*" multiple style="display:none" onchange="files(this)">
+ <div id="msg" class="dpl"></div><div id="res"></div>`;$('inT').value=S.inTxt;cnt();if(S.res)resDraw()}
+// เลขใกล้เคียง: ต่าง 1 ตัว หรือสลับ 2 ตัวติดกัน (AI อ่านเพี้ยน/คนพิมพ์ผิด)
+function near(a,b){if(a.length!==b.length||a===b)return false;const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i]){d.push(i);if(d.length>2)return false}
+ return d.length===1||(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])}
+function check(note){const e=$('inT'),a=nums(e?e.value:S.inTxt);if(!a.length){toast('ยังไม่มีเลขเครื่องวัด',false);return}
+ if(!PC.ready){toast('เปิดโฟลเดอร์รูปใบปลด 1 ก่อน',false);if(PC.saved)pcReopen();else tab('pc');return}
+ const by={};PC.files.forEach(f=>{if(f.st==='ok'&&f.type==='ปลด1'&&f.meter)(by[f.meter]=by[f.meter]||[]).push(f)});const ks=Object.keys(by);
+ S.res={list:a.map(m=>by[m]?{m,hit:by[m]}:{m,hit:[],near:ks.filter(k=>near(m,k)).slice(0,3).map(k=>by[k][0])}),
+  wait:PC.files.filter(f=>f.st==='new').length,bad:PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1').length};
+ if(typeof note==='string')msg(note);resDraw()}
+const hitTxt=f=>esc([f.who||'-',f.type+(f.trip?' ทริป '+f.trip:''),thD(f.day)].join(' · '));
+function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no=L.filter(x=>!x.hit.length),yes=L.filter(x=>x.hit.length),nn=no.filter(x=>x.near&&x.near.length),ix=f=>PC.files.indexOf(f);
+ let h=`<div class="sl2"><div><b>${L.length}</b>ใบปลด 2 ทั้งหมด</div><div class="g"><b>${yes.length}</b>✅ มีรูปใบปลด 1</div><div class="r"><b>${no.length}</b>❌ ไม่มีรูป</div></div>`;
+ if(r.wait||r.bad)h+=`<div class="qbar">⚠️ ${r.wait?'ยังไม่ได้อ่านเลข '+r.wait+' รูป ':''}${r.bad?'มีรูปใบปลด 1 ที่อ่านไม่ออก '+r.bad+' รูป ':''}— ผลอาจยังไม่ครบ <button type="button" class="btn sm" onclick="tab('pc')">ไปจัดรูป</button></div>`;
+ if(no.length){S.noTxt='ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: '+no.length+' ราย (จาก '+L.length+')\n'+no.map(x=>x.m).join('\n');
+  h+=`<div class="slg" style="cursor:default"><b>❌ ไม่มีรูปใบปลด 1 — ${no.length} ราย${nn.length?' (มีเลขใกล้เคียง '+nn.length+')':''}</b><button type="button" class="btn sm" onclick="copyTxt(S.noTxt,'คัดลอกเลขที่ไม่มีรูปแล้ว')">📋 คัดลอกเลข</button><button type="button" class="btn sm" onclick="lineShare(S.noTxt)">💬 ส่ง LINE</button><button type="button" class="btn sm" onclick="xls()">📊 Excel</button></div>`;
+  h+=no.map(x=>`<div class="slr bad"><span class="m">${esc(x.m)}</span><span class="s">${x.near&&x.near.length?x.near.map(f=>`อาจเป็นรูป <b>${esc(f.meter)}</b> (${hitTxt(f)}) — AI อาจอ่านเลขเพี้ยน <button type="button" class="btn sm" onclick="fView(${ix(f)})">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo(${ix(f)},'${esc(x.m)}')">✔ ใช่ ใช้เลข ${esc(x.m)}</button>`).join('<br>'):'ไม่มีรูป'}</span></div>`).join('')}
+ if(yes.length)h+=`<details${no.length?'':' open'}><summary class="slg"><b>✅ มีรูปใบปลด 1 — ${yes.length} ราย</b></summary>`+yes.map(x=>`<div class="slr"><span class="m">${esc(x.m)}</span><span class="s">${x.hit.map(hitTxt).join(' · ')}</span><button type="button" class="btn sm" onclick="fView(${ix(x.hit[0])})">🖼️ ดูรูป</button></div>`).join('')+'</details>';
+ el.innerHTML=h}
+async function fixTo(j,m){const f=PC.files[j];if(!f)return;try{await fSet(f,m,f);await logFlush();toast('ตั้งชื่อรูปเป็นเลข '+m+' แล้ว');check()}catch(e){toast('เปลี่ยนชื่อไม่ได้: '+(e&&e.message||e),false)}}
+// ส่งออกรายการที่ไม่มีรูป (เปิดด้วย Excel ได้)
+function xls(){const r=S.res;if(!r)return;const rows=[['ลำดับ','เครื่องวัดเลขที่','ผลตรวจ','เลขใกล้เคียงในรูป']];let n=0;
+ r.list.forEach(x=>{if(!x.hit.length)rows.push([++n,x.m,'ไม่มีรูปใบปลด 1',(x.near||[]).map(f=>f.meter+' ('+(f.who||'-')+' ทริป '+(f.trip||'-')+')').join(', ')])});
+ const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ใบปลด2 ไม่มีรูป '+dTh(day0(0))+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+// ===== วิธีใช้ =====
 function helpDraw(){$('body').innerHTML=`<div class="slh">
- <b>วิธีที่ 1 · บันทึกรูปจาก LINE ลงคอม แล้วอัปโหลด</b><br>
- 1) ในคอม: สร้างโฟลเดอร์ใหญ่ 1 อัน เช่น <code>ใบปลด</code> · ข้างในแยกโฟลเดอร์ย่อยตามคน/ทริป เช่น <code>บาส ปลด1 ทริป 500</code> หรือ <code>บาส/ทริป 500</code> (งานเตือนใส่คำว่า <code>เตือน</code>)<br>
- 2) เปิดอัลบั้มใน LINE → บันทึกรูปลงโฟลเดอร์ของคนนั้น<br>
- 3) แอปนี้ → แท็บ 💻 อัปโหลดจากคอม → 📁 เลือกโฟลเดอร์ใหญ่ → ตรวจทริป/ชื่อ → ⬆️ อัปโหลด<br><br>
- <b>วิธีที่ 2 · ให้บอท LINE เก็บรูปเอง (ไม่ต้องบันทึกลงคอม)</b><br>
- 1) พนักงานพิมพ์ในกลุ่มก่อนส่งรูป: <code>ปลด1 ทริป 500</code> หรือ <code>งานเตือน ทริป 300</code> (ส่งแทนคนอื่น: <code>ปลด1 ทริป 500 บาส</code>)<br>
- 2) ส่งรูปเข้า<b>แชทกลุ่มตรง ๆ</b> — <b>ไม่ต้องทำอัลบั้ม</b> (บอทมองไม่เห็นรูปในอัลบั้ม)<br>
- 3) ส่งครบพิมพ์ <code>จบทริป</code> · พิมพ์ <code>สรุปรูป</code> = สรุปวันนี้ทุกคน<br><br>
- <b>🗂️ ระบบทำให้เอง</b><br>· เก็บรูปใน Google Drive: <b>รูปใบปลดสาย / ปี / เดือน / วันที่ ปลด1 ทริป 500 บาส</b><br>· AI อ่านเลขเครื่องวัด แล้วตั้งชื่อไฟล์ <b>55190084 11-12-2569 ปลด1 ทริป 500 บาส.jpg</b><br>· รูปที่ AI อ่านไม่ออก แก้เลขเองได้ในแท็บ 📸 รูปใบปลด 1<br><br>
- <b>🔎 เมื่อได้ใบปลดสาย 2</b><br>แท็บ 🔎 ตรวจใบปลด 2 → วางเลข / ถ่ายรูปใบ / เลือกไฟล์ Excel/PDF → กดตรวจ → บอกทันทีว่าเหลือกี่รายที่ไม่มีรูปใบปลด 1 (งานเตือนไม่นับ) · คัดลอกหรือส่ง LINE ได้</div>`}
+ <b>1) บันทึกรูปจาก LINE ลงคอม</b><br>
+ · ใช้ LINE บนคอม: เปิดอัลบั้ม/รูปในกลุ่ม → เลือกทั้งหมด → <b>บันทึก</b> → เลือกโฟลเดอร์<br>
+ · ตั้งโฟลเดอร์แบบนี้: <code>ใบปลด / 12-12-2569 / บาส ปลด1 ทริป 500</code> (งานเตือนใส่คำว่า <code>เตือน</code>) — แอปอ่านวันที่ ทริป และชื่อคนจากชื่อโฟลเดอร์<br>
+ · ส่งมาเป็นอัลบั้มหรือรูปเดี่ยวก็ได้ · ลืมแยกโฟลเดอร์ก็ได้ แอปแยกตามชื่ออัลบั้มของ LINE ให้ (ไฟล์ที่ขึ้นต้น <code>LINE_ALBUM_</code>)<br><br>
+ <b>2) ให้แอปเปลี่ยนชื่อรูป</b> (Chrome/Edge บนคอม)<br>
+ · แท็บ 📁 จัดรูปในคอม → <b>📁 เลือกโฟลเดอร์ใบปลด</b> (ครั้งแรกครั้งเดียว · กด "แก้ไขไฟล์" / "Allow" ให้แอป)<br>
+ · ตรวจ ประเภท · ทริป · คน · วันที่ ของแต่ละโฟลเดอร์ → กด <b>🤖 อ่านเลขและเปลี่ยนชื่อ</b><br>
+ · ได้ชื่อ <code>55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg</code> · อ่านไม่ออก = <code>อ่านไม่ออก 12-12-2569 …</code> → กด 🖼️ ดูรูป แล้ว ✏️ แก้เลข<br>
+ · บันทึกรูปเพิ่มทีหลัง → กด <b>🔄 อ่านโฟลเดอร์ใหม่</b> · รูปที่ตั้งชื่อแล้วไม่อ่านซ้ำ · ชื่อเดิมจดไว้ในไฟล์ <code>${esc(LOGN)}</code><br><br>
+ <b>3) เมื่อได้ใบปลดสาย 2</b><br>
+ · แท็บ 🔎 ตรวจใบปลด 2 → วางเลข / รูปใบ / ไฟล์ Excel·PDF → กด <b>🔎 ตรวจ</b><br>
+ · บอกทันทีว่าเหลือกี่รายที่<b>ไม่มีรูปใบปลด 1</b> (งานเตือนไม่นับ) · เลขที่ต่าง 1 ตัว แอปถามว่าใช่รูปเดียวกันไหม · คัดลอก / ส่ง LINE / Excel ได้</div>`}
 
-meShow();tab('chk');
+meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

@@ -98,6 +98,8 @@ ok(W.G.who_('บาส ศิวภัทร') === 'บาส' && W.G.who_('ส�
 
 // ---- 4) LINE: ข้อความทริป → รูป → เก็บ Drive ----
 W.props.LINE_TOKEN = 'tok';
+ok((() => { const n0 = W.fetches.length; post(W.G, { events: [{ type: 'join', replyToken: 'r', source: { type: 'group', groupId: 'G1' } }] }); return W.fetches.length === n0; })(), 'บอทเก็บรูปปิดอยู่ = ไม่ทำอะไร');
+W.props.LINE_PHOTOS = '1';
 const replies = [];
 W.G._net = (u, o) => {
   if (/message\/reply/.test(u)) { replies.push(JSON.parse(o.payload).messages[0].text); return { getResponseCode: () => 200, getContentText: () => '{}' }; }
@@ -213,6 +215,20 @@ W.props.GEMINI_KEY = 'bad';
 W.G._net = ((n) => (u, o) => /webhook\/endpoint/.test(u) ? { getResponseCode: () => 200, getContentText: () => JSON.stringify({ endpoint: 'https://script.google.com/macros/s/DEPX/exec', active: true }) } : n(u, o))(W.G._net);
 let g2 = JSON.parse(W.G.doGet().t).data.setup;
 ok(g2.ai === 'bad' && g2.webhook === 'here', 'สถานะ: รหัส AI ผิด · Webhook ชี้มาที่แอปนี้');
+
+// ---- 10) อ่านเลขจากรูปในคอม (ไม่เก็บรูป) ----
+W = world(); const k10 = W.G.setup(); W.props.GEMINI_KEY = 'g';
+W.G._net = (u) => /generativelanguage/.test(u) ? { getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"meter":"55190084","mru":"77420016"}' }] } }] }) } : { getResponseCode: () => 404, getContentText: () => '{}' };
+const rp = post(W.G, { key: k10, fn: 'readPhoto', args: { b64: 'data:image/jpeg;base64,AAAA' } });
+ok(rp.ok && rp.data.meter === '55190084' && rp.data.mru === '77420016', 'readPhoto อ่านเลข');
+ok(!W.sheets['รูปใบปลด'].d.slice(1).length && !Object.keys(W.files).length, 'readPhoto ไม่เก็บรูป ไม่ลงชีต');
+W.G._net = (u) => /generativelanguage/.test(u) ? { getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"meter":"4400123","note":"เบลอ"}' }] } }] }) } : { getResponseCode: () => 404, getContentText: () => '{}' };
+const rp2 = post(W.G, { key: k10, fn: 'readPhoto', args: { b64: 'AAAA' } });
+ok(rp2.ok && rp2.data.meter === '' && rp2.data.note, 'readPhoto อ่านไม่ได้ = เลขว่าง + เหตุผล');
+W.G._net = (u) => /generativelanguage/.test(u) ? { getResponseCode: () => 429, getContentText: () => '{"error":{"message":"quota PerDay"}}' } : { getResponseCode: () => 404, getContentText: () => '{}' };
+const rp3 = post(W.G, { key: k10, fn: 'readPhoto', args: { b64: 'AAAA' } });
+ok(!rp3.ok && /โควตา/.test(rp3.error), 'readPhoto AI เต็ม = error');
+ok(!post(W.G, { key: k10, fn: 'readPhoto', args: {} }).ok && !post(W.G, { key: '', fn: 'readPhoto', args: { b64: 'AAAA' } }).ok, 'readPhoto ต้องมีรูป + รหัสทีม');
 
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

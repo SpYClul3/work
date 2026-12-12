@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 5;
+var VER = 6;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -113,7 +113,7 @@ function setupState_() {
 }
 
 // คำสั่งที่หน้าเว็บเรียกได้ (ต้องผ่านรหัสทีมทุกครั้ง)
-var API_ = { info: info_, list: list_, check: check_, set: set_, del: del_, add: add_, photo: photo_, readList: readList_, run: runApi_, addWorker: addWorker_, setKey: setKey_ };
+var API_ = { info: info_, list: list_, check: check_, set: set_, del: del_, add: add_, photo: photo_, readList: readList_, readPhoto: readPhoto_, run: runApi_, addWorker: addWorker_, setKey: setKey_ };
 var CUR_USER = '';
 
 function doPost(e) {
@@ -298,7 +298,9 @@ function save_(m, bytes) {
 }
 
 // ===== LINE =====
+// บอทเก็บรูปปิดอยู่ (12/12 เจ้าของงานเลือกบันทึกรูปลงคอมเอง) · เปิดอีกครั้ง = Script Property LINE_PHOTOS = 1
 function lineWebhook_(events) {
+  if (prop_('LINE_PHOTOS') !== '1') return;
   events.forEach(function (ev) {
     try {
       if (ev.type === 'join') { reply_(ev.replyToken, helpTxt_()); return; }
@@ -390,6 +392,14 @@ function unkick_() {
 function slipWork() { return run_(300000); }   // ระบบตั้งเวลาเรียก (ห้ามเปลี่ยนชื่อ)
 function readNow() { Logger.log(JSON.stringify(run_(300000))); }   // เจ้าของกดในหน้า Apps Script: อ่านรูปที่ค้างทันที
 
+// หน้าเว็บส่งรูปจากโฟลเดอร์ในคอมมาให้อ่านเลข (ไม่เก็บรูป ไม่ลงชีต) · AI ไม่ว่าง = error ให้หน้าเว็บลองใหม่
+function readPhoto_(a) {
+  var b = String(a.b64 || '').replace(/^data:[^,]*,/, '');
+  if (!b) throw new Error('ไม่มีรูป');
+  if (b.length > 4800000) throw new Error('รูปใหญ่เกิน');
+  var r = ai_(b);
+  return { meter: goodMeter_(r.meter) ? r.meter : '', mru: r.mru || '', more: r.more || [], note: goodMeter_(r.meter) ? '' : (r.note || 'อ่านเลขไม่ได้') };
+}
 function goodMeter_(x) { return /^\d{7,10}$/.test(x) && !/^4400/.test(x); }
 // อ่านเลขจากรูป: รุ่น Lite ก่อน (โควตาเยอะ) · ไม่ได้เลข → รุ่นอ่านรูปแม่น
 function ai_(b64) {
