@@ -71,20 +71,8 @@ function setup() {
   return key;
 }
 
-function doGet() { try { cleanOld_(); } catch (e) { console.error(e); } return out_({ ok: true, data: { app: 'slip', ver: VER, setup: setupState_() } }); }
+function doGet() { return out_({ ok: true, data: { app: 'slip', ver: VER, setup: setupState_() } }); }
 
-// ครั้งเดียว (เจ้าของงานอนุญาต 12/12): ย้ายโฟลเดอร์รูปทดลองเก่าจากระบบบันทึกงาน (v67) ไปถังขยะ · เฉพาะ ID นี้ ชื่อตรง และไม่ใช่โฟลเดอร์ของแอปนี้
-var OLD_TEST_DIR = '1YtsXyHthXB8-w6NU9alm9Okqat8_3IxO';
-function cleanOld_() {
-  var p = PropertiesService.getScriptProperties();
-  if (p.getProperty('CLEAN_OLD1')) return;
-  var r = 'ไม่ได้ทำ';
-  if (p.getProperty('SLIP_ROOT') !== OLD_TEST_DIR) {
-    var f = DriveApp.getFolderById(OLD_TEST_DIR);
-    if (f.getName() === SLIP_FOLDER && !f.isTrashed()) { f.setTrashed(true); r = 'ย้ายไปถังขยะแล้ว'; }
-  }
-  p.setProperty('CLEAN_OLD1', r);
-}
 
 // สถานะการตั้งค่า (ไม่ต้องใช้รหัสทีม): บอกแค่ ใช้ได้/ไม่ได้ ไม่บอกค่ารหัส · จำผล 30 นาที กันเรียกถี่
 function setupState_() {
