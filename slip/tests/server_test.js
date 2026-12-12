@@ -251,5 +251,16 @@ ok(r13.ok && r13.data.meter === '' && r13.data.note === 'รูปเบลอ' 
 const ur = W.G.untilReset_();
 ok(ur >= 60 && ur <= 21600, 'เวลาเริ่มโควตาใหม่ ' + ur + ' วินาที');
 
+// ---- 12) ใบปลด 2 เป็นรูป/PDF → เลข + ชื่อ/ที่อยู่ ----
+W = world(); const k14 = W.G.setup(); W.props.GEMINI_KEY = 'g';
+const reply = t => ({ getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] } }] }) });
+W.G._net = (u) => /generativelanguage/.test(u) ? reply('{"rows":[["5519 0084","นายสมชาย ใจดี","12/3 ซ.สุขุมวิท 5"],["440012345678","",""],["๔๒๐๖๐๔๕๒","",""],["55190084","x","y"]]}') : { getResponseCode: () => 404, getContentText: () => '{}' };
+const rl = post(W.G, { key: k14, fn: 'readList', args: { b64: 'AAAA', mime: 'image/jpeg' } });
+ok(rl.ok && rl.data.meters.join(',') === '55190084,42060452' && rl.data.info['55190084'] === 'นายสมชาย ใจดี · 12/3 ซ.สุขุมวิท 5' && !rl.data.info['42060452'], 'readList: เลข + ชื่อ/ที่อยู่ ' + JSON.stringify(rl.data));
+let nRL = 0;
+W.G._net = (u) => /generativelanguage/.test(u) ? (nRL++ < 3 ? reply('{"rows":[["5519') : reply('{"meters":["55190084"]}')) : { getResponseCode: () => 404, getContentText: () => '{}' };
+const rl2 = post(W.G, { key: k14, fn: 'readList', args: { b64: 'AAAA', mime: 'application/pdf' } });
+ok(rl2.ok && rl2.data.meters.join(',') === '55190084', 'readList: ตอบยาวเกินไม่ครบ → อ่านแค่เลข');
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

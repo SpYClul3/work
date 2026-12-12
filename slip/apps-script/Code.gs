@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 7;
+var VER = 8;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -606,10 +606,23 @@ function readList_(a) {
   var mime = /^(image\/(jpeg|png)|application\/pdf)$/.test(String(a.mime)) ? String(a.mime) : 'image/jpeg';
   var b64 = String(a.b64 || '').replace(/^data:[\w\/.+-]+;base64,/, '');
   if (!b64 || b64.length > 14000000) throw new Error('ไฟล์ว่างหรือใหญ่เกินไป (ไม่เกิน 10 MB)');
-  var prompt = 'เอกสารนี้เป็นใบ/รายการคำสั่งปลดสาย ของการไฟฟ้านครหลวง (อาจมีหลายใบ หรือเป็นตารางหลายแถว) · อ่าน "เครื่องวัดเลขที่" (ปกติ 8 หลัก) ของทุกใบ/ทุกแถว ตามลำดับ ไม่ข้าม · '
-    + 'ห้ามใช้เลขใบสั่งงาน (4400… 12 หลัก) เลขบัญชี CA เลข MRU หรือจำนวนเงิน · ตอบ JSON เท่านั้น {"meters":["55190084"],"note":""}';
-  var r = gem_([{ inline_data: { mime_type: mime, data: b64 } }, { text: prompt }], { max: 8000 }), o = r.out || {}, seen = {};
-  return { meters: (Array.isArray(o.meters) ? o.meters : []).map(num_).filter(function (x) { return goodMeter_(x) && !seen[x] && (seen[x] = 1); }), note: clean_(o.note).slice(0, 200), model: r.model };
+  var head = 'เอกสารนี้เป็นใบ/รายการคำสั่งปลดสาย ของการไฟฟ้านครหลวง (อาจมีหลายใบ หรือเป็นตารางหลายแถว) · อ่าน "เครื่องวัดเลขที่" (ปกติ 8 หลัก) ของทุกใบ/ทุกแถว ตามลำดับ ไม่ข้าม · '
+    + 'ห้ามใช้เลขใบสั่งงาน (4400… 12 หลัก) เลขบัญชี CA เลข MRU หรือจำนวนเงิน · ตอบ JSON เท่านั้น ';
+  var part = { inline_data: { mime_type: mime, data: b64 } }, seen = {}, out = [], info = {}, r;
+  try {   // เลข + ชื่อ/ที่อยู่ (ไว้บอกว่ารายที่ไม่มีรูปคือบ้านไหน) · ยาวเกินตอบไม่ครบ → อ่านแค่เลข
+    r = gem_([part, { text: head + 'แต่ละแถว = [เครื่องวัดเลขที่, ชื่อผู้ใช้ไฟ, ที่อยู่สั้น ๆ] (ไม่มีใส่ "") {"rows":[["55190084","นายสมชาย ใจดี","12/3 ซ.สุขุมวิท 5"]],"note":""}' }], { max: 16000 });
+    (Array.isArray((r.out || {}).rows) ? r.out.rows : []).forEach(function (x) {
+      x = Array.isArray(x) ? x : [x && x.meter, x && x.name, x && x.addr];
+      var m = num_(x[0]); if (!goodMeter_(m) || seen[m]) return; seen[m] = 1; out.push(m);
+      var tx = function (v) { return String(v == null ? '' : v).replace(/[\r\n\t<>]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+      var t = [tx(x[1]).slice(0, 60), tx(x[2]).slice(0, 80)].filter(String).join(' · '); if (t) info[m] = t;
+    });
+  } catch (e) { if (!/ตอบไม่ครบ/.test(String(e && e.message))) throw e; r = null; }
+  if (!out.length) {
+    r = gem_([part, { text: head + '{"meters":["55190084"],"note":""}' }], { max: 8000 });
+    (Array.isArray((r.out || {}).meters) ? r.out.meters : []).map(num_).forEach(function (m) { if (goodMeter_(m) && !seen[m]) { seen[m] = 1; out.push(m); } });
+  }
+  return { meters: out, info: info, note: clean_((r && r.out || {}).note).slice(0, 200), model: r && r.model };
 }
 function runApi_() { return run_(20000); }
 // เปลี่ยนรหัสทีมจากในแอป (ต้องใส่รหัสเดิมถูกก่อนถึงเรียกได้) · ทุกเครื่องจะถูกถามรหัสใหม่

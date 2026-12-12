@@ -186,8 +186,13 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   // ---- ตรวจใบปลด 2 เทียบกับโฟลเดอร์ ----
   await pg.click('text=🔎 ตรวจใบปลด 2');
   await pg.fill('#inT', '55190084\n55190048\n42060452\n55190091\n12345678');
+  await pg.evaluate(async () => { await oneFile(new File(['ลำดับ,เครื่องวัดเลขที่,ชื่อผู้ใช้ไฟ,ที่อยู่,จำนวนเงิน\n1,12345678,นายสมชาย ใจดี,12/3 ซ.สุขุมวิท 5,350'], 'x.csv', { type: 'text/csv' })); });
   await pg.click('text=🔎 ตรวจ >> nth=1');
   await pg.waitForSelector('.sl2');
+  ok(/เหลือ 3 ราย ที่ไม่มีรูปใบปลด 1/.test(await pg.textContent('#sumB')), 'สรุปตัวใหญ่: เหลือกี่รายที่ไม่มีรูป');
+  ok(/12345678🏠 นายสมชาย ใจดี · 12\/3 ซ.สุขุมวิท 5/.test((await pg.textContent('#res')).replace(/\s+/g, ' ').replace(/ 🏠/g, '🏠')) && !/350/.test(await pg.textContent('#res')), 'บอกชื่อ/ที่อยู่จากไฟล์ใบปลด 2 (ไม่เอาจำนวนเงิน)');
+  ok(/มีแค่รูปงานเตือน/.test(await pg.textContent('#res')), 'มีแค่รูปงานเตือน = บอกให้รู้');
+  ok(await pg.evaluate(() => /^ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: 3 ราย \(จาก 5\)\n1\. 42060452 \(มีแค่รูปงานเตือน\)\n2\. 55190091\n3\. 12345678 นายสมชาย/.test(S.noTxt)), 'ข้อความคัดลอก/ส่ง LINE มีลำดับ + ชื่อ: ' + await pg.evaluate(() => S.noTxt));
   ok((await pg.$$eval('.sl2 b', e => e.map(x => x.textContent))).join(',') === '5,2,3', 'ตรวจ: 5 / มีรูป 2 / ไม่มีรูป 3 (งานเตือนไม่นับ)');
   ok(/อาจเป็นรูป 55190099/.test(await pg.textContent('#res')) && /ยังไม่ได้อ่านเลข 1 รูป/.test(await pg.textContent('#res')), 'เลขใกล้เคียง + เตือนรูปที่ยังไม่อ่าน');
   await pg.click('text=✔ ใช่ ใช้เลข 55190091');
@@ -201,7 +206,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   const dl = pg.waitForEvent('download');
   await pg.click('text=📊 Excel');
   const d = await dl; const csvT = require('fs').readFileSync(await d.path(), 'utf8');
-  ok(/ไม่มีรูปใบปลด 1/.test(csvT) && /12345678/.test(csvT) && /42060452/.test(csvT), 'ส่งออก Excel');
+  ok(/ไม่มีรูปใบปลด 1/.test(csvT) && /12345678","นายสมชาย ใจดี · 12\/3/.test(csvT) && /42060452/.test(csvT), 'ส่งออก Excel');
   await pg.click('text=❔ วิธีใช้');
   ok(/บันทึกรูปจาก LINE ลงคอม/.test(await pg.textContent('#body')), 'หน้าวิธีใช้');
   // ---- เปลี่ยนรหัสทีม ----
