@@ -192,5 +192,27 @@ W.G._net = (u) => /generativelanguage/.test(u) ? { getResponseCode: () => 429, g
 const r7 = W.G.run_(60000);
 ok(r7.done === 0 && r7.left === 1 && r7.busy && W.triggers.length === 1 && W.triggers[0].ms === 300000, 'AI ไม่ว่าง = ตั้งเวลา 5 นาที');
 
+// ---- 8) สถานะการตั้งค่า (GET ไม่ต้องใช้รหัสทีม · ไม่บอกค่ารหัส) ----
+W = world(); W.G.setup();
+W.G.ScriptApp.getService = () => ({ getUrl: () => 'https://script.google.com/macros/s/DEPX/exec' });
+let g0 = JSON.parse(W.G.doGet().t).data;
+ok(g0.setup.team === true && g0.setup.ai === 'none' && g0.setup.line === 'none', 'สถานะ: ยังไม่ใส่ AI/LINE');
+W.props.GEMINI_KEY = 'AQ.secretgem'; W.props.LINE_TOKEN = 'secrettok'; delete W.cache.SETUPST;
+W.G._net = (u, o) => {
+  if (/generativelanguage.*models\?/.test(u)) return { getResponseCode: () => o.headers['x-goog-api-key'] === 'AQ.secretgem' ? 200 : 400, getContentText: () => '{}' };
+  if (/bot\/info/.test(u)) return { getResponseCode: () => 200, getContentText: () => '{}' };
+  if (/webhook\/endpoint/.test(u)) return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ endpoint: 'https://script.google.com/macros/s/OLD/exec', active: true }) };
+  return { getResponseCode: () => 404, getContentText: () => '{}' };
+};
+let g1 = JSON.parse(W.G.doGet().t);
+ok(g1.data.setup.ai === 'ok' && g1.data.setup.line === 'ok' && g1.data.setup.webhook === 'other', 'สถานะ: AI/LINE ใช้ได้ · Webhook ยังชี้ที่อื่น');
+ok(JSON.stringify(g1).indexOf('secret') < 0 && JSON.stringify(g1).indexOf('OLD') < 0, 'สถานะไม่บอกรหัส/ลิงก์');
+const nf = W.fetches.length; W.G.doGet();
+ok(W.fetches.length === nf, 'สถานะจำไว้ ไม่เรียกซ้ำทุกครั้ง');
+delete W.cache.SETUPST; W.props.GEMINI_KEY = 'bad';
+W.G._net = ((n) => (u, o) => /webhook\/endpoint/.test(u) ? { getResponseCode: () => 200, getContentText: () => JSON.stringify({ endpoint: 'https://script.google.com/macros/s/DEPX/exec', active: true }) } : n(u, o))(W.G._net);
+let g2 = JSON.parse(W.G.doGet().t).data.setup;
+ok(g2.ai === 'bad' && g2.webhook === 'here', 'สถานะ: รหัส AI ผิด · Webhook ชี้มาที่แอปนี้');
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

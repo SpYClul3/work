@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 2;
+var VER = 3;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -71,7 +71,40 @@ function setup() {
   return key;
 }
 
-function doGet() { return out_({ ok: true, data: { app: 'slip', ver: VER } }); }
+function doGet() { return out_({ ok: true, data: { app: 'slip', ver: VER, setup: setupState_() } }); }
+
+// สถานะการตั้งค่า (ไม่ต้องใช้รหัสทีม): บอกแค่ ใช้ได้/ไม่ได้ ไม่บอกค่ารหัส · จำผล 30 นาที กันเรียกถี่
+function setupState_() {
+  var c = CacheService.getScriptCache(), hit = c.get('SETUPST');
+  if (hit) { try { return JSON.parse(hit); } catch (e) { /* อ่านใหม่ */ } }
+  var st = { team: !!prop_('TEAM_KEY'), ai: 'none', line: 'none', webhook: 'none' };
+  var g = prop_('GEMINI_KEY');
+  if (g) {
+    try {
+      var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { muteHttpExceptions: true, headers: { 'x-goog-api-key': g } });
+      st.ai = r.getResponseCode() === 200 ? 'ok' : 'bad';
+    } catch (e) { st.ai = 'err'; }
+  }
+  var t = prop_('LINE_TOKEN');
+  if (t) {
+    try {
+      var h = { muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t } };
+      var b = UrlFetchApp.fetch('https://api.line.me/v2/bot/info', h);
+      st.line = b.getResponseCode() === 200 ? 'ok' : 'bad';
+      if (st.line === 'ok') {
+        var w = UrlFetchApp.fetch('https://api.line.me/v2/bot/channel/webhook/endpoint', h);
+        if (w.getResponseCode() === 200) {
+          var j = JSON.parse(w.getContentText() || '{}'), ep = String(j.endpoint || ''), me = '';
+          try { me = String(ScriptApp.getService().getUrl() || ''); } catch (e) { /* ไม่มี */ }
+          var id = (me.match(/\/macros\/s\/([^/]+)/) || [])[1] || '';
+          st.webhook = !ep ? 'none' : (id && ep.indexOf(id) >= 0 ? 'here' : 'other') + (j.active ? '' : '-off');
+        }
+      }
+    } catch (e) { st.line = st.line === 'none' ? 'err' : st.line; }
+  }
+  c.put('SETUPST', JSON.stringify(st), 1800);
+  return st;
+}
 
 // คำสั่งที่หน้าเว็บเรียกได้ (ต้องผ่านรหัสทีมทุกครั้ง)
 var API_ = { info: info_, list: list_, check: check_, set: set_, del: del_, add: add_, photo: photo_, readList: readList_, run: runApi_, addWorker: addWorker_, setKey: setKey_ };
