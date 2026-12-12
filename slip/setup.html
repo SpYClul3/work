@@ -59,13 +59,10 @@ a{color:var(--cy)}
 <div class="top"><header><img class="art" src="hdr.jpg" alt=""><img class="logo" src="icon-192.png" alt=""><h1>วิธีตั้งค่าครั้งแรก<small>แอปตรวจรูปใบปลดสาย (แยกจากระบบบันทึกงาน)</small></h1></header>
 <a class="back" href="./">← กลับไปที่แอป</a></div>
 <main>
-<div class="card"><div class="step"><div class="num">1</div><div><h2>สร้าง Google Sheet ใหม่</h2>
-<ol><li>ใช้บัญชี Google <b>เดียวกับระบบบันทึกงานศิวภัทร</b></li><li>เปิด <span class="k">sheets.new</span> → ตั้งชื่อ <span class="k">ตรวจรูปใบปลดสาย</span></li></ol></div></div></div>
-<div class="card"><div class="step"><div class="num">2</div><div><h2>เปิด Apps Script แล้วส่ง "รหัสสคริปต์" ให้ Claude</h2>
-<ol><li>ในชีต: <span class="k">ส่วนขยาย</span> → <span class="k">Apps Script</span></li><li>ซ้ายมือกด ⚙️ <span class="k">การตั้งค่าโปรเจกต์</span> → คัดลอก <span class="k">รหัสสคริปต์</span> (Script ID) ส่งให้ Claude</li>
-<li>รหัสสคริปต์ไม่ใช่รหัสลับ ส่งในแชทได้ · Claude จะใส่โค้ดและสร้างลิงก์เว็บแอปให้เอง (ไม่ต้องวางโค้ด)</li></ol></div></div></div>
+<div class="card upd"><h2>✅ ทำให้แล้ว (Claude)</h2><ul><li>สร้าง Google Sheet <b>ตรวจรูปใบปลดสาย</b> ในบัญชีเดียวกับระบบบันทึกงาน</li><li>ใส่โค้ด Apps Script + สร้างลิงก์เว็บแอป + ใส่ลิงก์ในแอปแล้ว</li>
+<li>เปิดชีต: <a class="k" href="https://docs.google.com/spreadsheets/d/10_8Y6JJHz7Ny4pcwl1X8yikdrDvQbtgQzL0t5IwkRqo/edit" target="_blank">ตรวจรูปใบปลดสาย</a></li></ul></div>
 <div class="card"><div class="step"><div class="num">3</div><div><h2>กดอนุญาตสิทธิ์ 1 ครั้ง</h2>
-<ol><li>หลัง Claude บอกว่าส่งโค้ดแล้ว: รีเฟรชหน้า Apps Script</li><li>แถบบนเลือกฟังก์ชัน <span class="k">setup</span> → กด <span class="k">▷ เรียกใช้</span></li>
+<ol><li>เปิดชีตด้านบน → <span class="k">ส่วนขยาย</span> → <span class="k">Apps Script</span></li><li>แถบบนเลือกฟังก์ชัน <span class="k">setup</span> → กด <span class="k">▷ เรียกใช้</span></li>
 <li>กด <span class="k">ตรวจสอบสิทธิ์</span> → เลือกบัญชี → <span class="k">ขั้นสูง</span> → <span class="k">ไปที่ … (ไม่ปลอดภัย)</span> → <span class="k">อนุญาต</span></li>
 <li>ด้านล่างจะขึ้น <b>รหัสทีม</b> 6 หลัก — จดไว้ ใช้ตอนเปิดแอป</li></ol></div></div></div>
 <div class="card"><div class="step"><div class="num">4</div><div><h2>ใส่รหัส AI และรหัสบอท LINE</h2>
@@ -76,7 +73,7 @@ a{color:var(--cy)}
 <div class="card"><div class="step"><div class="num">5</div><div><h2>เปิดแอป</h2>
 <ol><li>เปิด <span class="k">spyclul3.github.io/work/slip</span> → ใส่ชื่อ + รหัสทีม (ลิงก์เว็บแอปใส่ไว้ให้แล้ว)</li><li>มือถือ: เมนูเบราว์เซอร์ → <span class="k">เพิ่มลงในหน้าจอหลัก</span></li></ol></div></div></div>
 <div class="card"><div class="step"><div class="num o">6</div><div><h2>(ถ้าใช้บอท LINE) ย้าย Webhook มาแอปนี้</h2>
-<ol><li><span class="k">developers.line.biz</span> → ช่องบอท → <span class="k">Messaging API</span> → <span class="k">Webhook URL</span></li><li>วางลิงก์เว็บแอปของแอปนี้ (Claude ส่งให้) → <span class="k">Update</span> · Use webhook เปิด</li>
+<ol><li><span class="k">developers.line.biz</span> → ช่องบอท → <span class="k">Messaging API</span> → <span class="k">Webhook URL</span></li><li>วางลิงก์นี้ → <span class="k">Update</span> · Use webhook เปิด<br><span class="k">https://script.google.com/macros/s/AKfycbyXrHq_IvbhqxSLWIOAWBakIoUpJaxBIZuW0wcbG6-wd8MxHcsa876XvVYzhYAbik1O/exec</span></li>
 <li>กด Verify แล้วขึ้น error 302 ได้ — ปกติของ Apps Script ใช้งานได้จริง</li></ol></div></div></div>
 </main>
 </body>
