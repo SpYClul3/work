@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 6;
+var VER = 7;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -412,10 +412,12 @@ function ai_(b64) {
     return { meter: num_(o.meter), mru: String(o.mru || '').replace(/[\s-]/g, '').toUpperCase().slice(0, 12),
       more: (Array.isArray(o.more) ? o.more : []).map(num_).filter(goodMeter_).slice(0, 5), note: clean_(o.note).slice(0, 120) };
   };
-  var a = null;
-  try { a = pick(gem_(parts, { lite: true }).out || {}); } catch (e) { a = null; }
+  // ประหยัดโควตาฟรี: รุ่น Lite อ่านก่อน · ได้เลขแล้วจบ · ไม่ได้เลข → ลองรุ่นอ่านรูปแม่น (20 รูป/วัน) ครั้งเดียว ไม่วนกลับไปใช้ Lite ซ้ำ
+  var a = null, ea = null;
+  try { a = pick(gem_(parts, { lite: true }).out || {}); } catch (e) { ea = e; }
   if (a && goodMeter_(a.meter)) return a;
-  var b = pick(gem_(parts).out || {});   // ล้มทุกรุ่น = โยนต่อ (คิวไว้อ่านรอบหลัง)
+  var b = null;
+  try { b = pick(gem_(parts, { only: IMG_MODELS }).out || {}); } catch (e) { if (a) return a; throw ea || e; }   // รุ่นแม่นเต็ม = ใช้ผลรุ่น Lite (อ่านไม่ออก)
   if (!goodMeter_(b.meter) && a && a.note && !b.note) b.note = a.note;
   return b;
 }
@@ -464,7 +466,7 @@ function gem_(parts, opt) {
   var key = prop_('GEMINI_KEY');
   if (!key) throw new Error('ยังไม่ได้ตั้ง GEMINI_KEY ในหน้า Apps Script (⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์)');
   var img = parts.some(function (p) { return p && p.inline_data; });
-  var models = opt.lite ? GEMINI_MODELS.slice() : img ? IMG_MODELS.concat(GEMINI_MODELS) : GEMINI_MODELS.slice();
+  var models = opt.only ? opt.only.slice() : opt.lite ? GEMINI_MODELS.slice() : img ? IMG_MODELS.concat(GEMINI_MODELS) : GEMINI_MODELS.slice();
   var st = gemState_(key), now = Date.now(), fails = [], authN = 0, quotaN = 0;
   var list = models.filter(function (m) { var s = st[m]; return !(s && s.until > now); });
   for (var i = 0; i < list.length; i++) {
@@ -486,15 +488,25 @@ function gem_(parts, opt) {
       }
       if (code === 400 && gen.thinkingConfig) continue;
       if (code === 401 || code === 403) { authN++; fails.push(m + ': รหัสใช้ไม่ได้'); gemMark_(key, m, 21600, 'รหัส'); break; }
-      if (code === 429) { quotaN++; gemMark_(key, m, /PerDay|per day/i.test(body) ? 6 * 3600 : 60, 'โควตา'); fails.push(m + ': โควตาหมด'); break; }
+      if (code === 429) { quotaN++; var perDay = /PerDay|per day|daily/i.test(body); gemMark_(key, m, perDay ? untilReset_() : 60, perDay ? 'วัน' : 'นาที'); fails.push(m + ': โควตาหมด'); break; }
       if (code === 404) { gemMark_(key, m, 21600, 'ไม่มีรุ่น'); fails.push(m + ': ไม่มีรุ่นนี้'); break; }
       fails.push(m + ': ' + code);
       break;
     }
   }
   if (authN && authN === list.length) throw new Error('GEMINI_KEY ไม่ถูกต้อง หรือยังไม่เปิดใช้');
-  if (!list.length || quotaN === list.length) throw new Error('AI ใช้ครบโควตาฟรีแล้ว ระบบจะลองใหม่เอง');
+  if (!list.length || quotaN === list.length) {
+    var st2 = gemState_(key), now2 = Date.now(), minute = models.some(function (m) { var x = st2[m]; return x && x.until > now2 && x.why === 'นาที'; });
+    if (minute) throw new Error('AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ');
+    throw new Error('AI ใช้ครบโควตาฟรีวันนี้แล้ว (เริ่มนับใหม่ประมาณ 14:00-15:00 น.) ระบบจะลองใหม่เอง');
+  }
   throw new Error('AI อ่านไม่ได้ตอนนี้ (' + fails.join(' · ').slice(0, 160) + ')');
+}
+// โควตาฟรีรายวันของ Gemini เริ่มใหม่ตอนเที่ยงคืนเวลาแคลิฟอร์เนีย (≈ 07:00-08:00 UTC = 14:00-15:00 น. ไทย) · จำได้นานสุด 6 ชม.
+function untilReset_() {
+  var n = new Date(), r = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 8, 5));
+  if (r.getTime() <= n.getTime()) r = new Date(r.getTime() + 86400000);
+  return Math.max(60, Math.min(21600, Math.round((r.getTime() - n.getTime()) / 1000)));
 }
 function gemState_(key) { try { return JSON.parse(CacheService.getScriptCache().get('GEM_ST' + key.slice(-6)) || '{}') || {}; } catch (e) { return {}; } }
 function gemMark_(key, m, secs, why) {

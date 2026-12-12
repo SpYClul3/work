@@ -6,7 +6,7 @@ const URL0 = 'file://' + path.join(__dirname, '..', 'index.html');
 const API = 'https://script.google.com/macros/s/TEST/exec';
 let pass = 0, fail = 0;
 const jpgW = b64 => { const u = Buffer.from(String(b64).split(',')[1] || '', 'base64'); for (let i = 0; i < u.length - 9; i++) if (u[i] === 0xFF && (u[i + 1] === 0xC0 || u[i + 1] === 0xC2)) return u.readUInt16BE(i + 7); return 0; };
-const DLG = [];
+const DLG = [], MIN = { n: 0 };
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } };
 
 (async () => {
@@ -25,7 +25,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     else if (b.fn === 'check') res = { ok: true, data: { wait: 0, bad: 1, list: b.args.list.map(m => m === '55190084' ? { m, hit: [rows[0]] } : m === '55190048' ? { m, hit: [], near: [rows[0]] } : { m, hit: [], near: [] }) } };
     else if (b.fn === 'list') res = { ok: true, data: { rows, wait: 0, bad: 1 } };
     else if (b.fn === 'add') res = { ok: true, data: b.args.meta.key === 'dupkey' ? { dup: true } : { id: 'U' + b.args.meta.key } };
-    else if (b.fn === 'readPhoto') { const w = jpgW(b.args.b64); res = w === 25 ? { ok: false, error: 'AI ใช้ครบโควตาฟรีแล้ว ระบบจะลองใหม่เอง' } : { ok: true, data: { meter: ({ 20: '55190084', 22: '55190084', 23: '42060452', 24: '97143939' })[w] || '', note: w === 21 ? 'รูปเบลอ' : '' } }; }
+    else if (b.fn === 'readPhoto') { const w = jpgW(b.args.b64); res = w === 25 ? { ok: false, error: 'AI ใช้ครบโควตาฟรีวันนี้แล้ว (เริ่มนับใหม่ประมาณ 14:00-15:00 น.) ระบบจะลองใหม่เอง' } : (w === 27 && !MIN.n++) ? { ok: false, error: 'AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ' } : { ok: true, data: { meter: ({ 20: '55190084', 22: '55190084', 23: '42060452', 24: '97143939', 27: '31415926' })[w] || '', note: w === 21 ? 'รูปเบลอ' : '', more: w === 21 ? ['55190099'] : [] } }; }
     else if (b.fn === 'setKey') res = b.args.key === '24682468' ? { ok: true, data: { ok: true } } : { ok: false, error: 'x' };
     else if (b.fn === 'set') res = { ok: true, data: rows[0] };
     else res = { ok: false, error: 'ไม่รู้จักคำสั่ง' };
@@ -127,11 +127,51 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   const logT = await pg.evaluate(async () => await window.__root.kids.get('_ชื่อเดิม (แอปตรวจใบปลด).txt').blob.text());
   ok(/^เวลา\tโฟลเดอร์\tชื่อเดิม\tชื่อใหม่\n/.test(logT) && logT.trim().split('\n').length === 6 && /\tc\.JPG\t/.test(logT), 'จดชื่อเดิมไว้');
   ok(/⚠️ อ่านไม่ออก 1 รูป/.test(await pg.textContent('#body')) && (await pg.$$('.slr.bad')).length === 1, 'สรุป + เปิดรายการรูปที่อ่านไม่ออกให้เอง');
-  // แก้เลขรูปที่อ่านไม่ออก
-  DLG.push('55190099');
-  await pg.click('.slr.bad >> text=✏️ แก้เลข');
-  await pg.waitForFunction(() => window.__d1.kids.has('55190099 12-12-2569 ปลด1 ทริป 500 บาส.jpg'));
-  ok(!(await pg.evaluate(() => window.__d1.kids.has('อ่านไม่ออก 12-12-2569 ปลด1 ทริป 500 บาส.jpg'))), 'แก้เลข = เปลี่ยนชื่อไฟล์');
+  // ---- หน้าพิมพ์เลขจากรูป ----
+  await pg.click('#rvB');
+  await pg.waitForSelector('#rv.show');
+  ok(/1 \/ 1/.test(await pg.textContent('#rvT')) && /รูปเบลอ/.test(await pg.textContent('#rvNt')), 'เปิดหน้าพิมพ์เลข: รูปที่อ่านไม่ออก + เหตุผล');
+  await pg.waitForFunction(() => document.getElementById('rvImg').complete && document.getElementById('rvImg').naturalWidth > 0);
+  ok(await pg.evaluate(() => document.activeElement.id === 'rvIn'), 'เคอร์เซอร์อยู่ในช่องพิมพ์เลขเลย');
+  ok(/55190099/.test(await pg.textContent('#rvCh')), 'แนะนำเลขอื่นที่ AI เห็นในรูป');
+  await pg.keyboard.type('1234');
+  ok(/4 หลัก — ต้อง 7-10 หลัก/.test(await pg.textContent('#rvC')), 'บอกจำนวนหลัก');
+  await pg.keyboard.press('Enter');
+  ok(await pg.isVisible('#rv.show') && await pg.evaluate(() => window.__d1.kids.has('อ่านไม่ออก 12-12-2569 ปลด1 ทริป 500 บาส.jpg')), 'เลขไม่ครบ = ไม่บันทึก');
+  await pg.keyboard.press('r');
+  ok(/rotate\(90deg\)/.test(await pg.getAttribute('#rvImg', 'style')) && (await pg.inputValue('#rvIn')) === '1234', 'กด R = หมุนรูป (ไม่พิมพ์ลงช่อง)');
+  await pg.fill('#rvIn', '');
+  await pg.click('#rvCh button');
+  ok((await pg.inputValue('#rvIn')) === '55190099', 'กดเลขแนะนำ = เติมเลข');
+  await pg.fill('#rvIn', '');
+  await pg.keyboard.press('Tab');
+  ok((await pg.inputValue('#rvIn')) === '55190099' && await pg.evaluate(() => document.activeElement.id === 'rvIn'), 'Tab = ใช้เลขแนะนำ');
+  await pg.keyboard.press('Enter');
+  await pg.waitForFunction(() => window.__d1.kids.has('55190099 12-12-2569 ปลด1 ทริป 500 บาส.jpg') && !document.querySelector('#rv.show'));
+  ok(!(await pg.evaluate(() => window.__d1.kids.has('อ่านไม่ออก 12-12-2569 ปลด1 ทริป 500 บาส.jpg'))), 'Enter = เปลี่ยนชื่อไฟล์ แล้วปิดเมื่อครบ');
+  // ตรวจทีละรูปทั้งโฟลเดอร์: Enter ผ่านรูปที่ถูก · แก้รูปที่ผิด
+  await pg.click('.grp:has-text("บาส ปลด1 ทริป 500") >> text=👁️ ตรวจทีละรูป');
+  await pg.waitForSelector('#rv.show');
+  ok(/1 \/ 3/.test(await pg.textContent('#rvT')), 'ตรวจทั้งโฟลเดอร์ 3 รูป');
+  const nm0 = await pg.evaluate(() => [...window.__d1.kids.keys()].sort().join('|'));
+  await pg.keyboard.press('Enter');
+  ok(/2 \/ 3/.test(await pg.textContent('#rvT')) && nm0 === await pg.evaluate(() => [...window.__d1.kids.keys()].sort().join('|')), 'Enter รูปที่ถูกแล้ว = ไปต่อ ไม่เปลี่ยนชื่อ');
+  await pg.fill('#rvIn', '55190071');
+  ok(/มีรูปเลขนี้แล้ว/.test(await pg.textContent('#rvC')) === false, 'เลขใหม่ไม่เตือนซ้ำ');
+  await pg.keyboard.press('Enter');
+  await pg.waitForFunction(() => /3 \/ 3/.test(document.getElementById('rvT').textContent));
+  ok(await pg.evaluate(() => [...window.__d1.kids.keys()].some(k => /^55190071 /.test(k))), 'แก้เลขรูปที่ AI อ่านผิด');
+  await pg.keyboard.press('PageUp');
+  ok(/2 \/ 3/.test(await pg.textContent('#rvT')), 'PageUp = ย้อนรูป');
+  await pg.keyboard.press('Escape');
+  ok(!(await pg.isVisible('#rv.show')), 'Esc = ปิด');
+  // AI ติดจำกัดต่อนาที → รอแล้วอ่านต่อเอง
+  await pg.evaluate(async () => { S.waitScale = 0.01; window.__mk(window.__d1, 'm.jpg', await window.__jpg(27), Date.now()); });
+  await pg.click('text=🔄 อ่านโฟลเดอร์ใหม่');
+  await pg.waitForSelector('#goB');
+  await pg.click('#goB');
+  await pg.waitForFunction(() => window.__d1.kids.has('31415926 12-12-2569 ปลด1 ทริป 500 บาส.jpg') && !S.busy, null, { timeout: 15000 });
+  ok(MIN.n === 2 && /ตั้งชื่อแล้ว 1 รูป/.test(await pg.textContent('#body')), 'จำกัดต่อนาที = รอแล้วอ่านต่อเอง');
   // AI เต็ม → หยุด ไฟล์ไม่เปลี่ยน
   await pg.evaluate(async () => window.__mk(window.__d1, 'z.jpg', await window.__jpg(25), Date.now()));
   await pg.click('text=🔄 อ่านโฟลเดอร์ใหม่');
@@ -139,6 +179,9 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.click('#goB');
   await pg.waitForFunction(() => /หยุดไว้/.test(document.getElementById('body').textContent) && !S.busy, null, { timeout: 15000 });
   ok(await pg.evaluate(() => window.__d1.kids.has('z.jpg')) && /เหลือ 1 รูป/.test(await pg.textContent('#body')), 'AI เต็ม = หยุด ไฟล์เดิมไม่เปลี่ยน');
+  ok(/ลองอ่านต่อเองเวลา/.test(await pg.textContent('#body')) && await pg.evaluate(() => S.againAt > Date.now()), 'โควตาวันนี้หมด = นัดลองต่อเองทุก 30 นาที');
+  await pg.click('text=✖ ไม่ต้องลองต่อเอง');
+  ok(await pg.evaluate(() => !S.againAt), 'ยกเลิกการลองต่อเองได้');
 
   // ---- ตรวจใบปลด 2 เทียบกับโฟลเดอร์ ----
   await pg.click('text=🔎 ตรวจใบปลด 2');
@@ -151,6 +194,10 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.waitForFunction(() => window.__d1.kids.has('55190091 12-12-2569 ปลด1 ทริป 500 บาส.jpg'));
   await pg.waitForFunction(() => document.querySelector('.sl2 b:nth-child(1)') && [...document.querySelectorAll('.sl2 b')].map(x => x.textContent).join(',') === '5,3,2');
   ok(true, 'ยืนยันเลขใกล้เคียง = เปลี่ยนชื่อรูป แล้วตรวจใหม่');
+  await pg.evaluate(() => rvOpen([PC.files.find(f => f.st === 'ok')]));
+  await pg.fill('#rvIn', '2345');
+  ok(/12345678 🎯/.test(await pg.textContent('#rvCh')), 'พิมพ์บางส่วน = แนะนำเลขใบปลด 2 ที่ยังไม่มีรูป');
+  await pg.keyboard.press('Escape');
   const dl = pg.waitForEvent('download');
   await pg.click('text=📊 Excel');
   const d = await dl; const csvT = require('fs').readFileSync(await d.path(), 'utf8');

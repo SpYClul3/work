@@ -230,5 +230,26 @@ const rp3 = post(W.G, { key: k10, fn: 'readPhoto', args: { b64: 'AAAA' } });
 ok(!rp3.ok && /โควตา/.test(rp3.error), 'readPhoto AI เต็ม = error');
 ok(!post(W.G, { key: k10, fn: 'readPhoto', args: {} }).ok && !post(W.G, { key: '', fn: 'readPhoto', args: { b64: 'AAAA' } }).ok, 'readPhoto ต้องมีรูป + รหัสทีม');
 
+// ---- 11) ประหยัดโควตาฟรี · แยก "จำกัดต่อนาที" กับ "หมดวันนี้" ----
+W = world(); const k11 = W.G.setup(); W.props.GEMINI_KEY = 'g';
+const gm = u => (/models\/([^:]+):/.exec(u) || [])[1] || '';
+W.G._net = (u) => /generativelanguage/.test(u) ? (/lite/.test(gm(u)) ? { getResponseCode: () => 429, getContentText: () => '{"error":{"message":"rate GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}}' } : { getResponseCode: () => 429, getContentText: () => '{"error":{"message":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}}' }) : { getResponseCode: () => 404, getContentText: () => '{}' };
+const r11 = post(W.G, { key: k11, fn: 'readPhoto', args: { b64: 'AAAA' } });
+ok(!r11.ok && /ต่อนาที/.test(r11.error), 'Lite ติดจำกัดต่อนาที = บอกให้รอ 1 นาที: ' + r11.error);
+W = world(); const k12 = W.G.setup(); W.props.GEMINI_KEY = 'g';
+W.G._net = (u) => /generativelanguage/.test(u) ? { getResponseCode: () => 429, getContentText: () => '{"error":{"message":"PerDay"}}' } : { getResponseCode: () => 404, getContentText: () => '{}' };
+const r12 = post(W.G, { key: k12, fn: 'readPhoto', args: { b64: 'AAAA' } });
+ok(!r12.ok && /วันนี้/.test(r12.error), 'หมดโควตาวันนี้ = บอกเวลาเริ่มใหม่: ' + r12.error);
+const n12 = W.fetches.length; post(W.G, { key: k12, fn: 'readPhoto', args: { b64: 'AAAA' } });
+ok(W.fetches.length === n12, 'หมดวันนี้แล้ว = ไม่ยิงซ้ำ (จำไว้)');
+// Lite อ่านไม่ออก + รุ่นแม่นหมด → ได้ผลอ่านไม่ออก (ไม่ error · ไม่ยิง Lite ซ้ำ)
+W = world(); const k13 = W.G.setup(); W.props.GEMINI_KEY = 'g';
+W.G._net = (u) => /generativelanguage/.test(u) ? (/lite/.test(gm(u)) ? { getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"meter":"","note":"รูปเบลอ"}' }] } }] }) } : { getResponseCode: () => 429, getContentText: () => 'PerDay' }) : { getResponseCode: () => 404, getContentText: () => '{}' };
+const r13 = post(W.G, { key: k13, fn: 'readPhoto', args: { b64: 'AAAA' } });
+const liteN = W.fetches.filter(f => /lite/.test(gm(f.u))).length;
+ok(r13.ok && r13.data.meter === '' && r13.data.note === 'รูปเบลอ' && liteN === 1, 'อ่านไม่ออก + รุ่นแม่นหมด = ส่งผลอ่านไม่ออก ใช้ Lite แค่ครั้งเดียว (' + liteN + ')');
+const ur = W.G.untilReset_();
+ok(ur >= 60 && ur <= 21600, 'เวลาเริ่มโควตาใหม่ ' + ur + ' วินาที');
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);
