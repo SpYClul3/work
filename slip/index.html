@@ -21,7 +21,7 @@ html{background:var(--bg)}body{background:radial-gradient(1200px 600px at 70% -1
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{background:#071437;border:1px solid var(--b);border-radius:9px;padding:8px 10px;font-size:16px;min-width:0}
 textarea{width:100%;min-height:110px}
-.wrap{max-width:900px;margin:0 auto;padding:12px 12px calc(40px + env(safe-area-inset-bottom));padding-top:calc(12px + env(safe-area-inset-top))}
+.wrap{max-width:1280px;margin:0 auto;padding:12px 12px calc(40px + env(safe-area-inset-bottom));padding-top:calc(12px + env(safe-area-inset-top))}
 header{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--b);border-radius:14px;background:linear-gradient(90deg,#0a1a5a,#2a1a58 70%,#7a3a5a);position:relative;overflow:hidden}
 header>*:not(.art){position:relative}
 header .art{position:absolute;inset:0 0 0 auto;width:45%;height:100%;object-fit:cover;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
@@ -64,8 +64,6 @@ h4{margin:14px 0 2px;color:#cfe0ff}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{background:#102470;border:1px solid #2a4aaa;border-radius:99px;padding:3px 11px;cursor:pointer;font-size:15px}.chips button:first-child.k{border-color:var(--cy)}
 .kb{font-size:12.5px;color:var(--m);line-height:1.7}.kb kbd{background:#102470;border:1px solid #2a4aaa;border-radius:5px;padding:0 5px;font:inherit;color:var(--t)}
 .upb{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99;background:#1f7a3a;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 4px 18px #0008;cursor:pointer;font-size:15px;max-width:92vw;text-align:center}
-@media (max-width:520px){.slr .s{min-width:100%;order:3}.gt{font-size:12px}.gt td,.gt th{padding:4px 3px}}
-@media (max-width:760px){#rv{flex-direction:column}.rvS{width:auto;border-left:0;border-top:1px solid var(--b);max-height:52vh}#rvIn{font-size:24px}}
 </style>
 </head>
 <body>
@@ -444,8 +442,8 @@ async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;con
 function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเครื่องวัดจาก<b>ใบปลดสาย 2</b> แล้วกด <b>ตรวจ</b> — เทียบกับรูปใบปลด 1 ในโฟลเดอร์คอม บอกว่าเหลือกี่รายที่<b>ไม่มีรูป</b> (งานเตือนไม่นับ)<br>วาง/พิมพ์เลข หรือถ่ายรูปใบ / เลือกไฟล์ Excel, CSV, PDF</div>
  ${PC.ready?`<div class="dpl">📂 เทียบกับโฟลเดอร์ "${esc(PC.root.name)}" · รูปใบปลด 1 ที่ตั้งชื่อแล้ว ${PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1').length} รูป</div><div id="pdW">${pdBox()}</div>${cySel()}`:`<div class="qbar">📁 ยังไม่ได้เปิดโฟลเดอร์รูปใบปลด 1 <button type="button" class="btn sm" onclick="${PC.saved?'pcReopen()':'tab(\'pc\')'}">${PC.saved?'📂 เปิดโฟลเดอร์ "'+esc(PC.saved)+'"':'ไปเลือกโฟลเดอร์'}</button></div>`}
  <textarea id="inT" placeholder="55190084&#10;55190085&#10;…" oninput="cnt()"></textarea><div class="dpl" id="cntT"></div>
- <div class="row"><button type="button" class="btn" onclick="$('cam').click()">📷 รูปใบปลด 2</button><button type="button" class="btn" onclick="$('fl').click()">📄 เลือกไฟล์</button><button type="button" class="btn f" onclick="check('')">🔎 ตรวจ</button><button type="button" class="btn" onclick="$('inT').value='';cnt();S.res=null;S.info={};S.own={};S.mru={};S.tripOf={};if(S.cyc==='pend')S.cyc='last';$('res').innerHTML='';msg('')">ล้าง</button></div>
- <input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="files(this)"><input type="file" id="fl" accept=".xlsx,.csv,.txt,.pdf,image/*" multiple style="display:none" onchange="files(this)">
+ <div class="row"><button type="button" class="btn" onclick="$('cam').click()">🖼️ รูปใบปลด 2</button><button type="button" class="btn" onclick="$('fl').click()">📄 เลือกไฟล์</button><button type="button" class="btn f" onclick="check('')">🔎 ตรวจ</button><button type="button" class="btn" onclick="$('inT').value='';cnt();S.res=null;S.info={};S.own={};S.mru={};S.tripOf={};if(S.cyc==='pend')S.cyc='last';$('res').innerHTML='';msg('')">ล้าง</button></div>
+ <input type="file" id="cam" accept="image/*" multiple style="display:none" onchange="files(this)"><input type="file" id="fl" accept=".xlsx,.csv,.txt,.pdf,image/*" multiple style="display:none" onchange="files(this)">
  <div id="msg" class="dpl"></div><div id="res"></div>`;$('inT').value=S.inTxt;cnt();if(S.res)resDraw()}
 // ===== ใบปลด 2 ค้างตรวจ: รายที่ยังไม่มีรูป เก็บไว้เอง (ไฟล์ในโฟลเดอร์ + เครื่องนี้) · ครั้งหน้ากดตรวจซ้ำได้เลย · มีรูปแล้ว = เอาออกเอง =====
 const PDN='_ใบปลด2 ค้างรูป (แอปตรวจใบปลด).json';
@@ -584,7 +582,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-12b';
+const BUILD='2026-12-12c';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
