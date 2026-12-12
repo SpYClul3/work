@@ -177,8 +177,16 @@ post(W.G, { key, fn: 'del', args: { id: 'Upabc' } });
 ok(W.sheets['รูปใบปลด'].d.length === 3, 'ลบรูป');
 ok(W.sheets['ประวัติการแก้ไข'].d.some(r => r[2] === 'ลบรูปใบปลด'), 'บันทึกประวัติ');
 
+// ---- 6b) เปลี่ยนรหัสทีมจากแอป ----
+ok(post(W.G, { key, fn: 'setKey', args: { key: '12' } }).error, 'รหัสสั้นเกิน = error');
+ok(post(W.G, { key, fn: 'setKey', args: { key } }).error, 'รหัสเดิม = error');
+ok(post(W.G, { key: 'xxxx', fn: 'setKey', args: { key: '777777' } }).badKey, 'รหัสเดิมผิด = เปลี่ยนไม่ได้');
+ok(post(W.G, { key, fn: 'setKey', args: { key: 'ab2468' } }).ok && W.props.TEAM_KEY === 'ab2468', 'เปลี่ยนรหัสทีม');
+ok(post(W.G, { key, fn: 'list', args: {} }).badKey && post(W.G, { key: 'ab2468', fn: 'list', args: {} }).ok, 'รหัสเดิมใช้ไม่ได้แล้ว รหัสใหม่ใช้ได้');
+ok(W.sheets['ประวัติการแก้ไข'].d.some(r => r[2] === 'เปลี่ยนรหัสทีม') && !W.sheets['ประวัติการแก้ไข'].d.some(r => String(r.join(' ')).indexOf('ab2468') >= 0), 'ลงประวัติ (ไม่เก็บรหัส)');
+const key2 = 'ab2468';
 // ---- 7) AI ไม่ว่าง → รอบหลัง ----
-post(W.G, { key, fn: 'add', args: { meta: { key: 'q1', type: 'ปลด1', trip: '42', who: 'แจ็ค' }, b64 } });
+post(W.G, { key: key2, fn: 'add', args: { meta: { key: 'q1', type: 'ปลด1', trip: '42', who: 'แจ็ค' }, b64 } });
 W.triggers.length = 0; delete W.props.SLIP_KICK;
 W.G._net = (u) => /generativelanguage/.test(u) ? { getResponseCode: () => 429, getContentText: () => '{"error":{"message":"quota"}}' } : { getResponseCode: () => 404 };
 const r7 = W.G.run_(60000);

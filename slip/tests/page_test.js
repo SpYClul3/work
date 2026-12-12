@@ -22,6 +22,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     else if (b.fn === 'check') res = { ok: true, data: { wait: 0, bad: 1, list: b.args.list.map(m => m === '55190084' ? { m, hit: [rows[0]] } : m === '55190048' ? { m, hit: [], near: [rows[0]] } : { m, hit: [], near: [] }) } };
     else if (b.fn === 'list') res = { ok: true, data: { rows, wait: 0, bad: 1 } };
     else if (b.fn === 'add') res = { ok: true, data: b.args.meta.key === 'dupkey' ? { dup: true } : { id: 'U' + b.args.meta.key } };
+    else if (b.fn === 'setKey') res = b.args.key === '24682468' ? { ok: true, data: { ok: true } } : { ok: false, error: 'x' };
     else if (b.fn === 'set') res = { ok: true, data: rows[0] };
     else res = { ok: false, error: 'ไม่รู้จักคำสั่ง' };
     await rt.fulfill({ contentType: 'application/json', body: JSON.stringify(res) });
@@ -30,9 +31,9 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.waitForTimeout(500);
   ok(await pg.isVisible('#setM.show'), 'ครั้งแรกเปิดหน้าตั้งค่า');
   await pg.fill('#meIn', 'หัวหน้า'); await pg.fill('#keyIn', '123456'); await pg.fill('#apiIn', 'https://example.com/x');
-  await pg.click('#setM .btn.f');
+  await pg.click('#saveB');
   ok(/ลิงก์ต้องขึ้นต้น/.test(await pg.textContent('#setMsg')), 'ลิงก์ผิดไม่รับ');
-  await pg.fill('#apiIn', API); await pg.click('#setM .btn.f');
+  await pg.fill('#apiIn', API); await pg.click('#saveB');
   await pg.waitForTimeout(300);
   ok(!(await pg.isVisible('#setM.show')) && (await pg.textContent('#meChip')) === 'หัวหน้า', 'บันทึกตั้งค่า');
   ok(calls.some(c => c.fn === 'info' && c.who === 'หัวหน้า'), 'โหลด info');
@@ -118,6 +119,17 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   ok((await pg.$$('.slr')).length === 2, 'กลุ่มที่มีรูปอ่านไม่ได้เปิดเอง');
   await pg.click('text=❔ วิธีใช้');
   ok(/บันทึกรูปจาก LINE ลงคอม/.test(await pg.textContent('#body')), 'หน้าวิธีใช้');
+  // ---- เปลี่ยนรหัสทีม ----
+  pg.on('dialog', d => d.accept());
+  await pg.click('#meChip');
+  await pg.click('#nkBox summary');
+  await pg.fill('#nk1', '24682468'); await pg.fill('#nk2', '2468');
+  await pg.click('#nkB');
+  ok(/ไม่ตรงกัน/.test(await pg.textContent('#setMsg')), 'รหัสใหม่ 2 ช่องไม่ตรง');
+  await pg.fill('#nk2', '24682468');
+  await pg.click('#nkB');
+  await pg.waitForFunction(() => /เปลี่ยนรหัสทีมแล้ว/.test(document.getElementById('setMsg').textContent));
+  ok(await pg.evaluate(() => localStorage.getItem('sp_key')) === '24682468', 'เครื่องนี้ใช้รหัสใหม่ต่อเลย');
   ok(!errs.length, 'ไม่มี error ในหน้า: ' + errs.join(' | '));
   await br.close();
   console.log((fail ? '❌' : '✅') + ' page: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);

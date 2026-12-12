@@ -62,8 +62,12 @@ h4{margin:14px 0 2px;color:#cfe0ff}
  <label>ชื่อผู้ใช้เครื่องนี้</label><input id="meIn" placeholder="เช่น หัวหน้า / บาส">
  <label>รหัสทีม (ดูได้จากหน้า Apps Script หลังกด setup)</label><input id="keyIn" type="password" autocomplete="off" inputmode="numeric">
  <label>ลิงก์เว็บแอป Apps Script (ลงท้าย /exec)</label><input id="apiIn" placeholder="https://script.google.com/macros/s/…/exec">
+ <details id="nkBox" style="margin-top:10px"><summary class="dpl" style="cursor:pointer">🔒 เปลี่ยนรหัสทีม (ทุกเครื่องจะต้องใส่รหัสใหม่)</summary>
+ <label>รหัสทีมใหม่ (ตัวเลข/อังกฤษ 4-20 ตัว)</label><input id="nk1" type="password" autocomplete="new-password" inputmode="numeric">
+ <label>พิมพ์รหัสใหม่อีกครั้ง</label><input id="nk2" type="password" autocomplete="new-password" inputmode="numeric">
+ <div class="row" style="justify-content:flex-end"><button class="btn f" id="nkB" type="button" onclick="newKey()">เปลี่ยนรหัสทีม</button></div></details>
  <div class="dpl" id="setMsg" style="margin-top:8px"></div>
- <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeSet()">ปิด</button><button class="btn f" onclick="saveSet()">บันทึก</button></div></div></div>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeSet()">ปิด</button><button class="btn f" id="saveB" onclick="saveSet()">บันทึก</button></div></div></div>
 <div id="zv" onclick="this.classList.remove('show')"><div class="cap" id="zvCap"></div><img id="zvImg" alt=""></div>
 <div id="toast"></div>
 
@@ -88,6 +92,12 @@ function openSet(msg){$('meIn').value=LS('me');$('keyIn').value=LS('key');$('api
 function closeSet(){$('setM').classList.remove('show')}
 function saveSet(){const u=$('apiIn').value.trim();if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){$('setMsg').textContent='❌ ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec';return}
  LSset('me',$('meIn').value.trim());LSset('key',$('keyIn').value.trim());LSset('api',u===window.API_URL?'':u);meShow();closeSet();INFO=null;loadInfo();tab(S.tab)}
+async function newKey(){const a=$('nk1').value.trim(),b=$('nk2').value.trim(),m=$('setMsg');
+ if(!/^[0-9A-Za-z]{4,20}$/.test(a)){m.textContent='❌ รหัสใหม่ต้องเป็นตัวเลข/ตัวอักษรอังกฤษ 4-20 ตัว';return}
+ if(a!==b){m.textContent='❌ รหัสใหม่ 2 ช่องไม่ตรงกัน';return}
+ if(!LS('key')){m.textContent='❌ ใส่รหัสทีมเดิมแล้วกดบันทึกก่อน';return}
+ if(!confirm('เปลี่ยนรหัสทีมเป็น '+a+' ?\nทุกเครื่องจะต้องใส่รหัสใหม่'))return;
+ m.textContent='⏳ กำลังเปลี่ยน…';try{await call('setKey',{key:a});LSset('key',a);$('keyIn').value=a;$('nk1').value=$('nk2').value='';$('nkBox').open=false;m.textContent='✅ เปลี่ยนรหัสทีมแล้ว — แจ้งรหัสใหม่ให้ทีม';toast('เปลี่ยนรหัสทีมแล้ว')}catch(e){m.textContent='❌ '+(e&&e.message||e)}}
 function meShow(){$('meChip').textContent=LS('me')||'ตั้งค่า'}
 let INFO=null;
 function loadInfo(){if(!api()||!LS('key'))return Promise.resolve(null);return call('info').then(r=>{INFO=r;return r}).catch(()=>null)}

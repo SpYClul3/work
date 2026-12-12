@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 1;
+var VER = 2;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -74,7 +74,7 @@ function setup() {
 function doGet() { return out_({ ok: true, data: { app: 'slip', ver: VER } }); }
 
 // คำสั่งที่หน้าเว็บเรียกได้ (ต้องผ่านรหัสทีมทุกครั้ง)
-var API_ = { info: info_, list: list_, check: check_, set: set_, del: del_, add: add_, photo: photo_, readList: readList_, run: runApi_, addWorker: addWorker_ };
+var API_ = { info: info_, list: list_, check: check_, set: set_, del: del_, add: add_, photo: photo_, readList: readList_, run: runApi_, addWorker: addWorker_, setKey: setKey_ };
 var CUR_USER = '';
 
 function doPost(e) {
@@ -551,3 +551,15 @@ function readList_(a) {
   return { meters: (Array.isArray(o.meters) ? o.meters : []).map(num_).filter(function (x) { return goodMeter_(x) && !seen[x] && (seen[x] = 1); }), note: clean_(o.note).slice(0, 200), model: r.model };
 }
 function runApi_() { return run_(20000); }
+// เปลี่ยนรหัสทีมจากในแอป (ต้องใส่รหัสเดิมถูกก่อนถึงเรียกได้) · ทุกเครื่องจะถูกถามรหัสใหม่
+function setKey_(a) {
+  var k = String(a.key == null ? '' : a.key).trim();
+  if (!/^[0-9A-Za-z]{4,20}$/.test(k)) throw new Error('รหัสทีมใหม่ต้องเป็นตัวเลข/ตัวอักษรอังกฤษ 4-20 ตัว');
+  var p = PropertiesService.getScriptProperties();
+  if (k === prop_('TEAM_KEY')) throw new Error('รหัสใหม่เหมือนรหัสเดิม');
+  p.setProperty('TEAM_KEY', k);
+  p.deleteProperty('KEY_TEAM_KEY');
+  CacheService.getScriptCache().remove('BADKEY');
+  log_('เปลี่ยนรหัสทีม', '', '', 'ทุกเครื่องต้องใส่รหัสใหม่');
+  return { ok: true };
+}
