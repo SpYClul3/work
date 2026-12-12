@@ -63,6 +63,9 @@ h4{margin:14px 0 2px;color:#cfe0ff}
 .rvS .hint{font-size:13px;color:var(--m)}.rvS .nt{font-size:14px;background:#3a2a05;border:1px solid #8a6a10;border-radius:8px;padding:5px 8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{background:#102470;border:1px solid #2a4aaa;border-radius:99px;padding:3px 11px;cursor:pointer;font-size:15px}.chips button:first-child.k{border-color:var(--cy)}
 .kb{font-size:12.5px;color:var(--m);line-height:1.7}.kb kbd{background:#102470;border:1px solid #2a4aaa;border-radius:5px;padding:0 5px;font:inherit;color:var(--t)}
+#pdW select{width:auto;min-width:130px;padding:5px 8px;font-size:14px}#pdW .row>select{min-width:170px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{background:#0d1a45;border:1px solid #2a4a9a;color:inherit;border-radius:999px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}.chip.on{background:#2a6aca;border-color:#5a9aff}
+.pgh{display:flex;gap:8px;align-items:center;margin:12px 0 4px}.pgh b{flex:1}.pdt{width:100%;border-collapse:collapse;font-size:14px}.pdt th{color:var(--m);font-weight:500;text-align:left;padding:4px 6px;border-bottom:1px solid #2a4a9a}.pdt td{padding:4px 6px;border-bottom:1px solid #1b2a6a;vertical-align:middle}.pdt td.m{font-weight:600;white-space:nowrap}.pdt select{max-width:150px}.pdi{width:100%;min-width:260px;background:#0a1438;border:1px solid #2a4a9a;color:inherit;border-radius:6px;padding:4px 6px;font:inherit;font-size:13px}
 .upb{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99;background:#1f7a3a;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 4px 18px #0008;cursor:pointer;font-size:15px;max-width:92vw;text-align:center}
 </style>
 </head>
@@ -144,9 +147,12 @@ function cnt(){const e=$('inT');if(!e)return;S.inTxt=e.value;const n=nums(e.valu
 function addNums(a){const e=$('inT'),have=nums(e.value),add=a.filter(x=>have.indexOf(x)<0);if(add.length)e.value=(e.value.trim()?e.value.trim()+'\n':'')+add.join('\n');cnt();return add.length}
 function msg(t){const e=$('msg');if(e)e.innerHTML=t}
 // ตารางจาก Excel/CSV: มีหัวคอลัมน์ "เครื่องวัด…" = เอาคอลัมน์นั้น · ไม่มี = เลข 8 หลักทุกช่อง
-function fromTable(rows){let hc=-1,hr=-1;rows.some((r,i)=>r.some((c,j)=>{if(/เครื่องวัด/.test(c)&&!/ใกล้เคียง/.test(c)){hr=i;hc=j;return true}return false}));
- if(hc>=0){const H=rows[hr],dc=H.map((h,j)=>j!==hc&&/ชื่อ|ที่อยู่|ที่ตั้ง|บ้านเลขที่|ซอย|ถนน|แขวง|เขต|บัญชี|CA|สาย|ทริป/i.test(h||'')&&!/ใกล้เคียง|เครื่องวัด/.test(h)?j:-1).filter(j=>j>=0);
-  const col=re=>H.findIndex((h,j)=>j!==hc&&re.test(h||'')),cw=col(/พนักงาน|ผู้ปฏิบัติ|ผู้รับผิดชอบ|ช่าง|ผู้ส่ง|ผู้ตัด|ผู้ปลด/),cm=col(/MRU|สายจด/i),ct=col(/ทริป|trip/i);
+const MHEAD=/เครื่องวัด|มิเตอร์|มิเตอ|หมายเลขเครื่อง|meter|PEA\s*No/i;
+function fromTable(rows){rows=rows.map(r=>Array.from(r||[],c=>c==null?'':String(c)));let hc=-1,hr=-1;rows.slice(0,40).some((r,i)=>r.some((c,j)=>{if(MHEAD.test(c)&&!/ใกล้เคียง|ยี่ห้อ|ขนาด|ชนิด|แบบ|รุ่น/.test(c)&&c.length<40){hr=i;hc=j;return true}return false}));
+ if(hc<0){const cnt={};rows.forEach(r=>r.forEach((c,j)=>{const t=norm(thDig(c));if(/^\d{7,10}$/.test(t)&&!/^4400/.test(t))cnt[j]=(cnt[j]||0)+1}));const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  if(best!=null&&cnt[best]>=3){hc=+best;hr=rows.findIndex(r=>/^\d{7,10}$/.test(norm(thDig(r[hc]||''))))-1}}
+ if(hc>=0){const H=rows[hr]||[],col=re=>H.findIndex((h,j)=>j!==hc&&re.test(h||'')),cw=col(/พนักงาน|ผู้ปฏิบัติ|ผู้รับผิดชอบ|ช่าง|ผู้ส่ง|ผู้ตัด|ผู้ปลด/),cm=col(/MRU|สายจด/i),ct=col(/ทริป|trip/i),dc=H.map((h,j)=>j!==hc&&/ชื่อ|ที่อยู่|ที่ตั้ง|บ้านเลขที่|ซอย|ถนน|แขวง|เขต|บัญชี|CA|สาย|ทริป/i.test(h||'')&&!/ใกล้เคียง|เครื่องวัด/.test(h)&&j!==cw&&j!==cm&&j!==ct?j:-1).filter(j=>j>=0);
+
   rows.slice(hr+1).forEach(r=>{const m=nums(r[hc]||'')[0];if(!m)return;const t=dc.map(j=>String(r[j]==null?'':r[j]).trim()).filter(Boolean).join(' · ').slice(0,140);if(t)S.info[m]=t;
    if(cw>=0&&String(r[cw]||'').trim())S.own[m]=fnClean(r[cw]).slice(0,30);if(cm>=0&&String(r[cm]||'').trim())S.mru[m]=String(r[cm]).replace(/\s/g,'').toUpperCase();if(ct>=0&&tIx(r[ct])>=0)S.tripOf[m]=norm(r[ct])});
   return nums(rows.slice(hr+1).map(r=>r[hc]||'').join('\n'))}
@@ -154,27 +160,70 @@ function fromTable(rows){let hc=-1,hr=-1;rows.some((r,i)=>r.some((c,j)=>{if(/เ
 async function unzip(buf){const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
  if(e<0)throw new Error('อ่านไฟล์ Excel ไม่ได้ — ถ้าเป็น .xls แบบเก่า ให้บันทึกเป็น .xlsx หรือ .csv ก่อน');
  const n=v.getUint16(e+10,true),out={},td=new TextDecoder();let p=v.getUint32(e+16,true);
- for(let k=0;k<n;k++){const meth=v.getUint16(p+10,true),csz=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true),name=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
-  if(!/^xl\/(sharedStrings|worksheets\/sheet\d+)\.xml$/.test(name))continue;
+ for(let k=0;k<n;k++){const meth=v.getUint16(p+10,true),csz=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);let name=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  const nn=name.replace(/^\//,'').toLowerCase();if(!/^xl\/(sharedstrings|worksheets\/sheet\d+)\.xml$/.test(nn))continue;name=nn.replace('sharedstrings','sharedStrings');
   const s=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),data=u8.subarray(s,s+csz);
   out[name]=meth===0?td.decode(data):await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
  return out}
-const unXml=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+const unXml=s=>String(s).replace(/&#x([0-9a-f]+);/gi,(_,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(_,d)=>String.fromCodePoint(+d)).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
 async function xlsx(buf){const z=await unzip(buf),ss=[];(z['xl/sharedStrings.xml']||'').replace(/<si>([\s\S]*?)<\/si>/g,(_,x)=>{ss.push(unXml((x.match(/<t[^>]*>([\s\S]*?)<\/t>/g)||[]).map(t=>t.replace(/<[^>]+>/g,'')).join('')));return ''});
- let out=[];Object.keys(z).filter(k=>/worksheets/.test(k)).sort().forEach(k=>{const rows={};z[k].replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,(_,a,body)=>{const r=(a.match(/\br="([A-Z]+)(\d+)"/)||[]),t=(a.match(/\bt="(\w+)"/)||[])[1];if(!r[1]||!body)return '';
-  let val=(body.match(/<v>([\s\S]*?)<\/v>/)||[])[1];if(t==='s')val=ss[+val];else if(t==='inlineStr')val=(body.match(/<t[^>]*>([\s\S]*?)<\/t>/)||[])[1];
-  let c=0;for(const ch of r[1])c=c*26+ch.charCodeAt(0)-64;(rows[r[2]]=rows[r[2]]||[])[c-1]=unXml(val==null?'':val);return ''});
+ let out=[];Object.keys(z).filter(k=>/worksheets/.test(k)).sort().forEach(k=>{const rows={};let rn=0;z[k].replace(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g,(_,ra,rb)=>{const rr=(ra.match(/\br="(\d+)"/)||[])[1];rn=rr?+rr:rn+1;let cn=0;
+  (rb||'').replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,(_,a,body)=>{const r=(a.match(/\br="([A-Z]+)\d+"/)||[]),t=(a.match(/\bt="(\w+)"/)||[])[1];
+   let c=0;if(r[1]){for(const ch of r[1])c=c*26+ch.charCodeAt(0)-64}else c=cn+1;cn=c;if(!body)return '';
+   let val=(body.match(/<v>([\s\S]*?)<\/v>/)||[])[1];if(t==='s')val=ss[+val];else if(t==='inlineStr')val=(body.match(/<t[^>]*>([\s\S]*?)<\/t>/)||[])[1];
+   (rows[rn]=rows[rn]||[])[c-1]=unXml(val==null?'':val);return ''});return ''});
   out=out.concat(fromTable(Object.keys(rows).sort((a,b)=>a-b).map(i=>Array.from(rows[i],x=>x==null?'':String(x)))))});
  return out}
+// อ่าน Excel แบบเก่า (.xls): ไฟล์ตาราง HTML ที่ตั้งชื่อเป็น .xls · หรือ .xls จริง (BIFF8 ในไฟล์ CFB)
+function xlsOld(buf){const u8=new Uint8Array(buf),v=new DataView(buf);
+ if(!(u8[0]===0xD0&&u8[1]===0xCF&&u8[2]===0x11&&u8[3]===0xE0)){let t=new TextDecoder().decode(u8);if(/<table/i.test(t))return htmlRows(t);if(/[,\t]/.test(t))return [t.split(/\r?\n/).map(l=>l.split(/[,\t;|]/))];throw new Error('อ่านไฟล์ .xls นี้ไม่ได้ — เปิดแล้วบันทึกเป็น .xlsx หรือ .csv ก่อน')}
+ const ss=1<<v.getUint16(30,true),ms=1<<v.getUint16(32,true),cut=v.getUint32(56,true),sec=i=>512+i*ss;
+ const difat=[];for(let i=0;i<109;i++){const x=v.getUint32(76+i*4,true);if(x<0xFFFFFFFA)difat.push(x)}
+ let dn=v.getUint32(68,true),nd=v.getUint32(72,true);while(nd-->0&&dn<0xFFFFFFFA){const per=ss/4-1;for(let i=0;i<per;i++){const x=v.getUint32(sec(dn)+i*4,true);if(x<0xFFFFFFFA)difat.push(x)}dn=v.getUint32(sec(dn)+per*4,true)}
+ const fat=[];difat.forEach(s=>{for(let i=0;i<ss/4;i++)fat.push(v.getUint32(sec(s)+i*4,true))});
+ const chain=(st,f,sz,rd)=>{const out=[];let s=st,g=0;while(s<0xFFFFFFFA&&g++<1e6){out.push(rd(s));s=f[s]}const r=new Uint8Array(out.reduce((a,b)=>a+b.length,0));let o=0;out.forEach(b=>{r.set(b,o);o+=b.length});return sz!=null?r.subarray(0,sz):r};
+ const big=(st,sz)=>chain(st,fat,sz,s=>u8.subarray(sec(s),sec(s)+ss));
+ const dir=big(v.getUint32(48,true)),dv=new DataView(dir.buffer,dir.byteOffset,dir.byteLength),ents=[];
+ for(let o=0;o+128<=dir.length;o+=128){const nl=dv.getUint16(o+64,true);let nm='';for(let i=0;i<nl/2-1;i++)nm+=String.fromCharCode(dv.getUint16(o+i*2,true));ents.push({nm,type:dir[o+66],st:dv.getUint32(o+116,true),sz:dv.getUint32(o+120,true)})}
+ const wb=ents.find(e=>e.type===2&&/^(workbook|book)$/i.test(e.nm));if(!wb)throw new Error('ไม่พบข้อมูลตารางในไฟล์ .xls');
+ let data;if(wb.sz<cut){const root=ents[0],mstream=big(root.st),mf=[];const mfs=big(v.getUint32(60,true));const mv=new DataView(mfs.buffer,mfs.byteOffset,mfs.byteLength);for(let i=0;i<mfs.length/4;i++)mf.push(mv.getUint32(i*4,true));
+  data=chain(wb.st,mf,wb.sz,s=>mstream.subarray(s*ms,s*ms+ms))}else data=big(wb.st,wb.sz);
+ return biff(data)}
+function htmlRows(t){const d=new DOMParser().parseFromString(t,'text/html');return Array.from(d.querySelectorAll('table')).map(tb=>Array.from(tb.rows).map(r=>Array.from(r.cells).map(c=>c.textContent.trim())))}
+function biff(d){const v=new DataView(d.buffer,d.byteOffset,d.byteLength),sst=[],sheets=[];let cur=null,p=0,lastF=null;
+ const rk=x=>{let n;if(x&2)n=x>>2;else{const b=new DataView(new ArrayBuffer(8));b.setUint32(4,x&0xFFFFFFFC,true);n=b.getFloat64(0,true)}return x&1?n/100:n};
+ const put=(r,c,val)=>{if(!cur)return;(cur[r]=cur[r]||[])[c]=val==null?'':typeof val==='number'?(Number.isInteger(val)?String(val):String(+val.toFixed(6))):String(val)};
+ const str16=(o,lenBytes)=>{const n=lenBytes===1?d[o]:v.getUint16(o,true),fl=d[o+lenBytes];let q=o+lenBytes+1,s='';if(fl&8)q+=2;if(fl&4)q+=4;for(let i=0;i<n;i++){if(fl&1){s+=String.fromCharCode(v.getUint16(q,true));q+=2}else s+=String.fromCharCode(d[q++])}return s};
+ while(p+4<=d.length){const ty=v.getUint16(p,true),ln=v.getUint16(p+2,true),b=p+4;p=b+ln;
+  if(ty===0x0809){const kind=v.getUint16(b+2,true);if(kind===0x10){cur=[];sheets.push(cur)}else cur=null}
+  else if(ty===0x00FC){const segs=[[b,ln]];let q=p;while(q+4<=d.length&&v.getUint16(q,true)===0x003C){const l2=v.getUint16(q+2,true);segs.push([q+4,l2]);q+=4+l2}p=q;readSST(segs)}
+  else if(ty===0x00FD)put(v.getUint16(b,true),v.getUint16(b+2,true),sst[v.getUint32(b+6,true)]);
+  else if(ty===0x0203)put(v.getUint16(b,true),v.getUint16(b+2,true),v.getFloat64(b+6,true));
+  else if(ty===0x027E)put(v.getUint16(b,true),v.getUint16(b+2,true),rk(v.getUint32(b+6,true)));
+  else if(ty===0x00BD){const r=v.getUint16(b,true),c0=v.getUint16(b+2,true),n=(ln-6)/6;for(let i=0;i<n;i++)put(r,c0+i,rk(v.getUint32(b+4+i*6+2,true)))}
+  else if(ty===0x0204)put(v.getUint16(b,true),v.getUint16(b+2,true),str16(b+6,2));
+  else if(ty===0x00D6)put(v.getUint16(b,true),v.getUint16(b+2,true),str16(b+6,2));
+  else if(ty===0x0006){const r=v.getUint16(b,true),c=v.getUint16(b+2,true);if(v.getUint16(b+12,true)===0xFFFF){if(d[b+6]===0)lastF=[r,c]}else put(r,c,v.getFloat64(b+6,true))}
+  else if(ty===0x0207&&lastF){put(lastF[0],lastF[1],str16(b,2));lastF=null}}
+ function readSST(segs){let si=0,o=segs[0][0],end=segs[0][0]+segs[0][1];const n=v.getUint32(o+4,true);o+=8;
+  const nextSeg=()=>{si++;if(si>=segs.length)return false;o=segs[si][0];end=o+segs[si][1];return true};
+  const need=k=>{if(o+k>end&&o>=end)nextSeg()};
+  const skip=k=>{while(k>0){const a=Math.min(k,end-o);o+=a;k-=a;if(k>0&&!nextSeg())return}};
+  for(let i=0;i<n;i++){need(3);if(si>=segs.length)break;const cch=v.getUint16(o,true);let fl=d[o+2];o+=3;let runs=0,ext=0;
+   if(fl&8){need(2);runs=v.getUint16(o,true);o+=2}if(fl&4){need(4);ext=v.getUint32(o,true);o+=4}
+   let s='',left=cch;while(left>0){if(o>=end){if(!nextSeg())break;fl=d[o++]}const w=fl&1?2:1,can=Math.min(left,Math.floor((end-o)/w));
+    for(let k=0;k<can;k++){s+=String.fromCharCode(w===2?v.getUint16(o,true):d[o]);o+=w}left-=can;if(can===0&&left>0&&o<end)o=end}
+   skip(runs*4+ext);sst.push(s)}}
+ return sheets.map(sh=>Array.from(sh,r=>r?Array.from(r,x=>x==null?'':x):[]))}
 const readF=(f,how)=>new Promise((ok,bad)=>{const fr=new FileReader();fr.onerror=()=>bad(new Error('อ่านไฟล์ไม่ได้'));fr.onload=()=>ok(fr.result);fr[how](f)});
 async function oneFile(f){const nm=String(f.name||'').toLowerCase(),ty=String(f.type||'');
  if(/\.xlsx$/.test(nm))return xlsx(await readF(f,'readAsArrayBuffer'));
- if(/\.xls$/.test(nm))throw new Error('ไฟล์ .xls แบบเก่าอ่านไม่ได้ — เปิดแล้วบันทึกเป็น .xlsx หรือ .csv ก่อน');
+ if(/\.xls$/.test(nm)){const b=await readF(f,'readAsArrayBuffer'),u=new Uint8Array(b);if(u[0]===0x50&&u[1]===0x4B)return xlsx(b);return [].concat(...xlsOld(b).map(fromTable))}
  if(/\.(csv|txt)$/.test(nm)||ty.indexOf('text/')===0){const t=await readF(f,'readAsText');return fromTable(t.split(/\r?\n/).map(l=>l.split(/[,\t;|]/)))}
  if(/\.pdf$/.test(nm)||ty==='application/pdf'){if(f.size>10e6)throw new Error('PDF ใหญ่เกิน 10 MB');const d=await readF(f,'readAsDataURL');const r=await call('readList',{b64:d,mime:'application/pdf'});Object.assign(S.info,r.info||{});Object.assign(S.mru,r.mru||{});return r.meters||[]}
  if(ty.indexOf('image/')===0||/\.(jpe?g|png|webp)$/.test(nm)){const d=await imgSmall(f,2400,.9);if(!d)throw new Error('เปิดรูปไม่ได้');const r=await call('readList',{b64:d,mime:'image/jpeg'});Object.assign(S.info,r.info||{});Object.assign(S.mru,r.mru||{});return r.meters||[]}
  throw new Error('ไม่รู้จักไฟล์ '+f.name)}
-async function files(inp){const fs=Array.from(inp.files||[]);inp.value='';if(!fs.length)return;let n=0;const err=[];
+async function loadFiles(inp){const fs=Array.from(inp.files||[]);inp.value='';if(!fs.length)return;let n=0;const err=[];
  for(let i=0;i<fs.length;i++){msg('⏳ กำลังอ่าน '+esc(fs[i].name||'รูป')+(fs.length>1?' ('+(i+1)+'/'+fs.length+')':'')+' …');
   try{const a=await oneFile(fs[i]);n+=addNums(a);if(!a.length)err.push((fs[i].name||'รูป')+': ไม่พบเลขเครื่องวัด')}catch(e){err.push((fs[i].name||'รูป')+': '+(e&&e.message||e))}}
  const note=(n?'✅ ได้เลข '+n+' เลข — ตรวจดูในช่องด้านบน (แก้/ลบได้)':'ไม่ได้เลขใหม่')+(err.length?'<br>⚠️ '+err.map(esc).join('<br>⚠️ '):'');msg(note);if(n)check(note)}
@@ -232,6 +281,8 @@ async function pcPick(){if(!pcOk()){toast('ต้องใช้ Chrome หร�
  let h;try{h=await window.showDirectoryPicker({id:'slip',mode:'readwrite'})}catch(e){return}
  if(!await pcPerm(h,true))return;PC.root=h;PC.saved=h.name;PC.groups=[];hSet(h);S.open={};await pcScan()}
 async function pcPerm(h,ask){try{const o={mode:'readwrite'};if(await h.queryPermission(o)==='granted')return true;if(!ask)return false;return await h.requestPermission(o)==='granted'}catch(e){return false}}
+// ปุ่มเปิดโฟลเดอร์จากหน้าตรวจ (ต้องกดเอง เบราว์เซอร์ถึงยอมให้สิทธิ์) → เปิดเสร็จตรวจต่อเลย
+async function pcOpenGo(){if(!PC.saved){tab('pc');return}await pcReopen();if(PC.ready){if(S.tab!=='chk')tab('chk');else chkDraw();if(nums(S.inTxt).length)check()}}
 async function pcReopen(){const h=await hGet();if(!h){pcPick();return}if(!await pcPerm(h,true)){toast('ไม่ได้รับอนุญาตให้แก้ไฟล์ในโฟลเดอร์',false);return}PC.root=h;await pcScan()}
 async function pcInit(){if(PC.root||!pcOk())return;const h=await hGet();if(!h)return;PC.saved=h.name;if(await pcPerm(h,false)){PC.root=h;await pcScan()}else if(S.tab==='pc')pcDraw()}
 
@@ -439,11 +490,11 @@ async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;con
  if(bad)gs.forEach(g=>{if(g.files.some(f=>f.st==='bad'))S.open[g.key]=true});if(S.tab==='pc')pcDraw()}
 
 // ===== ตรวจใบปลด 2 (เทียบกับชื่อไฟล์ในโฟลเดอร์คอม) =====
-function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเครื่องวัดจาก<b>ใบปลดสาย 2</b> แล้วกด <b>ตรวจ</b> — เทียบกับรูปใบปลด 1 ในโฟลเดอร์คอม บอกว่าเหลือกี่รายที่<b>ไม่มีรูป</b> (งานเตือนไม่นับ)<br>วาง/พิมพ์เลข หรือถ่ายรูปใบ / เลือกไฟล์ Excel, CSV, PDF</div>
- ${PC.ready?`<div class="dpl">📂 เทียบกับโฟลเดอร์ "${esc(PC.root.name)}" · รูปใบปลด 1 ที่ตั้งชื่อแล้ว ${PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1').length} รูป</div><div id="pdW">${pdBox()}</div>${cySel()}`:`<div class="qbar">📁 ยังไม่ได้เปิดโฟลเดอร์รูปใบปลด 1 <button type="button" class="btn sm" onclick="${PC.saved?'pcReopen()':'tab(\'pc\')'}">${PC.saved?'📂 เปิดโฟลเดอร์ "'+esc(PC.saved)+'"':'ไปเลือกโฟลเดอร์'}</button></div>`}
+function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเครื่องวัดจาก<b>ใบปลดสาย 2</b> แล้วกด <b>ตรวจ</b> — เทียบกับรูปใบปลด 1 ในโฟลเดอร์คอม บอกว่าเหลือกี่รายที่<b>ไม่มีรูป</b> (งานเตือนไม่นับ)<br>วาง/พิมพ์เลข หรือถ่ายรูปใบ / เลือกไฟล์ Excel (.xlsx และ .xls แบบเก่า), CSV, PDF</div>
+ ${PC.ready?`<div class="dpl">📂 เทียบกับโฟลเดอร์ "${esc(PC.root.name)}" · รูปใบปลด 1 ที่ตั้งชื่อแล้ว ${PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1').length} รูป</div>${cySel()}`:`<div class="qbar">📁 ยังไม่ได้เปิดโฟลเดอร์รูปใบปลด 1 <button type="button" class="btn sm" onclick="pcOpenGo()">${PC.saved?'📂 เปิดโฟลเดอร์ "'+esc(PC.saved)+'"':'ไปเลือกโฟลเดอร์'}</button></div>`}<div id="pdW">${pdBox()}</div>
  <textarea id="inT" placeholder="55190084&#10;55190085&#10;…" oninput="cnt()"></textarea><div class="dpl" id="cntT"></div>
  <div class="row"><button type="button" class="btn" onclick="$('cam').click()">🖼️ รูปใบปลด 2</button><button type="button" class="btn" onclick="$('fl').click()">📄 เลือกไฟล์</button><button type="button" class="btn f" onclick="check('')">🔎 ตรวจ</button><button type="button" class="btn" onclick="$('inT').value='';cnt();S.res=null;S.info={};S.own={};S.mru={};S.tripOf={};if(S.cyc==='pend')S.cyc='last';$('res').innerHTML='';msg('')">ล้าง</button></div>
- <input type="file" id="cam" accept="image/*" multiple style="display:none" onchange="files(this)"><input type="file" id="fl" accept=".xlsx,.csv,.txt,.pdf,image/*" multiple style="display:none" onchange="files(this)">
+ <input type="file" id="cam" accept="image/*" multiple style="display:none" onchange="loadFiles(this)"><input type="file" id="fl" accept=".xlsx,.xls,.csv,.txt,.pdf,image/*" multiple style="display:none" onchange="loadFiles(this)">
  <div id="msg" class="dpl"></div><div id="res"></div>`;$('inT').value=S.inTxt;cnt();if(S.res)resDraw()}
 // ===== ใบปลด 2 ค้างตรวจ: รายที่ยังไม่มีรูป เก็บไว้เอง (ไฟล์ในโฟลเดอร์ + เครื่องนี้) · ครั้งหน้ากดตรวจซ้ำได้เลย · มีรูปแล้ว = เอาออกเอง =====
 const PDN='_ใบปลด2 ค้างรูป (แอปตรวจใบปลด).json';
@@ -461,17 +512,47 @@ function pdUpdate(r,meta){const today=day0(0);let add=0,done=0;
   else if(it)it.last=today});
  PD.msg=(add?'📌 เก็บเข้ารายการค้างตรวจ '+add+' ราย':'')+(done?(add?' · ':'')+'✅ ค้างตรวจที่มีรูปแล้ว '+done+' ราย (เอาออกให้แล้ว)':'');
  if(add||done||!meta)pdSave()}
-function pdRecheck(){const ks=Object.keys(PD.items);if(!ks.length)return;S.inTxt=ks.join('\n');ks.forEach(m=>{if(PD.items[m].info&&!S.info[m])S.info[m]=PD.items[m].info});S.cyc='pend';chkDraw();check('🔄 ตรวจรายการค้าง '+ks.length+' ราย')}
-function pdDel(m){if(!confirm('เอาเลข '+m+' ออกจากรายการค้างตรวจ? (เช่น ลูกค้าจ่ายแล้ว/ยกเลิก)'))return;delete PD.items[m];pdSave();chkDraw()}
-function pdClear(){if(!confirm('ล้างรายการค้างตรวจทั้งหมด '+Object.keys(PD.items).length+' ราย?'))return;PD.items={};pdSave();chkDraw()}
-function pdGroups(){const G={};Object.keys(PD.items).forEach(m=>{const x=PD.items[m],k=(x.who||'')+'|'+(x.trip||'');(G[k]=G[k]||{k,who:x.who||'',trip:x.trip||'',ms:[]}).ms.push(m)});
+// ตัวกรองรายการค้าง: เลือกคน / ทริป / พิมพ์ค้นหา (เลข ชื่อ ที่อยู่)
+const PF={who:'*',trip:'*',q:'',open:false};
+const pdKeys=()=>Object.keys(PD.items).filter(m=>{const x=PD.items[m],q=thDig(PF.q.trim()).toLowerCase();
+ if(PF.who!=='*'&&(x.who||'')!==PF.who)return false;if(PF.trip!=='*'&&(x.trip||'')!==PF.trip)return false;
+ return !q||(m+' '+(x.info||'')+' '+(x.who||'')).toLowerCase().indexOf(q)>=0}).sort((a,b)=>tIx(PD.items[a].trip)-tIx(PD.items[b].trip)||(PD.items[a].added||'').localeCompare(PD.items[b].added||'')||a.localeCompare(b));
+const pdFil=()=>PF.who!=='*'||PF.trip!=='*'||PF.q.trim();
+function pdRecheck(only){const ks=only?pdKeys():Object.keys(PD.items);if(!ks.length)return;S.inTxt=ks.join('\n');ks.forEach(m=>{if(PD.items[m].info&&!S.info[m])S.info[m]=PD.items[m].info;if(PD.items[m].who&&PD.items[m].whoSet)S.own[m]=PD.items[m].who;if(PD.items[m].trip&&PD.items[m].tripSet)S.tripOf[m]=PD.items[m].trip});S.cyc='pend';chkDraw();check('🔄 ตรวจรายการค้าง '+ks.length+' ราย'+(only&&pdFil()?' (เฉพาะที่เลือกดู)':''))}
+function pdDel(m){if(!confirm('เอาเลข '+m+' ออกจากรายการค้างตรวจ? (เช่น ลูกค้าจ่ายแล้ว/ยกเลิก)'))return;delete PD.items[m];pdSave();pdRedraw()}
+function pdClear(){const ks=pdFil()?pdKeys():Object.keys(PD.items);if(!confirm('ล้างรายการค้างตรวจ'+(pdFil()?'เฉพาะที่เลือกดูอยู่ ':'ทั้งหมด ')+ks.length+' ราย?'))return;ks.forEach(m=>delete PD.items[m]);pdSave();pdRedraw()}
+function pdSet(m,k,v){const x=PD.items[m];if(!x)return;v=String(v||'').trim();
+ if(k==='who'){x.who=v;x.whoSet=v?1:0;if(v)S.own[m]=v;else delete S.own[m]}
+ else if(k==='trip'){x.trip=v;x.tripSet=v?1:0;if(v)S.tripOf[m]=v;else delete S.tripOf[m]}
+ else if(k==='info'){x.info=v;if(v)S.info[m]=v}
+ pdSave();pdRedraw();toast('บันทึก '+m+' แล้ว')}
+function pdF(k,v){PF[k]=v;PF.open=true;const l=$('pdL');if(l)l.outerHTML=pdList();else pdRedraw()}
+function pdRedraw(){const w=$('pdW');if(w)w.innerHTML=pdBox();else chkDraw()}
+function pdGroups(ks){const G={};(ks||Object.keys(PD.items)).forEach(m=>{const x=PD.items[m],k=(x.who||'')+'|'+(x.trip||'');(G[k]=G[k]||{k,who:x.who||'',trip:x.trip||'',ms:[]}).ms.push(m)});
  return Object.values(G).sort((a,b)=>(!a.who)-(!b.who)||a.who.localeCompare(b.who,'th')||(tIx(a.trip)-tIx(b.trip)))}
-const pdTxt=k=>{const gs=pdGroups().filter(g=>k==null||g.k===k),n=gs.reduce((a,g)=>a+g.ms.length,0);
+const pdTxt=k=>{const gs=pdGroups(k==null?pdKeys():null).filter(g=>k==null||g.k===k),n=gs.reduce((a,g)=>a+g.ms.length,0);
  return 'ใบปลดสาย 2 ค้างตรวจ (ยังไม่มีรูปใบปลด 1): '+n+' ราย\n'+gs.map(g=>(g.who?'👤 '+g.who:'❓ ยังไม่รู้ว่าของใคร')+(g.trip?' ทริป '+g.trip:'')+' — '+g.ms.length+' ราย\n'+g.ms.map((m,i)=>{const x=PD.items[m];return (i+1)+'. '+m+(x.info?' '+x.info:'')+' · ค้างตั้งแต่ '+thD(x.added)}).join('\n')).join('\n')};
-function pdBox(){const ks=Object.keys(PD.items);if(!ks.length)return '';const old=ks.filter(m=>PD.items[m].added<day0(30)).length;
- return `<div class="qbar" style="background:#102a5a;border-color:#2a6aca;display:block"><div class="row" style="margin:0"><b style="flex:1">📌 ใบปลด 2 ค้างตรวจ ${ks.length} ราย${old?' (ค้างเกิน 30 วัน '+old+')':''}<br><span class="dpl" style="font-weight:400">${pdGroups().map(g=>esc((g.who||'ยังไม่รู้')+(g.trip?' ทริป '+g.trip:''))+' '+g.ms.length).join(' · ')}</span></b><button type="button" class="btn f sm" id="pdB" onclick="pdRecheck()">🔄 ตรวจรายการค้างอีกครั้ง</button></div>
- <details><summary class="dpl" style="cursor:pointer">ดูรายการ / คัดลอก / เอาออก</summary><div class="row"><button type="button" class="btn sm" onclick="copyTxt(pdTxt(),'คัดลอกรายการค้างแล้ว')">📋 คัดลอก</button><button type="button" class="btn sm" onclick="lineShare(pdTxt())">💬 ส่ง LINE</button><button type="button" class="btn sm" onclick="pdClear()">🗑️ ล้างทั้งหมด</button></div>
- ${pdGroups().map(g=>`<div class="slg" style="cursor:default;margin-top:8px"><b>${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้ว่าของใคร'}${g.trip?' · ทริป '+esc(g.trip):''} — ${g.ms.length} ราย</b><button type="button" class="btn sm" onclick="copyTxt(pdTxt('${esc(g.k)}'),'คัดลอกแล้ว')">📋</button><button type="button" class="btn sm" onclick="lineShare(pdTxt('${esc(g.k)}'))">💬</button></div>`+g.ms.map((m,i)=>{const x=PD.items[m];return `<div class="slr"><span class="dpl" style="min-width:26px">${i+1}.</span><span class="m">${esc(m)}</span><span class="s">${x.info?'🏠 '+esc(x.info)+' · ':''}ค้างตั้งแต่ ${thD(x.added)}${x.last&&x.last!==x.added?' · ตรวจล่าสุด '+thD(x.last):''}</span><button type="button" class="btn sm" onclick="pdDel('${m}')" title="เอาออก">✖</button></div>`}).join('')).join('')}</details></div>`}
+function pdList(){const ks=pdKeys(),tot=Object.keys(PD.items).length,ws=whoList(),ar=m=>"'"+m+"'";
+ const opt=(cur,list,none)=>`<option value="">${none}</option>`+list.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')+(cur&&list.indexOf(cur)<0?`<option selected>${esc(cur)}</option>`:'');
+ return `<div id="pdL"><div class="dpl" style="margin:6px 0">แสดง <b>${ks.length}</b> จาก ${tot} ราย${pdFil()?' · <a href="#" onclick="PF.who=\'*\';PF.trip=\'*\';PF.q=\'\';pdRedraw();return false">ดูทั้งหมด</a>':''}</div>
+ ${pdGroups(ks).map(g=>`<div class="pgh"><b>${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้ว่าของใคร'}${g.trip?' · ทริป '+esc(g.trip):' · ไม่รู้ทริป'} — ${g.ms.length} ราย</b><button type="button" class="btn sm" onclick="copyTxt(pdTxt('${esc(g.k)}'),'คัดลอกแล้ว')">📋 คัดลอก</button><button type="button" class="btn sm" onclick="lineShare(pdTxt('${esc(g.k)}'))">💬 ส่ง LINE</button></div>
+ <table class="pdt"><tr><th>#</th><th>เลขเครื่องวัด</th><th>ชื่อ / ที่อยู่</th><th>ของใคร</th><th>ทริป</th><th>ค้างตั้งแต่</th><th></th></tr>${g.ms.map((m,i)=>{const x=PD.items[m];return `<tr><td>${i+1}</td><td class="m">${esc(m)}</td>
+ <td><input class="pdi" value="${esc(x.info||'')}" placeholder="พิมพ์ชื่อ/ที่อยู่" onchange="pdSet(${ar(m)},'info',this.value)"></td>
+ <td><select onchange="pdSet(${ar(m)},'who',this.value)">${opt(x.who||'',ws,'— ยังไม่รู้ —')}</select>${x.who&&!x.whoSet?'<div class="dpl">(แอปเดา)</div>':''}</td>
+ <td><select onchange="pdSet(${ar(m)},'trip',this.value)">${opt(x.trip||'',TRIPS,'— ไม่รู้ —')}</select></td>
+ <td>${thD(x.added)}${x.added<day0(30)?' <span style="color:#ff8a8a">(เกิน 30 วัน)</span>':''}${x.last&&x.last!==x.added?'<div class="dpl">ตรวจล่าสุด '+thD(x.last)+'</div>':''}</td>
+ <td><button type="button" class="btn sm" onclick="pdDel(${ar(m)})" title="เอาออก (ลูกค้าจ่ายแล้ว/ยกเลิก)">✖</button></td></tr>`}).join('')}</table>`).join('')||'<div class="dpl" style="padding:10px">ไม่มีรายการที่ตรงกับที่เลือก</div>'}</div>`}
+function pdBox(){const ks=Object.keys(PD.items);if(!ks.length)return '';const old=ks.filter(m=>PD.items[m].added<day0(30)).length,G=pdGroups(),ws={},ts={};
+ ks.forEach(m=>{ws[PD.items[m].who||'']=1;ts[PD.items[m].trip||'']=1});
+ const wo=Object.keys(ws).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,'th')),to=Object.keys(ts).sort((a,b)=>tIx(a)-tIx(b));
+ return `<div class="qbar" style="background:#102a5a;border-color:#2a6aca;display:block"><div class="row" style="margin:0"><b style="flex:1">📌 ใบปลด 2 ค้างตรวจ ${ks.length} ราย${old?' (ค้างเกิน 30 วัน '+old+')':''}</b><button type="button" class="btn f sm" id="pdB" onclick="pdRecheck(1)">🔄 ตรวจรายการค้างอีกครั้ง${pdFil()?' (เฉพาะที่เลือกดู)':''}</button></div>
+ <div class="pchips">${G.map(g=>`<button type="button" class="chip${PF.who===g.who&&PF.trip===g.trip?' on':''}" onclick="PF.who=${esc(JSON.stringify(g.who))};PF.trip=${esc(JSON.stringify(g.trip))};PF.open=true;pdRedraw()">${esc((g.who||'ยังไม่รู้')+(g.trip?' · ทริป '+g.trip:''))} <b>${g.ms.length}</b></button>`).join('')}</div>
+ <details${PF.open?' open':''} ontoggle="PF.open=this.open"><summary class="dpl" style="cursor:pointer">ดูรายการ / เลือกดูตามคน-ทริป / แก้ชื่อ-ทริป / เอาออก</summary>
+ <div class="row" style="margin-top:6px"><span class="dpl">คน</span><select onchange="pdF('who',this.value)"><option value="*">ทุกคน</option>${wo.map(w=>`<option value="${esc(w)}"${PF.who===w?' selected':''}>${w?esc(w):'ยังไม่รู้ว่าของใคร'}</option>`).join('')}</select>
+ <span class="dpl">ทริป</span><select onchange="pdF('trip',this.value)"><option value="*">ทุกทริป</option>${to.map(t=>`<option value="${esc(t)}"${PF.trip===t?' selected':''}>${t?esc(t):'ไม่รู้ทริป'}</option>`).join('')}</select>
+ <input type="search" placeholder="🔍 ค้นหา เลข / ชื่อ / ที่อยู่" value="${esc(PF.q)}" oninput="pdF('q',this.value)" style="flex:1;min-width:220px">
+ <button type="button" class="btn sm" onclick="copyTxt(pdTxt(),'คัดลอกรายการค้างแล้ว')">📋 คัดลอกที่เลือกดู</button><button type="button" class="btn sm" onclick="lineShare(pdTxt())">💬 ส่ง LINE</button><button type="button" class="btn sm" onclick="pdClear()">🗑️ ล้าง${pdFil()?'ที่เลือกดู':'ทั้งหมด'}</button></div>
+ ${pdList()}</details></div>`}
 function cySel(){const C=cycles().list,cv=S.cyc==null?'last':S.cyc,tv=S.trip||'auto';
  return `<div class="row"><span class="dpl">รอบ</span><select onchange="S.cyc=this.value;if(S.res)check()"><option value="last"${cv==='last'?' selected':''}>ล่าสุด${C.length?' — '+esc(C[C.length-1].label.replace(' (ล่าสุด)','')):''}</option>${C.slice(0,-1).reverse().map(c=>`<option value="${c.n}"${String(cv)===String(c.n)?' selected':''}>${esc(c.label)} ถึง ${thD(c.end)}</option>`).join('')}<option value="all"${cv==='all'?' selected':''}>ทุกรอบ</option>${Object.keys(PD.items).length||cv==='pend'?`<option value="pend"${cv==='pend'?' selected':''}>📌 รายการค้างตรวจ (ตั้งแต่วันที่ค้าง)</option>`:''}</select>
  <span class="dpl">ทริป</span><select onchange="S.trip=this.value;if(S.res)check()"><option value="auto"${tv==='auto'?' selected':''}>อัตโนมัติ</option>${TRIPS.map(t=>`<option${tv===t?' selected':''}>${t}</option>`).join('')}<option value="all"${tv==='all'?' selected':''}>ทุกทริป</option></select></div>`}
@@ -479,7 +560,7 @@ function cySel(){const C=cycles().list,cv=S.cyc==null?'last':S.cyc,tv=S.trip||'a
 function near(a,b){if(a.length!==b.length||a===b)return false;const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i]){d.push(i);if(d.length>2)return false}
  return d.length===1||(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])}
 function check(note){const e=$('inT'),a=nums(e?e.value:S.inTxt);if(!a.length){toast('ยังไม่มีเลขเครื่องวัด',false);return}
- if(!PC.ready){toast('เปิดโฟลเดอร์รูปใบปลด 1 ก่อน',false);if(PC.saved)pcReopen();else tab('pc');return}
+ if(!PC.ready){msg(`<div class="qbar" style="display:block;font-size:15px">✅ ได้เลขใบปลด 2 แล้ว <b>${a.length}</b> เลข — ต้อง<b>เปิดโฟลเดอร์รูปใบปลด 1</b> ก่อนถึงจะตรวจได้<br><button type="button" class="btn f" style="margin-top:6px" onclick="pcOpenGo()">📂 ${PC.saved?'เปิดโฟลเดอร์ "'+esc(PC.saved)+'" แล้วตรวจเลย':'เลือกโฟลเดอร์รูปใบปลด 1'}</button></div>`);return}
  // เทียบเฉพาะรูปใบปลด 1 ของรอบที่เลือก (ค่าเริ่ม = รอบล่าสุด) และทริปที่เลือก (อัตโนมัติ = ทริปที่ตรงมากที่สุด)
  const CY=cycles(),pm=S.cyc==='pend',cn=pm?-3:S.cyc==null||S.cyc==='last'?CY.list.length-1:S.cyc==='all'?-2:+S.cyc,
   inC=pm?f=>f.day>=(PD.items[f.meter]?PD.items[f.meter].since:pdMin()):f=>cn===-2||CY.of(f)===cn;
@@ -503,7 +584,7 @@ function whoList(){const w={};wk().forEach(x=>w[x]=1);PC.files.forEach(f=>{if(f.
 function ownMap(r,mOf){const mw={};PC.files.forEach(f=>{const mr=f.x&&f.x.mru;if(!mr||f.type!=='ปลด1'||f.st==='new'||(r.inC&&!r.inC(f)))return;const k=(f.who||'')+'|'+norm(f.trip);(mw[mr]=mw[mr]||{})[k]=(mw[mr][k]||0)+1});
  const G={};r.list.forEach(x=>{let o;
   if(x.hit.length){const f=x.hit[0];o={who:f.who||'',trip:norm(f.trip),how:''}}
-  else{const tr=S.tripOf[x.m]||r.trip||(PD.items[x.m]&&PD.items[x.m].trip)||'',pi=PD.items[x.m],mr=S.mru[x.m];
+  else{const p0=PD.items[x.m],tr=S.tripOf[x.m]||(p0&&p0.tripSet&&p0.trip)||r.trip||(p0&&p0.trip)||'',pi=PD.items[x.m],mr=S.mru[x.m];
    const fromF=f=>({who:f.who||'',trip:tr||norm(f.trip)});
    if(S.own[x.m])o={who:S.own[x.m],trip:tr,how:'ตามที่กำหนด'};
    else if(pi&&pi.who&&pi.whoSet)o={who:pi.who,trip:tr||pi.trip||'',how:'ตามที่เลือกไว้'};
@@ -535,7 +616,7 @@ function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no
   h+=cs.map(({f,c})=>{const x=f.x||{},kn=[x.part?'เลขที่เห็น '+x.part:'',x.name?'ชื่อ '+x.name:'',x.addr?'ที่อยู่ '+x.addr:''].filter(Boolean).join(' · '),j=ix(f);
    return `<div class="slr bad"><span class="m">⚠️ อ่านไม่ออก</span><span class="s">${esc(f.who||'-')} · ทริป ${esc(f.trip||'-')} · ${esc(f.name)}${kn?'<br>👀 AI เห็น: '+esc(kn):''}${(x.note||f.note)?'<br>📝 '+esc(x.note||f.note):''}${c.length?c.map((k,i)=>`<br>${i?'หรือ':'🎯 น่าจะเป็น'} <b>${esc(k.m)}</b>${S.info[k.m]?' ('+esc(S.info[k.m])+')':''} — ${esc(k.why)} <button type="button" class="btn sm" onclick="fixTo(${j},'${k.m}')">✔ ใช่ ใช้เลข ${esc(k.m)}</button>`).join(''):'<br>ยังจับคู่ไม่ได้'}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button><button type="button" class="btn sm" onclick="fEdit(${j})">✏️ พิมพ์เลข</button></div>`}).join('')}
  // ---- แยกตามคน + ทริป ----
- const ow=ownMap(r,mOf);S.grp=ow.groups;let pdc=0;no.forEach(x=>{const it=PD.items[x.m];if(it&&!it.whoSet&&x.own.who&&(it.who!==x.own.who||it.trip!==(x.own.trip||it.trip))){it.who=x.own.who;if(x.own.trip)it.trip=x.own.trip;pdc++}});if(pdc){pdSave();if($('pdW'))$('pdW').innerHTML=pdBox()}
+ const ow=ownMap(r,mOf);S.grp=ow.groups;let pdc=0;no.forEach(x=>{const it=PD.items[x.m];if(!it)return;if(!it.whoSet&&x.own.who&&it.who!==x.own.who){it.who=x.own.who;pdc++}if(!it.tripSet&&x.own.trip&&it.trip!==x.own.trip){it.trip=x.own.trip;pdc++}});if(pdc){pdSave();if($('pdW'))$('pdW').innerHTML=pdBox()}
  if(ow.groups.length>1||ow.groups.some(g=>g.who)){h+=`<div class="slg" style="cursor:default"><b>👥 สรุปแยกตามคน/ทริป</b><button type="button" class="btn sm" onclick="copyTxt(grpSum(),'คัดลอกสรุปแล้ว')">📋 คัดลอกสรุป</button><button type="button" class="btn sm" onclick="lineShare(grpSum())">💬 ส่ง LINE</button></div>
   <table class="gt"><tr><th>คน</th><th>ทริป</th><th>ใบปลด 2</th><th>✅ มีรูป</th><th>❌ ไม่มีรูป</th><th>⚠️ รูปอ่านไม่ออก</th></tr>${ow.groups.map((g,i)=>`<tr${g.no.length?' class="bad"':''} onclick="document.getElementById('g${i}').scrollIntoView({behavior:'smooth'})"><td>${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้'}</td><td>${esc(g.trip||'-')}</td><td>${g.no.length+g.yes.length}</td><td>${g.yes.length}</td><td><b>${g.no.length}</b></td><td>${g.bad||'-'}</td></tr>`).join('')}</table>`}
  S.noTxt='ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: '+no.length+' ราย (จาก '+L.length+')\n'+ow.groups.filter(g=>g.no.length).map(g=>gTxt(g,1)).join('\n');
@@ -582,7 +663,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-12c';
+const BUILD='2026-12-12d';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});

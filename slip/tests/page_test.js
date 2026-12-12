@@ -285,6 +285,22 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   ok(ow.b === 'แจ็ค', 'ที่เลือกเองชนะ MRU: ' + ow.b);
   ok(ow.bad.indexOf(2) >= 0, 'นับรูปอ่านไม่ออก 2 รูปในกลุ่ม: ' + JSON.stringify(ow.bad));
   ok(/ทริปเดียวกัน/.test(ow.c2) && /งานของคนเดียวกัน/.test(ow.c2), 'ทริป/คนเดียวกันช่วยจับคู่: ' + ow.c2);
+  // เลือกไฟล์ผ่านปุ่มจริง (เคยพัง: ชื่อคำสั่ง files ชนกับของเบราว์เซอร์) · .xls แบบเก่า · .xls ที่เป็นตารางเว็บ · หัวคอลัมน์ "หมายเลขมิเตอร์"
+  const FD = path.join(__dirname, 'files');
+  for (const [fn, want, m0, who] of [['old-biff.xls', 200, '55000001', 'เดียร์'], ['web-table.xls', 2, '55190084', ''], ['meter-header.xlsx', 200, '55000001', 'เดียร์']]) {
+    await pg.evaluate(() => { S.res = null; S.inTxt = ''; S.own = {}; S.info = {}; tab('chk'); document.getElementById('inT').value = ''; cnt(); });
+    await pg.setInputFiles('#fl', path.join(FD, fn));
+    await pg.waitForFunction(() => /ได้เลข|ไม่ได้เลข|⚠️/.test(document.getElementById('msg').textContent) || (S.res && S.res.list.length), null, { timeout: 15000 });
+    const r = await pg.evaluate(m => ({ n: nums(document.getElementById('inT').value).length, has: nums(document.getElementById('inT').value).indexOf(m) >= 0, who: S.own[m] || '', info: S.info[m] || '' }), m0);
+    ok(r.n === want && r.has && r.who === who, 'เลือกไฟล์ ' + fn + ': ' + JSON.stringify(r));
+  }
+  // รายการค้าง: เลือกดูตามคน/ทริป · ค้นหา · แก้คน/ทริปเอง (แอปไม่เดาทับ)
+  const pf = await pg.evaluate(() => { const keep = PD.items; PD.items = { '11112222': { who: 'บาส', trip: '500', added: '2026-12-01' }, '33334444': { who: '', trip: '600', added: '2026-12-01', info: 'นางสมศรี' } };
+    PF.who = 'บาส'; const a = pdKeys().join(); PF.who = '*'; PF.trip = '600'; const b = pdKeys().join(); PF.trip = '*'; PF.q = 'สมศรี'; const c = pdKeys().join(); PF.q = '';
+    pdSet('33334444', 'who', 'แจ็ค'); pdSet('33334444', 'trip', '700'); const d = PD.items['33334444'], txt = pdTxt();
+    PD.items = keep; pdSave(); return { a, b, c, who: d.who, trip: d.trip, set: !!(d.whoSet && d.tripSet), txt }; });
+  ok(pf.a === '11112222' && pf.b === '33334444' && pf.c === '33334444', 'กรองรายการค้าง คน/ทริป/ค้นหา: ' + JSON.stringify(pf));
+  ok(pf.who === 'แจ็ค' && pf.trip === '700' && pf.set && /แจ็ค ทริป 700/.test(pf.txt), 'แก้คน/ทริปในรายการค้าง');
   // เบราว์เซอร์ที่จัดไฟล์ในเครื่องไม่ได้ (มือถือ/Safari)
   const p2 = await br.newPage(); await p2.addInitScript(() => { delete window.showDirectoryPicker; });
   await p2.goto(URL0); await p2.waitForTimeout(300);
