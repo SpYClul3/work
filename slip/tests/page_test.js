@@ -185,6 +185,16 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
 
   // ---- ตรวจใบปลด 2 เทียบกับโฟลเดอร์ ----
   await pg.click('text=🔎 ตรวจใบปลด 2');
+  // รอบ/ทริป: ข้อมูลทดสอบกระโดดวันละทริป (300→37→500) แอปจะแยกเป็นคนละรอบ → เทียบ "ทุกรอบ"
+  const cy = await pg.evaluate(() => { const keep = PC.files; const mk = (day, trip, meter) => ({ st: 'ok', type: 'ปลด1', day, trip, meter, dirs: [], name: meter + '.jpg' });
+    PC.files = [mk('2026-11-02', '400', '11111111'), mk('2026-11-05', '500', '22222222'), mk('2026-11-12', '900', '1'), mk('2026-11-14', '42', '1'), mk('2026-11-20', '300', '1'),
+      mk('2026-12-01', '300', '33333333'), mk('2026-12-01', '400', '44444444'), mk('2026-12-03', '500', '55555555')];
+    const C = cycles(), r = { n: C.list.length, starts: C.list.map(c => c.start), late: C.of(PC.files[5]), new4: C.of(PC.files[6]), dec500: C.of(PC.files[7]), nov500: C.of(PC.files[1]) };
+    S.inTxt = '55555555\n22222222\n44444444\n33333333\n66666666'; S.cyc = 'last'; S.trip = 'auto'; chkDraw(); check('');
+    r.txt = document.getElementById('res').textContent.replace(/\s+/g, ' '); r.scope = S.res.scope; PC.files = keep; S.res = null; S.inTxt = ''; S.cyc = 'all'; chkDraw(); return r; });
+  ok(cy.n === 2 && cy.starts.join() === '2026-11-02,2026-12-01' && cy.late === 0 && cy.new4 === 1 && cy.dec500 === 1 && cy.nov500 === 0, 'แบ่งรอบ 400→300 แล้วเริ่มใหม่ (ทริป 300 ส่งช้าวันเดียวกันยังนับรอบเดิม): ' + JSON.stringify(cy).slice(0, 200));
+  ok(/รอบที่เริ่ม 01\/12\/2570 \(ล่าสุด\) · ทุกทริป/.test(cy.scope) || /รอบที่เริ่ม 01\/12\/2569/.test(cy.scope), 'บอกว่าเทียบกับรอบไหน: ' + cy.scope);
+  ok(/เหลือ 3 ราย/.test(cy.txt) && /มีรูปแค่รอบก่อน/.test(cy.txt) && /22222222/.test(cy.txt), 'รูปรอบก่อนไม่นับ (บอกว่ามีแค่รอบก่อน)');
   await pg.fill('#inT', '55190084\n55190048\n42060452\n55190091\n12345678');
   await pg.evaluate(async () => { await oneFile(new File(['ลำดับ,เครื่องวัดเลขที่,ชื่อผู้ใช้ไฟ,ที่อยู่,จำนวนเงิน\n1,12345678,นายสมชาย ใจดี,12/3 ซ.สุขุมวิท 5,350'], 'x.csv', { type: 'text/csv' })); });
   await pg.click('text=🔎 ตรวจ >> nth=1');

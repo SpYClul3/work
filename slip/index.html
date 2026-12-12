@@ -183,6 +183,19 @@ function tab(t){S.tab=t;$('tabs').innerHTML=TABS.map(x=>`<button type="button" c
 
 // ===== โฟลเดอร์ในคอม (Chrome/Edge บนคอม: อ่าน + เปลี่ยนชื่อไฟล์ในโฟลเดอร์ที่เลือกเท่านั้น) =====
 const IMG_RE=/\.(jpe?g|png|webp)$/i;
+// ===== ลำดับทริปในแต่ละรอบ (เดือน): 400 500 600 700 800 900 42 37 100 200 300 → จบแล้วเริ่ม 400 ใหม่ =====
+const TRIPS=['400','500','600','700','800','900','42','37','100','200','300'];
+const tIx=t=>TRIPS.indexOf(norm(t));
+// แบ่งรอบจากวันที่+ทริปของรูป: วันไหนมีทริปต้นรอบ (400/500/600) หลังจากเดินไปถึงช่วงท้าย (42 ขึ้นไป) แล้ว = เริ่มรอบใหม่ · ทริปท้ายรอบที่ส่งช้าในวันเดียวกันยังนับรอบเดิม
+function cycles(){const days={};PC.files.forEach(f=>{if(f.st==='new'||!f.day)return;(days[f.day]=days[f.day]||{})[norm(f.trip)]=1});
+ const C=[],map={};let cur=null,prog=-1;
+ Object.keys(days).sort().forEach(d=>{const ts=Object.keys(days[d]),ix=ts.map(tIx).filter(i=>i>=0);
+  if(!cur||(prog>=6&&ix.some(i=>i<=2))){const old=cur;cur={n:C.length,start:d,end:d};C.push(cur);prog=-1;
+   ts.forEach(t=>{const i=tIx(t);map[d+'|'+t]=(old&&i>=6)?old.n:cur.n});ix.filter(i=>i<=5).forEach(i=>{prog=Math.max(prog,i)})}
+  else{ts.forEach(t=>map[d+'|'+t]=cur.n);ix.forEach(i=>{prog=Math.max(prog,i)})}
+  cur.end=d});
+ C.forEach((c,i)=>c.label='รอบที่เริ่ม '+thD(c.start)+(i===C.length-1?' (ล่าสุด)':''));
+ return {list:C,of:f=>f.day&&map[f.day+'|'+norm(f.trip)]!=null?map[f.day+'|'+norm(f.trip)]:-1}}
 const PC={root:null,files:[],groups:[],ready:false,scanning:false,log:[]};
 const pcOk=()=>typeof window.showDirectoryPicker==='function';
 // จำโฟลเดอร์ที่เลือกไว้ (IndexedDB) — เปิดแอปครั้งหน้าไม่ต้องเลือกใหม่
@@ -203,7 +216,7 @@ function albumOf(name){const m=/^LINE_ALBUM_(.+?)(?:_(\d{6}))?_\d+\.[A-Za-z]+$/i
 function guess(dirs,ws){const txt=thDig(dirs.join(' / '));let day='',rest=txt;
  const dm=rest.match(/(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/);if(dm){let y=+dm[3];if(y<100)y+=2500;if(y>2400)y-=543;const d=+dm[1],m=+dm[2];if(m>=1&&m<=12&&d>=1&&d<=31)day=y+'-'+P(m)+'-'+P(d);rest=rest.replace(dm[0],' ')}
  const type=/เตือน/.test(rest)?'งานเตือน':'ปลด1';
- let trip='';const tm=rest.match(/(?:ทริป|ทริบ|ทิป|trip)\s*(\d{2,4})/i);if(tm)trip=tm[1];else{const all=rest.replace(/ปลด\s*(สาย)?\s*1/g,' ').match(/(^|[^\d])(\d{2,4})(?!\d)/g);if(all)trip=all[all.length-1].replace(/\D/g,'')}
+ let trip='';const tm=rest.match(/(?:ทริป|ทริบ|ทิป|trip)\s*(\d{2,4})/i);if(tm)trip=tm[1];else{const all=rest.replace(/ปลด\s*(สาย)?\s*1/g,' ').match(/(^|[^\d])(\d{2,4})(?!\d)/g);if(all){const ns=all.map(x=>x.replace(/\D/g,'')),inL=ns.filter(x=>TRIPS.indexOf(x)>=0);trip=(inL.length?inL:ns).pop()}}
  let who=ws.filter(w=>w.length>=2&&txt.indexOf(w)>=0).sort((a,b)=>b.length-a.length)[0]||'';
  if(!who){const last=dirs.map(d=>thDig(d).replace(/(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/g,' ').replace(/ปลด\s*(สาย)?\s*1|งาน\s*เตือน|เตือน|ใบปลด\s*(สาย)?|รูป|(ทริป|ทริบ|ทิป|trip)\s*\d*|\d+/gi,' ').replace(/[_\-.()]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);who=last.length?last[last.length-1].slice(0,30):''}
  return {type,trip,who,day}}
@@ -254,11 +267,11 @@ function pcDraw(){const el=$('body');
  ${F.length?'':'<div class="empty">ไม่พบรูป (.jpg .png) ในโฟลเดอร์นี้</div>'}
  ${nNew?`<div class="row"><button type="button" class="btn f" id="goB" onclick="pcGo()" ${S.busy||!onNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลขและเปลี่ยนชื่อ '+onNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}<span class="dpl" id="goP">${esc(S.goMsg||'')}</span>${S.againAt&&!S.busy?`<button type="button" class="btn sm" onclick="clearTimeout(S.again);S.againAt=0;S.goMsg='';pcDraw()">✖ ไม่ต้องลองต่อเอง</button>`:''}</div>
   <div class="dpl">ตรวจ <b>ประเภท · ทริป · คน · วันที่</b> ของแต่ละโฟลเดอร์ก่อนกด (แอปเดาจากชื่อโฟลเดอร์ แก้ได้) — ใช้ตั้งชื่อไฟล์</div>`:(S.goMsg?`<div class="dpl">${esc(S.goMsg)}</div>`:'')}
- <datalist id="wkL">${wk().map(w=>`<option value="${esc(w)}">`).join('')}</datalist><div id="grps"></div>`;grpDraw()}
+ <datalist id="trL">${TRIPS.map(t=>`<option value="${t}">`).join('')}</datalist><datalist id="wkL">${wk().map(w=>`<option value="${esc(w)}">`).join('')}</datalist><div id="grps"></div>`;grpDraw()}
 function grpDraw(){const el=$('grps');if(!el)return;
  el.innerHTML=PC.groups.map((g,i)=>{const nw=g.files.filter(f=>f.st==='new').length,bd=g.files.filter(f=>f.st==='bad').length,ok=g.files.length-nw-bd,op=S.open[g.key]!=null?S.open[g.key]:bd>0&&!nw;
   return `<div class="grp${g.on||!nw?'':' off'}"><div class="row" style="margin:0">${nw?`<input type="checkbox" ${g.on?'checked':''} onchange="PC.groups[${i}].on=this.checked;pcDraw()" title="อ่านโฟลเดอร์นี้">`:''}<b style="flex:1;cursor:pointer" onclick="gTog(${i})">📁 ${esc(g.key||'(โฟลเดอร์หลัก)')} ${op?'▲':'▼'}</b><span class="dpl">${g.files.length} รูป${ok?' · ✅ '+ok:''}${bd?' · ⚠️ อ่านไม่ออก '+bd:''}${nw?' · ยังไม่อ่าน '+nw:''}</span>${ok+bd?`<button type="button" class="btn sm" onclick="rvGroup(${i})">👁️ ตรวจทีละรูป</button>`:''}<button type="button" class="btn sm" onclick="copyG(${i})">📋 คัดลอกเลข</button></div>
-  ${nw?`<div class="row"><select onchange="PC.groups[${i}].type=this.value"><option${g.type==='ปลด1'?' selected':''}>ปลด1</option><option${g.type==='งานเตือน'?' selected':''}>งานเตือน</option></select><input value="${esc(g.trip)}" placeholder="ทริป เช่น 500" inputmode="numeric" oninput="PC.groups[${i}].trip=this.value"><input value="${esc(g.who)}" placeholder="ชื่อพนักงาน" list="wkL" oninput="PC.groups[${i}].who=this.value"><input type="date" value="${esc(g.day)}" title="${g.dayGuess?'วันที่บันทึกรูปลงคอม — แก้ได้':''}" onchange="PC.groups[${i}].day=this.value;PC.groups[${i}].dayGuess=0"></div>`:''}
+  ${nw?`<div class="row"><select onchange="PC.groups[${i}].type=this.value"><option${g.type==='ปลด1'?' selected':''}>ปลด1</option><option${g.type==='งานเตือน'?' selected':''}>งานเตือน</option></select><input value="${esc(g.trip)}" placeholder="ทริป เช่น 500" inputmode="numeric" list="trL" title="${TRIPS.join(' → ')}" oninput="PC.groups[${i}].trip=this.value;const w=this.parentNode.parentNode.querySelector('.tw');if(w)w.style.display=this.value&&tIx(this.value)<0?'':'none'"><input value="${esc(g.who)}" placeholder="ชื่อพนักงาน" list="wkL" oninput="PC.groups[${i}].who=this.value"><input type="date" value="${esc(g.day)}" title="${g.dayGuess?'วันที่บันทึกรูปลงคอม — แก้ได้':''}" onchange="PC.groups[${i}].day=this.value;PC.groups[${i}].dayGuess=0"></div><div class="tw dpl" style="color:#ffb980;${g.trip&&tIx(g.trip)<0?'':'display:none'}">⚠️ ทริปนี้ไม่อยู่ในลำดับ ${TRIPS.join(' → ')} — ตรวจว่าพิมพ์ถูกไหม</div>`:''}
   ${op?g.files.slice().sort((a,b)=>(a.st==='bad'?0:1)-(b.st==='bad'?0:1)||(a.name<b.name?-1:1)).map(f=>fRow(f)).join(''):''}</div>`}).join('')}
 function fRow(f){const j=PC.files.indexOf(f);
  return `<div class="slr${f.st==='bad'?' bad':''}"><span class="m">${f.st==='ok'?esc(f.meter):f.st==='bad'?'⚠️ อ่านไม่ออก':'ยังไม่อ่าน'}</span><span class="s">${esc(f.name)}${(f.note||f.x&&f.x.note)?' · '+esc(f.note||f.x.note):''}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button>${f.st!=='new'?`<button type="button" class="btn sm" onclick="fEdit(${j})">✏️ แก้เลข</button>`:''}</div>`}
@@ -421,29 +434,43 @@ async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;con
 
 // ===== ตรวจใบปลด 2 (เทียบกับชื่อไฟล์ในโฟลเดอร์คอม) =====
 function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเครื่องวัดจาก<b>ใบปลดสาย 2</b> แล้วกด <b>ตรวจ</b> — เทียบกับรูปใบปลด 1 ในโฟลเดอร์คอม บอกว่าเหลือกี่รายที่<b>ไม่มีรูป</b> (งานเตือนไม่นับ)<br>วาง/พิมพ์เลข หรือถ่ายรูปใบ / เลือกไฟล์ Excel, CSV, PDF</div>
- ${PC.ready?`<div class="dpl">📂 เทียบกับโฟลเดอร์ "${esc(PC.root.name)}" · รูปใบปลด 1 ที่ตั้งชื่อแล้ว ${PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1').length} รูป</div>`:`<div class="qbar">📁 ยังไม่ได้เปิดโฟลเดอร์รูปใบปลด 1 <button type="button" class="btn sm" onclick="${PC.saved?'pcReopen()':'tab(\'pc\')'}">${PC.saved?'📂 เปิดโฟลเดอร์ "'+esc(PC.saved)+'"':'ไปเลือกโฟลเดอร์'}</button></div>`}
+ ${PC.ready?`<div class="dpl">📂 เทียบกับโฟลเดอร์ "${esc(PC.root.name)}" · รูปใบปลด 1 ที่ตั้งชื่อแล้ว ${PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1').length} รูป</div>${cySel()}`:`<div class="qbar">📁 ยังไม่ได้เปิดโฟลเดอร์รูปใบปลด 1 <button type="button" class="btn sm" onclick="${PC.saved?'pcReopen()':'tab(\'pc\')'}">${PC.saved?'📂 เปิดโฟลเดอร์ "'+esc(PC.saved)+'"':'ไปเลือกโฟลเดอร์'}</button></div>`}
  <textarea id="inT" placeholder="55190084&#10;55190085&#10;…" oninput="cnt()"></textarea><div class="dpl" id="cntT"></div>
  <div class="row"><button type="button" class="btn" onclick="$('cam').click()">📷 รูปใบปลด 2</button><button type="button" class="btn" onclick="$('fl').click()">📄 เลือกไฟล์</button><button type="button" class="btn f" onclick="check('')">🔎 ตรวจ</button><button type="button" class="btn" onclick="$('inT').value='';cnt();S.res=null;S.info={};$('res').innerHTML='';msg('')">ล้าง</button></div>
  <input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="files(this)"><input type="file" id="fl" accept=".xlsx,.csv,.txt,.pdf,image/*" multiple style="display:none" onchange="files(this)">
  <div id="msg" class="dpl"></div><div id="res"></div>`;$('inT').value=S.inTxt;cnt();if(S.res)resDraw()}
+function cySel(){const C=cycles().list,cv=S.cyc==null?'last':S.cyc,tv=S.trip||'auto';
+ return `<div class="row"><span class="dpl">รอบ</span><select onchange="S.cyc=this.value;if(S.res)check()"><option value="last"${cv==='last'?' selected':''}>ล่าสุด${C.length?' — '+esc(C[C.length-1].label.replace(' (ล่าสุด)','')):''}</option>${C.slice(0,-1).reverse().map(c=>`<option value="${c.n}"${String(cv)===String(c.n)?' selected':''}>${esc(c.label)} ถึง ${thD(c.end)}</option>`).join('')}<option value="all"${cv==='all'?' selected':''}>ทุกรอบ</option></select>
+ <span class="dpl">ทริป</span><select onchange="S.trip=this.value;if(S.res)check()"><option value="auto"${tv==='auto'?' selected':''}>อัตโนมัติ</option>${TRIPS.map(t=>`<option${tv===t?' selected':''}>${t}</option>`).join('')}<option value="all"${tv==='all'?' selected':''}>ทุกทริป</option></select></div>`}
 // เลขใกล้เคียง: ต่าง 1 ตัว หรือสลับ 2 ตัวติดกัน (AI อ่านเพี้ยน/คนพิมพ์ผิด)
 function near(a,b){if(a.length!==b.length||a===b)return false;const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i]){d.push(i);if(d.length>2)return false}
  return d.length===1||(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])}
 function check(note){const e=$('inT'),a=nums(e?e.value:S.inTxt);if(!a.length){toast('ยังไม่มีเลขเครื่องวัด',false);return}
  if(!PC.ready){toast('เปิดโฟลเดอร์รูปใบปลด 1 ก่อน',false);if(PC.saved)pcReopen();else tab('pc');return}
- const by={};PC.files.forEach(f=>{if(f.st==='ok'&&f.type==='ปลด1'&&f.meter)(by[f.meter]=by[f.meter]||[]).push(f)});const ks=Object.keys(by);
- const wn={};PC.files.forEach(f=>{if(f.st==='ok'&&f.type!=='ปลด1'&&f.meter)wn[f.meter]=f});
- S.res={list:a.map(m=>by[m]?{m,hit:by[m]}:{m,hit:[],warn:wn[m]||null,near:ks.filter(k=>near(m,k)).slice(0,3).map(k=>by[k][0])}),
-  wait:PC.files.filter(f=>f.st==='new').length,bad:PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1').length};
+ // เทียบเฉพาะรูปใบปลด 1 ของรอบที่เลือก (ค่าเริ่ม = รอบล่าสุด) และทริปที่เลือก (อัตโนมัติ = ทริปที่ตรงมากที่สุด)
+ const CY=cycles(),cn=S.cyc==null||S.cyc==='last'?CY.list.length-1:S.cyc==='all'?-2:+S.cyc,inC=f=>cn===-2||CY.of(f)===cn;
+ const P1=PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1'&&f.meter),pool=P1.filter(inC);
+ let tr=S.trip||'auto',auto='';
+ if(tr==='auto'){const c={};a.forEach(m=>pool.forEach(f=>{if(f.meter===m)c[norm(f.trip)]=(c[norm(f.trip)]||0)+1}));const best=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
+  const tot=Object.values(c).reduce((x,y)=>x+y,0);tr=best&&c[best]>=tot*.6?best:'all';auto=tr}
+ const inT=f=>tr==='all'||norm(f.trip)===tr,by={},oth={},old={},wn={};
+ pool.forEach(f=>{(inT(f)?by:oth)[f.meter]=((inT(f)?by:oth)[f.meter]||[]).concat(f)});
+ P1.forEach(f=>{if(!inC(f))old[f.meter]=f});
+ PC.files.forEach(f=>{if(f.st==='ok'&&f.type!=='ปลด1'&&f.meter&&inC(f))wn[f.meter]=f});
+ const ks=Object.keys(by);
+ S.res={list:a.map(m=>by[m]?{m,hit:by[m]}:oth[m]?{m,hit:oth[m],other:1}:{m,hit:[],warn:wn[m]||null,old:old[m]||null,near:ks.filter(k=>near(m,k)).slice(0,3).map(k=>by[k][0])}),
+  wait:PC.files.filter(f=>f.st==='new').length,bad:PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1'&&inC(f)).length,
+  scope:(cn===-2?'ทุกรอบ':CY.list[cn]?CY.list[cn].label:'')+' · '+(tr==='all'?'ทุกทริป':'ทริป '+tr)+(auto?' (เลือกให้อัตโนมัติ)':''),inC};
  if(typeof note==='string')msg(note);resDraw();const sb=$('sumB');if(sb&&note&&sb.scrollIntoView)sb.scrollIntoView({behavior:'smooth',block:'center'})}
 const hitTxt=f=>esc([f.who||'-',f.type+(f.trip?' ทริป '+f.trip:''),thD(f.day)].join(' · '));
-function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no=L.filter(x=>!x.hit.length),yes=L.filter(x=>x.hit.length),nn=no.filter(x=>x.near&&x.near.length),ix=f=>PC.files.indexOf(f);
+function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no=L.filter(x=>!x.hit.length),yes=L.filter(x=>x.hit.length),nn=no.filter(x=>x.near&&x.near.length),ix=f=>PC.files.indexOf(f),ot=yes.filter(x=>x.other).length;
  const inf=m=>S.info[m]||'',unk=r.wait+r.bad;
  let h=`<div class="sl2"><div><b>${L.length}</b>ใบปลด 2 ทั้งหมด</div><div class="g"><b>${yes.length}</b>✅ มีรูปใบปลด 1</div><div class="r"><b>${no.length}</b>❌ ไม่มีรูป</div></div>`;
- h+=no.length?`<div class="sum bad" id="sumB">❌ เหลือ <b>${no.length}</b> ราย ที่<b>ไม่มีรูปใบปลด 1</b> (จากใบปลด 2 ทั้งหมด ${L.length} ราย)${unk?`<small>⚠️ ยังมีรูปที่ไม่รู้เลข ${unk} รูป — บางรายในนี้อาจมีรูปอยู่แล้ว ให้พิมพ์เลขรูปเหล่านั้นก่อน แล้วตรวจอีกครั้ง</small>`:'<small>รูปในโฟลเดอร์อ่านเลขครบแล้ว — รายการนี้คือไม่มีรูปจริง</small>'}</div>`
-  :`<div class="sum good" id="sumB">✅ ครบทุกราย — ใบปลด 2 ทั้ง ${L.length} ราย มีรูปใบปลด 1 แล้ว</div>`;
+ if(r.scope)h+=`<div class="dpl">🔎 เทียบกับรูปใบปลด 1: <b>${esc(r.scope)}</b></div>`;
+ h+=no.length?`<div class="sum bad" id="sumB">❌ เหลือ <b>${no.length}</b> ราย ที่<b>ไม่มีรูปใบปลด 1</b> (จากใบปลด 2 ทั้งหมด ${L.length} ราย)${ot?`<small>📂 มีรูปแต่อยู่คนละทริป ${ot} ราย (นับว่ามีรูป — ดูรายการ ✅ ด้านล่าง)</small>`:''}${unk?`<small>⚠️ ยังมีรูปที่ไม่รู้เลข ${unk} รูป — บางรายในนี้อาจมีรูปอยู่แล้ว ให้พิมพ์เลขรูปเหล่านั้นก่อน แล้วตรวจอีกครั้ง</small>`:'<small>รูปในโฟลเดอร์อ่านเลขครบแล้ว — รายการนี้คือไม่มีรูปจริง</small>'}</div>`
+  :`<div class="sum good" id="sumB">✅ ครบทุกราย — ใบปลด 2 ทั้ง ${L.length} ราย มีรูปใบปลด 1 แล้ว${ot?`<small>📂 มีรูปแต่อยู่คนละทริป ${ot} ราย</small>`:''}</div>`;
  if(r.wait||r.bad)h+=`<div class="qbar">⚠️ ${r.wait?'ยังไม่ได้อ่านเลข '+r.wait+' รูป ':''}${r.bad?'มีรูปใบปลด 1 ที่อ่านไม่ออก '+r.bad+' รูป ':''}— ผลอาจยังไม่ครบ ${r.bad?`<button type="button" class="btn sm" onclick="rvOpen(rvSort(PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1')))">✏️ พิมพ์เลขรูปที่อ่านไม่ออก</button>`:''}<button type="button" class="btn sm" onclick="tab('pc')">ไปจัดรูป</button></div>`;
- const BF=PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1'),mOf={};
+ const BF=PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1'&&(!r.inC||r.inC(f))),mOf={};
  if(BF.length&&no.length){const cs=BF.map(f=>({f,c:cands(f)}));cs.forEach(({f,c})=>c.forEach(k=>{if(!mOf[k.m])mOf[k.m]={f,k}}));cs.sort((p,q)=>(q.c.length?q.c[0].sc:0)-(p.c.length?p.c[0].sc:0)),mt=cs.filter(x=>x.c.length).length;
   h+=`<div class="slg" style="cursor:default"><b>🔗 รูปใบปลด 1 ที่อ่านไม่ออก ${BF.length} รูป — ลองจับคู่กับใบปลด 2 ที่ยังไม่มีรูป${mt?' · จับคู่ได้ '+mt+' รูป รอยืนยัน':''}</b></div>
   <div class="row"><button type="button" class="btn f" onclick="deepAll()" ${S.busy?'disabled':''}>🤖 ให้ AI ดูใหม่แบบละเอียด + เทียบกับใบปลด 2 (${BF.length} รูป)</button><button type="button" class="btn" onclick="rvOpen(rvSort(PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1')))">✏️ พิมพ์เลขเอง</button><button type="button" class="btn sm" onclick="copyTxt(GUIDE,'คัดลอกวิธีถ่ายรูปแล้ว — วางในกลุ่ม LINE ได้เลย')">📋 วิธีถ่ายรูปให้พนักงาน</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}<span class="dpl" id="dpP">${esc(S.dpMsg||'')}</span></div>`;
@@ -451,8 +478,8 @@ function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no
    return `<div class="slr bad"><span class="m">⚠️ อ่านไม่ออก</span><span class="s">${esc(f.who||'-')} · ทริป ${esc(f.trip||'-')} · ${esc(f.name)}${kn?'<br>👀 AI เห็น: '+esc(kn):''}${(x.note||f.note)?'<br>📝 '+esc(x.note||f.note):''}${c.length?c.map((k,i)=>`<br>${i?'หรือ':'🎯 น่าจะเป็น'} <b>${esc(k.m)}</b>${S.info[k.m]?' ('+esc(S.info[k.m])+')':''} — ${esc(k.why)} <button type="button" class="btn sm" onclick="fixTo(${j},'${k.m}')">✔ ใช่ ใช้เลข ${esc(k.m)}</button>`).join(''):'<br>ยังจับคู่ไม่ได้'}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button><button type="button" class="btn sm" onclick="fEdit(${j})">✏️ พิมพ์เลข</button></div>`}).join('')}
  if(no.length){S.noTxt='ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: '+no.length+' ราย (จาก '+L.length+')\n'+no.map((x,i)=>(i+1)+'. '+x.m+(inf(x.m)?' '+inf(x.m):'')+(x.warn?' (มีแค่รูปงานเตือน)':'')).join('\n');
   h+=`<div class="slg" style="cursor:default"><b>❌ รายการที่ไม่มีรูปใบปลด 1 — ${no.length} ราย${nn.length?' (มีเลขใกล้เคียง '+nn.length+')':''}</b><button type="button" class="btn sm" onclick="copyTxt(S.noTxt,'คัดลอกรายการที่ไม่มีรูปแล้ว')">📋 คัดลอก</button><button type="button" class="btn sm" onclick="lineShare(S.noTxt)">💬 ส่ง LINE</button><button type="button" class="btn sm" onclick="xls()">📊 Excel</button></div>`;
-  h+=no.map((x,i)=>`<div class="slr bad"><span class="dpl" style="min-width:26px">${i+1}.</span><span class="m">${esc(x.m)}</span><span class="s">${inf(x.m)?'🏠 '+esc(inf(x.m))+'<br>':''}${x.warn?'📎 มีแค่รูป<b>งานเตือน</b> ('+hitTxt(x.warn)+') ยังไม่มีรูปใบปลด 1 <button type="button" class="btn sm" onclick="fView('+ix(x.warn)+')">🖼️ ดูรูป</button><br>':''}${mOf[x.m]?'🔗 อาจเป็นรูปที่อ่านไม่ออก ('+esc(mOf[x.m].k.why)+') <button type="button" class="btn sm" onclick="fView('+ix(mOf[x.m].f)+')">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo('+ix(mOf[x.m].f)+',\''+x.m+'\')">✔ ใช่ ใช้เลข '+esc(x.m)+'</button><br>':''}${x.near&&x.near.length?x.near.map(f=>`อาจเป็นรูป <b>${esc(f.meter)}</b> (${hitTxt(f)}) — AI อาจอ่านเลขเพี้ยน <button type="button" class="btn sm" onclick="fView(${ix(f)})">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo(${ix(f)},'${esc(x.m)}')">✔ ใช่ ใช้เลข ${esc(x.m)}</button>`).join('<br>'):x.warn||mOf[x.m]?'':'ไม่มีรูป'}</span></div>`).join('')}
- if(yes.length)h+=`<details${no.length?'':' open'}><summary class="slg"><b>✅ มีรูปใบปลด 1 — ${yes.length} ราย</b></summary>`+yes.map(x=>`<div class="slr"><span class="m">${esc(x.m)}</span><span class="s">${x.hit.map(hitTxt).join(' · ')}${inf(x.m)?' · 🏠 '+esc(inf(x.m)):''}</span><button type="button" class="btn sm" onclick="fView(${ix(x.hit[0])})">🖼️ ดูรูป</button></div>`).join('')+'</details>';
+  h+=no.map((x,i)=>`<div class="slr bad"><span class="dpl" style="min-width:26px">${i+1}.</span><span class="m">${esc(x.m)}</span><span class="s">${inf(x.m)?'🏠 '+esc(inf(x.m))+'<br>':''}${x.old?'📅 มีรูปแค่<b>รอบก่อน</b> ('+hitTxt(x.old)+') รอบนี้ยังไม่มีรูป <button type="button" class="btn sm" onclick="fView('+ix(x.old)+')">🖼️ ดูรูป</button><br>':''}${x.warn?'📎 มีแค่รูป<b>งานเตือน</b> ('+hitTxt(x.warn)+') ยังไม่มีรูปใบปลด 1 <button type="button" class="btn sm" onclick="fView('+ix(x.warn)+')">🖼️ ดูรูป</button><br>':''}${mOf[x.m]?'🔗 อาจเป็นรูปที่อ่านไม่ออก ('+esc(mOf[x.m].k.why)+') <button type="button" class="btn sm" onclick="fView('+ix(mOf[x.m].f)+')">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo('+ix(mOf[x.m].f)+',\''+x.m+'\')">✔ ใช่ ใช้เลข '+esc(x.m)+'</button><br>':''}${x.near&&x.near.length?x.near.map(f=>`อาจเป็นรูป <b>${esc(f.meter)}</b> (${hitTxt(f)}) — AI อาจอ่านเลขเพี้ยน <button type="button" class="btn sm" onclick="fView(${ix(f)})">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo(${ix(f)},'${esc(x.m)}')">✔ ใช่ ใช้เลข ${esc(x.m)}</button>`).join('<br>'):x.warn||x.old||mOf[x.m]?'':'ไม่มีรูป'}</span></div>`).join('')}
+ if(yes.length)h+=`<details${no.length?'':' open'}><summary class="slg"><b>✅ มีรูปใบปลด 1 — ${yes.length} ราย${ot?' (คนละทริป '+ot+')':''}</b></summary>`+yes.slice().sort((p,q)=>(q.other||0)-(p.other||0)).map(x=>`<div class="slr"><span class="m">${esc(x.m)}</span><span class="s">${x.other?'📂 <b>อยู่คนละทริป</b>: ':''}${x.hit.map(hitTxt).join(' · ')}${inf(x.m)?' · 🏠 '+esc(inf(x.m)):''}</span><button type="button" class="btn sm" onclick="fView(${ix(x.hit[0])})">🖼️ ดูรูป</button></div>`).join('')+'</details>';
  el.innerHTML=h}
 async function fixTo(j,m){const f=PC.files[j];if(!f)return;try{await fSet(f,m,f);await logFlush();toast('ตั้งชื่อรูปเป็นเลข '+m+' แล้ว');check()}catch(e){toast('เปลี่ยนชื่อไม่ได้: '+(e&&e.message||e),false)}}
 // ส่งออกรายการที่ไม่มีรูป (เปิดด้วย Excel ได้)
@@ -476,6 +503,7 @@ function helpDraw(){$('body').innerHTML=`<div class="slh">
  · <b>AI ฟรี</b> อ่านได้ประมาณ 1,500 รูป/วัน · ติดจำกัดต่อนาที แอปรอแล้วอ่านต่อเอง · โควตาวันนี้หมด แอปหยุดและ<b>ลองต่อเองทุก 30 นาที</b>ถ้าเปิดหน้านี้ทิ้งไว้ (โควตาเริ่มใหม่ประมาณ 14:00-15:00 น.) · ระหว่างอ่าน จอจะไม่ดับเอง<br>
  · บันทึกรูปเพิ่มทีหลัง → กด <b>🔄 อ่านโฟลเดอร์ใหม่</b> · รูปที่ตั้งชื่อแล้วไม่อ่านซ้ำ · ชื่อเดิมจดไว้ในไฟล์ <code>${esc(LOGN)}</code><br><br>
  <b>3) เมื่อได้ใบปลดสาย 2</b><br>
+ · ทริปวนทุกเดือน: <b>${TRIPS.join(' → ')}</b> จบแล้วเริ่ม 400 ใหม่ · แอปแบ่ง<b>รอบ</b>ให้เองจากวันที่+ทริปของรูป แล้วเทียบเฉพาะ<b>รอบล่าสุด</b> (รูปเดือนก่อนไม่นับ · บอกว่า "มีรูปแค่รอบก่อน") · ทริปเลือกอัตโนมัติ หรือเลือกเองได้ · รูปที่อยู่คนละทริปนับว่ามีรูป แต่บอกให้รู้<br>
  · แท็บ 🔎 ตรวจใบปลด 2 → วางเลข / รูปใบ / ไฟล์ Excel·PDF → กด <b>🔎 ตรวจ</b><br>
  · บอกทันทีว่าเหลือกี่รายที่<b>ไม่มีรูปใบปลด 1</b> (งานเตือนไม่นับ) · เลขที่ต่าง 1 ตัว แอปถามว่าใช่รูปเดียวกันไหม · คัดลอก / ส่ง LINE / Excel ได้<br>
  · <b>รูปที่อ่านไม่ออก</b> ตรวจใบปลด 2 แล้วจะมีส่วน 🔗 จับคู่ให้: แอปเทียบ <b>เลขบางส่วน</b> (เช่น 5519??99) · <b>ชื่อ</b> · <b>บ้านเลขที่</b> ที่ AI เห็นในรูป กับใบปลด 2 ที่ยังไม่มีรูป → 🎯 น่าจะเป็น… กด ✔ ใช่<br>
