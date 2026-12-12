@@ -202,9 +202,9 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   ok(/เหลือ 3 ราย ที่ไม่มีรูปใบปลด 1/.test(await pg.textContent('#sumB')), 'สรุปตัวใหญ่: เหลือกี่รายที่ไม่มีรูป');
   ok(/12345678🏠 นายสมชาย ใจดี · 12\/3 ซ.สุขุมวิท 5/.test((await pg.textContent('#res')).replace(/\s+/g, ' ').replace(/ 🏠/g, '🏠')) && !/350/.test(await pg.textContent('#res')), 'บอกชื่อ/ที่อยู่จากไฟล์ใบปลด 2 (ไม่เอาจำนวนเงิน)');
   ok(/มีแค่รูปงานเตือน/.test(await pg.textContent('#res')), 'มีแค่รูปงานเตือน = บอกให้รู้');
-  ok(await pg.evaluate(() => /^ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: 3 ราย \(จาก 5\)\n👤 เดียร์ — 1 ราย\n1\. 42060452 \(มีแค่รูปงานเตือน\)\n👤 บาส ทริป 500 — 1 ราย\n1\. 55190091\n❓ ยังไม่รู้ว่าของใคร — 1 ราย\n1\. 12345678 นายสมชาย/.test(S.noTxt)), 'ข้อความคัดลอก/ส่ง LINE แยกตามคน + ชื่อ: ' + await pg.evaluate(() => S.noTxt));
-  ok(/👥 สรุปแยกตามคน\/ทริป/.test(await pg.textContent('#res')) && (await pg.$$('.gt tr')).length === 5, 'ตารางสรุปตามคน (เดียร์ · บาส 500 · บาส 37 · ยังไม่รู้)');
-  await pg.selectOption('.grp:has-text("ยังไม่รู้ว่าของใคร") select.own', 'แจ็ค');
+  ok(await pg.evaluate(() => /^ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: 3 ราย \(จาก 5\)\n👤 เดียร์ — 1 ราย\n1\. 42060452 \(มีแค่รูปงานเตือน\)\n👤 บาส ทริป 500 — 1 ราย\n1\. 55190091\n❓ ยังไม่รู้ผู้ปฏิบัติงาน — 1 ราย\n1\. 12345678 นายสมชาย/.test(S.noTxt)), 'ข้อความคัดลอก/ส่ง LINE แยกตามคน + ชื่อ: ' + await pg.evaluate(() => S.noTxt));
+  ok(/👥 สรุปแยกตามผู้ปฏิบัติงาน\/ทริป/.test(await pg.textContent('#res')) && (await pg.$$('.gt tr')).length === 5, 'ตารางสรุปตามคน (เดียร์ · บาส 500 · บาส 37 · ยังไม่รู้)');
+  await pg.selectOption('.grp:has-text("ยังไม่รู้ผู้ปฏิบัติงาน") select.own', 'แจ็ค');
   ok(/👤 แจ็ค/.test(await pg.textContent('#res')) && await pg.evaluate(() => S.own['12345678'] === 'แจ็ค' && PD.items['12345678'].who === 'แจ็ค'), 'เลือกคนให้รายที่ยังไม่รู้ = ย้ายไปกลุ่มคนนั้น + จำไว้ในค้างตรวจ');
   ok((await pg.$$eval('.sl2 b', e => e.map(x => x.textContent))).join(',') === '5,2,3', 'ตรวจ: 5 / มีรูป 2 / ไม่มีรูป 3 (งานเตือนไม่นับ)');
   ok(/อาจเป็นรูป 55190099/.test(await pg.textContent('#res')) && /ยังไม่ได้อ่านเลข 1 รูป/.test(await pg.textContent('#res')), 'เลขใกล้เคียง + เตือนรูปที่ยังไม่อ่าน');
@@ -298,6 +298,12 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.keyboard.press('Escape'); const z5 = await pg.isVisible('#zv.show');
   await pg.evaluate(() => PC.files.pop());
   ok(z1 > 1 && z2.x !== 0 && z2.open && z3 === 1 && z4[0] && z4[1] === 90 && /%/.test(z4[2]) && !z5, 'ดูรูป ซูม/ลาก/หมุน/ปิด: ' + JSON.stringify([z1, z2, z3, z4, z5]));
+  // รอบอัตโนมัติ: เลือกรอบที่มีรูปตรงกับใบปลด 2 มากที่สุด (ไม่ใช่รอบล่าสุดเสมอ) · ช่องทริปบอกจำนวนรูป
+  const ac = await pg.evaluate(() => { const keep = PC.files; const mk = (day, trip, meter) => ({ st: 'ok', type: 'ปลด1', day, trip, meter, who: 'ก็อต', dirs: [], name: meter + '.jpg' });
+    PC.files = [mk('2026-12-01', '700', '1'), mk('2026-12-05', '42', '42002732'), mk('2026-12-05', '42', '42021501'), mk('2026-12-12', '400', '2')];
+    const CY = cycles(), n = autoCyc(['42002732', '42021501', '9'], CY); S.inTxt = '42002732\n42021501'; S.cyc = null; S.trip = 'auto'; const sel = cySel();
+    PC.files = keep; S.inTxt = ''; return { rounds: CY.list.length, n, sel }; });
+  ok(ac.rounds === 2 && ac.n === 0 && /ทริป 42 · 2 รูป/.test(ac.sel) && /อัตโนมัติ — รอบที่ตรงมากที่สุด/.test(ac.sel), 'รอบอัตโนมัติ + จำนวนรูปในช่องทริป: ' + JSON.stringify([ac.rounds, ac.n]));
   // เลือกไฟล์ผ่านปุ่มจริง (เคยพัง: ชื่อคำสั่ง files ชนกับของเบราว์เซอร์) · .xls แบบเก่า · .xls ที่เป็นตารางเว็บ · หัวคอลัมน์ "หมายเลขมิเตอร์"
   const FD = path.join(__dirname, 'files');
   for (const [fn, want, m0, who] of [['old-biff.xls', 200, '55000001', 'เดียร์'], ['web-table.xls', 2, '55190084', ''], ['meter-header.xlsx', 200, '55000001', 'เดียร์']]) {
