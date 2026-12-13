@@ -297,5 +297,24 @@ ok(post(W.G, { key: k15, fn: 'readPhoto', args: { b64: 'AAAA', cands: ['55190099
   for (let i = 0; i < 21; i++) post(T2.G, { key: 'z' + i, fn: 'info' });
   ok(post(T2.G, { key: K2, tok: t2, fn: 'info' }).locked, 'บัตรที่ใส่ผิดเกิน 20 ครั้ง = ไม่ได้รับยกเว้นตอนพัก');
 }
+// ---- 16) อ่านสองชั้น: sure + อ่านซ้ำด้วย AI คนละรุ่น ----
+W = world(); const k16 = W.G.setup(); W.props.GEMINI_KEY = 'g';
+const rep = t => ({ getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] } }] }) });
+let seen = [];
+W.G._net = (u, o) => { if (!/generativelanguage/.test(u)) return { getResponseCode: () => 404, getContentText: () => '{}' }; seen.push({ m: u.split('/models/')[1].split(':')[0], body: JSON.parse(o.payload) });
+  return /digits/.test(o.payload) ? rep('{"digits":["5","5","1","9","0","0","8","4"],"meter":"55190084","sure":true}') : rep('{"meter":"55190084","sure":true,"part":"55190084"}'); };
+const sr1 = post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA' } }).data;
+ok(sr1.sure === true && sr1.model === 'gemini-3.5-flash-lite', 'อ่านครั้งแรก บอก sure + รุ่นที่ใช้: ' + JSON.stringify(sr1));
+seen = [];
+const v1 = post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA', verify: 1, avoid: 'gemini-3.5-flash-lite' } }).data;
+ok(v1.meter === '55190084' && v1.sure === true && seen[0].m === 'gemini-2.5-flash-lite' && seen[0].m !== sr1.model, 'อ่านยืนยันใช้ AI คนละรุ่น: ' + JSON.stringify(v1) + ' ' + seen.map(x => x.m));
+ok(seen[0].body.generationConfig.thinkingConfig.thinkingBudget > 0, 'อ่านยืนยันให้ AI คิดก่อนตอบ');
+W.G._net = (u, o) => /generativelanguage/.test(u) ? rep('{"digits":["5","5","1","9","0","0","3","4"],"meter":"55190084","sure":true}') : { getResponseCode: () => 404, getContentText: () => '{}' };
+ok(post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA', verify: 1 } }).data.sure === false, 'ตัวเลขทีละตัวไม่ตรงกับเลขรวม = ไม่มั่นใจ');
+W.G._net = (u, o) => /generativelanguage/.test(u) ? rep('{"meter":"55190084","sure":true,"part":"551900?4"}') : { getResponseCode: () => 404, getContentText: () => '{}' };
+ok(post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA' } }).data.sure === false, 'มี ? ในเลขบางส่วน = ไม่มั่นใจ');
+W.G._net = (u, o) => /generativelanguage/.test(u) ? rep('{"meter":"55190084"}') : { getResponseCode: () => 404, getContentText: () => '{}' };
+ok(post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA' } }).data.sure === false, 'AI ไม่ได้บอกว่ามั่นใจ = ไม่มั่นใจ');
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

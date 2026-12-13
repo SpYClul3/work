@@ -6,7 +6,7 @@ const URL0 = 'file://' + path.join(__dirname, '..', 'index.html');
 const API = 'https://script.google.com/macros/s/TEST/exec';
 let pass = 0, fail = 0;
 const jpgW = b64 => { const u = Buffer.from(String(b64).split(',')[1] || '', 'base64'); for (let i = 0; i < u.length - 9; i++) if (u[i] === 0xFF && (u[i + 1] === 0xC0 || u[i + 1] === 0xC2)) return u.readUInt16BE(i + 7); return 0; };
-const DLG = [], MIN = { n: 0 };
+const DLG = [], MIN = { n: 0 }, VER = [];
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } };
 
 (async () => {
@@ -20,12 +20,13 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.route(API, async rt => {
     const b = JSON.parse(rt.request().postData()); calls.push(b);
     let res;
-    if (b.key !== '123456') res = { ok: false, badKey: true, needKey: !b.key, error: 'กรุณาใส่รหัสทีม' };
+    if (b.key !== '123456' && !(b.key === '24682468' && b.fn !== 'setKey')) res = { ok: false, badKey: true, needKey: !b.key, error: 'กรุณาใส่รหัสทีม' };
     else if (b.fn === 'info') res = { ok: true, data: { ver: 1, workers: ['บาส', 'เดียร์', 'แจ็ค'], trips: ['500'], ai: true, line: true } };
     else if (b.fn === 'check') res = { ok: true, data: { wait: 0, bad: 1, list: b.args.list.map(m => m === '55190084' ? { m, hit: [rows[0]] } : m === '55190048' ? { m, hit: [], near: [rows[0]] } : { m, hit: [], near: [] }) } };
     else if (b.fn === 'list') res = { ok: true, data: { rows, wait: 0, bad: 1 } };
     else if (b.fn === 'add') res = { ok: true, data: b.args.meta.key === 'dupkey' ? { dup: true } : { id: 'U' + b.args.meta.key } };
-    else if (b.fn === 'readPhoto') { const w = jpgW(b.args.b64); res = w === 25 ? { ok: false, error: 'AI ใช้ครบโควตาฟรีวันนี้แล้ว (เริ่มนับใหม่ประมาณ 14:00-15:00 น.) ระบบจะลองใหม่เอง' } : w === 28 ? { ok: true, data: b.args.deep ? { meter: '', pick: /12345678/.test((b.args.cands || []).join()) ? '12345678' : '', why: 'ชื่อตรง', part: '1234??78' } : { meter: '', note: 'นิ้วบัง', part: '1234?6?8', name: 'นายสมชาย ใจดี', addr: '12/3 ซ.สุขุมวิท 5' } } : (w === 27 && !MIN.n++) ? { ok: false, error: 'AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ' } : { ok: true, data: { meter: ({ 20: '55190084', 22: '55190084', 23: '42060452', 24: '97143939', 27: '31415926' })[w] || '', note: w === 21 ? 'รูปเบลอ' : '', more: w === 21 ? ['55190099'] : [] } }; }
+    else if (b.fn === 'readPhoto' && b.args.verify) { const w = jpgW(b.args.b64); VER.push(b.args.avoid); res = { ok: true, data: w === 29 ? { meter: '55190064', sure: true, model: 'gemini-2.5-flash-lite' } : w === 30 ? { meter: '55190030', sure: false } : { meter: ({ 20: '55190084', 22: '55190084', 23: '42060452', 24: '97143939', 27: '31415926', 29: '', 30: '55190030' })[w] || '', sure: true, model: 'gemini-2.5-flash-lite' } }; }
+    else if (b.fn === 'readPhoto') { const w = jpgW(b.args.b64); if (w === 29 || w === 30) res = { ok: true, data: { meter: w === 29 ? '55190084' : '55190030', sure: true, model: 'gemini-3.5-flash-lite' } }; else res = w === 25 ? { ok: false, error: 'AI ใช้ครบโควตาฟรีวันนี้แล้ว (เริ่มนับใหม่ประมาณ 14:00-15:00 น.) ระบบจะลองใหม่เอง' } : w === 28 ? { ok: true, data: b.args.deep ? { meter: '', pick: /12345678/.test((b.args.cands || []).join()) ? '12345678' : '', why: 'ชื่อตรง', part: '1234??78' } : { meter: '', note: 'นิ้วบัง', part: '1234?6?8', name: 'นายสมชาย ใจดี', addr: '12/3 ซ.สุขุมวิท 5' } } : (w === 27 && !MIN.n++) ? { ok: false, error: 'AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ' } : { ok: true, data: { sure: true, model: 'gemini-3.5-flash-lite', meter: ({ 20: '55190084', 22: '55190084', 23: '42060452', 24: '97143939', 27: '31415926' })[w] || '', note: w === 21 ? 'รูปเบลอ' : '', more: w === 21 ? ['55190099'] : [] } }; }
     else if (b.fn === 'setKey') res = b.args.key === '24682468' ? { ok: true, data: { ok: true } } : { ok: false, error: 'x' };
     else if (b.fn === 'set') res = { ok: true, data: rows[0] };
     else res = { ok: false, error: 'ไม่รู้จักคำสั่ง' };
@@ -81,7 +82,9 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   ok(g[4].trip === '500' && g[4].who === 'ต้น', 'รูป/ต้น/ทริป500: ' + JSON.stringify(g[4]));
 
   ok(JSON.stringify(await pg.evaluate(() => [albumOf('LINE_ALBUM_ปลด1 ทริป 42 แจ็ค_261211_3.jpg'), albumOf('IMG_1.jpg')])) === JSON.stringify([{ album: 'ปลด1 ทริป 42 แจ็ค', day: '2026-12-11' }, null]), 'อ่านชื่ออัลบั้ม LINE');
-  ok(JSON.stringify(await pg.evaluate(() => doneOf('55190084 12-12-2569 ปลด1 ทริป 500 บาส (2).jpg'))) === JSON.stringify({ meter: '55190084', st: 'ok', day: '2026-12-12', type: 'ปลด1', trip: '500', who: 'บาส' }), 'อ่านชื่อที่ตั้งแล้ว');
+  ok(JSON.stringify(await pg.evaluate(() => doneOf('55190084 12-12-2569 ปลด1 ทริป 500 บาส (2).jpg'))) === JSON.stringify({ meter: '55190084', st: 'ok', unsure: 0, guess: '', day: '2026-12-12', type: 'ปลด1', trip: '500', who: 'บาส' }), 'อ่านชื่อที่ตั้งแล้ว');
+  const du = await pg.evaluate(() => doneOf('ไม่มั่นใจ 55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg'));
+  ok(du.st === 'bad' && du.unsure === 1 && du.guess === '55190084' && du.meter === '' && du.trip === '500', 'อ่านชื่อไฟล์ "ไม่มั่นใจ" (ไม่นับว่ามีรูป): ' + JSON.stringify(du));
 
   // ---- จัดรูปในโฟลเดอร์คอม (โฟลเดอร์จำลอง) ----
   await pg.evaluate(async () => {
@@ -111,7 +114,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.click('text=📁 จัดรูปในคอม');
   await pg.click('text=📁 เลือกโฟลเดอร์ใบปลด');
   await pg.waitForSelector('#goB');
-  ok((await pg.$$eval('.sl2 b', e => e.map(x => x.textContent))).join(',') === '5,1,0', 'นับรูป: ยังไม่อ่าน 5 · ตั้งชื่อแล้ว 1');
+  ok((await pg.$$eval('.sl2 b', e => e.map(x => x.textContent))).join(',') === '5,1,0,0', 'นับรูป: ยังไม่อ่าน 5 · ตั้งชื่อแล้ว 1 · ไม่มั่นใจ 0 · อ่านไม่ออก 0');
   const G = await pg.evaluate(() => PC.groups.map(g => [g.key, g.type, g.trip, g.who, g.day, g.files.length].join('|')));
   ok(G.indexOf('12-12-2569/บาส ปลด1 ทริป 500|ปลด1|500|บาส|2026-12-12|3') >= 0, 'กลุ่มโฟลเดอร์ วันที่+ทริป+คน: ' + G.join(' ; '));
   ok(G.indexOf('งานเตือน ทริป 300 เดียร์|งานเตือน|300|เดียร์|2026-12-10|1') >= 0, 'กลุ่มงานเตือน (วันที่จากไฟล์)');
@@ -124,7 +127,8 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     '12-12-2569/บาส ปลด1 ทริป 500/อ่านไม่ออก 12-12-2569 ปลด1 ทริป 500 บาส.jpg', '55190048 11-12-2569 ปลด1 ทริป 37 บาส.jpg', '97143939 11-12-2569 ปลด1 ทริป 42 แจ็ค.jpg',
     '_ข้อมูลรูป (แอปตรวจใบปลด).json', '_ชื่อเดิม (แอปตรวจใบปลด).txt', 'notes.txt', 'งานเตือน ทริป 300 เดียร์/42060452 10-12-2569 งานเตือน ทริป 300 เดียร์.jpg'].sort();
   ok(JSON.stringify(names) === JSON.stringify(want), 'เปลี่ยนชื่อไฟล์ในโฟลเดอร์: ' + names.join(' ; '));
-  ok(calls.filter(c => c.fn === 'readPhoto').length === 5, 'อ่าน AI เฉพาะรูปที่ยังไม่ตั้งชื่อ (5)');
+  ok(calls.filter(c => c.fn === 'readPhoto' && !c.args.verify).length === 5, 'อ่าน AI เฉพาะรูปที่ยังไม่ตั้งชื่อ (5)');
+  ok(calls.filter(c => c.fn === 'readPhoto' && c.args.verify).length >= 3 && VER.every(a => a === 'gemini-3.5-flash-lite'), 'อ่านได้เลข = อ่านซ้ำชั้นที่ 2 ด้วย AI อีกรุ่น (บอกรุ่นแรกให้เลี่ยง)');
   const logT = await pg.evaluate(async () => await window.__root.kids.get('_ชื่อเดิม (แอปตรวจใบปลด).txt').blob.text());
   ok(/^เวลา\tโฟลเดอร์\tชื่อเดิม\tชื่อใหม่\n/.test(logT) && logT.trim().split('\n').length === 6 && /\tc\.JPG\t/.test(logT), 'จดชื่อเดิมไว้');
   ok(/⚠️ อ่านไม่ออก 1 รูป/.test(await pg.textContent('#body')) && (await pg.$$('.slr.bad')).length === 1, 'สรุป + เปิดรายการรูปที่อ่านไม่ออกให้เอง');
@@ -172,7 +176,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.waitForSelector('#goB');
   await pg.click('#goB');
   await pg.waitForFunction(() => window.__d1.kids.has('31415926 12-12-2569 ปลด1 ทริป 500 บาส.jpg') && !S.busy, null, { timeout: 15000 });
-  ok(MIN.n === 2 && /ตั้งชื่อแล้ว 1 รูป/.test(await pg.textContent('#body')), 'จำกัดต่อนาที = รอแล้วอ่านต่อเอง');
+  ok(MIN.n === 2 && /มั่นใจ\) 1 รูป/.test(await pg.textContent('#body')), 'จำกัดต่อนาที = รอแล้วอ่านต่อเอง');
   // AI เต็ม → หยุด ไฟล์ไม่เปลี่ยน
   await pg.evaluate(async () => window.__mk(window.__d1, 'z.jpg', await window.__jpg(25), Date.now()));
   await pg.click('text=🔄 อ่านโฟลเดอร์ใหม่');
@@ -336,6 +340,38 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     PC.root = mk('ใบปลด พฤศจิกายน 69'); await pdLoad(); const nov = Object.keys(PD.items).join();
     PC.root = keep.r; PD.items = keep.it; await pdSave(); return { dec, nov }; });
   ok(pmo.dec === 0 && pmo.nov === "77778888", "รายการค้างไม่ข้ามเดือน: " + JSON.stringify(pmo));
+  // อ่านสองชั้น: AI สองรุ่นอ่านไม่ตรงกัน / ไม่มั่นใจ = ตั้งชื่อ "ไม่มั่นใจ <เลข>" · ไม่นับว่ามีรูป · ตรวจแล้วกด Enter = ยืนยัน · ยืนยันรูปเก่า
+  const un = await pg.evaluate(async () => {
+    const jpg = async w => { const c = document.createElement('canvas'); c.width = w; c.height = 30; c.getContext('2d').fillRect(0, 0, 9, 9); return await new Promise(r => c.toBlob(r, 'image/jpeg')); };
+    const mkDir = (name) => { const d = { kind: 'directory', name, kids: new Map() };
+      d.entries = async function* () { for (const [n, h] of Array.from(d.kids)) yield [n, h]; };
+      d.getFileHandle = async (n, o) => { const h = d.kids.get(n); if (h && h.kind === 'file') return h; if (o && o.create) return mkFile(d, n, new Blob([]), Date.now()); throw new DOMException('no', 'NotFoundError'); };
+      d.removeEntry = async n => { if (!d.kids.delete(n)) throw new DOMException('no', 'NotFoundError'); };
+      d.queryPermission = async () => 'granted'; d.requestPermission = async () => 'granted';
+      d.sub = n => { const x = mkDir(n); d.kids.set(n, x); return x; }; return d; };
+    const mkFile = (dir, name, blob, lm) => { const f = { kind: 'file', name, blob, lm };
+      f.getFile = async () => new File([f.blob], f.name, { lastModified: f.lm, type: 'image/jpeg' });
+      f.move = async nn => { if (dir.kids.has(nn)) throw new Error('มีชื่อนี้แล้ว'); dir.kids.delete(f.name); f.name = nn; dir.kids.set(nn, f); };
+      f.createWritable = async o => { let parts = o && o.keepExistingData ? [await f.blob.text()] : [], pos = 0; return { seek: async p => { pos = p; }, write: async t => { parts.push(typeof t === 'string' ? t : await t.text()); }, close: async () => { f.blob = new Blob(parts); } }; };
+      dir.kids.set(name, f); return f; };
+    const keep = { root: PC.root, files: PC.files, groups: PC.groups, tab: S.tab, ready: PC.ready, res: S.res, inTxt: S.inTxt };
+    const root = mkDir('ใบปลด ธันวาคม 69'), d = root.sub('ทริป 500').sub('บาส');
+    mkFile(d, 'a.jpg', await jpg(29), Date.UTC(2026, 11, 12)); mkFile(d, 'b.jpg', await jpg(30), Date.UTC(2026, 11, 12)); mkFile(d, 'c.jpg', await jpg(23), Date.UTC(2026, 11, 12));
+    PC.root = root; PC.groups = []; S.res = null; await pcScan(); tab('pc'); await pcGo();
+    const names = Array.from(d.kids.keys()).filter(n => !/^_/.test(n)).sort(), r = { names, msg: S.goMsg, box: Array.from(document.querySelectorAll('.sl2 b')).map(x => x.textContent).join() };
+    S.inTxt = '55190084\n55190030\n42060452'; tab('chk'); check(''); const L = S.res.list; r.hit = L.filter(x => x.hit.length).map(x => x.m).join(); r.res = document.getElementById('res').textContent.replace(/\s+/g, ' ');
+    const fu = PC.files.find(f => f.guess === '55190084'); if (!fu) return Object.assign(r, { dbg: PC.files.map(f => [f.name, f.st, f.guess]) }); r.cand = (cands(fu)[0] || {}); tab('pc'); rvOpen([fu]); r.pre = document.getElementById('rvIn').value; r.nt = document.getElementById('rvNt').textContent;
+    await rvSave(); await new Promise(z => setTimeout(z, 300)); r.after = Array.from(d.kids.keys()).filter(n => /^55190084/.test(n)).length; rvClose();
+    // ยืนยันรูปเก่าที่ตั้งชื่อไว้ก่อน (ไม่มีข้อมูลอ่านสองชั้น)
+    const d2 = root.sub('ทริป 700').sub('เดียร์'); mkFile(d2, '42060452 12-12-2569 ปลด1 ทริป 700 เดียร์.jpg', await jpg(23), 1); mkFile(d2, '55190030 12-12-2569 ปลด1 ทริป 700 เดียร์.jpg', await jpg(30), 1);
+    await pcScan(); tab('pc'); r.vfBtn = !!document.getElementById('vfB'); await pcVerify(); r.d2 = Array.from(d2.kids.keys()).sort();
+    PC.root = keep.root; PC.files = keep.files; PC.groups = keep.groups; PC.ready = keep.ready; S.res = keep.res; S.inTxt = keep.inTxt; tab(keep.tab); return r; });
+  ok(un.names.some(n => /^ไม่มั่นใจ 55190084 .*ทริป 500 บาส\.jpg$/.test(n)) && un.names.some(n => /^ไม่มั่นใจ 55190030 /.test(n)) && un.names.some(n => /^42060452 /.test(n)), 'อ่านไม่ตรงกัน/ไม่มั่นใจ = ชื่อ "ไม่มั่นใจ <เลข>": ' + un.names.join(' | '));
+  ok(/มั่นใจ\) 1 รูป/.test(un.msg) && /ไม่มั่นใจ 2/.test(un.msg) && un.box === '0,1,2,0', 'สรุปการอ่าน: ' + un.msg + ' / ' + un.box);
+  ok(un.hit === '42060452' && /ไม่มีรูป/.test(un.res), 'รูปไม่มั่นใจไม่นับว่ามีรูป: ' + un.hit);
+  ok(un.cand.m === '55190084' && /ยังไม่มั่นใจ/.test(un.cand.why), 'จับคู่รูปไม่มั่นใจกับใบปลด 2: ' + JSON.stringify(un.cand));
+  ok(un.pre === '55190084' && /ไม่มั่นใจ/.test(un.nt) && /55190064/.test(un.nt) && un.after === 1, 'หน้าตรวจ: ใส่เลขที่ AI อ่านให้ + บอกว่า AI ตัวที่สองอ่านได้อะไร · Enter = ยืนยัน: ' + un.nt.slice(0, 120));
+  ok(un.vfBtn && un.d2.some(n => /^42060452 /.test(n)) && un.d2.some(n => /^ไม่มั่นใจ 55190030 /.test(n)), 'ยืนยันรูปเก่าด้วย AI อีกตัว: ' + un.d2.join(' | '));
   // เลือกไฟล์ผ่านปุ่มจริง (เคยพัง: ชื่อคำสั่ง files ชนกับของเบราว์เซอร์) · .xls แบบเก่า · .xls ที่เป็นตารางเว็บ · หัวคอลัมน์ "หมายเลขมิเตอร์"
   const FD = path.join(__dirname, 'files');
   for (const [fn, want, m0, who] of [['old-biff.xls', 200, '55000001', 'เดียร์'], ['web-table.xls', 2, '55190084', ''], ['meter-header.xlsx', 200, '55000001', 'เดียร์']]) {

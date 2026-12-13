@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 11;
+var VER = 12;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -431,13 +431,29 @@ function readPhoto_(a) {
   var b = String(a.b64 || '').replace(/^data:[^,]*,/, '');
   if (!b) throw new Error('ไม่มีรูป');
   if (b.length > 4800000) throw new Error('รูปใหญ่เกิน');
+  if (a.verify) return verify_(b, String(a.avoid || ''));
   var cands = (Array.isArray(a.cands) ? a.cands : []).slice(0, 300).map(function (x) { return String(x || '').replace(/[\r\n\t<>]+/g, ' ').slice(0, 120).trim(); }).filter(Boolean);
   var r = ai_(b, { deep: !!a.deep, cands: cands });
   var ok = goodMeter_(r.meter), ids = {};
   cands.forEach(function (c) { var m = num_(c.split(' ')[0]); if (goodMeter_(m)) ids[m] = 1; });
   var pick = ids[r.pick] ? r.pick : '';
   return { meter: ok ? r.meter : '', mru: r.mru || '', more: r.more || [], note: ok ? '' : (r.note || 'อ่านเลขไม่ได้'),
-    name: r.name || '', addr: r.addr || '', part: r.part || '', pick: pick, why: pick ? r.why || '' : '' };
+    name: r.name || '', addr: r.addr || '', part: r.part || '', pick: pick, why: pick ? r.why || '' : '',
+    sure: ok && r.sure === true && r.part.indexOf('?') < 0, model: r.model || '' };
+}
+// อ่านซ้ำเพื่อยืนยัน (ชั้นที่ 2): ใช้ AI คนละรุ่นกับครั้งแรก · อ่านเฉพาะเลขเครื่องวัดทีละตัว · คิดก่อนตอบ
+var VERIFY_MODELS = ['gemini-2.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
+function verify_(b64, avoid) {
+  var order = VERIFY_MODELS.filter(function (m) { return m !== avoid; }).concat(VERIFY_MODELS.indexOf(avoid) >= 0 ? [avoid] : []).concat(IMG_MODELS);
+  var prompt = 'รูปถ่ายเอกสารการไฟฟ้า (ใบปลดสาย/ใบแจ้ง) · รูปอาจเอียงหรือหมุน ให้หมุนอ่าน · ตอบ JSON เท่านั้น\n'
+    + 'อ่านเฉพาะตัวเลข "เครื่องวัดเลขที่" (ปกติ 8 หลัก) ทีละตัวอย่างระวัง ใส่ใน digits เป็นรายการตัวเลขทีละตัว แล้วรวมเป็น meter\n'
+    + 'ห้ามใช้เลขใบสั่งงาน (ขึ้นต้น 4400) เลขบัญชี CA เลข MRU เลขใต้บาร์โค้ด หรือจำนวนเงิน\n'
+    + 'sure = true เฉพาะเมื่อเห็นทุกตัวชัดเจน ไม่มีตัวไหนที่อาจเป็นเลขอื่นได้ (เช่น 3/8 1/7 5/6 0/8 0/6 2/7 4/9) · ถ้าไม่ชัดแม้ตัวเดียว sure = false · ห้ามเดา\n'
+    + '{"digits":[],"meter":"","sure":false,"note":""}';
+  var r = gem_([{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt }], { only: order, think: true, max: 1500 }), o = r.out || {};
+  var meter = num_(o.meter), dg = (Array.isArray(o.digits) ? o.digits : []).map(function (d) { return thDigits_(String(d)).replace(/\D/g, ''); }).join('');
+  var ok = goodMeter_(meter);
+  return { meter: ok ? meter : '', sure: ok && o.sure === true && (!dg || dg === meter), model: r.model, note: clean_(o.note).slice(0, 120) };
 }
 function goodMeter_(x) { return /^\d{7,10}$/.test(x) && !/^4400/.test(x); }
 // อ่านเลขจากรูป: รุ่น Lite ก่อน (โควตาเยอะ) · ไม่ได้เลข → รุ่นอ่านรูปแม่น
@@ -449,21 +465,23 @@ function ai_(b64, opt) {
     + 'mru = ค่าในช่อง MRU (8 ตัว เช่น 77420016) · doc = ชื่อหัวเอกสาร · ถ้ามีหลายใบในรูปเดียว ใส่เลขอื่นใน more\n'
     + (opt.cands && opt.cands.length ? 'รายการใบปลด 2 ที่ยังหารูปไม่เจอ (เลขเครื่องวัด ชื่อ ที่อยู่):\n' + opt.cands.join('\n')
       + '\nถ้าเลข/ชื่อ/ที่อยู่ในรูปตรงกับรายการใดชัดเจน ใส่เลขนั้นใน pick และเหตุผลสั้น ๆ ใน why (เช่น "เลขตรง 6 ใน 8 ตัว + ชื่อตรง") · ไม่ตรงชัดเจนให้ pick ว่าง ห้ามเดา\n' : '')
-    + '{"meter":"","part":"","name":"","addr":"","mru":"","doc":"","more":[],"pick":"","why":"","note":"ถ้าอ่านไม่ได้ บอกเหตุผลสั้น ๆ"}';
+    + 'sure = true เฉพาะเมื่อเห็นเลขเครื่องวัดชัดทุกตัว ไม่มีตัวไหนที่อาจเป็นเลขอื่นได้ (เช่น 3/8 1/7 5/6 0/8) · ไม่แน่ใจแม้ตัวเดียว sure = false\n'
+    + '{"meter":"","sure":false,"part":"","name":"","addr":"","mru":"","doc":"","more":[],"pick":"","why":"","note":"ถ้าอ่านไม่ได้ บอกเหตุผลสั้น ๆ"}';
   var parts = [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt }];
   var tx = function (v) { return String(v == null ? '' : v).replace(/[\r\n\t<>]+/g, ' ').replace(/\s+/g, ' ').trim(); };
   var pick = function (o) {
     return { meter: num_(o.meter), mru: String(o.mru || '').replace(/[\s-]/g, '').toUpperCase().slice(0, 12),
       more: (Array.isArray(o.more) ? o.more : []).map(num_).filter(goodMeter_).slice(0, 5), note: clean_(o.note).slice(0, 120),
-      part: thDigits_(o.part).replace(/[^0-9?]/g, '').slice(0, 10), name: tx(o.name).slice(0, 60), addr: tx(o.addr).slice(0, 80), pick: num_(o.pick), why: tx(o.why).slice(0, 100) };
+      part: thDigits_(o.part).replace(/[^0-9?]/g, '').slice(0, 10), name: tx(o.name).slice(0, 60), addr: tx(o.addr).slice(0, 80), pick: num_(o.pick), why: tx(o.why).slice(0, 100), sure: o.sure === true };
   };
+  var pm = function (r) { var x = pick(r.out || {}); x.model = r.model; return x; };
   // ประหยัดโควตาฟรี: รุ่น Lite อ่านก่อน · ได้เลขแล้วจบ · ไม่ได้เลข → ลองรุ่นอ่านรูปแม่น (20 รูป/วัน) ครั้งเดียว ไม่วนกลับไปใช้ Lite ซ้ำ
-  if (opt.deep) return pick(gem_(parts).out || {});   // อ่านใหม่แบบละเอียด: รุ่นอ่านรูปแม่นก่อน (หมด → รุ่น Lite)
+  if (opt.deep) return pm(gem_(parts));   // อ่านใหม่แบบละเอียด: รุ่นอ่านรูปแม่นก่อน (หมด → รุ่น Lite)
   var a = null, ea = null;
-  try { a = pick(gem_(parts, { lite: true }).out || {}); } catch (e) { ea = e; }
+  try { a = pm(gem_(parts, { lite: true })); } catch (e) { ea = e; }
   if (a && goodMeter_(a.meter)) return a;
   var b = null;
-  try { b = pick(gem_(parts, { only: IMG_MODELS }).out || {}); } catch (e) { if (a) return a; throw ea || e; }   // รุ่นแม่นเต็ม = ใช้ผลรุ่น Lite (อ่านไม่ออก)
+  try { b = pm(gem_(parts, { only: IMG_MODELS })); } catch (e) { if (a) return a; throw ea || e; }   // รุ่นแม่นเต็ม = ใช้ผลรุ่น Lite (อ่านไม่ออก)
   if (!goodMeter_(b.meter) && a && a.note && !b.note) b.note = a.note;
   return b;
 }
@@ -519,7 +537,7 @@ function gem_(parts, opt) {
     var m = list[i];
     for (var t = 0; t < 2; t++) {
       var gen = { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: opt.max || 800 };
-      if (t === 0) gen.thinkingConfig = /2\.5/.test(m) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' };
+      if (t === 0) gen.thinkingConfig = opt.think ? (/2\.5/.test(m) ? { thinkingBudget: 1024 } : { thinkingLevel: 'low' }) : (/2\.5/.test(m) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' });
       var res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
         payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gen })

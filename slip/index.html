@@ -90,7 +90,7 @@ h4{margin:14px 0 2px;color:#cfe0ff}
  <div class="dpl" id="setMsg" style="margin-top:8px"></div>
  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeSet()">ปิด</button><button class="btn f" id="saveB" onclick="saveSet()">บันทึก</button></div></div></div>
 <div id="zv"><div class="cap" id="zvCap"></div><img id="zvImg" alt="" draggable="false">
- <div class="zvt"><button type="button" class="btn sm" onclick="zvZoom(1.4)" title="ซูมเข้า (+ หรือหมุนลูกกลิ้งเมาส์)">➕ ซูมเข้า</button><button type="button" class="btn sm" onclick="zvZoom(1/1.4)" title="ซูมออก (-)">➖ ซูมออก</button><button type="button" class="btn sm" onclick="zvFit()" title="พอดีจอ (F)">🔲 พอดีจอ</button><button type="button" class="btn sm" onclick="zvRot()" title="หมุน (R)">🔄 หมุน</button><button type="button" class="btn sm" id="zvE" onclick="zvEnh()" title="ปรับให้ชัด (E)">✨ ปรับชัด</button><span class="dpl" id="zvP">100%</span><button type="button" class="btn sm" onclick="zvClose()" title="ปิด (Esc)">✖ ปิด</button></div>
+ <div class="zvt"><button type="button" class="btn sm" onclick="zvZoom(1.4)" title="ซูมเข้า (+ หรือหมุนลูกกลิ้งเมาส์)">➕ ซูมเข้า</button><button type="button" class="btn sm" onclick="zvZoom(1/1.4)" title="ซูมออก (-)">➖ ซูมออก</button><button type="button" class="btn sm" onclick="zvFit()" title="พอดีจอ (F)">🔲 พอดีจอ</button><button type="button" class="btn sm" onclick="zv100()" title="ขนาดจริงของรูป ทุกจุดชัดเท่าที่กล้องถ่ายได้ (1)">🔍 100% ขนาดจริง</button><button type="button" class="btn sm" onclick="zvRot()" title="หมุน (R)">🔄 หมุน</button><button type="button" class="btn sm" id="zvE" onclick="zvEnh()" title="ปรับให้ชัด (E)">✨ ปรับชัด</button><span class="dpl" id="zvP">100%</span><button type="button" class="btn sm" onclick="zvClose()" title="ปิด (Esc)">✖ ปิด</button></div>
  <div class="zvh">หมุนลูกกลิ้งเมาส์ = ซูมตรงจุดที่ชี้ · ดับเบิลคลิก = ซูม 3 เท่า/กลับ · ลากรูป = เลื่อนดู · Esc = ปิด</div></div>
 <div id="rv"><div id="rvSt"><img id="rvImg" alt=""><div class="ld" id="rvLd">⏳ กำลังเปิดรูป…</div>
  <div class="tools"><button type="button" class="btn sm" onclick="rvRot(-90)" title="หมุนซ้าย">⟲</button><button type="button" class="btn sm" onclick="rvRot(90)" title="หมุนขวา (R)">⟳ หมุน</button><button type="button" class="btn sm" onclick="rvZoom(1.4)">🔍+</button><button type="button" class="btn sm" onclick="rvZoom(1/1.4)">🔍−</button><button type="button" class="btn sm" onclick="rvFit()" title="F">⤢ พอดีจอ</button><button type="button" class="btn sm" onclick="rvEnh()" title="E">✨ ปรับภาพให้ชัด</button></div></div>
@@ -268,9 +268,10 @@ async function hSet(h){try{const d=await idb();d.transaction('h','readwrite').ob
 const dTh=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d.slice(8,10)+'-'+d.slice(5,7)+'-'+(+d.slice(0,4)+543):'';
 const fnClean=s=>String(s||'').replace(/[\\/:*?"<>|\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();
 // ชื่อที่แอปตั้งให้แล้ว: "55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg" · "อ่านไม่ออก 12-12-2569 ปลด1 …"
-const DONE_RE=/^(\d{7,10}|อ่านไม่ออก) (\d{2})-(\d{2})-(\d{4}) (ปลด1|งานเตือน)(?: ทริป (\d{1,4}))?(?: (.+?))?(?: \(\d+\))?\.[A-Za-z]+$/;
+const DONE_RE=/^(\d{7,10}|อ่านไม่ออก|ไม่มั่นใจ(?: \d{7,10})?) (\d{2})-(\d{2})-(\d{4}) (ปลด1|งานเตือน)(?: ทริป (\d{1,4}))?(?: (.+?))?(?: \(\d+\))?\.[A-Za-z]+$/;
 function doneOf(name){const m=DONE_RE.exec(name);if(!m)return null;const y=+m[4]-543;
- return {meter:m[1]==='อ่านไม่ออก'?'':m[1],st:m[1]==='อ่านไม่ออก'?'bad':'ok',day:y+'-'+m[3]+'-'+m[2],type:m[5],trip:m[6]||'',who:m[7]||''}}
+ const un=/^ไม่มั่นใจ/.test(m[1]);
+ return {meter:/^\d/.test(m[1])?m[1]:'',st:/^\d/.test(m[1])?'ok':'bad',unsure:un?1:0,guess:un?m[1].replace(/\D/g,''):'',day:y+'-'+m[3]+'-'+m[2],type:m[5],trip:m[6]||'',who:m[7]||''}}
 // ไฟล์จากอัลบั้ม LINE บนคอม: "LINE_ALBUM_<ชื่ออัลบั้ม>_<ปีเดือนวัน>_<ลำดับ>.jpg"
 function albumOf(name){const m=/^LINE_ALBUM_(.+?)(?:_(\d{6}))?_\d+\.[A-Za-z]+$/i.exec(name);if(!m)return null;
  let day='';if(m[2]){const y=2000+ +m[2].slice(0,2),mo=+m[2].slice(2,4),d=+m[2].slice(4,6);if(mo>=1&&mo<=12&&d>=1&&d<=31)day=y+'-'+P(mo)+'-'+P(d)}
@@ -288,7 +289,7 @@ function guess(dirs,ws){const txt=thDig(dirs.join(' / '));let day='',rest=txt;
  if(!who){const last=dirs.map(d=>thDig(d).replace(/(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/g,' ').replace(/ปลด\s*(สาย)?\s*1|งาน\s*เตือน|เตือน|ใบปลด\s*(สาย)?|รูป|(ทริป|ทริบ|ทิป|trip)\s*\d*|\d+/gi,' ').replace(/[_\-.()]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);who=last.length?last[last.length-1].slice(0,30):''}
  return {type,trip,who,day}}
 const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate())};
-const nameFor=(meter,g,ext)=>fnClean([meter||'อ่านไม่ออก',dTh(g.day),g.type,g.trip?'ทริป '+g.trip:'',g.who].filter(Boolean).join(' '))+ext;
+const nameFor=(meter,g,ext,guess)=>fnClean([meter||(guess!=null?'ไม่มั่นใจ'+(guess?' '+guess:''):'อ่านไม่ออก'),dTh(g.day),g.type,g.trip?'ทริป '+g.trip:'',g.who].filter(Boolean).join(' '))+ext;
 const extOf=n=>((/\.[A-Za-z]+$/.exec(n)||['.jpg'])[0]).toLowerCase().replace('.jpeg','.jpg');
 
 async function pcPick(){if(!pcOk()){toast('ต้องใช้ Chrome หรือ Edge บนคอมพิวเตอร์',false);return}
@@ -333,12 +334,13 @@ function pcDraw(){const el=$('body');
   เลือก<b>โฟลเดอร์ใหญ่</b>ที่เก็บรูปใบปลด (ข้างในแยกโฟลเดอร์ย่อยตามคน/ทริปได้) — แอปแก้ได้เฉพาะในโฟลเดอร์ที่เลือก</div>
   <div class="row"><button type="button" class="btn f" onclick="pcPick()">📁 เลือกโฟลเดอร์ใบปลด</button>${PC.saved?`<button type="button" class="btn" onclick="pcReopen()">📂 เปิดโฟลเดอร์เดิม "${esc(PC.saved)}"</button>`:''}</div>`;return}
  if(PC.scanning){el.innerHTML='<div class="empty">⏳ กำลังดูรูปในโฟลเดอร์ "'+esc(PC.root.name)+'" …</div>';return}
- const F=PC.files,nNew=F.filter(f=>f.st==='new').length,nOk=F.filter(f=>f.st==='ok').length,nBad=F.filter(f=>f.st==='bad').length;
+ const F=PC.files,nNew=F.filter(f=>f.st==='new').length,nOk=F.filter(f=>f.st==='ok').length,nBad=F.filter(f=>f.st==='bad').length,nUn=F.filter(f=>f.unsure).length,nOld=F.filter(f=>f.st==='ok'&&!(f.x&&(f.x.ok2||f.x.vok))).length;
  const onNew=PC.groups.filter(g=>g.on).reduce((s,g)=>s+g.files.filter(f=>f.st==='new').length,0);
  el.innerHTML=`<div class="row"><b style="flex:1">📂 ${esc(PC.root.name)}</b><button type="button" class="btn sm" onclick="pcScan()">🔄 อ่านโฟลเดอร์ใหม่</button><button type="button" class="btn sm" onclick="pcPick()">📁 เปลี่ยนโฟลเดอร์</button></div>
- <div class="sl2"><div><b>${nNew}</b>ยังไม่ได้อ่าน</div><div class="g"><b>${nOk}</b>✅ ตั้งชื่อแล้ว</div><div class="r"><b>${nBad}</b>⚠️ อ่านไม่ออก</div></div>
+ <div class="sl2"><div><b>${nNew}</b>ยังไม่ได้อ่าน</div><div class="g"><b>${nOk}</b>✅ ตั้งชื่อแล้ว</div><div class="r"><b>${nUn}</b>❓ ไม่มั่นใจ</div><div class="r"><b>${nBad-nUn}</b>⚠️ อ่านไม่ออก</div></div>
+ ${nOld&&!nNew?`<div class="qbar">🔍 <b>${nOld}</b> รูปตั้งชื่อก่อนมีระบบอ่านสองชั้น (หรือยังไม่ได้ยืนยัน) <button type="button" class="btn sm" id="vfB" onclick="pcVerify()" ${S.busy?'disabled':''}>ให้ AI อีกตัวอ่านซ้ำเพื่อยืนยัน</button><span class="dpl">อ่านไม่ตรง/ไม่มั่นใจ = เปลี่ยนเป็น "ไม่มั่นใจ" ให้ตรวจ</span></div>`:''}
  ${F.some(f=>f.fix)?`<div class="qbar">📝 <b>${F.filter(f=>f.fix).length}</b> รูปชื่อไฟล์ไม่ตรงกับโฟลเดอร์ที่อยู่ (ถูกย้ายมาจากทริป/คนอื่น) — ตอนตรวจแอปยึดตามโฟลเดอร์แล้ว <button type="button" class="btn sm" id="fixB" onclick="pcFixNames()" ${S.busy?'disabled':''}>ปรับชื่อไฟล์ให้ตรงโฟลเดอร์</button></div>`:''}
- ${nBad?`<div class="row"><button type="button" class="btn f" id="rvB" onclick="rvBad()">✏️ พิมพ์เลขรูปที่อ่านไม่ออก ${nBad} รูป</button><span class="dpl">เปิดรูปใหญ่ทีละรูป พิมพ์เลขแล้วกด Enter</span></div>`:''}
+ ${nBad?`<div class="row"><button type="button" class="btn f" id="rvB" onclick="rvBad()">✏️ ตรวจ/พิมพ์เลข ${nUn?'รูปไม่มั่นใจ '+nUn+' ':''}${nBad-nUn?'อ่านไม่ออก '+(nBad-nUn)+' ':''}รูป</button><span class="dpl">เปิดรูปใหญ่ทีละรูป พิมพ์เลขแล้วกด Enter</span></div>`:''}
  ${F.length?'':'<div class="empty">ไม่พบรูป (.jpg .png) ในโฟลเดอร์นี้</div>'}
  ${nNew?`<div class="row"><button type="button" class="btn f" id="goB" onclick="pcGo()" ${S.busy||!onNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลขและเปลี่ยนชื่อ '+onNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}<span class="dpl" id="goP">${esc(S.goMsg||'')}</span>${S.againAt&&!S.busy?`<button type="button" class="btn sm" onclick="clearTimeout(S.again);S.againAt=0;S.goMsg='';pcDraw()">✖ ไม่ต้องลองต่อเอง</button>`:''}</div>
   <div class="dpl">ตรวจ <b>ประเภท · ทริป · คน · วันที่</b> ของแต่ละโฟลเดอร์ก่อนกด (แอปเดาจากชื่อโฟลเดอร์ แก้ได้) — ใช้ตั้งชื่อไฟล์</div>`:(S.goMsg?`<div class="dpl">${esc(S.goMsg)}</div>`:'')}
@@ -349,7 +351,7 @@ function grpDraw(){const el=$('grps');if(!el)return;
   ${nw?`<div class="row"><select onchange="PC.groups[${i}].type=this.value"><option${g.type==='ปลด1'?' selected':''}>ปลด1</option><option${g.type==='งานเตือน'?' selected':''}>งานเตือน</option></select><input value="${esc(g.trip)}" placeholder="ทริป เช่น 500" inputmode="numeric" list="trL" title="${TRIPS.join(' → ')}" oninput="PC.groups[${i}].trip=this.value;const w=this.parentNode.parentNode.querySelector('.tw');if(w)w.style.display=this.value&&tIx(this.value)<0?'':'none'"><input value="${esc(g.who)}" placeholder="ชื่อพนักงาน" list="wkL" oninput="PC.groups[${i}].who=this.value"><input type="date" value="${esc(g.day)}" title="${g.dayGuess?'วันที่บันทึกรูปลงคอม — แก้ได้':''}" onchange="PC.groups[${i}].day=this.value;PC.groups[${i}].dayGuess=0"></div><div class="tw dpl" style="color:#ffb980;${g.trip&&tIx(g.trip)<0?'':'display:none'}">⚠️ ทริปนี้ไม่อยู่ในลำดับ ${TRIPS.join(' → ')} — ตรวจว่าพิมพ์ถูกไหม</div>`:''}
   ${op?g.files.slice().sort((a,b)=>(a.st==='bad'?0:1)-(b.st==='bad'?0:1)||(a.name<b.name?-1:1)).map(f=>fRow(f)).join(''):''}</div>`}).join('')}
 function fRow(f){const j=PC.files.indexOf(f);
- return `<div class="slr${f.st==='bad'?' bad':''}"><span class="m">${f.st==='ok'?esc(f.meter):f.st==='bad'?'⚠️ อ่านไม่ออก':'ยังไม่อ่าน'}</span><span class="s">${esc(f.name)}${(f.note||f.x&&f.x.note)?' · '+esc(f.note||f.x.note):''}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button>${f.st!=='new'?`<button type="button" class="btn sm" onclick="fEdit(${j})">✏️ แก้เลข</button>`:''}</div>`}
+ return `<div class="slr${f.st==='bad'?' bad':''}"><span class="m">${f.st==='ok'?esc(f.meter):f.unsure?'❓ ไม่มั่นใจ'+(f.guess?' <span style="font-weight:400">('+esc(f.guess)+'?)</span>':''):f.st==='bad'?'⚠️ อ่านไม่ออก':'ยังไม่อ่าน'}</span><span class="s">${esc(f.name)}${(f.note||f.x&&f.x.note)?' · '+esc(f.note||f.x.note):''}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button>${f.st!=='new'?`<button type="button" class="btn sm" onclick="fEdit(${j})">✏️ แก้เลข</button>`:''}</div>`}
 function gTog(i){const g=PC.groups[i],bd=g.files.some(f=>f.st==='bad'),nw=g.files.some(f=>f.st==='new');S.open[g.key]=!(S.open[g.key]!=null?S.open[g.key]:bd&&!nw);grpDraw()}
 function copyG(i){const g=PC.groups[i],ok=g.files.filter(f=>f.st==='ok'),bd=g.files.filter(f=>f.st==='bad').length;
  copyTxt([thD(g.day),g.type,g.trip?'ทริป '+g.trip:'',g.who].filter(Boolean).join(' ')+' ('+g.files.length+' รูป'+(bd?' อ่านไม่ออก '+bd:'')+')\n'+ok.map(f=>f.meter).join('\n'),'คัดลอกเลขเครื่องวัด '+ok.length+' เลขแล้ว')}
@@ -359,7 +361,9 @@ function zvApply(){const im=$('zvImg'),v=$('zv');let k=1;if(ZV.rot%180&&im.natur
  im.style.transform=`translate(${ZV.x}px,${ZV.y}px) scale(${ZV.z*k}) rotate(${ZV.rot}deg)`;im.style.filter=ZV.enh?'grayscale(1) contrast(1.8) brightness(1.08)':'';
  v.classList.toggle('zm',ZV.z>1);if($('zvP'))$('zvP').textContent=Math.round(ZV.z*100)+'%';if($('zvE'))$('zvE').classList.toggle('f',ZV.enh)}
 function zvZoom(k,cx,cy){const v=$('zv'),r=v.getBoundingClientRect();if(cx==null){cx=r.width/2;cy=r.height/2}else{cx-=r.left;cy-=r.top}
- const z=Math.max(1,Math.min(10,ZV.z*k));k=z/ZV.z;const ox=cx-r.width/2,oy=cy-r.height/2;ZV.x=ox-(ox-ZV.x)*k;ZV.y=oy-(oy-ZV.y)*k;ZV.z=z;if(z===1)ZV.x=ZV.y=0;zvApply()}
+ const z=Math.max(1,Math.min(16,ZV.z*k));k=z/ZV.z;const ox=cx-r.width/2,oy=cy-r.height/2;ZV.x=ox-(ox-ZV.x)*k;ZV.y=oy-(oy-ZV.y)*k;ZV.z=z;if(z===1)ZV.x=ZV.y=0;zvApply()}
+// 100% = 1 จุดของรูป = 1 จุดบนจอ (ชัดที่สุดเท่าที่รูปมี) · ซูมที่กลางจอ
+function zv100(){const im=$('zvImg'),v=$('zv');if(!im.naturalWidth)return;const s0=Math.min(v.clientWidth/im.naturalWidth,v.clientHeight/im.naturalHeight,1);zvZoom(Math.max(1,1/s0)/ZV.z)}
 const zvFit=()=>{ZV.z=1;ZV.x=ZV.y=0;zvApply()},zvRot=()=>{ZV.rot=(ZV.rot+90)%360;ZV.x=ZV.y=0;zvApply()},zvEnh=()=>{ZV.enh=!ZV.enh;zvApply()};
 function zvClose(){$('zv').classList.remove('show');$('zvImg').removeAttribute('src')}
 (()=>{const v=$('zv');let d=null,moved=false;
@@ -372,9 +376,9 @@ function zvClose(){$('zv').classList.remove('show');$('zvImg').removeAttribute('
   if(ZV.z===1&&e.target!==$('zvImg'))setTimeout(()=>{if(!d)zvClose()},250)});
  document.addEventListener('keydown',e=>{if(!v.classList.contains('show'))return;const k=e.key;
   if(k==='Escape'){e.preventDefault();zvClose()}else if(k==='+'||k==='='){e.preventDefault();zvZoom(1.4)}else if(k==='-'){e.preventDefault();zvZoom(1/1.4)}
-  else if(k==='r'||k==='R'||k==='พ'){e.preventDefault();zvRot()}else if(k==='f'||k==='F'||k==='ด'||k==='0'){e.preventDefault();zvFit()}else if(k==='e'||k==='E'||k==='ำ'){e.preventDefault();zvEnh()}});
+  else if(k==='r'||k==='R'||k==='พ'){e.preventDefault();zvRot()}else if(k==='f'||k==='F'||k==='ด'||k==='0'){e.preventDefault();zvFit()}else if(k==='e'||k==='E'||k==='ำ'){e.preventDefault();zvEnh()}else if(k==='1'||k==='ๅ'){e.preventDefault();zv100()}});
  window.addEventListener('resize',()=>{if(v.classList.contains('show'))zvApply()})})();
-async function fView(j){const f=PC.files[j];if(!f)return;try{const b=await f.h.getFile();const u=URL.createObjectURL(b);$('zvImg').onload=()=>URL.revokeObjectURL(u);$('zvImg').src=u;$('zvCap').textContent=(f.meter||f.name)+(f.who?' · '+f.who:'')+(f.trip?' · ทริป '+f.trip:'');ZV.z=1;ZV.x=ZV.y=0;ZV.rot=0;ZV.enh=false;zvApply();$('zv').classList.add('show')}catch(e){toast('เปิดรูปไม่ได้ (ไฟล์ถูกย้าย/ลบ?) — กด 🔄 อ่านโฟลเดอร์ใหม่',false)}}
+async function fView(j){const f=PC.files[j];if(!f)return;try{const b=await f.h.getFile();const u=URL.createObjectURL(b);$('zvImg').onload=()=>URL.revokeObjectURL(u);$('zvImg').src=u;$('zvCap').textContent=(f.meter||f.name)+(f.who?' · '+f.who:'')+(f.trip?' · ทริป '+f.trip:'');ZV.z=1;ZV.x=ZV.y=0;ZV.rot=0;ZV.enh=false;zvApply();$('zv').classList.add('show');$('zvImg').onload=()=>{URL.revokeObjectURL(u);zvApply();const im=$('zvImg');$('zvCap').textContent+=' · รูป '+im.naturalWidth+'×'+im.naturalHeight+' จุด'}}catch(e){toast('เปิดรูปไม่ได้ (ไฟล์ถูกย้าย/ลบ?) — กด 🔄 อ่านโฟลเดอร์ใหม่',false)}}
 function fEdit(j){const f=PC.files[j];if(!f)return;const g=PC.groups.find(x=>x.files.indexOf(f)>=0);rvOpen(g?rvSort(g.files.filter(x=>x.st!=='new')):[f],f)}
 
 // ===== จับคู่รูปที่อ่านไม่ออกกับใบปลด 2 ที่ยังไม่มีรูป: เลขบางส่วน (5519??99) · ชื่อ · บ้านเลขที่ · เลขอื่นในรูป · AI เทียบให้ =====
@@ -387,7 +391,8 @@ function cands(f){const x=f.x||{},miss=missList(),out=[];if(!miss.length)return 
   if(x.pick===m){sc+=100;why.push('AI เทียบแล้วตรง'+(x.why?' ('+x.why+')':''))}
   if(part.length===m.length&&/\d/.test(part)){let hit=0,bad=0,kn=0;for(let i=0;i<m.length;i++){if(part[i]==='?')continue;kn++;if(part[i]===m[i])hit++;else bad++}
    if(hit>=4&&bad<=1){sc+=hit*8-bad*12;why.push('เลขตรง '+hit+' ใน '+m.length+' ตัว'+(bad?' (ต่าง '+bad+')':''))}}
-  if(more.some(o=>o===m||near(o,m))){sc+=40;why.push('เลขในรูปใกล้เคียง')}
+  if(f.unsure&&f.guess===m){sc+=70;why.push('AI อ่านได้เลขนี้ (ยังไม่มั่นใจ)'+(x.v2===m?' · AI ตัวที่สองก็อ่านได้เลขนี้':''))}
+  else if(more.some(o=>o===m||near(o,m))||(f.unsure&&f.guess&&near(f.guess,m))){sc+=40;why.push('เลขในรูปใกล้เคียง')}
   const info=S.info[m]||'';
   if(info&&nt.length){const it=nmTok(info.split(' · ')[0]),same=nt.filter(w=>it.indexOf(w)>=0).length;if(same){sc+=same>=2?60:30;why.push(same>=2?'ชื่อ-นามสกุลตรง':'ชื่อตรงบางส่วน')}}
   if(info&&hn&&houseNo(info.split(' · ').slice(1).join(' '))===hn){sc+=20;why.push('บ้านเลขที่ตรง '+hn)}
@@ -408,7 +413,11 @@ const candArg=()=>missList().slice(0,300).map(m=>m+(S.info[m]?' '+S.info[m]:''))
 async function deepOne(f){const d=await imgEnh(await f.h.getFile());if(!d)throw new Error('เปิดรูปไม่ได้');
  const r=await call('readPhoto',{b64:d,deep:true,cands:candArg()});const x=Object.assign({},f.x||{});
  ['part','name','addr','pick','why'].forEach(k=>{if(r[k])x[k]=r[k]});if(r.more&&r.more.length)x.more=r.more;x.deep=1;
- if(r.meter){await fSet(f,r.meter,f);metaPut(f,x);return 'read'}metaPut(f,x);return r.pick?'pick':'none'}
+ // อ่านละเอียดได้เลข ก็ยังต้องผ่านชั้นที่ 2 (AI อีกรุ่นอ่านตรงกัน + มั่นใจทั้งคู่) ถึงจะนับ
+ if(r.meter){let v=null;try{v=await call('readPhoto',{b64:d,verify:1,avoid:r.model||''})}catch(e){}x.v2=v?v.meter:'';
+  if(v&&v.meter===r.meter&&r.sure&&v.sure){x.ok2=1;await fSet(f,r.meter,f);metaPut(f,x);return 'read'}
+  if(v&&v.meter&&v.meter!==r.meter)x.more=[v.meter].concat(x.more||[]);await fSetU(f,r.meter,f);metaPut(f,x);return 'unsure'}
+ metaPut(f,x);return r.pick?'pick':'none'}
 async function deepAll(){if(S.busy)return;const L=PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1');if(!L.length)return;
  S.busy=true;S.stop=false;S.dpMsg='';resDraw();let a=0,b=0,n=0,why='';const el=()=>$('dpP');wake(true);
  for(const f of L){if(S.stop)break;n++;if(el())el().textContent='⏳ '+n+'/'+L.length+' รูป · อ่านได้ '+a+' · เทียบเจอ '+b;
@@ -418,7 +427,7 @@ async function deepAll(){if(S.busy)return;const L=PC.files.filter(f=>f.st==='bad
 // ===== หน้าพิมพ์เลขจากรูป (รูปใหญ่ซ้าย · ช่องพิมพ์ขวา · Enter = บันทึกแล้วไปรูปถัดไป) =====
 const RV={list:[],i:0,z:1,x:0,y:0,rot:0,url:null,pre:{}};
 const rvSort=a=>a.slice().sort((p,q)=>(p.st==='bad'?0:1)-(q.st==='bad'?0:1)||(p.name<q.name?-1:1));
-function rvBad(){rvOpen(rvSort(PC.files.filter(f=>f.st==='bad')))}
+function rvBad(){const L=rvSort(PC.files.filter(f=>f.st==='bad'));rvOpen(L.filter(f=>f.unsure).concat(L.filter(f=>!f.unsure)))}
 function rvGroup(i){const g=PC.groups[i];rvOpen(rvSort(g.files.filter(f=>f.st!=='new')))}
 function rvOpen(list,start){if(!list.length){toast('ไม่มีรูปให้ตรวจ');return}RV.list=list;RV.i=Math.max(0,list.indexOf(start));RV.done=0;$('rv').classList.add('show');rvShow()}
 function rvClose(){$('rv').classList.remove('show');Object.values(RV.pre).forEach(u=>URL.revokeObjectURL(u));RV.pre={};RV.url=null;$('rvImg').removeAttribute('src');
@@ -428,8 +437,8 @@ async function rvShow(){const f=RV.list[RV.i];if(!f){rvClose();return}const n=RV
  $('rvT').textContent='✏️ พิมพ์เลขจากรูป '+(RV.i+1)+' / '+n;$('rvBar').style.width=Math.round((RV.i+1)/n*100)+'%';
  $('rvF').innerHTML=esc(f.name)+'<br>📁 '+esc(f.dirs.join(' / ')||'(โฟลเดอร์หลัก)');
  const x=f.x||{},kn=[x.part?'เลขที่เห็น <b>'+esc(x.part)+'</b>':'',x.name?'ชื่อ '+esc(x.name):'',x.addr?'ที่อยู่ '+esc(x.addr):''].filter(Boolean).join(' · ');
- $('rvNt').innerHTML=f.st==='bad'?'<div class="nt">⚠️ AI อ่านไม่ออก'+((f.note||x.note)?': '+esc(f.note||x.note):'')+(kn?'<br>👀 AI เห็น: '+kn:'')+'</div>':'<div class="hint">✅ AI อ่านได้ <b>'+esc(f.meter)+'</b> — ถูกแล้วกด Enter ผ่านได้เลย</div>';
- const inp=$('rvIn');inp.value=f.meter||'';RV.z=1;RV.x=RV.y=0;rvApply();rvHint();setTimeout(()=>{inp.focus();inp.select()},0);
+ $('rvNt').innerHTML=f.unsure?'<div class="nt">❓ <b>ไม่มั่นใจ</b> — AI ตัวแรกอ่านได้ <b>'+esc(f.guess||'-')+'</b>'+(x.v2&&x.v2!==f.guess?' · AI ตัวที่สองอ่านได้ <b>'+esc(x.v2)+'</b> (ไม่ตรงกัน)':x.v2?' · AI ตัวที่สองอ่านตรงกัน แต่ไม่มั่นใจบางตัว':'')+'<br>ดูเลขในรูปให้ชัด (ซูมได้) ถ้าถูกกด Enter · ผิดให้แก้ก่อน'+(kn?'<br>👀 AI เห็น: '+kn:'')+'</div>':f.st==='bad'?'<div class="nt">⚠️ AI อ่านไม่ออก'+((f.note||x.note)?': '+esc(f.note||x.note):'')+(kn?'<br>👀 AI เห็น: '+kn:'')+'</div>':'<div class="hint">✅ AI อ่านได้ <b>'+esc(f.meter)+'</b> — ถูกแล้วกด Enter ผ่านได้เลย</div>';
+ const inp=$('rvIn');inp.value=f.meter||f.guess||'';RV.z=1;RV.x=RV.y=0;rvApply();rvHint();setTimeout(()=>{inp.focus();inp.select()},0);
  $('rvLd').style.display='flex';const im=$('rvImg');im.style.visibility='hidden';
  try{const u=await rvUrl(f);if(RV.list[RV.i]!==f)return;im.onload=()=>{$('rvLd').style.display='none';im.style.visibility='';rvApply()};im.src=u}
  catch(e){$('rvLd').textContent='เปิดรูปไม่ได้ (ไฟล์ถูกย้าย/ลบ?) — ปิดแล้วกด 🔄 อ่านโฟลเดอร์ใหม่'}
@@ -462,8 +471,8 @@ async function rvSet(f,m){if(RV.busy)return false;RV.busy=true;try{await fSet(f,
 async function rvSave(){const f=RV.list[RV.i];if(!f)return;const m=norm($('rvIn').value);
  if(!m){rvGo(1);return}
  if(!/^\d{7,10}$/.test(m)){toast('เลขเครื่องวัดต้องเป็นตัวเลข 7-10 หลัก',false);$('rvIn').focus();return}
- if(!(f.st==='ok'&&f.meter===m)&&!await rvSet(f,m))return;rvGo(1)}
-async function rvNo(){const f=RV.list[RV.i];if(!f)return;if(f.st!=='bad'&&!await rvSet(f,''))return;rvGo(1)}
+ if(!(f.st==='ok'&&f.meter===m)&&!await rvSet(f,m))return;if(f.x){f.x.vok=1;PC.meta[mkey(f)]=f.x;PC.metaDirty=1}rvGo(1)}
+async function rvNo(){const f=RV.list[RV.i];if(!f)return;if((f.st!=='bad'||f.unsure)&&!await rvSet(f,''))return;rvGo(1)}
 (function(){const st=$('rvSt');let d=null;
  st.addEventListener('wheel',e=>{e.preventDefault();rvZoom(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
  st.addEventListener('pointerdown',e=>{if(e.target.closest('.tools'))return;d={x:e.clientX,y:e.clientY,ox:RV.x,oy:RV.y};st.setPointerCapture(e.pointerId);st.classList.add('drag')});
@@ -490,15 +499,28 @@ async function rename0(f,want){want=await freeName(f.dir,want,f.name);if(want===
  else{const src=await f.h.getFile(),nh=await f.dir.getFileHandle(want,{create:true}),w=await nh.createWritable();await w.write(src);await w.close();await f.dir.removeEntry(from)}
  try{f.h=await f.dir.getFileHandle(want)}catch(e){}
  const k0=mkey(f);f.name=want;if(PC.meta&&PC.meta[k0]){PC.meta[mkey(f)]=PC.meta[k0];delete PC.meta[k0];PC.metaDirty=1}PC.log.push([new Date().toLocaleString('th-TH'),f.dirs.join('/')||'.',from,want].join('\t'));logSoon()}
+// ยืนยันรูปที่ตั้งชื่อไว้แล้ว: AI อีกรุ่นอ่านเลขซ้ำ · ตรง+มั่นใจ = จดว่ายืนยันแล้ว · ไม่ตรง/ไม่มั่นใจ = เปลี่ยนเป็น "ไม่มั่นใจ" ให้คนตรวจ
+async function pcVerify(){if(S.busy)return;const L=PC.files.filter(f=>f.st==='ok'&&!(f.x&&(f.x.ok2||f.x.vok)));if(!L.length)return;
+ S.busy=true;S.stop=false;wake(true);pcDraw();let n=0,good=0,un=0,stop='';const set=t=>{const e=$('vfB');if(e)e.textContent=t};
+ for(const f of L){if(S.stop)break;set('⏳ อ่านซ้ำ '+(n+1)+'/'+L.length+' · ✅ '+good+' · ❓ '+un);
+  try{const d=await imgSmall(await f.h.getFile(),1600,.85);let v=null;
+   for(let w=0;w<9&&!v;w++){try{v=await call('readPhoto',{b64:d,verify:1})}catch(e){const m=String(e&&e.message||e),k=errKind(m);if(k==='wait'){set('⏸ AI ไม่ว่าง รอ 1 นาที…');await sleep(65000*(S.waitScale||1));continue}if(k){stop=m;break}throw e}}
+   if(stop)break;if(!v)continue;const x=Object.assign({},f.x||{});
+   if(v.meter===f.meter&&v.sure){x.vok=1;good++}else{x.v2=v.meter||'';if(v.meter&&v.meter!==f.meter)x.more=[v.meter].concat(x.more||[]);await fSetU(f,f.meter,f);un++}
+   f.x=x;PC.meta[mkey(f)]=x;PC.metaDirty=1}catch(e){}n++}
+ await logFlush();S.busy=false;wake(false);toast('อ่านซ้ำแล้ว '+n+' รูป · ✅ ยืนยันแล้ว '+good+' · ❓ ไม่มั่นใจ '+un+(stop?' · ⏸ '+stop.slice(0,60):''),!un&&!stop);pcDraw()}
 async function pcFixNames(){const L=PC.files.filter(f=>f.fix);if(!L.length||S.busy)return;S.busy=true;let n=0,er=0;
  for(const f of L){try{await rename(f,nameFor(f.meter,{type:f.type,trip:f.trip,who:fnClean(f.who),day:f.day},extOf(f.name)));f.fix=0;n++}catch(e){er++}}
  await logFlush();S.busy=false;toast('ปรับชื่อไฟล์แล้ว '+n+' รูป'+(er?' · ไม่สำเร็จ '+er:''),!er);pcDraw()}
 async function fSet(f,meter,g){const gg={type:g.type,trip:norm(g.trip),who:fnClean(g.who),day:g.day};
- await rename(f,nameFor(meter,gg,extOf(f.name)));Object.assign(f,{meter:meter||'',st:meter?'ok':'bad'},gg)}
+ await rename(f,nameFor(meter,gg,extOf(f.name)));Object.assign(f,{meter:meter||'',st:meter?'ok':'bad',unsure:0,guess:''},gg)}
+// ไม่มั่นใจ: ตั้งชื่อ "ไม่มั่นใจ 55190084 …" (เลขที่ AI น่าจะอ่านได้) · ไม่นับว่ามีรูปจนกว่าคนจะยืนยัน
+async function fSetU(f,guess,g){const gg={type:g.type,trip:norm(g.trip),who:fnClean(g.who),day:g.day};
+ await rename(f,nameFor('',gg,extOf(f.name),guess||''));Object.assign(f,{meter:'',st:'bad',unsure:1,guess:guess||''},gg)}
 const LOGN='_ชื่อเดิม (แอปตรวจใบปลด).txt',METAN='_ข้อมูลรูป (แอปตรวจใบปลด).json';
 // สิ่งที่ AI เห็นในรูป (เลขบางส่วน · ชื่อ · ที่อยู่) เก็บเป็นไฟล์ในโฟลเดอร์ ใช้จับคู่รูปที่อ่านไม่ออกกับใบปลด 2 (เปิดแอปครั้งหน้ายังอยู่)
 const mkey=f=>f.dirs.concat(f.name).join('/');
-function metaPut(f,x){const o={};['part','name','addr','mru','note','more','pick','why'].forEach(k=>{const v=x[k];if(v&&(!Array.isArray(v)||v.length))o[k]=v});f.x=Object.keys(o).length?o:null;if(f.x)PC.meta[mkey(f)]=f.x;else delete PC.meta[mkey(f)];PC.metaDirty=1}
+function metaPut(f,x){const o={};['part','name','addr','mru','note','more','pick','why','v2','s1','s2','ok2','vok'].forEach(k=>{const v=x[k];if(v&&(!Array.isArray(v)||v.length))o[k]=v});f.x=Object.keys(o).length?o:null;if(f.x)PC.meta[mkey(f)]=f.x;else delete PC.meta[mkey(f)];PC.metaDirty=1}
 async function metaSave(){if(!PC.metaDirty||!PC.root)return;PC.metaDirty=0;try{const h=await PC.root.getFileHandle(METAN,{create:true}),w=await h.createWritable();await w.write(JSON.stringify(PC.meta));await w.close()}catch(e){}}
 // จดชื่อเดิม/ข้อมูลรูประหว่างอ่าน (ทุก 10 รูป หรือ 15 วินาที) ไม่รอจบชุด · ปิดคอมกลางคันยังมีบันทึกชื่อเดิม · เขียนไฟล์ทีละครั้ง
 let LGQ=Promise.resolve(),LGT=0;
@@ -517,14 +539,21 @@ const T0=document.title,hm=t=>{const d=new Date(t);return P(d.getHours())+':'+P(
 async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;const gs=PC.groups.filter(g=>g.on&&g.files.some(f=>f.st==='new'));
  for(const g of gs){g.trip=norm(g.trip);g.who=fnClean(g.who);if(!g.day){toast('โฟลเดอร์ "'+g.key+'" ยังไม่มีวันที่',false);return}}
  const jobs=[];gs.forEach(g=>g.files.filter(f=>f.st==='new').forEach(f=>jobs.push({g,f})));if(!jobs.length)return;
- S.busy=true;S.stop=false;S.goMsg='';pcDraw();wake(true);let i=0,ok=0,bad=0,stopWhy='',waitN=0;const err=[],t0=Date.now(),total=jobs.length;
- const P0=w=>{const n=ok+bad+err.length,e=$('goP');let eta='';if(n>=6){const left=(Date.now()-t0)/n*(total-n)/60000;eta=' · เหลืออีกประมาณ '+(left<1?'ไม่ถึง 1':Math.round(left))+' นาที'}
-  const t=w||('⏳ '+n+'/'+total+' รูป · ✅ '+ok+(bad?' · ⚠️ อ่านไม่ออก '+bad:'')+eta);if(e)e.textContent=t;document.title='⏳ '+n+'/'+total+' · '+T0};
+ S.busy=true;S.stop=false;S.goMsg='';pcDraw();wake(true);let i=0,ok=0,bad=0,unsure=0,stopWhy='',waitN=0;const err=[],t0=Date.now(),total=jobs.length;
+ const P0=w=>{const n=ok+bad+unsure+err.length,e=$('goP');let eta='';if(n>=6){const left=(Date.now()-t0)/n*(total-n)/60000;eta=' · เหลืออีกประมาณ '+(left<1?'ไม่ถึง 1':Math.round(left))+' นาที'}
+  const t=w||('⏳ '+n+'/'+total+' รูป · ✅ มั่นใจ '+ok+(unsure?' · ❓ ไม่มั่นใจ '+unsure:'')+(bad?' · ⚠️ อ่านไม่ออก '+bad:'')+eta);if(e)e.textContent=t;document.title='⏳ '+n+'/'+total+' · '+T0};
  let pause='';
  const one=async()=>{while(i<jobs.length&&!S.stop&&!stopWhy&&!pause){const j=jobs[i++];P0();
   try{const d=await imgSmall(await j.f.h.getFile(),1600,.85);if(!d)throw new Error('เปิดรูปไม่ได้');
-   let r;try{r=await call('readPhoto',{b64:d})}catch(e){const m=String(e&&e.message||e),k=errKind(m);if(k){if(k==='wait')pause=pause||m;else stopWhy=m;return}throw e}
-   j.f.more=r.more||[];await fSet(j.f,r.meter,j.g);metaPut(j.f,r);if(r.meter)ok++;else{bad++;j.f.note=r.note||''}waitN=0}
+   // ชั้นที่ 1: อ่านทั้งใบ · ชั้นที่ 2: AI อีกรุ่นอ่านเฉพาะเลขทีละตัว → ตรงกันทุกตัว + มั่นใจทั้งคู่ = ตั้งชื่อ · ไม่งั้น = "ไม่มั่นใจ" ให้คนตรวจ
+   let r=j.f._r1,v=null;const ek=e=>{const m=String(e&&e.message||e),k=errKind(m);if(k){if(k==='wait')pause=pause||m;else stopWhy=m;return true}return false};
+   if(!r){try{r=await call('readPhoto',{b64:d})}catch(e){if(ek(e))return;throw e}j.f._r1=r}
+   if(r.meter){try{v=await call('readPhoto',{b64:d,verify:1,avoid:r.model||''})}catch(e){if(ek(e))return;throw e}}
+   j.f.more=r.more||[];const x=Object.assign({},r,{v2:v?v.meter:'',s1:r.sure?1:0,s2:v&&v.sure?1:0});
+   if(r.meter&&v&&v.meter===r.meter&&r.sure&&v.sure){await fSet(j.f,r.meter,j.g);x.ok2=1;ok++}
+   else if(r.meter){await fSetU(j.f,r.meter,j.g);if(v&&v.meter&&v.meter!==r.meter)x.more=[v.meter].concat(x.more||[]);unsure++}
+   else{await fSet(j.f,'',j.g);bad++;j.f.note=r.note||''}
+   delete j.f._r1;metaPut(j.f,x);waitN=0}
   catch(e){err.push(j.f.name+': '+(e&&e.message||e))}}};
  while(true){pause='';i=0;const todo=jobs.filter(x=>x.f.st==='new'&&!err.some(t=>t.indexOf(x.f.name+':')===0));jobs.length=0;jobs.push(...todo);if(!jobs.length)break;
   await Promise.all([one(),one(),one()]);
@@ -536,7 +565,7 @@ async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;con
  await logFlush();S.busy=false;wake(false);document.title=T0;const left=PC.files.filter(f=>f.st==='new'&&gs.indexOf(PC.groups.find(g=>g.files.indexOf(f)>=0))>=0).length;
  const day=stopWhy&&errKind(stopWhy)==='day'&&!S.stop;
  if(day&&left){S.againAt=Date.now()+30*60000;S.again=setTimeout(()=>{if(!S.busy&&PC.root)pcGo(true)},30*60000)}
- S.goMsg=(auto?'🔁 ':'')+'✅ ตั้งชื่อแล้ว '+ok+' รูป'+(bad?' · ⚠️ อ่านไม่ออก '+bad+' รูป (กด ✏️ พิมพ์เลขรูปที่อ่านไม่ออก)':'')+(err.length?' · ไม่สำเร็จ '+err.length+' รูป: '+err.slice(0,3).join(' · '):'')
+ S.goMsg=(auto?'🔁 ':'')+'✅ อ่านสองชั้นตรงกัน (มั่นใจ) '+ok+' รูป'+(unsure?' · ❓ ไม่มั่นใจ '+unsure+' รูป':'')+(bad?' · ⚠️ อ่านไม่ออก '+bad+' รูป':'')+(unsure||bad?' (กด ✏️ ตรวจ/พิมพ์เลข)':'')+(err.length?' · ไม่สำเร็จ '+err.length+' รูป: '+err.slice(0,3).join(' · '):'')
   +(stopWhy?' · ⏸ หยุดไว้: '+stopWhy.slice(0,120)+' — เหลือ '+left+' รูป'+(S.againAt?' · เปิดหน้านี้ทิ้งไว้ แอปจะลองอ่านต่อเองเวลา '+hm(S.againAt)+' น. (หรือกดปุ่มอ่านต่อเองภายหลัง)':' กดอ่านต่อได้ภายหลัง'):S.stop&&left?' · ⏸ หยุดแล้ว เหลือ '+left+' รูป':'');
  if(bad)gs.forEach(g=>{if(g.files.some(f=>f.st==='bad'))S.open[g.key]=true});if(S.tab==='pc')pcDraw()}
 
@@ -700,7 +729,9 @@ function helpDraw(){$('body').innerHTML=`<div class="slh">
  · แท็บ 📁 จัดรูปในคอม → <b>📁 เลือกโฟลเดอร์ใบปลด</b> (ครั้งแรกครั้งเดียว · กด "แก้ไขไฟล์" / "Allow" ให้แอป)<br>
  · ตรวจ ประเภท · ทริป · คน · วันที่ ของแต่ละโฟลเดอร์ → กด <b>🤖 อ่านเลขและเปลี่ยนชื่อ</b><br>
  · ได้ชื่อ <code>55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg</code> · อ่านไม่ออก = <code>อ่านไม่ออก 12-12-2569 …</code><br>
- · กด <b>✏️ พิมพ์เลขรูปที่อ่านไม่ออก</b> → รูปใหญ่ขึ้นทีละรูป พิมพ์เลขแล้วกด <b>Enter</b> = เปลี่ยนชื่อ + ไปรูปถัดไป (ล้อเมาส์ = ซูม · ลาก = เลื่อน · <b>R</b> = หมุน · <b>Tab</b> = ใช้เลขที่แนะนำ)<br>
+ · <b>อ่านสองชั้น (กันพลาด)</b>: AI ตัวแรกอ่านทั้งใบ → AI <b>อีกรุ่น</b>อ่านเฉพาะเลขเครื่องวัดทีละตัว → <b>ตรงกันทุกตัวและมั่นใจทั้งคู่</b> ถึงตั้งชื่อเป็นเลข · ไม่งั้นตั้งชื่อ <code>ไม่มั่นใจ 55190084 …</code> (ยังไม่นับว่ามีรูป) ให้คนตรวจเอง — ใช้โควตา AI ฟรี 2 ครั้งต่อรูป
+ · รูปที่ตั้งชื่อไว้ก่อนมีระบบนี้ กด <b>ให้ AI อีกตัวอ่านซ้ำเพื่อยืนยัน</b> ได้ · ดูรูปกด <b>🔍 100% ขนาดจริง</b> (หรือกดเลข 1) เห็นเลขชัดที่สุดเท่าที่รูปมี
+ · กด <b>✏️ ตรวจ/พิมพ์เลข</b> → รูปใหญ่ขึ้นทีละรูป พิมพ์เลขแล้วกด <b>Enter</b> = เปลี่ยนชื่อ + ไปรูปถัดไป (ล้อเมาส์ = ซูม · ลาก = เลื่อน · <b>R</b> = หมุน · <b>Tab</b> = ใช้เลขที่แนะนำ)<br>
  · อยากเช็กว่า AI อ่านถูก → กด <b>👁️ ตรวจทีละรูป</b> ที่โฟลเดอร์ เลขถูกกด Enter ผ่าน ผิดพิมพ์ทับ<br>
  · <b>AI ฟรี</b> อ่านได้ประมาณ 1,500 รูป/วัน · ติดจำกัดต่อนาที แอปรอแล้วอ่านต่อเอง · โควตาวันนี้หมด แอปหยุดและ<b>ลองต่อเองทุก 30 นาที</b>ถ้าเปิดหน้านี้ทิ้งไว้ (โควตาเริ่มใหม่ประมาณ 14:00-15:00 น.) · ระหว่างอ่าน จอจะไม่ดับเอง<br>
  · บันทึกรูปเพิ่มทีหลัง → กด <b>🔄 อ่านโฟลเดอร์ใหม่</b> · รูปที่ตั้งชื่อแล้วไม่อ่านซ้ำ · ชื่อเดิมจดไว้ในไฟล์ <code>${esc(LOGN)}</code><br><br>
@@ -719,7 +750,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-12j';
+const BUILD='2026-12-13a';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
