@@ -316,5 +316,14 @@ ok(post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA' } }).data.sure ===
 W.G._net = (u, o) => /generativelanguage/.test(u) ? rep('{"meter":"55190084"}') : { getResponseCode: () => 404, getContentText: () => '{}' };
 ok(post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA' } }).data.sure === false, 'AI ไม่ได้บอกว่ามั่นใจ = ไม่มั่นใจ');
 
+// ---- 17) เลขเครื่องวัดมี 8 หลักเสมอ ----
+W.G._net = (u, o) => /generativelanguage/.test(u) ? rep('{"meter":"551900841","sure":true}') : { getResponseCode: () => 404, getContentText: () => '{}' };
+ok(post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA' } }).data.meter === '', 'AI อ่านได้ 9 หลัก = ไม่รับ');
+W.G._net = (u, o) => /generativelanguage/.test(u) ? rep('{"meter":"5519008","sure":true}') : { getResponseCode: () => 404, getContentText: () => '{}' };
+ok(post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA' } }).data.meter === '', 'AI อ่านได้ 7 หลัก = ไม่รับ');
+W.G._net = (u, o) => /generativelanguage/.test(u) ? rep('{"digits":["5","5","1","9","0","0","8","4","1"],"meter":"551900841","sure":true}') : { getResponseCode: () => 404, getContentText: () => '{}' };
+const v9 = post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA', verify: 1 } }).data;
+ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 หลัก = ไม่มั่นใจ');
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

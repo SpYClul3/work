@@ -96,7 +96,7 @@ h4{margin:14px 0 2px;color:#cfe0ff}
  <div class="tools"><button type="button" class="btn sm" onclick="rvRot(-90)" title="หมุนซ้าย">⟲</button><button type="button" class="btn sm" onclick="rvRot(90)" title="หมุนขวา (R)">⟳ หมุน</button><button type="button" class="btn sm" onclick="rvZoom(1.4)">🔍+</button><button type="button" class="btn sm" onclick="rvZoom(1/1.4)">🔍−</button><button type="button" class="btn sm" onclick="rvFit()" title="F">⤢ พอดีจอ</button><button type="button" class="btn sm" onclick="rvEnh()" title="E">✨ ปรับภาพให้ชัด</button></div></div>
  <div class="rvS"><div class="row" style="margin:0"><b style="flex:1" id="rvT">✏️ พิมพ์เลขจากรูป</b><button type="button" class="btn sm" onclick="rvClose()" title="Esc">✖ ปิด</button></div>
  <div class="bar"><i id="rvBar"></i></div><div class="hint" id="rvF"></div><div id="rvNt"></div>
- <label class="hint" for="rvIn">เลขเครื่องวัด (ดูจากรูป · ตัวเลข 7-10 หลัก)</label><input id="rvIn" inputmode="numeric" autocomplete="off" spellcheck="false">
+ <label class="hint" for="rvIn">เลขเครื่องวัด (ดูจากรูป · ตัวเลข 8 หลักเท่านั้น)</label><input id="rvIn" inputmode="numeric" autocomplete="off" spellcheck="false">
  <div class="hint" id="rvC"></div><div class="chips" id="rvCh"></div>
  <div class="row" style="margin:0"><button type="button" class="btn f" style="flex:1" onclick="rvSave()">✅ บันทึก + รูปถัดไป</button></div>
  <button type="button" class="btn" id="rvDp" onclick="rvDeep()">🤖 ให้ AI ดูรูปนี้ใหม่แบบละเอียด</button>
@@ -149,7 +149,7 @@ function imgSmall(file,max,q){return new Promise(ok=>{const u=URL.createObjectUR
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
 
 // ---- อ่านเลขจากใบปลด 2 (วาง/พิมพ์ · Excel · CSV · PDF · รูป) ----
-function nums(t){const seen={},out=[];(thDig(t).match(/\d+/g)||[]).forEach(x=>{const m=norm(x);if(/^\d{7,10}$/.test(m)&&!/^4400/.test(m)&&!seen[m]){seen[m]=1;out.push(m)}});return out}
+function nums(t){const seen={},out=[];(thDig(t).match(/\d+/g)||[]).forEach(x=>{const m=norm(x);if(/^\d{8}$/.test(m)&&!/^4400/.test(m)&&!seen[m]){seen[m]=1;out.push(m)}});return out}
 function cnt(){const e=$('inT');if(!e)return;S.inTxt=e.value;const n=nums(e.value).length;$('cntT').textContent=n?'พบเลขเครื่องวัด '+n+' เลข':''}
 function addNums(a){const e=$('inT'),have=nums(e.value),add=a.filter(x=>have.indexOf(x)<0);if(add.length)e.value=(e.value.trim()?e.value.trim()+'\n':'')+add.join('\n');cnt();return add.length}
 function msg(t){const e=$('msg');if(e)e.innerHTML=t}
@@ -157,13 +157,14 @@ function msg(t){const e=$('msg');if(e)e.innerHTML=t}
 // ชื่อผู้ปฏิบัติงานจากไฟล์ (เช่น "นายบาส ใจดี") → ใช้ชื่อเดียวกับโฟลเดอร์/รายชื่อทีม ("บาส") จะได้อยู่กลุ่มเดียวกัน
 function canonWho(v){v=fnClean(v).slice(0,40);const ks={};wk().forEach(w=>ks[w]=1);PC.files.forEach(f=>{if(f.who)ks[f.who]=1});
  const hit=Object.keys(ks).filter(w=>w.length>=2&&v.indexOf(w)>=0).sort((a,b)=>b.length-a.length)[0];return hit||v.slice(0,30)}
+let LENBAD=[];   // ช่องเลขเครื่องวัดในไฟล์ที่ไม่ใช่ 8 หลัก (ไม่นำมาใช้ · แจ้งให้ดู)
 const MHEAD=/เครื่องวัด|มิเตอร์|มิเตอ|หมายเลขเครื่อง|meter|PEA\s*No/i;
 function fromTable(rows){rows=rows.map(r=>Array.from(r||[],c=>c==null?'':String(c)));let hc=-1,hr=-1;rows.slice(0,40).some((r,i)=>r.some((c,j)=>{if(MHEAD.test(c)&&!/ใกล้เคียง|ยี่ห้อ|ขนาด|ชนิด|แบบ|รุ่น/.test(c)&&c.length<40){hr=i;hc=j;return true}return false}));
- if(hc<0){const cnt={};rows.forEach(r=>r.forEach((c,j)=>{const t=norm(thDig(c));if(/^\d{7,10}$/.test(t)&&!/^4400/.test(t))cnt[j]=(cnt[j]||0)+1}));const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
-  if(best!=null&&cnt[best]>=3){hc=+best;hr=rows.findIndex(r=>/^\d{7,10}$/.test(norm(thDig(r[hc]||''))))-1}}
+ if(hc<0){const cnt={};rows.forEach(r=>r.forEach((c,j)=>{const t=norm(thDig(c));if(/^\d{8}$/.test(t)&&!/^4400/.test(t))cnt[j]=(cnt[j]||0)+1}));const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  if(best!=null&&cnt[best]>=3){hc=+best;hr=rows.findIndex(r=>/^\d{8}$/.test(norm(thDig(r[hc]||''))))-1}}
  if(hc>=0){const H=rows[hr]||[],col=re=>H.findIndex((h,j)=>j!==hc&&re.test(h||'')),cw=col(/พนักงาน|ผู้ปฏิบัติ|ผู้รับผิดชอบ|ช่าง|ผู้ส่ง|ผู้ตัด|ผู้ปลด/),cm=col(/MRU|สายจด/i),ct=col(/ทริป|trip/i),dc=H.map((h,j)=>j!==hc&&/ชื่อ|ที่อยู่|ที่ตั้ง|บ้านเลขที่|ซอย|ถนน|แขวง|เขต|บัญชี|CA|สาย|ทริป/i.test(h||'')&&!/ใกล้เคียง|เครื่องวัด/.test(h)&&j!==cw&&j!==cm&&j!==ct?j:-1).filter(j=>j>=0);
 
-  rows.slice(hr+1).forEach(r=>{const m=nums(r[hc]||'')[0];if(!m)return;const t=dc.map(j=>String(r[j]==null?'':r[j]).trim()).filter(Boolean).join(' · ').slice(0,140);if(t)S.info[m]=t;
+  rows.slice(hr+1).forEach(r=>{const m=nums(r[hc]||'')[0];if(!m){const z=norm(r[hc]||'');if(z.length>=5&&z.length<=12&&!/^4400/.test(z))LENBAD.push(String(r[hc]).trim().slice(0,20));return}const t=dc.map(j=>String(r[j]==null?'':r[j]).trim()).filter(Boolean).join(' · ').slice(0,140);if(t)S.info[m]=t;
    if(cw>=0&&String(r[cw]||'').trim())S.own[m]=canonWho(r[cw]);if(cm>=0&&String(r[cm]||'').trim())S.mru[m]=String(r[cm]).replace(/\s/g,'').toUpperCase();if(ct>=0&&tIx(r[ct])>=0)S.tripOf[m]=norm(r[ct])});
   return nums(rows.slice(hr+1).map(r=>r[hc]||'').join('\n'))}
  return nums(rows.map(r=>r.join(' ')).join('\n')).filter(m=>m.length===8)}
@@ -233,10 +234,10 @@ async function oneFile(f){const nm=String(f.name||'').toLowerCase(),ty=String(f.
  if(/\.pdf$/.test(nm)||ty==='application/pdf'){if(f.size>10e6)throw new Error('PDF ใหญ่เกิน 10 MB');const d=await readF(f,'readAsDataURL');const r=await call('readList',{b64:d,mime:'application/pdf'});Object.assign(S.info,r.info||{});Object.assign(S.mru,r.mru||{});return r.meters||[]}
  if(ty.indexOf('image/')===0||/\.(jpe?g|png|webp)$/.test(nm)){const d=await imgSmall(f,2400,.9);if(!d)throw new Error('เปิดรูปไม่ได้');const r=await call('readList',{b64:d,mime:'image/jpeg'});Object.assign(S.info,r.info||{});Object.assign(S.mru,r.mru||{});return r.meters||[]}
  throw new Error('ไม่รู้จักไฟล์ '+f.name)}
-async function loadFiles(inp){const fs=Array.from(inp.files||[]);inp.value='';if(!fs.length)return;let n=0;const err=[];
+async function loadFiles(inp){const fs=Array.from(inp.files||[]);inp.value='';if(!fs.length)return;let n=0;const err=[];LENBAD=[];
  for(let i=0;i<fs.length;i++){msg('⏳ กำลังอ่าน '+esc(fs[i].name||'รูป')+(fs.length>1?' ('+(i+1)+'/'+fs.length+')':'')+' …');
   try{const a=await oneFile(fs[i]);n+=addNums(a);if(!a.length)err.push((fs[i].name||'รูป')+': ไม่พบเลขเครื่องวัด')}catch(e){err.push((fs[i].name||'รูป')+': '+(e&&e.message||e))}}
- const note=(n?'✅ ได้เลข '+n+' เลข — ตรวจดูในช่องด้านบน (แก้/ลบได้)':'ไม่ได้เลขใหม่')+(err.length?'<br>⚠️ '+err.map(esc).join('<br>⚠️ '):'');msg(note);if(n)check(note)}
+ const note=(n?'✅ ได้เลข '+n+' เลข — ตรวจดูในช่องด้านบน (แก้/ลบได้)':'ไม่ได้เลขใหม่')+(err.length?'<br>⚠️ '+err.map(esc).join('<br>⚠️ '):'')+(LENBAD.length?'<br>⚠️ ช่องเลขเครื่องวัดที่ไม่ใช่ 8 หลัก '+LENBAD.length+' แถว (ไม่ได้นำมาใช้ ตรวจในไฟล์): '+LENBAD.slice(0,10).map(esc).join(', ')+(LENBAD.length>10?' …':''):'');msg(note);if(n)check(note)}
 
 // ===== แท็บ =====
 const S={tab:'pc',res:null,inTxt:'',busy:false,open:{},stop:false,info:{},own:{},mru:{},tripOf:{}};
@@ -270,8 +271,8 @@ const fnClean=s=>String(s||'').replace(/[\\/:*?"<>|\r\n\t]+/g,' ').replace(/\s+/
 // ชื่อที่แอปตั้งให้แล้ว: "55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg" · "อ่านไม่ออก 12-12-2569 ปลด1 …"
 const DONE_RE=/^(\d{7,10}|อ่านไม่ออก|ไม่มั่นใจ(?: \d{7,10})?) (\d{2})-(\d{2})-(\d{4}) (ปลด1|งานเตือน)(?: ทริป (\d{1,4}))?(?: (.+?))?(?: \(\d+\))?\.[A-Za-z]+$/;
 function doneOf(name){const m=DONE_RE.exec(name);if(!m)return null;const y=+m[4]-543;
- const un=/^ไม่มั่นใจ/.test(m[1]);
- return {meter:/^\d/.test(m[1])?m[1]:'',st:/^\d/.test(m[1])?'ok':'bad',unsure:un?1:0,guess:un?m[1].replace(/\D/g,''):'',day:y+'-'+m[3]+'-'+m[2],type:m[5],trip:m[6]||'',who:m[7]||''}}
+ const dg=/^\d/.test(m[1]),odd=dg&&m[1].length!==8,un=odd||/^ไม่มั่นใจ/.test(m[1]);   // เลขเครื่องวัดมี 8 หลักเสมอ · ชื่อเก่าที่ไม่ใช่ 8 หลัก = ไม่มั่นใจ ให้คนตรวจ
+ return {meter:dg&&!odd?m[1]:'',st:dg&&!odd?'ok':'bad',unsure:un?1:0,guess:un?m[1].replace(/\D/g,''):'',day:y+'-'+m[3]+'-'+m[2],type:m[5],trip:m[6]||'',who:m[7]||''}}
 // ไฟล์จากอัลบั้ม LINE บนคอม: "LINE_ALBUM_<ชื่ออัลบั้ม>_<ปีเดือนวัน>_<ลำดับ>.jpg"
 function albumOf(name){const m=/^LINE_ALBUM_(.+?)(?:_(\d{6}))?_\d+\.[A-Za-z]+$/i.exec(name);if(!m)return null;
  let day='';if(m[2]){const y=2000+ +m[2].slice(0,2),mo=+m[2].slice(2,4),d=+m[2].slice(4,6);if(mo>=1&&mo<=12&&d>=1&&d<=31)day=y+'-'+P(mo)+'-'+P(d)}
@@ -455,11 +456,11 @@ function rvZoom(k,cx,cy){const st=$('rvSt'),r=st.getBoundingClientRect();if(cx==
  const z=Math.max(1,Math.min(8,RV.z*k));k=z/RV.z;const ox=cx-r.width/2,oy=cy-r.height/2;RV.x=ox-(ox-RV.x)*k;RV.y=oy-(oy-RV.y)*k;RV.z=z;if(z===1)RV.x=RV.y=0;rvApply()}
 // คำแนะนำ: เลขที่ AI เห็นในรูป + เลขใบปลด 2 ที่ยังไม่มีรูป (ถ้าตรวจไว้แล้ว) ที่ตรงกับตัวเลขที่พิมพ์
 function rvHint(){const f=RV.list[RV.i];if(!f)return;const v=norm($('rvIn').value),inp=$('rvIn'),L=v.length;
- inp.className=!L?'':/^\d{7,10}$/.test(v)?'good':'bad';
+ inp.className=!L?'':/^\d{8}$/.test(v)?'good':'bad';
  const miss=missList(),cd=cands(f);RV.why={};cd.forEach(k=>RV.why[k.m]=k.why);let c=cd.map(k=>k.m).concat(f.more||(f.x&&f.x.more)||[]);
  if(L>=3)miss.forEach(m=>{if(m.indexOf(v)>=0||(m.length===L&&near(m,v)))c.push(m)});c=c.filter((m,i)=>m!==v&&c.indexOf(m)===i).slice(0,6);RV.sug=c;
  const dup=v&&PC.files.find(x=>x!==f&&x.meter===v&&x.st==='ok');
- $('rvC').innerHTML=(L?L+' หลัก'+(/^\d{7,10}$/.test(v)?' ✓':' — ต้อง 7-10 หลัก'):'')+(dup?' · ℹ️ มีรูปเลขนี้แล้ว ('+esc(dup.who||dup.dirs.join('/'))+') ถ่ายซ้ำได้':'')+(S.res&&miss.indexOf(v)>=0?' · 🎯 ตรงกับใบปลด 2 ที่ยังไม่มีรูป':'');
+ $('rvC').innerHTML=(L?L+' หลัก'+(/^\d{8}$/.test(v)?' ✓':' — ต้อง 8 หลัก'):'')+(dup?' · ℹ️ มีรูปเลขนี้แล้ว ('+esc(dup.who||dup.dirs.join('/'))+') ถ่ายซ้ำได้':'')+(S.res&&miss.indexOf(v)>=0?' · 🎯 ตรงกับใบปลด 2 ที่ยังไม่มีรูป':'');
  $('rvCh').innerHTML=c.length?c.map((m,i)=>`<button type="button" class="${i?'':'k'}" title="${esc(RV.why[m]||'')}" onclick="rvPick('${m}')">${esc(m)}${miss.indexOf(m)>=0?' 🎯':''}${RV.why[m]?'<small style="display:block;font-size:11px;color:var(--m)">'+esc(RV.why[m])+'</small>':''}</button>`).join(''):''}
 function rvEnh(){RV.enh=!RV.enh;rvApply();$('rvIn').focus()}
 async function rvDeep(){const f=RV.list[RV.i];if(!f||RV.busy)return;RV.busy=true;const b=$('rvDp');b.disabled=true;b.textContent='⏳ AI กำลังดูรูปนี้ใหม่…';
@@ -470,7 +471,7 @@ function rvGo(d){const n=RV.i+d;if(n<0){toast('รูปแรกแล้ว');
 async function rvSet(f,m){if(RV.busy)return false;RV.busy=true;try{await fSet(f,m,f);await logFlush();RV.done++;return true}catch(e){toast('เปลี่ยนชื่อไม่ได้: '+(e&&e.message||e),false);return false}finally{RV.busy=false}}
 async function rvSave(){const f=RV.list[RV.i];if(!f)return;const m=norm($('rvIn').value);
  if(!m){rvGo(1);return}
- if(!/^\d{7,10}$/.test(m)){toast('เลขเครื่องวัดต้องเป็นตัวเลข 7-10 หลัก',false);$('rvIn').focus();return}
+ if(!/^\d{8}$/.test(m)){toast('เลขเครื่องวัดต้องเป็นตัวเลข 8 หลัก',false);$('rvIn').focus();return}
  if(!(f.st==='ok'&&f.meter===m)&&!await rvSet(f,m))return;if(f.x){f.x.vok=1;PC.meta[mkey(f)]=f.x;PC.metaDirty=1}rvGo(1)}
 async function rvNo(){const f=RV.list[RV.i];if(!f)return;if((f.st!=='bad'||f.unsure)&&!await rvSet(f,''))return;rvGo(1)}
 (function(){const st=$('rvSt');let d=null;
@@ -750,7 +751,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-13a';
+const BUILD='2026-12-13b';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});

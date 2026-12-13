@@ -83,6 +83,11 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
 
   ok(JSON.stringify(await pg.evaluate(() => [albumOf('LINE_ALBUM_ปลด1 ทริป 42 แจ็ค_261211_3.jpg'), albumOf('IMG_1.jpg')])) === JSON.stringify([{ album: 'ปลด1 ทริป 42 แจ็ค', day: '2026-12-11' }, null]), 'อ่านชื่ออัลบั้ม LINE');
   ok(JSON.stringify(await pg.evaluate(() => doneOf('55190084 12-12-2569 ปลด1 ทริป 500 บาส (2).jpg'))) === JSON.stringify({ meter: '55190084', st: 'ok', unsure: 0, guess: '', day: '2026-12-12', type: 'ปลด1', trip: '500', who: 'บาส' }), 'อ่านชื่อที่ตั้งแล้ว');
+  const d9 = await pg.evaluate(() => doneOf('551900841 12-12-2569 ปลด1 ทริป 500 บาส.jpg'));
+  ok(d9 && d9.st === 'bad' && d9.unsure === 1 && d9.guess === '551900841' && !d9.meter, 'ชื่อไฟล์เก่าที่เลขไม่ใช่ 8 หลัก = ไม่มั่นใจ ให้ตรวจ');
+  ok(JSON.stringify(await pg.evaluate(() => nums('5519008 551900841 55190084 4400123456'))) === '["55190084"]', 'รับเฉพาะเลข 8 หลัก');
+  const lb = await pg.evaluate(() => { LENBAD = []; const r = fromTable([['เครื่องวัดเลขที่', 'ชื่อ'], ['55190084', 'ก'], ['5519008', 'ข'], ['551900841', 'ค']]); return { r, b: LENBAD.slice() }; });
+  ok(JSON.stringify(lb.r) === '["55190084"]' && lb.b.length === 2, 'ไฟล์: เลขที่ไม่ใช่ 8 หลัก ไม่นำมาใช้ แต่แจ้งเตือน ' + JSON.stringify(lb));
   const du = await pg.evaluate(() => doneOf('ไม่มั่นใจ 55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg'));
   ok(du.st === 'bad' && du.unsure === 1 && du.guess === '55190084' && du.meter === '' && du.trip === '500', 'อ่านชื่อไฟล์ "ไม่มั่นใจ" (ไม่นับว่ามีรูป): ' + JSON.stringify(du));
 
@@ -140,7 +145,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   ok(await pg.evaluate(() => document.activeElement.id === 'rvIn'), 'เคอร์เซอร์อยู่ในช่องพิมพ์เลขเลย');
   ok(/55190099/.test(await pg.textContent('#rvCh')), 'แนะนำเลขอื่นที่ AI เห็นในรูป');
   await pg.keyboard.type('1234');
-  ok(/4 หลัก — ต้อง 7-10 หลัก/.test(await pg.textContent('#rvC')), 'บอกจำนวนหลัก');
+  ok(/4 หลัก — ต้อง 8 หลัก/.test(await pg.textContent('#rvC')), 'บอกจำนวนหลัก');
   await pg.keyboard.press('Enter');
   ok(await pg.isVisible('#rv.show') && await pg.evaluate(() => window.__d1.kids.has('อ่านไม่ออก 12-12-2569 ปลด1 ทริป 500 บาส.jpg')), 'เลขไม่ครบ = ไม่บันทึก');
   await pg.keyboard.press('r');
