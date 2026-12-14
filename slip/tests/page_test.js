@@ -441,7 +441,11 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
       document.getElementById('body').innerHTML = '<div id="pcW"></div><div id="grps"></div>'; pcWho(); grpDraw();
       const t = document.getElementById('pcW').innerText, n1 = document.querySelectorAll('#grps .grp').length;
       S.pcWho = 'ก๊อต'; pcWho(); grpDraw(); const n2 = document.querySelectorAll('#grps .grp').length, badge = document.getElementById('grps').innerText;
-      S.pcWho = ''; PC.groups = old.g; PC.files = old.f; return { t, n1, n2, badge }; });
+      PC.groups.forEach(g => g.on = true); g2.files.push(mk('e.jpg', 'new', '', ''));
+      const r0 = PC.root; PC.root = { name: 'ทดสอบ' }; whoOnly('บาส'); const only = [g1.on, g2.on], sel = document.getElementById('whoPick') && document.getElementById('whoPick').value;
+      whoSel('ก๊อต', true); const both = [g1.on, g2.on]; whoSel('บาส', false); const off = [g1.on, g2.on]; PC.root = r0;
+      S.pcWho = ''; PC.groups = old.g; PC.files = old.f; return { t, n1, n2, badge, only, sel, both, off }; });
+    ok(JSON.stringify([w.only, w.sel, w.both, w.off]) === '[[false,true],"บาส",[true,true],[true,false]]', 'เลือกอ่านเฉพาะพนักงาน (ดรอปดาวน์ + ติ๊กหลายคน): ' + JSON.stringify(w));
     ok(/ก๊อต\s+900\s+3\s+1\s+1\s+1/.test(w.t) && /บาส\s+700\s+1/.test(w.t), 'ตารางสรุปแยกพนักงาน (ทริป · รูป · ตั้งชื่อแล้ว · ไม่มั่นใจ · ยังไม่อ่าน): ' + JSON.stringify(w.t));
     ok(w.n1 === 2 && w.n2 === 1 && /👤 ก๊อต · ทริป 900/.test(w.badge), 'กดชื่อ = ดูเฉพาะคนนั้น + ป้ายชื่อในโฟลเดอร์: ' + JSON.stringify(w));
   }
