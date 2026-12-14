@@ -430,5 +430,16 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   ok(!b.ok && /ไม่ว่าง/.test(b.error), 'ไม่ว่างทุกตัว = บอกให้รอ (หน้าเว็บรอแล้วอ่านต่อเอง): ' + b.error);
 }
 
+// ---- 23) อ่านยืนยันห้ามใช้รุ่นเดียวกับครั้งแรก แม้รุ่นอื่นหมด ----
+{
+  const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g'; const R = (c, t) => ({ getResponseCode: () => c, getContentText: () => t }), seen = [];
+  T.G._net = (u, o) => { if (/\/models\?/.test(u)) return R(200, '{"models":[]}');
+    if (/generativelanguage/.test(u)) { const m = u.split('/models/')[1].split(':')[0]; seen.push(m);
+      return m === 'gemini-3.5-flash-lite' ? R(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"digits":["5","5","1","9","0","0","8","4"],"meter":"55190084","sure":true}' }] } }] })) : R(429, '{"error":{"message":"PerDay"}}'); }
+    return R(404, '{}'); };
+  const v = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', verify: 1, avoid: 'gemini-3.5-flash-lite' } });
+  ok(!v.ok && !seen.includes('gemini-3.5-flash-lite'), 'ยืนยันไม่ใช้รุ่นเดิม (รุ่นอื่นหมด = รอ ไม่ยืนยันกับตัวเอง): ' + JSON.stringify(v) + ' ' + seen);
+}
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

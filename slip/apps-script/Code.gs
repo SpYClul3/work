@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 20;
+var VER = 21;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -486,7 +486,7 @@ function readPhoto_(a) {
 // อ่านซ้ำเพื่อยืนยัน (ชั้นที่ 2): ใช้ AI คนละรุ่นกับครั้งแรก · อ่านเฉพาะเลขเครื่องวัดทีละตัว · คิดก่อนตอบ
 var VERIFY_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
 function verify_(b64, avoid) {
-  var order = VERIFY_MODELS.filter(function (m) { return m !== avoid; }).concat(VERIFY_MODELS.indexOf(avoid) >= 0 ? [avoid] : []).concat(IMG_MODELS);
+  var order = VERIFY_MODELS.concat(IMG_MODELS).filter(function (m) { return m !== avoid; });   // ห้ามใช้รุ่นเดียวกับครั้งแรก (ไม่งั้นไม่ใช่การยืนยันจริง)
   var prompt = 'รูปถ่ายเอกสารการไฟฟ้า (ใบปลดสาย/ใบแจ้ง) · รูปอาจเอียงหรือหมุน ให้หมุนอ่าน · ตอบ JSON เท่านั้น\n'
     + 'อ่านเฉพาะตัวเลข "เครื่องวัดเลขที่" (มี 8 หลักเสมอ ไม่มากไม่น้อยกว่านี้) ทีละตัวอย่างระวัง ใส่ใน digits เป็นรายการตัวเลขทีละตัว แล้วรวมเป็น meter\n'
     + 'ห้ามใช้เลขใบสั่งงาน (ขึ้นต้น 4400) เลขบัญชี CA เลข MRU เลขใต้บาร์โค้ด หรือจำนวนเงิน\n'
@@ -715,9 +715,9 @@ function others_(parts, opt) {
         var t = '';
         try { var ch = (JSON.parse(body).choices || [])[0] || {}; t = String((ch.message || {}).content || ''); } catch (e) { /* ตอบแปลก */ }
         var jo = grabJson_(t); if (jo) return { model: nm, out: jo };
-        fails.push(nm + ': ตอบไม่ครบ'); continue;
+        gemMark_(key, nm, 1800, 'ตอบไม่ได้'); fails.push(nm + ': ตอบไม่ครบ'); continue;   // ตอบไม่เป็นรูปแบบ → พักรุ่นนี้ 30 นาที ไม่เปลืองเวลา
       }
-      if (code === 429) { var day = /per.?day|daily|free-models-per-day|RPD/i.test(body); if (!day) minute++; gemMark_(key, nm, day ? untilReset_() : 60, day ? 'วัน' : 'นาที'); fails.push(nm + ': โควตาหมด'); continue; }
+      if (code === 429) { var day = /per.?day|daily|free-models-per-day|RPD/i.test(body); if (!day) minute++; gemMark_(key, nm, day ? untilUtc0_() : 60, day ? 'วัน' : 'นาที'); fails.push(nm + ': โควตาหมด'); continue; }
       if (code === 401 || code === 403) { gemMark_(key, nm, 21600, 'รหัส'); fails.push(nm + ': รหัสใช้ไม่ได้'); continue; }
       if (code === 400 || code === 404) { gemMark_(key, nm, 21600, 'ไม่รับรูป'); fails.push(nm + ': ' + code); continue; }
       fails.push(nm + ': ' + code);
@@ -726,6 +726,8 @@ function others_(parts, opt) {
   return { tried: tried, minute: minute, fails: fails };
 }
 // โควตาฟรีรายวันของ Gemini เริ่มใหม่ตอนเที่ยงคืนเวลาแคลิฟอร์เนีย (≈ 07:00-08:00 UTC = 14:00-15:00 น. ไทย) · จำได้นานสุด 6 ชม.
+// เจ้าอื่น (OpenRouter/Groq) เริ่มนับวันใหม่ตอนเที่ยงคืน UTC (= 07:00 น. ไทย)
+function untilUtc0_() { var n = new Date(), r = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1, 0, 5); return Math.max(60, Math.min(21600, Math.round((r - n.getTime()) / 1000))); }
 function untilReset_() {
   var n = new Date(), r = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 8, 5));
   if (r.getTime() <= n.getTime()) r = new Date(r.getTime() + 86400000);

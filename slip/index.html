@@ -558,6 +558,8 @@ const errKind=m=>/วันนี้|ครบโควตา/.test(m)?'day':/�
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let WL=null;const wake=async on=>{try{if(on&&!WL&&navigator.wakeLock)WL=await navigator.wakeLock.request('screen');else if(!on&&WL){await WL.release();WL=null}}catch(e){WL=null}};
 const T0=document.title,hm=t=>{const d=new Date(t);return P(d.getHours())+':'+P(d.getMinutes())};
+// เว้นจังหวะเรียก AI อย่างน้อย 2 วินาทีต่อครั้ง (รวมทุกงาน) → ไม่ชนเพดานต่อนาทีของโควตาฟรี
+let GAPT=0;const gap=async()=>{const w=GAPT-Date.now();GAPT=Math.max(Date.now(),GAPT)+2000*(S.waitScale==null?1:S.waitScale);if(w>0)await sleep(w)};
 async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;const gs=PC.groups.filter(g=>g.on&&g.files.some(f=>f.st==='new'));
  for(const g of gs){g.trip=norm(g.trip);g.who=fnClean(g.who);if(!g.day){toast('โฟลเดอร์ "'+g.key+'" ยังไม่มีวันที่',false);return}}
  const jobs=[];gs.forEach(g=>g.files.filter(f=>f.st==='new').forEach(f=>jobs.push({g,f})));if(!jobs.length)return;
@@ -569,8 +571,8 @@ async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;con
   try{const d=await imgSmall(await j.f.h.getFile(),1600,.85);if(!d)throw new Error('เปิดรูปไม่ได้');
    // ชั้นที่ 1: อ่านทั้งใบ · ชั้นที่ 2: AI อีกรุ่นอ่านเฉพาะเลขทีละตัว → ตรงกันทุกตัว + มั่นใจทั้งคู่ = ตั้งชื่อ · ไม่งั้น = "ไม่มั่นใจ" ให้คนตรวจ
    let r=j.f._r1,v=null;const ek=e=>{const m=String(e&&e.message||e),k=errKind(m);if(k){if(k==='wait')pause=pause||m;else stopWhy=m;return true}return false};
-   if(!r){try{r=await call('readPhoto',{b64:d})}catch(e){if(ek(e))return;throw e}j.f._r1=r}
-   if(r.meter){try{v=await call('readPhoto',{b64:d,verify:1,avoid:r.model||''})}catch(e){if(ek(e))return;throw e}}
+   if(!r){try{await gap();r=await call('readPhoto',{b64:d})}catch(e){if(ek(e))return;throw e}j.f._r1=r}
+   if(r.meter){try{await gap();v=await call('readPhoto',{b64:d,verify:1,avoid:r.model||''})}catch(e){if(ek(e))return;throw e}}
    j.f.more=r.more||[];const x=Object.assign({},r,{v2:v?v.meter:'',s1:r.sure?1:0,s2:v&&v.sure?1:0});
    if(r.meter&&v&&v.meter===r.meter&&r.sure&&v.sure){await fSet(j.f,r.meter,j.g);x.ok2=1;ok++}
    else if(r.meter){await fSetU(j.f,r.meter,j.g);if(v&&v.meter&&v.meter!==r.meter)x.more=[v.meter].concat(x.more||[]);unsure++}
@@ -578,7 +580,7 @@ async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;con
    delete j.f._r1;metaPut(j.f,x);waitN=0}
   catch(e){err.push(j.f.name+': '+(e&&e.message||e))}}};
  while(true){pause='';i=0;const todo=jobs.filter(x=>x.f.st==='new'&&!err.some(t=>t.indexOf(x.f.name+':')===0));jobs.length=0;jobs.push(...todo);if(!jobs.length)break;
-  await Promise.all([one(),one(),one()]);
+  await Promise.all([one(),one()]);   // อ่านพร้อมกัน 2 รูป (เดิม 3 ชนเพดานต่อนาทีของโควตาฟรีบ่อย)
   if(S.stop||stopWhy||!pause)break;
   waitN++;if(waitN>8){stopWhy=pause;break}
   const sec=/ต่อนาที/.test(pause)?65:Math.min(120,20*waitN);
@@ -772,7 +774,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-14b';
+const BUILD='2026-12-14c';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
