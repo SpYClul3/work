@@ -432,6 +432,19 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await p2.goto(URL0); await p2.waitForTimeout(300);
   ok(/ต้องเปิดแอปนี้ใน Chrome หรือ Edge/.test((await p2.textContent('#body')).replace(/\s+/g, ' ')), 'เครื่องที่ไม่รองรับ = บอกให้ใช้ Chrome/Edge บนคอม');
   await p2.close();
+  // 👥 สรุปแยกตามพนักงานในแท็บจัดรูป
+  {
+    const w = await pg.evaluate(() => { const mk = (name, st, who, trip, un) => ({ name, st, who, trip, unsure: un ? 1 : 0, dirs: ['900', 'ก๊อต'], x: null });
+      const g1 = { key: '900 / ก๊อต', who: 'ก๊อต', trip: '900', type: 'ปลด1', on: true, files: [mk('a.jpg', 'ok', 'ก๊อต', '900'), mk('b.jpg', 'new', '', ''), mk('c.jpg', 'bad', '', '', 1)] };
+      const g2 = { key: '700 / บาส', who: 'บาส', trip: '700', type: 'ปลด1', on: true, files: [mk('d.jpg', 'bad', '', '')] };
+      const old = { g: PC.groups, f: PC.files }; PC.groups = [g1, g2]; PC.files = g1.files.concat(g2.files); S.pcWho = '';
+      document.getElementById('body').innerHTML = '<div id="pcW"></div><div id="grps"></div>'; pcWho(); grpDraw();
+      const t = document.getElementById('pcW').innerText, n1 = document.querySelectorAll('#grps .grp').length;
+      S.pcWho = 'ก๊อต'; pcWho(); grpDraw(); const n2 = document.querySelectorAll('#grps .grp').length, badge = document.getElementById('grps').innerText;
+      S.pcWho = ''; PC.groups = old.g; PC.files = old.f; return { t, n1, n2, badge }; });
+    ok(/ก๊อต\s+900\s+3\s+1\s+1\s+1/.test(w.t) && /บาส\s+700\s+1/.test(w.t), 'ตารางสรุปแยกพนักงาน (ทริป · รูป · ตั้งชื่อแล้ว · ไม่มั่นใจ · ยังไม่อ่าน): ' + JSON.stringify(w.t));
+    ok(w.n1 === 2 && w.n2 === 1 && /👤 ก๊อต · ทริป 900/.test(w.badge), 'กดชื่อ = ดูเฉพาะคนนั้น + ป้ายชื่อในโฟลเดอร์: ' + JSON.stringify(w));
+  }
   ok(!errs.length, 'ไม่มี error ในหน้า: ' + errs.join(' | '));
   await br.close();
   console.log((fail ? '❌' : '✅') + ' page: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);

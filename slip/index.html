@@ -43,6 +43,7 @@ header h1{flex:1;font-size:19px;font-weight:600;color:#cfe0ff;line-height:1.3}he
 .grp .row input,.grp .row select{flex:1;min-width:90px}
 .sum{border-radius:12px;padding:12px 14px;margin:8px 0;font-size:18px;line-height:1.5}.sum b{font-size:22px}.sum small{display:block;font-size:14px;margin-top:4px;color:#ffe3a0}.sum.bad{background:#3a0c18;border:1px solid #a03040}.sum.good{background:#0b3a22;border:1px solid #2a9a5a}
 .gt{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.gt th,.gt td{border-bottom:1px solid #1b2a6a;padding:5px 6px;text-align:center}.gt th{color:var(--m);font-weight:500}.gt td:first-child,.gt th:first-child{text-align:left}.gt tr{cursor:pointer}.gt tr.bad td:last-child b{color:var(--bad)}
+.wt tr.on td{background:#1b2a6a}.wb{font-weight:400;font-size:13px;margin-left:6px;padding:1px 8px;border-radius:10px;background:#1b2a6a;color:#cfe0ff}
 select.own{max-width:130px;font-size:13px;padding:3px 6px}
 .empty{color:var(--m);text-align:center;padding:24px}
 .modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}.modal.show{display:flex}
@@ -345,10 +346,23 @@ function pcDraw(){const el=$('body');
  ${F.length?'':'<div class="empty">ไม่พบรูป (.jpg .png) ในโฟลเดอร์นี้</div>'}
  ${nNew?`<div class="row"><button type="button" class="btn f" id="goB" onclick="pcGo()" ${S.busy||!onNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลขและเปลี่ยนชื่อ '+onNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}<span class="dpl" id="goP">${esc(S.goMsg||'')}</span>${S.againAt&&!S.busy?`<button type="button" class="btn sm" onclick="clearTimeout(S.again);S.againAt=0;S.goMsg='';pcDraw()">✖ ไม่ต้องลองต่อเอง</button>`:''}</div>
   <div class="dpl">ตรวจ <b>ประเภท · ทริป · คน · วันที่</b> ของแต่ละโฟลเดอร์ก่อนกด (แอปเดาจากชื่อโฟลเดอร์ แก้ได้) — ใช้ตั้งชื่อไฟล์</div>`:(S.goMsg?`<div class="dpl">${esc(S.goMsg)}</div>`:'')}
- <datalist id="trL">${TRIPS.map(t=>`<option value="${t}">`).join('')}</datalist><datalist id="wkL">${wk().map(w=>`<option value="${esc(w)}">`).join('')}</datalist><div id="grps"></div>`;grpDraw()}
+ <datalist id="trL">${TRIPS.map(t=>`<option value="${t}">`).join('')}</datalist><datalist id="wkL">${wk().map(w=>`<option value="${esc(w)}">`).join('')}</datalist><div id="pcW"></div><div id="grps"></div>`;pcWho();grpDraw()}
+// 👥 สรุปแยกตามพนักงาน (ชื่อจากไฟล์ที่ตั้งแล้ว หรือจากโฟลเดอร์) · กดชื่อ = ดูเฉพาะของคนนั้น
+const fWho=(f,g)=>fnClean(f.who||g.who||'')||'(ไม่รู้ชื่อ)';
+function pcWho(){const el=$('pcW');if(!el)return;const M={};
+ PC.groups.forEach(g=>g.files.forEach(f=>{const w=fWho(f,g),o=M[w]||(M[w]={n:0,ok:0,un:0,bad:0,nw:0,tr:{}});o.n++;
+  if(f.st==='new')o.nw++;else if(f.unsure)o.un++;else if(f.st==='bad')o.bad++;else o.ok++;const t=f.trip||g.trip;if(t)o.tr[t]=1}));
+ const ks=Object.keys(M).sort((a,b)=>(a==='(ไม่รู้ชื่อ)')-(b==='(ไม่รู้ชื่อ)')||a.localeCompare(b,'th'));
+ if(!ks.length){el.innerHTML='';return}
+ if(S.pcWho&&!M[S.pcWho])S.pcWho='';
+ const tr=o=>Object.keys(o.tr).sort((a,b)=>tIx(a)-tIx(b)).join(', ');
+ el.innerHTML=`<div class="grp"><div class="row" style="margin:0"><b style="flex:1">👥 สรุปแยกตามพนักงาน (${ks.length} คน)</b>${S.pcWho?`<button type="button" class="btn sm" onclick="S.pcWho='';pcWho();grpDraw()">✖ ดูทุกคน</button>`:''}</div>
+ <table class="gt wt"><tr><th>พนักงาน</th><th>ทริป</th><th>รูปทั้งหมด</th><th>✅ ตั้งชื่อแล้ว</th><th>❓ ไม่มั่นใจ</th><th>⚠️ อ่านไม่ออก</th><th>ยังไม่อ่าน</th></tr>
+ ${ks.map(k=>{const o=M[k];return `<tr class="${S.pcWho===k?'on':''}" style="cursor:pointer" onclick="S.pcWho=S.pcWho===${jq(k)}?'':${jq(k)};pcWho();grpDraw()" title="กดเพื่อดูเฉพาะของ ${esc(k)}"><td><b>👤 ${esc(k)}</b></td><td>${esc(tr(o))}</td><td>${o.n}</td><td>${o.ok||''}</td><td>${o.un||''}</td><td>${o.bad||''}</td><td>${o.nw||''}</td></tr>`}).join('')}</table>
+ <div class="dpl">ชื่อพนักงานมาจากชื่อไฟล์ที่ตั้งแล้ว หรือชื่อโฟลเดอร์ (เช่น 900 / ก๊อต) · กดชื่อเพื่อดูเฉพาะรูปของคนนั้น</div></div>`}
 function grpDraw(){const el=$('grps');if(!el)return;
- el.innerHTML=PC.groups.map((g,i)=>{const nw=g.files.filter(f=>f.st==='new').length,bd=g.files.filter(f=>f.st==='bad').length,ok=g.files.length-nw-bd,op=S.open[g.key]!=null?S.open[g.key]:bd>0&&!nw;
-  return `<div class="grp${g.on||!nw?'':' off'}"><div class="row" style="margin:0">${nw?`<input type="checkbox" ${g.on?'checked':''} onchange="PC.groups[${i}].on=this.checked;pcDraw()" title="อ่านโฟลเดอร์นี้">`:''}<b style="flex:1;cursor:pointer" onclick="gTog(${i})">📁 ${esc(g.key||'(โฟลเดอร์หลัก)')} ${op?'▲':'▼'}</b><span class="dpl">${g.files.length} รูป${ok?' · ✅ '+ok:''}${bd?' · ⚠️ อ่านไม่ออก '+bd:''}${nw?' · ยังไม่อ่าน '+nw:''}</span>${ok+bd?`<button type="button" class="btn sm" onclick="rvGroup(${i})">👁️ ตรวจทีละรูป</button>`:''}<button type="button" class="btn sm" onclick="copyG(${i})">📋 คัดลอกเลข</button></div>
+ el.innerHTML=PC.groups.map((g,i)=>{if(S.pcWho&&!g.files.some(f=>fWho(f,g)===S.pcWho))return'';const nw=g.files.filter(f=>f.st==='new').length,bd=g.files.filter(f=>f.st==='bad').length,ok=g.files.length-nw-bd,op=S.open[g.key]!=null?S.open[g.key]:bd>0&&!nw;
+  return `<div class="grp${g.on||!nw?'':' off'}"><div class="row" style="margin:0">${nw?`<input type="checkbox" ${g.on?'checked':''} onchange="PC.groups[${i}].on=this.checked;pcDraw()" title="อ่านโฟลเดอร์นี้">`:''}<b style="flex:1;cursor:pointer" onclick="gTog(${i})">📁 ${esc(g.key||'(โฟลเดอร์หลัก)')} ${op?'▲':'▼'}${g.who?` <span class="wb">👤 ${esc(g.who)}${g.trip?' · ทริป '+esc(g.trip):''}</span>`:''}</b><span class="dpl">${g.files.length} รูป${ok?' · ✅ '+ok:''}${bd?' · ⚠️ อ่านไม่ออก '+bd:''}${nw?' · ยังไม่อ่าน '+nw:''}</span>${ok+bd?`<button type="button" class="btn sm" onclick="rvGroup(${i})">👁️ ตรวจทีละรูป</button>`:''}<button type="button" class="btn sm" onclick="copyG(${i})">📋 คัดลอกเลข</button></div>
   ${nw?`<div class="row"><select onchange="PC.groups[${i}].type=this.value"><option${g.type==='ปลด1'?' selected':''}>ปลด1</option><option${g.type==='งานเตือน'?' selected':''}>งานเตือน</option></select><input value="${esc(g.trip)}" placeholder="ทริป เช่น 500" inputmode="numeric" list="trL" title="${TRIPS.join(' → ')}" oninput="PC.groups[${i}].trip=this.value;const w=this.parentNode.parentNode.querySelector('.tw');if(w)w.style.display=this.value&&tIx(this.value)<0?'':'none'"><input value="${esc(g.who)}" placeholder="ชื่อพนักงาน" list="wkL" oninput="PC.groups[${i}].who=this.value"><input type="date" value="${esc(g.day)}" title="${g.dayGuess?'วันที่บันทึกรูปลงคอม — แก้ได้':''}" onchange="PC.groups[${i}].day=this.value;PC.groups[${i}].dayGuess=0"></div><div class="tw dpl" style="color:#ffb980;${g.trip&&tIx(g.trip)<0?'':'display:none'}">⚠️ ทริปนี้ไม่อยู่ในลำดับ ${TRIPS.join(' → ')} — ตรวจว่าพิมพ์ถูกไหม</div>`:''}
   ${op?g.files.slice().sort((a,b)=>(a.st==='bad'?0:1)-(b.st==='bad'?0:1)||(a.name<b.name?-1:1)).map(f=>fRow(f)).join(''):''}</div>`}).join('')}
 function fRow(f){const j=PC.files.indexOf(f);
@@ -751,7 +765,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-13b';
+const BUILD='2026-12-14a';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
