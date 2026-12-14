@@ -389,5 +389,14 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   ok(v.meter === '55190084' && v.model && v.model !== a.model, 'อ่านซ้ำใช้คนละรุ่น: ' + JSON.stringify(v) + ' ' + hit);
 }
 
+// ---- 20) คำตอบมีคำอื่น/ความคิดปน → ดึง JSON ก้อนที่มี meter ----
+{
+  const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g'; const R = (c, t) => ({ getResponseCode: () => c, getContentText: () => t });
+  T.G._net = (u, o) => /generativelanguage/.test(u) ? R(200, JSON.stringify({ candidates: [{ content: { parts: [
+    { thought: true, text: 'คิด: ตัวอย่าง {"meter":"11111111"} ไม่ใช่' }, { text: 'ดูรูปแล้ว {ไม่ชัด} ตอบ: {"meter":"55190084","sure":true,"part":"55190084","note":"มี } ในข้อความ"} จบ' }] } }] })) : R(404, '{}');
+  const a = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } }).data;
+  ok(a && a.meter === '55190084' && a.sure === true, 'ไม่เอาส่วนความคิด · ดึง JSON ที่ถูกจากคำตอบปน: ' + JSON.stringify(a));
+}
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

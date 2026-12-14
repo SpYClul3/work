@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 16;
+var VER = 17;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -564,6 +564,23 @@ function spare_(key) {
   c.put(ck, JSON.stringify(out), okList ? 21600 : 600);   // ดึงรายการไม่ได้ = ลองใหม่ใน 10 นาที
   return out;
 }
+// ดึง JSON จากคำตอบที่มีคำอื่นปน (บางรุ่นเขียนอธิบายก่อน/หลัง) · เอาก้อนสุดท้ายที่มี meter/digits
+function grabJson_(t) {
+  t = String(t || '').replace(/```(?:json)?/g, ' ');
+  var best = null;
+  for (var i = 0; i < t.length; i++) {
+    if (t.charAt(i) !== '{') continue;
+    var d = 0, q = false, esc = false;
+    for (var j = i; j < t.length; j++) {
+      var ch = t.charAt(j);
+      if (q) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') q = false; continue; }
+      if (ch === '"') q = true; else if (ch === '{') d++; else if (ch === '}') { d--; if (d === 0) break; }
+    }
+    if (d !== 0) continue;
+    try { var o = JSON.parse(t.slice(i, j + 1)); if (o && typeof o === 'object' && !Array.isArray(o)) { if ('meter' in o || 'digits' in o || !best) best = o; i = j; } } catch (e) { /* ไม่ใช่ JSON */ }
+  }
+  return best;
+}
 var isGemma_ = function (m) { return /^gemma-/.test(m); };
 function gem_(parts, opt) {
   opt = opt || {};
@@ -576,7 +593,7 @@ function gem_(parts, opt) {
   for (var i = 0; i < list.length; i++) {
     var m = list[i];
     for (var t = 0; t < 2; t++) {
-      var gm = isGemma_(m), gen = gm ? { temperature: 0.1, maxOutputTokens: opt.max || 800 } : { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: opt.max || 800 };   // Gemma ไม่รองรับโหมด JSON/คิดก่อนตอบ
+      var gm = isGemma_(m), gen = gm ? { temperature: 0.1, maxOutputTokens: Math.max(opt.max || 800, 2500) } : { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: opt.max || 800 };   // Gemma ไม่รองรับโหมด JSON/คิดก่อนตอบ
       if (t === 0 && !gm) gen.thinkingConfig = opt.think ? (/2\.5/.test(m) ? { thinkingBudget: 1024 } : { thinkingLevel: 'low' }) : (/2\.5/.test(m) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' });
       var res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
@@ -585,9 +602,9 @@ function gem_(parts, opt) {
       var code = res.getResponseCode(), body = res.getContentText();
       if (code === 200) {
         var j = JSON.parse(body), c = (j.candidates || [])[0] || {}, ps = (c.content || {}).parts || [];
-        var txt = ps.map(function (p) { return p.text || ''; }).join('').replace(/^\s*```(?:json)?/, '').replace(/```\s*$/, '').trim();
+        var txt = ps.filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('').replace(/^\s*```(?:json)?/, '').replace(/```\s*$/, '').trim();
         try { if (txt) return { model: m, out: JSON.parse(txt) }; } catch (e) { /* ตอบไม่ครบ / มีคำอื่นปน */ }
-        var jm = /\{[\s\S]*\}/.exec(txt); try { if (jm) return { model: m, out: JSON.parse(jm[0]) }; } catch (e) { /* ตอบไม่ครบ */ }
+        var jo = grabJson_(txt); if (jo) return { model: m, out: jo };
         fails.push(m + ': ตอบไม่ครบ');
         break;
       }
@@ -657,14 +674,13 @@ function others_(parts, opt) {
       var res;
       try {
         res = UrlFetchApp.fetch(P.url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + key },
-          payload: JSON.stringify({ model: m, temperature: 0.1, max_tokens: opt.max || 800, messages: [{ role: 'user', content: content }] }) });
+          payload: JSON.stringify({ model: m, temperature: 0.1, max_tokens: Math.max(opt.max || 800, 2500), messages: [{ role: 'user', content: content }] }) });
       } catch (e) { fails.push(nm + ': ต่อไม่ได้'); continue; }
       var code = res.getResponseCode(), body = res.getContentText();
       if (code === 200) {
         var t = '';
         try { var ch = (JSON.parse(body).choices || [])[0] || {}; t = String((ch.message || {}).content || ''); } catch (e) { /* ตอบแปลก */ }
-        var jm = /\{[\s\S]*\}/.exec(t.replace(/```(?:json)?/g, ''));
-        try { if (jm) return { model: nm, out: JSON.parse(jm[0]) }; } catch (e) { /* ตอบไม่ครบ */ }
+        var jo = grabJson_(t); if (jo) return { model: nm, out: jo };
         fails.push(nm + ': ตอบไม่ครบ'); continue;
       }
       if (code === 429) { var day = /per.?day|daily|free-models-per-day|RPD/i.test(body); if (!day) minute++; gemMark_(key, nm, day ? untilReset_() : 60, day ? 'วัน' : 'นาที'); fails.push(nm + ': โควตาหมด'); continue; }
