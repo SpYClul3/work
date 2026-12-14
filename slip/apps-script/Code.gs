@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 17;
+var VER = 18;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -71,7 +71,37 @@ function setup() {
   return key;
 }
 
-function doGet() { return out_({ ok: true, data: { app: 'slip', ver: VER, setup: setupState_(), ai: aiNow_() } }); }
+function doGet(e) { var d = { app: 'slip', ver: VER, setup: setupState_(), ai: aiNow_() }; if (e && e.parameter && e.parameter.check) d.check = checkOthers_(); return out_({ ok: true, data: d }); }
+// ตรวจรหัสเจ้าอื่น (ไม่ต้องใช้รหัสทีม · ไม่บอกค่ารหัส): รหัสใช้ได้ไหม + ลองส่งรูปเล็ก 1 จุดให้แต่ละรุ่น (จำผล 6 ชม. กันเปลืองโควตา)
+var DOT_PNG = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAJ0lEQVR4nO3NMQ0AAAwDoPpXVllVsWMJGCA9FoFAIBAIBAKBQPAlGGDXYIj+Um+RAAAAAElFTkSuQmCC';
+function checkOthers_() {
+  var c = CacheService.getScriptCache(), res = {};
+  for (var id in OTHERS) {
+    var P = OTHERS[id], key = prop_(P.prop);
+    if (!key) { res[P.name] = 'ยังไม่ใส่รหัส'; continue; }
+    var ck = 'CHK1' + id + key.slice(-6), hit = c.get(ck);
+    if (hit) { try { res[P.name] = JSON.parse(hit); continue; } catch (e) { /* ตรวจใหม่ */ } }
+    var o = {};
+    if (id === 'or') {
+      try { var r = UrlFetchApp.fetch('https://openrouter.ai/api/v1/key', { muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + key } });
+        o.key = r.getResponseCode() === 200 ? 'ใช้ได้' : 'ใช้ไม่ได้ (' + r.getResponseCode() + ')';
+        if (r.getResponseCode() === 200) { var kd = JSON.parse(r.getContentText()).data || {}; o.free = kd.is_free_tier; } } catch (e) { o.key = 'ต่อไม่ได้'; }
+    }
+    o.models = {};
+    otherModels_(id, key).forEach(function (m) {
+      try {
+        var r2 = UrlFetchApp.fetch(P.url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + key },
+          payload: JSON.stringify({ model: m, max_tokens: 20, temperature: 0, messages: [{ role: 'user', content: [{ type: 'text', text: 'Reply with JSON only: {"ok":true}' }, { type: 'image_url', image_url: { url: 'data:image/png;base64,' + DOT_PNG } }] }] }) });
+        var code = r2.getResponseCode(), msg = '';
+        try { msg = String(((JSON.parse(r2.getContentText()) || {}).error || {}).message || ''); } catch (e) { /* ไม่มีข้อความ */ }
+        o.models[m] = code === 200 ? 'ใช้ได้ ✓' : code + ' ' + msg.replace(/sk-[A-Za-z0-9_-]+/g, '***').slice(0, 140);
+      } catch (e) { o.models[m] = 'ต่อไม่ได้'; }
+    });
+    c.put(ck, JSON.stringify(o), 21600);
+    res[P.name] = o;
+  }
+  return res;
+}
 // ดูได้โดยไม่ต้องใช้รหัสทีม: รุ่น AI ที่โควตาหมดอยู่ตอนนี้ + รุ่นสำรอง (Gemma) ที่หาเจอ · ไม่บอกค่ารหัส
 function aiNow_() {
   var key = prop_('GEMINI_KEY'); if (!key) return {};
