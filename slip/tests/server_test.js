@@ -325,5 +325,36 @@ W.G._net = (u, o) => /generativelanguage/.test(u) ? rep('{"digits":["5","5","1",
 const v9 = post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA', verify: 1 } }).data;
 ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 หลัก = ไม่มั่นใจ');
 
+// ---- 18) โควตา Gemini หมด → ใช้ Gemma สำรอง (หาชื่อรุ่นเอง · ไม่ส่งโหมด JSON/คิด) ----
+{
+  const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g'; const calls = [];
+  const R = (c, t) => ({ getResponseCode: () => c, getContentText: () => t });
+  T.G._net = (u, o) => {
+    if (!/generativelanguage/.test(u)) return R(404, '{}');
+    if (/\/models\?/.test(u)) return R(200, JSON.stringify({ models: [
+      { name: 'models/gemini-3.5-flash-lite', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemma-4-31b-it', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemma-4-26b-it', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemma-3-1b-it', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemma-3n-e4b-it', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemma-4-embed', supportedGenerationMethods: ['embedContent'] }] }));
+    const m = u.split('/models/')[1].split(':')[0], b = JSON.parse(o.payload); calls.push({ m, g: b.generationConfig });
+    if (!/^gemma/.test(m)) return R(429, '{"error":{"message":"quota GenerateRequestsPerDay"}}');
+    const t = /digits/.test(o.payload) ? 'ผลอ่าน:\n```json\n{"digits":["5","5","1","9","0","0","8","4"],"meter":"55190084","sure":true}\n```' : 'นี่คือคำตอบ {"meter":"55190084","sure":true,"part":"55190084"}';
+    return R(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] } }] }));
+  };
+  const a = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } }).data;
+  ok(a && a.meter === '55190084' && a.sure === true && a.model === 'gemma-4-31b-it', 'Gemini หมด → Gemma รุ่นใหญ่สุดอ่านแทน: ' + JSON.stringify(a));
+  const gc = calls.filter(c => /^gemma/.test(c.m));
+  ok(gc.length && gc.every(c => !c.g.responseMimeType && !c.g.thinkingConfig), 'Gemma: ไม่ส่งโหมด JSON / คิดก่อนตอบ');
+  ok(!calls.some(c => /-1b|e4b|embed/.test(c.m)), 'ไม่ใช้ Gemma รุ่นเล็ก/ไม่ใช่รุ่นอ่าน');
+  calls.length = 0;
+  const v = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', verify: 1, avoid: a.model } }).data;
+  ok(v.meter === '55190084' && v.sure === true && v.model === 'gemma-4-26b-it', 'อ่านซ้ำใช้ Gemma คนละรุ่น: ' + JSON.stringify(v));
+  ok(!calls.some(c => c.m === 'gemma-4-31b-it'), 'อ่านซ้ำไม่ใช้รุ่นเดียวกับครั้งแรก');
+  const g = T.G.doGet ? JSON.parse(T.G.doGet().getContent ? T.G.doGet().getContent() : '{}') : {};
+  ok(!g.data || (g.data.ai && g.data.ai.spare.length === 2 && Object.keys(g.data.ai.out).length >= 1), 'หน้า GET บอกรุ่นที่โควตาหมด + รุ่นสำรอง: ' + JSON.stringify(g.data && g.data.ai));
+}
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

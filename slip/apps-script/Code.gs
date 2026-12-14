@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 13;
+var VER = 14;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -71,7 +71,15 @@ function setup() {
   return key;
 }
 
-function doGet() { return out_({ ok: true, data: { app: 'slip', ver: VER, setup: setupState_() } }); }
+function doGet() { return out_({ ok: true, data: { app: 'slip', ver: VER, setup: setupState_(), ai: aiNow_() } }); }
+// ดูได้โดยไม่ต้องใช้รหัสทีม: รุ่น AI ที่โควตาหมดอยู่ตอนนี้ + รุ่นสำรอง (Gemma) ที่หาเจอ · ไม่บอกค่ารหัส
+function aiNow_() {
+  var key = prop_('GEMINI_KEY'); if (!key) return {};
+  var st = gemState_(key), now = Date.now(), out = {};
+  Object.keys(st).forEach(function (m) { if (st[m].until > now) out[m] = st[m].why + ' ถึง ' + new Date(st[m].until).toISOString().slice(11, 16) + ' UTC'; });
+  var sp = []; try { sp = spare_(key); } catch (e) { /* ไม่เป็นไร */ }
+  return { out: out, spare: sp };
+}
 
 
 // สถานะการตั้งค่า (ไม่ต้องใช้รหัสทีม): บอกแค่ ใช้ได้/ไม่ได้ ไม่บอกค่ารหัส · จำผล 30 นาที กันเรียกถี่
@@ -451,7 +459,7 @@ function verify_(b64, avoid) {
     + 'นับให้ครบ 8 ตัว · ถ้าได้ไม่ครบ 8 หรือเกิน 8 แปลว่าอ่านผิด ให้ sure = false\n'
     + 'sure = true เฉพาะเมื่อเห็นทุกตัวชัดเจน ไม่มีตัวไหนที่อาจเป็นเลขอื่นได้ (เช่น 3/8 1/7 5/6 0/8 0/6 2/7 4/9) · ถ้าไม่ชัดแม้ตัวเดียว sure = false · ห้ามเดา\n'
     + '{"digits":[],"meter":"","sure":false,"note":""}';
-  var r = gem_([{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt }], { only: order, think: true, max: 1500 }), o = r.out || {};
+  var r = gem_([{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt }], { only: order, think: true, max: 1500, avoid: avoid }), o = r.out || {};
   var meter = num_(o.meter), dg = (Array.isArray(o.digits) ? o.digits : []).map(function (d) { return thDigits_(String(d)).replace(/\D/g, ''); }).join('');
   var ok = goodMeter_(meter);
   return { meter: ok ? meter : '', sure: ok && o.sure === true && (!dg || dg === meter), model: r.model, note: clean_(o.note).slice(0, 120) };
@@ -526,6 +534,27 @@ function run_(budget) {
 // ===== Gemini: ลองทีละรุ่นจนได้คำตอบ · จำรุ่นที่โควตาหมดไว้ข้ามชั่วคราว =====
 var GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
 var IMG_MODELS = ['gemini-3.6-flash', 'gemini-3.8-flash'];   // รุ่นที่อ่านรูปเก่งกว่า
+// รุ่นสำรองเมื่อโควตา Gemini หมด: Gemma (อ่านรูปได้ โควตาฟรีต่อวันเยอะกว่ามาก) · หาชื่อรุ่นจากรายการของ Google เอง จำไว้ 6 ชม.
+// เลือกรุ่นใหญ่ก่อน (แม่นกว่า) · ไม่เอารุ่นเล็กกว่า 4b (อ่านรูปไม่ได้/ไม่แม่น)
+function spare_(key) {
+  var c = CacheService.getScriptCache(), ck = 'GEMMA' + key.slice(-6), hit = c.get(ck);
+  if (hit) { try { return JSON.parse(hit); } catch (e) { /* หาใหม่ */ } }
+  var L = [], tok = '';
+  for (var p = 0; p < 5; p++) {
+    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200' + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''), { muteHttpExceptions: true, headers: { 'x-goog-api-key': key } });
+    if (r.getResponseCode() !== 200) break;
+    var j = JSON.parse(r.getContentText() || '{}');
+    (j.models || []).forEach(function (m) { var n = String(m.name || '').replace(/^models\//, ''); if (/^gemma-/.test(n) && (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0) L.push(n); });
+    tok = j.nextPageToken || ''; if (!tok) break;
+  }
+  var size = function (n) { var m = /-(\d+(?:\.\d+)?)b\b/.exec(n) || /-e?(\d+)b\b/.exec(n); return m ? +m[1] : 0; };
+  var gen = function (n) { var m = /^gemma-(\d+(?:\.\d+)?)/.exec(n); return m ? +m[1] : 0; };
+  var out = L.filter(function (n) { return gen(n) >= 3 && size(n) >= 4 && !/-e\d+b/.test(n); })
+    .sort(function (a, b) { return gen(b) - gen(a) || size(b) - size(a); }).slice(0, 4);
+  c.put(ck, JSON.stringify(out), 21600);
+  return out;
+}
+var isGemma_ = function (m) { return /^gemma-/.test(m); };
 function gem_(parts, opt) {
   opt = opt || {};
   var key = prop_('GEMINI_KEY');
@@ -537,8 +566,8 @@ function gem_(parts, opt) {
   for (var i = 0; i < list.length; i++) {
     var m = list[i];
     for (var t = 0; t < 2; t++) {
-      var gen = { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: opt.max || 800 };
-      if (t === 0) gen.thinkingConfig = opt.think ? (/2\.5/.test(m) ? { thinkingBudget: 1024 } : { thinkingLevel: 'low' }) : (/2\.5/.test(m) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' });
+      var gm = isGemma_(m), gen = gm ? { temperature: 0.1, maxOutputTokens: opt.max || 800 } : { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: opt.max || 800 };   // Gemma ไม่รองรับโหมด JSON/คิดก่อนตอบ
+      if (t === 0 && !gm) gen.thinkingConfig = opt.think ? (/2\.5/.test(m) ? { thinkingBudget: 1024 } : { thinkingLevel: 'low' }) : (/2\.5/.test(m) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' });
       var res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
         payload: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gen })
@@ -547,7 +576,8 @@ function gem_(parts, opt) {
       if (code === 200) {
         var j = JSON.parse(body), c = (j.candidates || [])[0] || {}, ps = (c.content || {}).parts || [];
         var txt = ps.map(function (p) { return p.text || ''; }).join('').replace(/^\s*```(?:json)?/, '').replace(/```\s*$/, '').trim();
-        try { if (txt) return { model: m, out: JSON.parse(txt) }; } catch (e) { /* ตอบไม่ครบ */ }
+        try { if (txt) return { model: m, out: JSON.parse(txt) }; } catch (e) { /* ตอบไม่ครบ / มีคำอื่นปน */ }
+        var jm = /\{[\s\S]*\}/.exec(txt); try { if (jm) return { model: m, out: JSON.parse(jm[0]) }; } catch (e) { /* ตอบไม่ครบ */ }
         fails.push(m + ': ตอบไม่ครบ');
         break;
       }
@@ -561,6 +591,10 @@ function gem_(parts, opt) {
   }
   if (authN && authN === list.length) throw new Error('GEMINI_KEY ไม่ถูกต้อง หรือยังไม่เปิดใช้');
   if (!list.length || quotaN === list.length) {
+    if (img && opt.spare !== false) {   // Gemini โควตาหมดทุกรุ่น → Gemma สำรอง (รุ่นใหญ่ก่อน)
+      var sp = []; try { sp = spare_(key).filter(function (m) { return m !== opt.avoid; }); } catch (e) { /* หาไม่ได้ = ไม่มีสำรอง */ }
+      if (sp.length) { try { return gem_(parts, { only: sp, spare: false, max: opt.max }); } catch (e) { if (!/โควตา/.test(String(e && e.message))) throw e; } }
+    }
     var st2 = gemState_(key), now2 = Date.now(), minute = models.some(function (m) { var x = st2[m]; return x && x.until > now2 && x.why === 'นาที'; });
     if (minute) throw new Error('AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ');
     throw new Error('AI ใช้ครบโควตาฟรีวันนี้แล้ว (เริ่มนับใหม่ประมาณ 14:00-15:00 น.) ระบบจะลองใหม่เอง');
