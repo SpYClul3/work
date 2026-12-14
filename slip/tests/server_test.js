@@ -412,5 +412,23 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   ok(a.ok && a.data.meter === '55190084' && /^or:/.test(a.data.model), 'Gemma 503 → OpenRouter อ่านแทน: ' + JSON.stringify(a));
 }
 
+// ---- 22) Google ไม่ว่าง (503) ทุกรุ่นหลัก → ลองซ้ำ 1 ครั้ง แล้วไปตัวสำรอง ----
+{
+  const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g'; const R = (c, t) => ({ getResponseCode: () => c, getContentText: () => t }), seen = [];
+  T.G._net = (u, o) => {
+    if (/\/models\?/.test(u)) return R(200, JSON.stringify({ models: [{ name: 'models/gemini-3.7-flash', supportedGenerationMethods: ['generateContent'] }] }));
+    if (/generativelanguage/.test(u)) { const m = u.split('/models/')[1].split(':')[0]; seen.push(m);
+      if (m === 'gemini-3.7-flash') return R(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"meter":"55190084","sure":true,"part":"55190084"}' }] } }] }));
+      return /lite/.test(m) ? R(503, '{"error":{"message":"overloaded"}}') : R(429, '{"error":{"message":"PerDay"}}'); }
+    return R(404, '{}');
+  };
+  const a = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
+  ok(a.ok && a.data.meter === '55190084' && a.data.model === 'gemini-3.7-flash', 'Lite ไม่ว่าง (503) → ไปรุ่นสำรอง: ' + JSON.stringify(a) + ' ' + seen);
+  ok(seen.filter(m => m === 'gemini-3.5-flash-lite').length >= 2, '503 = ลองซ้ำอีกครั้งก่อน: ' + seen);
+  T.G._net = (u, o) => /\/models\?/.test(u) ? R(200, '{"models":[]}') : /generativelanguage/.test(u) ? R(503, '{}') : R(404, '{}');
+  const b = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', deep: 1 } });
+  ok(!b.ok && /ไม่ว่าง/.test(b.error), 'ไม่ว่างทุกตัว = บอกให้รอ (หน้าเว็บรอแล้วอ่านต่อเอง): ' + b.error);
+}
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

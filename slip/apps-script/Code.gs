@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 19;
+var VER = 20;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -618,10 +618,10 @@ function gem_(parts, opt) {
   if (!key) throw new Error('ยังไม่ได้ตั้ง GEMINI_KEY ในหน้า Apps Script (⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์)');
   var img = parts.some(function (p) { return p && p.inline_data; });
   var models = opt.only ? opt.only.slice() : opt.lite ? GEMINI_MODELS.slice() : img ? IMG_MODELS.concat(GEMINI_MODELS) : GEMINI_MODELS.slice();
-  var st = gemState_(key), now = Date.now(), fails = [], authN = 0, quotaN = 0;
+  var st = gemState_(key), now = Date.now(), fails = [], authN = 0, quotaN = 0, busyN = 0;
   var list = models.filter(function (m) { var s = st[m]; return !(s && s.until > now); });
   for (var i = 0; i < list.length; i++) {
-    var m = list[i];
+    var m = list[i], r5 = 0;
     for (var t = 0; t < 2; t++) {
       var gm = isGemma_(m), gen = gm ? { temperature: 0.1, maxOutputTokens: Math.max(opt.max || 800, 2500) } : { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: opt.max || 800 };   // Gemma ไม่รองรับโหมด JSON/คิดก่อนตอบ
       if (t === 0 && !gm) gen.thinkingConfig = opt.think ? (/2\.5/.test(m) ? { thinkingBudget: 1024 } : { thinkingLevel: 'low' }) : (/2\.5/.test(m) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' });
@@ -642,13 +642,15 @@ function gem_(parts, opt) {
       if (code === 401 || code === 403) { authN++; fails.push(m + ': รหัสใช้ไม่ได้'); gemMark_(key, m, 21600, 'รหัส'); break; }
       if (code === 429) { quotaN++; var perDay = /PerDay|per day|daily/i.test(body); gemMark_(key, m, perDay ? untilReset_() : 60, perDay ? 'วัน' : 'นาที'); fails.push(m + ': โควตาหมด'); break; }
       if (code === 404) { gemMark_(key, m, 21600, 'ไม่มีรุ่น'); fails.push(m + ': ไม่มีรุ่นนี้'); break; }
+      if (code >= 500 && !r5) { r5 = 1; Utilities.sleep(1500); t--; continue; }   // Google ไม่ว่างชั่วคราว (503) → รอ 1.5 วิ ลองอีกครั้ง
+      if (code >= 500) busyN++;
       fails.push(m + ': ' + code);
       break;
     }
   }
   try { if (fails.length) CacheService.getScriptCache().put('GEMLAST' + key.slice(-6), new Date().toISOString().slice(11, 16) + ' UTC · ' + fails.join(' · ').slice(0, 300), 21600); } catch (e) { /* ไม่เป็นไร */ }
   if (authN && authN === list.length) throw new Error('GEMINI_KEY ไม่ถูกต้อง หรือยังไม่เปิดใช้');
-  if (!list.length || quotaN === list.length) {
+  if (!list.length || quotaN + busyN === list.length) {   // หมดโควตา หรือ Google ไม่ว่างทุกรุ่น → ไปตัวสำรอง
     if (img && opt.spare !== false) {   // Gemini โควตาหมดทุกรุ่น → Gemma สำรอง (รุ่นใหญ่ก่อน)
       var sp = []; try { sp = spare_(key).filter(function (m) { return m !== opt.avoid; }); } catch (e) { /* หาไม่ได้ = ไม่มีสำรอง */ }
       if (sp.length) { try { return gem_(parts, { only: sp, spare: false, max: opt.max, avoid: opt.avoid }); } catch (e) { fails.push(String(e && e.message || e).slice(0, 120)); } }   // Gemma ไม่ว่าง/ขัดข้อง → ไปเจ้าอื่นต่อ
@@ -657,6 +659,7 @@ function gem_(parts, opt) {
       if (ot.fails.length) fails = fails.concat(ot.fails);
       try { CacheService.getScriptCache().put('GEMLAST' + key.slice(-6), new Date().toISOString().slice(11, 16) + ' UTC · ' + fails.join(' · ').slice(0, 400), 21600); } catch (e) { /* ไม่เป็นไร */ }
       if (ot.minute) throw new Error('AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ');
+      if (busyN) throw new Error('AI ไม่ว่าง (Google มีคนใช้เยอะ) รอ 1 นาทีแล้วอ่านต่อ');
     }
     var st2 = gemState_(key), now2 = Date.now(), minute = models.some(function (m) { var x = st2[m]; return x && x.until > now2 && x.why === 'นาที'; });
     if (minute) throw new Error('AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ');
