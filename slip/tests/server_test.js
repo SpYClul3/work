@@ -361,5 +361,33 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   ok(!g.data || (g.data.ai && JSON.stringify(g.data.ai.spare) === '["gemini-4-flash-lite-preview","gemini-3.5-pro","gemma-4-31b-it","gemma-4-26b-it"]' && g.data.ai.last && Object.keys(g.data.ai.out).length >= 1), 'หน้า GET บอกรุ่นที่โควตาหมด + รุ่นสำรอง: ' + JSON.stringify(g.data && g.data.ai));
 }
 
+// ---- 19) Google หมดทุกรุ่น → เจ้าอื่น (OpenRouter / Groq) ถ้าใส่รหัสไว้ ----
+{
+  const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g'; const R = (c, t) => ({ getResponseCode: () => c, getContentText: () => t }), hit = [];
+  T.G._net = (u, o) => {
+    if (/generativelanguage/.test(u)) return /\/models\?/.test(u) ? R(200, '{"models":[]}') : R(429, '{"error":{"message":"PerDay"}}');
+    if (/openrouter\.ai\/api\/v1\/models/.test(u)) return R(200, JSON.stringify({ data: [
+      { id: 'google/gemma-4-31b-it:free', architecture: { input_modalities: ['text', 'image'] } },
+      { id: 'meta/text-only-70b:free', architecture: { input_modalities: ['text'] } },
+      { id: 'openai/paid-vision', architecture: { input_modalities: ['text', 'image'] } },
+      { id: 'nvidia/nemotron-vl-12b:free', architecture: { input_modalities: ['image', 'text'] } }] }));
+    if (/groq\.com\/openai\/v1\/models/.test(u)) return R(200, JSON.stringify({ data: [{ id: 'llama-4-scout-17b' }, { id: 'whisper-large' }, { id: 'gpt-oss-120b' }] }));
+    if (/chat\/completions/.test(u)) { const b = JSON.parse(o.payload); hit.push((/groq/.test(u) ? 'groq:' : 'or:') + b.model);
+      if (!o.headers.Authorization || !b.messages[0].content.some(c => c.type === 'image_url' && /^data:image\/jpeg;base64,AAAA$/.test(c.image_url.url))) return R(400, '{}');
+      if (/groq/.test(u)) return R(400, '{"error":{"message":"model does not support images"}}');
+      return R(200, JSON.stringify({ choices: [{ message: { content: 'ok ```json\n{"meter":"55190084","sure":true,"part":"55190084"}\n```' } }] })); }
+    return R(404, '{}');
+  };
+  const n0 = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
+  ok(!n0.ok && /โควตา/.test(n0.error) && !hit.length, 'ไม่ได้ใส่รหัสเจ้าอื่น = ไม่เรียก · บอกโควตาหมดเหมือนเดิม');
+  T.props.OPENROUTER_KEY = 'k1'; T.props.GROQ_KEY = 'k2';
+  const a = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } }).data;
+  ok(a && a.meter === '55190084' && a.sure === true && /^or:/.test(a.model), 'Google หมด → OpenRouter อ่านแทน: ' + JSON.stringify(a) + ' ' + hit);
+  ok(!hit.some(h => /text-only|paid-vision|whisper|gpt-oss/.test(h)), 'ใช้เฉพาะรุ่นฟรีที่รับรูป: ' + hit);
+  hit.length = 0;
+  const v = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', verify: 1, avoid: a.model } }).data;
+  ok(v.meter === '55190084' && v.model && v.model !== a.model, 'อ่านซ้ำใช้คนละรุ่น: ' + JSON.stringify(v) + ' ' + hit);
+}
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

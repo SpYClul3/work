@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 15;
+var VER = 16;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -78,7 +78,11 @@ function aiNow_() {
   var st = gemState_(key), now = Date.now(), out = {};
   Object.keys(st).forEach(function (m) { if (st[m].until > now) out[m] = st[m].why + ' ถึง ' + new Date(st[m].until).toISOString().slice(11, 16) + ' UTC'; });
   var sp = []; try { sp = spare_(key); } catch (e) { /* ไม่เป็นไร */ }
-  return { out: out, spare: sp, last: CacheService.getScriptCache().get('GEMLAST' + key.slice(-6)) || '' };
+  var oth = {};
+  for (var id in OTHERS) { var k = prop_(OTHERS[id].prop); if (!k) { oth[OTHERS[id].name] = 'ยังไม่ใส่รหัส'; continue; }
+    var so = gemState_(k), L = []; try { L = otherModels_(id, k); } catch (e) { /* ไม่เป็นไร */ }
+    oth[OTHERS[id].name] = L.map(function (m) { var x = so[id + ':' + m]; return m + (x && x.until > now ? ' (' + x.why + ')' : ''); }); }
+  return { out: out, spare: sp, others: oth, last: CacheService.getScriptCache().get('GEMLAST' + key.slice(-6)) || '' };
 }
 
 
@@ -600,13 +604,76 @@ function gem_(parts, opt) {
   if (!list.length || quotaN === list.length) {
     if (img && opt.spare !== false) {   // Gemini โควตาหมดทุกรุ่น → Gemma สำรอง (รุ่นใหญ่ก่อน)
       var sp = []; try { sp = spare_(key).filter(function (m) { return m !== opt.avoid; }); } catch (e) { /* หาไม่ได้ = ไม่มีสำรอง */ }
-      if (sp.length) { try { return gem_(parts, { only: sp, spare: false, max: opt.max }); } catch (e) { if (!/โควตา/.test(String(e && e.message))) throw e; } }
+      if (sp.length) { try { return gem_(parts, { only: sp, spare: false, max: opt.max, avoid: opt.avoid }); } catch (e) { if (!/โควตา|ไม่ว่าง/.test(String(e && e.message))) throw e; } }
+      var ot = others_(parts, opt);   // Google หมด → เจ้าอื่น (ถ้าใส่รหัสไว้)
+      if (ot.model) return ot;
+      if (ot.fails.length) fails = fails.concat(ot.fails);
+      if (ot.minute) throw new Error('AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ');
     }
     var st2 = gemState_(key), now2 = Date.now(), minute = models.some(function (m) { var x = st2[m]; return x && x.until > now2 && x.why === 'นาที'; });
     if (minute) throw new Error('AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ');
     throw new Error('AI ใช้ครบโควตาฟรีวันนี้แล้ว (เริ่มนับใหม่ประมาณ 14:00-15:00 น.) ระบบจะลองใหม่เอง');
   }
   throw new Error('AI อ่านไม่ได้ตอนนี้ (' + fails.join(' · ').slice(0, 160) + ')');
+}
+// ===== ผู้ให้บริการ AI ฟรีเจ้าอื่น (ใช้เมื่อ Google หมดทุกรุ่น) · ใส่รหัสใน Script Properties: OPENROUTER_KEY · GROQ_KEY =====
+// ส่งแบบมาตรฐานเดียวกัน (OpenAI-compatible) · หารุ่นฟรีที่รับรูปจากรายการของแต่ละเจ้าเอง · จำ 6 ชม.
+var OTHERS = {
+  or: { prop: 'OPENROUTER_KEY', url: 'https://openrouter.ai/api/v1/chat/completions', list: 'https://openrouter.ai/api/v1/models', name: 'OpenRouter' },
+  groq: { prop: 'GROQ_KEY', url: 'https://api.groq.com/openai/v1/chat/completions', list: 'https://api.groq.com/openai/v1/models', name: 'Groq' }
+};
+function otherModels_(id, key) {
+  var P = OTHERS[id], c = CacheService.getScriptCache(), ck = 'OTH2' + id + key.slice(-6), hit = c.get(ck);
+  if (hit) { try { return JSON.parse(hit); } catch (e) { /* หาใหม่ */ } }
+  var out = [], ok = false;
+  try {
+    var r = UrlFetchApp.fetch(P.list, { muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + key } });
+    if (r.getResponseCode() === 200) {
+      ok = true;
+      var d = (JSON.parse(r.getContentText() || '{}').data || []);
+      if (id === 'or') {   // เฉพาะรุ่นฟรี (:free) ที่รับรูป · รุ่นใหญ่ก่อน
+        var sz = function (m) { var x = /(\d+(?:\.\d+)?)b\b/i.exec(m.id); return x ? +x[1] : 50; };
+        out = d.filter(function (m) { var a = m.architecture || {}, im = (a.input_modalities || []).indexOf('image') >= 0 || /image/.test(a.modality || ''); return /:free$/.test(m.id) && im; })
+          .sort(function (a, b) { return sz(b) - sz(a); }).map(function (m) { return m.id; }).slice(0, 6);
+      } else {   // Groq ไม่บอกว่ารุ่นไหนรับรูป → เดาจากชื่อ · ลองแล้วไม่รับรูป = ข้าม 6 ชม.
+        out = d.map(function (m) { return m.id; }).filter(function (n) { return /vision|vl\b|-vl|scout|maverick|llama-4|qwen.*(?:vl|omni|3\.\d)|gemma|pixtral|kimi/i.test(n) && !/whisper|tts|guard|embed/i.test(n); }).slice(0, 6);
+      }
+    }
+  } catch (e) { /* ไม่เป็นไร */ }
+  c.put(ck, JSON.stringify(out), ok ? 21600 : 600);
+  return out;
+}
+function others_(parts, opt) {
+  var txt = parts.filter(function (p) { return p.text; }).map(function (p) { return p.text; }).join('\n'), img = parts.filter(function (p) { return p.inline_data; })[0];
+  var minute = 0, tried = 0, fails = [];
+  for (var id in OTHERS) {
+    var P = OTHERS[id], key = prop_(P.prop); if (!key) continue;
+    var st = gemState_(key), now = Date.now();
+    var L = otherModels_(id, key).filter(function (m) { var x = st[id + ':' + m]; return !(x && x.until > now) && id + ':' + m !== opt.avoid; });
+    for (var i = 0; i < L.length; i++) {
+      var m = L[i], nm = id + ':' + m; tried++;
+      var content = [{ type: 'text', text: txt }];
+      if (img) content.push({ type: 'image_url', image_url: { url: 'data:' + (img.inline_data.mime_type || 'image/jpeg') + ';base64,' + img.inline_data.data } });
+      var res;
+      try {
+        res = UrlFetchApp.fetch(P.url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + key },
+          payload: JSON.stringify({ model: m, temperature: 0.1, max_tokens: opt.max || 800, messages: [{ role: 'user', content: content }] }) });
+      } catch (e) { fails.push(nm + ': ต่อไม่ได้'); continue; }
+      var code = res.getResponseCode(), body = res.getContentText();
+      if (code === 200) {
+        var t = '';
+        try { var ch = (JSON.parse(body).choices || [])[0] || {}; t = String((ch.message || {}).content || ''); } catch (e) { /* ตอบแปลก */ }
+        var jm = /\{[\s\S]*\}/.exec(t.replace(/```(?:json)?/g, ''));
+        try { if (jm) return { model: nm, out: JSON.parse(jm[0]) }; } catch (e) { /* ตอบไม่ครบ */ }
+        fails.push(nm + ': ตอบไม่ครบ'); continue;
+      }
+      if (code === 429) { var day = /per.?day|daily|free-models-per-day|RPD/i.test(body); if (!day) minute++; gemMark_(key, nm, day ? untilReset_() : 60, day ? 'วัน' : 'นาที'); fails.push(nm + ': โควตาหมด'); continue; }
+      if (code === 401 || code === 403) { gemMark_(key, nm, 21600, 'รหัส'); fails.push(nm + ': รหัสใช้ไม่ได้'); continue; }
+      if (code === 400 || code === 404) { gemMark_(key, nm, 21600, 'ไม่รับรูป'); fails.push(nm + ': ' + code); continue; }
+      fails.push(nm + ': ' + code);
+    }
+  }
+  return { tried: tried, minute: minute, fails: fails };
 }
 // โควตาฟรีรายวันของ Gemini เริ่มใหม่ตอนเที่ยงคืนเวลาแคลิฟอร์เนีย (≈ 07:00-08:00 UTC = 14:00-15:00 น. ไทย) · จำได้นานสุด 6 ชม.
 function untilReset_() {
