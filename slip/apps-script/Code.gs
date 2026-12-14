@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 14;
+var VER = 15;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -78,7 +78,7 @@ function aiNow_() {
   var st = gemState_(key), now = Date.now(), out = {};
   Object.keys(st).forEach(function (m) { if (st[m].until > now) out[m] = st[m].why + ' ถึง ' + new Date(st[m].until).toISOString().slice(11, 16) + ' UTC'; });
   var sp = []; try { sp = spare_(key); } catch (e) { /* ไม่เป็นไร */ }
-  return { out: out, spare: sp };
+  return { out: out, spare: sp, last: CacheService.getScriptCache().get('GEMLAST' + key.slice(-6)) || '' };
 }
 
 
@@ -450,7 +450,7 @@ function readPhoto_(a) {
     sure: ok && r.sure === true && r.part.indexOf('?') < 0, model: r.model || '' };
 }
 // อ่านซ้ำเพื่อยืนยัน (ชั้นที่ 2): ใช้ AI คนละรุ่นกับครั้งแรก · อ่านเฉพาะเลขเครื่องวัดทีละตัว · คิดก่อนตอบ
-var VERIFY_MODELS = ['gemini-2.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
+var VERIFY_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
 function verify_(b64, avoid) {
   var order = VERIFY_MODELS.filter(function (m) { return m !== avoid; }).concat(VERIFY_MODELS.indexOf(avoid) >= 0 ? [avoid] : []).concat(IMG_MODELS);
   var prompt = 'รูปถ่ายเอกสารการไฟฟ้า (ใบปลดสาย/ใบแจ้ง) · รูปอาจเอียงหรือหมุน ให้หมุนอ่าน · ตอบ JSON เท่านั้น\n'
@@ -532,26 +532,32 @@ function run_(budget) {
 }
 
 // ===== Gemini: ลองทีละรุ่นจนได้คำตอบ · จำรุ่นที่โควตาหมดไว้ข้ามชั่วคราว =====
-var GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'];
+var GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];   // 2.5 Flash-Lite ถูกเลิกแล้ว (14 ธ.ค. 2569 ตอบ 404)
 var IMG_MODELS = ['gemini-3.6-flash', 'gemini-3.8-flash'];   // รุ่นที่อ่านรูปเก่งกว่า
 // รุ่นสำรองเมื่อโควตา Gemini หมด: Gemma (อ่านรูปได้ โควตาฟรีต่อวันเยอะกว่ามาก) · หาชื่อรุ่นจากรายการของ Google เอง จำไว้ 6 ชม.
 // เลือกรุ่นใหญ่ก่อน (แม่นกว่า) · ไม่เอารุ่นเล็กกว่า 4b (อ่านรูปไม่ได้/ไม่แม่น)
 function spare_(key) {
-  var c = CacheService.getScriptCache(), ck = 'GEMMA' + key.slice(-6), hit = c.get(ck);
+  var c = CacheService.getScriptCache(), ck = 'SPARE2' + key.slice(-6), hit = c.get(ck);
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* หาใหม่ */ } }
-  var L = [], tok = '';
+  var L = [], tok = '', okList = false;
   for (var p = 0; p < 5; p++) {
     var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200' + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''), { muteHttpExceptions: true, headers: { 'x-goog-api-key': key } });
     if (r.getResponseCode() !== 200) break;
+    okList = true;
     var j = JSON.parse(r.getContentText() || '{}');
-    (j.models || []).forEach(function (m) { var n = String(m.name || '').replace(/^models\//, ''); if (/^gemma-/.test(n) && (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0) L.push(n); });
+    (j.models || []).forEach(function (m) { var n = String(m.name || '').replace(/^models\//, ''); if ((m.supportedGenerationMethods || []).indexOf('generateContent') >= 0) L.push(n); });
     tok = j.nextPageToken || ''; if (!tok) break;
   }
+  // ไม่เอารุ่นเฉพาะทาง (เสียง สร้างรูป ฝังเวกเตอร์ ควบคุมคอม ฯลฯ)
+  var bad = /tts|audio|image|imagen|veo|live|embed|aqa|computer|robotic|learnlm|nano|banana|lyria|native/i, known = GEMINI_MODELS.concat(IMG_MODELS);
+  var ver = function (n) { var m = /^(?:gemini|gemma)-(\d+(?:\.\d+)?)/.exec(n); return m ? +m[1] : 0; };
   var size = function (n) { var m = /-(\d+(?:\.\d+)?)b\b/.exec(n) || /-e?(\d+)b\b/.exec(n); return m ? +m[1] : 0; };
-  var gen = function (n) { var m = /^gemma-(\d+(?:\.\d+)?)/.exec(n); return m ? +m[1] : 0; };
-  var out = L.filter(function (n) { return gen(n) >= 3 && size(n) >= 4 && !/-e\d+b/.test(n); })
-    .sort(function (a, b) { return gen(b) - gen(a) || size(b) - size(a); }).slice(0, 4);
-  c.put(ck, JSON.stringify(out), 21600);
+  var grp = function (re) { return L.filter(function (n) { return re.test(n) && !bad.test(n) && known.indexOf(n) < 0 && ver(n) >= 2.5; }).sort(function (a, b) { return ver(b) - ver(a) || a.length - b.length; }); };
+  var gemma = L.filter(function (n) { return /^gemma-/.test(n) && ver(n) >= 3 && size(n) >= 4 && !/-e\d+b/.test(n) && !bad.test(n); })
+    .sort(function (a, b) { return ver(b) - ver(a) || size(b) - size(a); }).slice(0, 4);
+  // ลำดับสำรอง: Flash-Lite อื่น → Flash อื่น → Pro → Gemma (โควตาฟรีเยอะสุด)
+  var out = grp(/^gemini-[\d.]+-flash-lite/).concat(grp(/^gemini-[\d.]+-flash(?!-lite)/), grp(/^gemini-[\d.]+-pro/)).slice(0, 8).concat(gemma);
+  c.put(ck, JSON.stringify(out), okList ? 21600 : 600);   // ดึงรายการไม่ได้ = ลองใหม่ใน 10 นาที
   return out;
 }
 var isGemma_ = function (m) { return /^gemma-/.test(m); };
@@ -589,6 +595,7 @@ function gem_(parts, opt) {
       break;
     }
   }
+  try { if (fails.length) CacheService.getScriptCache().put('GEMLAST' + key.slice(-6), new Date().toISOString().slice(11, 16) + ' UTC · ' + fails.join(' · ').slice(0, 300), 21600); } catch (e) { /* ไม่เป็นไร */ }
   if (authN && authN === list.length) throw new Error('GEMINI_KEY ไม่ถูกต้อง หรือยังไม่เปิดใช้');
   if (!list.length || quotaN === list.length) {
     if (img && opt.spare !== false) {   // Gemini โควตาหมดทุกรุ่น → Gemma สำรอง (รุ่นใหญ่ก่อน)

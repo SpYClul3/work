@@ -307,8 +307,8 @@ const sr1 = post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA' } }).data
 ok(sr1.sure === true && sr1.model === 'gemini-3.5-flash-lite', 'อ่านครั้งแรก บอก sure + รุ่นที่ใช้: ' + JSON.stringify(sr1));
 seen = [];
 const v1 = post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA', verify: 1, avoid: 'gemini-3.5-flash-lite' } }).data;
-ok(v1.meter === '55190084' && v1.sure === true && seen[0].m === 'gemini-2.5-flash-lite' && seen[0].m !== sr1.model, 'อ่านยืนยันใช้ AI คนละรุ่น: ' + JSON.stringify(v1) + ' ' + seen.map(x => x.m));
-ok(seen[0].body.generationConfig.thinkingConfig.thinkingBudget > 0, 'อ่านยืนยันให้ AI คิดก่อนตอบ');
+ok(v1.meter === '55190084' && v1.sure === true && seen[0].m === 'gemini-3.1-flash-lite' && seen[0].m !== sr1.model, 'อ่านยืนยันใช้ AI คนละรุ่น: ' + JSON.stringify(v1) + ' ' + seen.map(x => x.m));
+ok(seen[0].body.generationConfig.thinkingConfig.thinkingLevel === 'low', 'อ่านยืนยันให้ AI คิดก่อนตอบ');
 W.G._net = (u, o) => /generativelanguage/.test(u) ? rep('{"digits":["5","5","1","9","0","0","3","4"],"meter":"55190084","sure":true}') : { getResponseCode: () => 404, getContentText: () => '{}' };
 ok(post(W.G, { key: k16, fn: 'readPhoto', args: { b64: 'AAAA', verify: 1 } }).data.sure === false, 'ตัวเลขทีละตัวไม่ตรงกับเลขรวม = ไม่มั่นใจ');
 W.G._net = (u, o) => /generativelanguage/.test(u) ? rep('{"meter":"55190084","sure":true,"part":"551900?4"}') : { getResponseCode: () => 404, getContentText: () => '{}' };
@@ -333,6 +333,10 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
     if (!/generativelanguage/.test(u)) return R(404, '{}');
     if (/\/models\?/.test(u)) return R(200, JSON.stringify({ models: [
       { name: 'models/gemini-3.5-flash-lite', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-4-flash-lite-preview', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-3.5-pro', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-3.6-flash-image', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-3.6-flash-tts', supportedGenerationMethods: ['generateContent'] },
       { name: 'models/gemma-4-31b-it', supportedGenerationMethods: ['generateContent'] },
       { name: 'models/gemma-4-26b-it', supportedGenerationMethods: ['generateContent'] },
       { name: 'models/gemma-3-1b-it', supportedGenerationMethods: ['generateContent'] },
@@ -347,13 +351,14 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   ok(a && a.meter === '55190084' && a.sure === true && a.model === 'gemma-4-31b-it', 'Gemini หมด → Gemma รุ่นใหญ่สุดอ่านแทน: ' + JSON.stringify(a));
   const gc = calls.filter(c => /^gemma/.test(c.m));
   ok(gc.length && gc.every(c => !c.g.responseMimeType && !c.g.thinkingConfig), 'Gemma: ไม่ส่งโหมด JSON / คิดก่อนตอบ');
-  ok(!calls.some(c => /-1b|e4b|embed/.test(c.m)), 'ไม่ใช้ Gemma รุ่นเล็ก/ไม่ใช่รุ่นอ่าน');
+  ok(!calls.some(c => /-1b|e4b|embed|image|tts/.test(c.m)), 'ไม่ใช้รุ่นเล็ก/รุ่นเฉพาะทาง (สร้างรูป เสียง)');
+  ok(calls.some(c => c.m === 'gemini-4-flash-lite-preview') && calls.some(c => c.m === 'gemini-3.5-pro'), 'ลองรุ่น Gemini อื่นที่หาเจอ (Flash-Lite ใหม่ · Pro) ก่อน Gemma: ' + calls.map(c => c.m));
   calls.length = 0;
   const v = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', verify: 1, avoid: a.model } }).data;
   ok(v.meter === '55190084' && v.sure === true && v.model === 'gemma-4-26b-it', 'อ่านซ้ำใช้ Gemma คนละรุ่น: ' + JSON.stringify(v));
   ok(!calls.some(c => c.m === 'gemma-4-31b-it'), 'อ่านซ้ำไม่ใช้รุ่นเดียวกับครั้งแรก');
   const g = T.G.doGet ? JSON.parse(T.G.doGet().getContent ? T.G.doGet().getContent() : '{}') : {};
-  ok(!g.data || (g.data.ai && g.data.ai.spare.length === 2 && Object.keys(g.data.ai.out).length >= 1), 'หน้า GET บอกรุ่นที่โควตาหมด + รุ่นสำรอง: ' + JSON.stringify(g.data && g.data.ai));
+  ok(!g.data || (g.data.ai && JSON.stringify(g.data.ai.spare) === '["gemini-4-flash-lite-preview","gemini-3.5-pro","gemma-4-31b-it","gemma-4-26b-it"]' && g.data.ai.last && Object.keys(g.data.ai.out).length >= 1), 'หน้า GET บอกรุ่นที่โควตาหมด + รุ่นสำรอง: ' + JSON.stringify(g.data && g.data.ai));
 }
 
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
