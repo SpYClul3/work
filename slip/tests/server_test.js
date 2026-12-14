@@ -398,5 +398,19 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   ok(a && a.meter === '55190084' && a.sure === true, 'ไม่เอาส่วนความคิด · ดึง JSON ที่ถูกจากคำตอบปน: ' + JSON.stringify(a));
 }
 
+// ---- 21) Gemma ขัดข้อง (503) → ยังไปเจ้าอื่นต่อ ----
+{
+  const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g'; T.props.OPENROUTER_KEY = 'k1'; const R = (c, t) => ({ getResponseCode: () => c, getContentText: () => t });
+  T.G._net = (u, o) => {
+    if (/generativelanguage/.test(u)) { if (/\/models\?/.test(u)) return R(200, JSON.stringify({ models: [{ name: 'models/gemma-4-31b-it', supportedGenerationMethods: ['generateContent'] }] }));
+      return /gemma/.test(u) ? R(503, '{}') : R(429, '{"error":{"message":"PerDay"}}'); }
+    if (/openrouter\.ai\/api\/v1\/models/.test(u)) return R(200, JSON.stringify({ data: [{ id: 'nvidia/x-vl:free', architecture: { input_modalities: ['image'] } }] }));
+    if (/chat\/completions/.test(u)) return R(200, JSON.stringify({ choices: [{ message: { content: '{"meter":"55190084","sure":true,"part":"55190084"}' } }] }));
+    return R(404, '{}');
+  };
+  const a = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
+  ok(a.ok && a.data.meter === '55190084' && /^or:/.test(a.data.model), 'Gemma 503 → OpenRouter อ่านแทน: ' + JSON.stringify(a));
+}
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

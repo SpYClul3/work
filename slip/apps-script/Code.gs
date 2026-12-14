@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 18;
+var VER = 19;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -651,10 +651,11 @@ function gem_(parts, opt) {
   if (!list.length || quotaN === list.length) {
     if (img && opt.spare !== false) {   // Gemini โควตาหมดทุกรุ่น → Gemma สำรอง (รุ่นใหญ่ก่อน)
       var sp = []; try { sp = spare_(key).filter(function (m) { return m !== opt.avoid; }); } catch (e) { /* หาไม่ได้ = ไม่มีสำรอง */ }
-      if (sp.length) { try { return gem_(parts, { only: sp, spare: false, max: opt.max, avoid: opt.avoid }); } catch (e) { if (!/โควตา|ไม่ว่าง/.test(String(e && e.message))) throw e; } }
+      if (sp.length) { try { return gem_(parts, { only: sp, spare: false, max: opt.max, avoid: opt.avoid }); } catch (e) { fails.push(String(e && e.message || e).slice(0, 120)); } }   // Gemma ไม่ว่าง/ขัดข้อง → ไปเจ้าอื่นต่อ
       var ot = others_(parts, opt);   // Google หมด → เจ้าอื่น (ถ้าใส่รหัสไว้)
       if (ot.model) return ot;
       if (ot.fails.length) fails = fails.concat(ot.fails);
+      try { CacheService.getScriptCache().put('GEMLAST' + key.slice(-6), new Date().toISOString().slice(11, 16) + ' UTC · ' + fails.join(' · ').slice(0, 400), 21600); } catch (e) { /* ไม่เป็นไร */ }
       if (ot.minute) throw new Error('AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ');
     }
     var st2 = gemState_(key), now2 = Date.now(), minute = models.some(function (m) { var x = st2[m]; return x && x.until > now2 && x.why === 'นาที'; });
