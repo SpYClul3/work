@@ -449,6 +449,22 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     ok(/ก๊อต\s+900\s+3\s+1\s+1\s+1/.test(w.t) && /บาส\s+700\s+1/.test(w.t), 'ตารางสรุปแยกพนักงาน (ทริป · รูป · ตั้งชื่อแล้ว · ไม่มั่นใจ · ยังไม่อ่าน): ' + JSON.stringify(w.t));
     ok(w.n1 === 2 && w.n2 === 1 && /👤 ก๊อต · ทริป 900/.test(w.badge), 'กดชื่อ = ดูเฉพาะคนนั้น + ป้ายชื่อในโฟลเดอร์: ' + JSON.stringify(w));
   }
+  // 🔎 ค้นหารูปจากเลข/ชื่อ + ย้ายโฟลเดอร์แล้วข้อมูลรูปตามมา
+  {
+    const r = await pg.evaluate(() => { const mk = (name, st, meter, x, extra) => Object.assign({ name, st, meter, who: '', trip: '', unsure: 0, guess: '', dirs: ['900', 'ก๊อต'], x }, extra || {});
+      const g = { key: '900 / ก๊อต', who: 'ก๊อต', trip: '900', type: 'ปลด1', day: '2026-12-12', on: true, files: [
+        mk('55190084 12-12-2569 ปลด1 ทริป 900 ก๊อต.jpg', 'ok', '55190084', null, { day: '2026-12-12' }),
+        mk('ไม่มั่นใจ 55190099.jpg', 'bad', '', null, { unsure: 1, guess: '55190099' }),
+        mk('อ่านไม่ออก.jpg', 'bad', '', { part: '7731??42', name: 'สมชาย ใจดี', addr: '12/3 ซ.5' })] };
+      const old = { g: PC.groups, f: PC.files, q: S.pcQ }; PC.groups = [g]; PC.files = g.files.slice();
+      document.getElementById('body').innerHTML = '<div id="pcQR"></div>';
+      const run = q => { S.pcQ = q; pcFind(); return document.getElementById('pcQR').innerText; };
+      const o = { a: run('55190084'), b: run('0099'), c: run('77315542'), d: run('สมชาย'), e: run('12345678') };
+      PC.groups = old.g; PC.files = old.f; S.pcQ = old.q; return o; });
+    ok(/พบ 1 รูป/.test(r.a) && /ก๊อต/.test(r.a) && /ทริป 900/.test(r.a) && /12\/12\/2569/.test(r.a) && /เลขตรง/.test(r.a), 'ค้นเลขเต็ม → เจอรูป + คน ทริป วันที่: ' + JSON.stringify(r.a));
+    ok(/AI เดาว่า 55190099/.test(r.b), 'ค้นเลขบางส่วน → เจอรูปไม่มั่นใจ: ' + JSON.stringify(r.b));
+    ok(/เลขบางส่วนที่ AI เห็น/.test(r.c) && /สมชาย/.test(r.d) && /ไม่พบ/.test(r.e), 'ค้นจากเลขที่ AI เห็นบางตัว / ชื่อในรูป / ไม่พบ: ' + JSON.stringify([r.c, r.d, r.e]));
+  }
   ok(!errs.length, 'ไม่มี error ในหน้า: ' + errs.join(' | '));
   await br.close();
   console.log((fail ? '❌' : '✅') + ' page: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);

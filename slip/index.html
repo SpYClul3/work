@@ -311,8 +311,10 @@ async function pcScan(){if(!PC.root||PC.scanning)return;PC.scanning=true;if(S.ta
   else if(IMG_RE.test(name))files.push({h,dir,dirs,name})}};
  try{await walk(PC.root,[],0)}catch(e){toast('อ่านโฟลเดอร์ไม่ได้: '+(e&&e.message||e),false)}
  PC.meta={};try{const mh=await PC.root.getFileHandle(METAN);PC.meta=JSON.parse(await (await mh.getFile()).text())||{}}catch(e){PC.meta={}}
- const by={};
- for(const f of files){f.x=PC.meta[mkey(f)]||null;const d=doneOf(f.name),al=d?null:albumOf(f.name);Object.assign(f,d||{st:'new',meter:''});f.album=al&&al.album||'';
+ const by={},mn={};Object.keys(PC.meta).forEach(k=>{const b=k.split('/').pop();(mn[b]=mn[b]||[]).push(k)});
+ // ย้ายโฟลเดอร์/จัดโฟลเดอร์ใหม่: หาข้อมูลรูปจากชื่อไฟล์ (ชื่อมีเลข·วันที่·ทริป·ชื่อ ไม่ซ้ำกัน) แล้วย้ายไปที่อยู่ใหม่
+ const metaOf=f=>{const k=mkey(f);if(PC.meta[k])return PC.meta[k];const L=(mn[f.name]||[]).filter(o=>PC.meta[o]);if(L.length!==1)return null;const x=PC.meta[L[0]];delete PC.meta[L[0]];PC.meta[k]=x;PC.metaDirty=1;return x};
+ for(const f of files){f.x=metaOf(f);const d=doneOf(f.name),al=d?null:albumOf(f.name);Object.assign(f,d||{st:'new',meter:''});f.album=al&&al.album||'';
   const k=f.dirs.join('/')+(f.album?' · อัลบั้ม '+f.album:'');(by[k]=by[k]||{key:k,dirs:f.dirs,album:f.album,files:[]}).files.push(f);if(al&&al.day)by[k].aday=al.day}
  // รูปที่ตั้งชื่อแล้วแต่ถูกย้ายไปโฟลเดอร์ทริป/คนอื่น: ยึดตามโฟลเดอร์ (ชื่อไฟล์เก่า = แก้ได้ด้วยปุ่ม "ปรับชื่อให้ตรงโฟลเดอร์")
  const gc={};for(const f of files){if(f.st==='new')continue;const dk=f.dirs.join('/');const g0=gc[dk]||(gc[dk]=guess(f.dirs,ws));f.fix=0;
@@ -348,7 +350,7 @@ function pcDraw(){const el=$('body');
   return `<div class="row"><b>👤 เลือกอ่านของ:</b> <select id="whoPick" onchange="this.value?whoOnly(this.value):(PC.groups.forEach(g=>g.on=true),S.pcWho='',pcDraw())" ${S.busy?'disabled':''}><option value="">ทุกคน (${nNew} รูป)</option>${L.map(k=>`<option value="${esc(k)}" ${!all&&one.length===1&&one[0]===k?'selected':''}>${esc(k)} (${M[k].nw} รูป)</option>`).join('')}</select><span class="dpl">หรือติ๊กหลายคนในตาราง 👥 ด้านล่าง</span></div>`})():''}
  ${nNew?`<div class="row"><button type="button" class="btn f" id="goB" onclick="pcGo()" ${S.busy||!onNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลขและเปลี่ยนชื่อ '+onNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}<span class="dpl" id="goP">${esc(S.goMsg||'')}</span>${S.againAt&&!S.busy?`<button type="button" class="btn sm" onclick="clearTimeout(S.again);S.againAt=0;S.goMsg='';pcDraw()">✖ ไม่ต้องลองต่อเอง</button>`:''}</div>
   <div class="dpl">ตรวจ <b>ประเภท · ทริป · คน · วันที่</b> ของแต่ละโฟลเดอร์ก่อนกด (แอปเดาจากชื่อโฟลเดอร์ แก้ได้) — ใช้ตั้งชื่อไฟล์</div>`:(S.goMsg?`<div class="dpl">${esc(S.goMsg)}</div>`:'')}
- <datalist id="trL">${TRIPS.map(t=>`<option value="${t}">`).join('')}</datalist><datalist id="wkL">${wk().map(w=>`<option value="${esc(w)}">`).join('')}</datalist><div id="pcW"></div><div id="grps"></div>`;pcWho();grpDraw()}
+ <datalist id="trL">${TRIPS.map(t=>`<option value="${t}">`).join('')}</datalist><datalist id="wkL">${wk().map(w=>`<option value="${esc(w)}">`).join('')}</datalist><div class="grp"><div class="row" style="margin:0"><b>🔎 ค้นหารูป</b><input id="pcQ" value="${esc(S.pcQ||'')}" placeholder="พิมพ์เลขเครื่องวัด (บางส่วนก็ได้) / ชื่อ / ที่อยู่ / ชื่อไฟล์" style="flex:1;min-width:260px" oninput="S.pcQ=this.value;pcFind()" autocomplete="off"></div><div id="pcQR"></div></div><div id="pcW"></div><div id="grps"></div>`;pcFind();pcWho();grpDraw()}
 // 👥 สรุปแยกตามพนักงาน (ชื่อจากไฟล์ที่ตั้งแล้ว หรือจากโฟลเดอร์) · กดชื่อ = ดูเฉพาะของคนนั้น
 const fWho=(f,g)=>fnClean(f.who||g.who||'')||'(ไม่รู้ชื่อ)';
 function whoMap(){const M={};
@@ -359,6 +361,23 @@ function whoMap(){const M={};
 const whoOn=o=>{const gs=Object.keys(o.gs);return gs.length&&gs.every(i=>PC.groups[i].on)};
 function whoSel(k,on){const o=whoMap().M[k];if(!o)return;Object.keys(o.gs).forEach(i=>PC.groups[i].on=on);pcDraw()}
 function whoOnly(k){PC.groups.forEach(g=>g.on=false);const o=whoMap().M[k];if(o)Object.keys(o.gs).forEach(i=>PC.groups[i].on=true);S.pcWho=k;pcDraw()}
+// 🔎 ค้นหา: เลขเครื่องวัด (บางส่วน) · เลขที่ AI เดา/เห็น · ชื่อ/ที่อยู่ที่ AI เห็น · ชื่อไฟล์/โฟลเดอร์ → เจอรูป + งาน (คน ทริป วันที่) + ข้อมูลใบปลด 2
+function pcFind(){const el=$('pcQR');if(!el)return;const q=String(S.pcQ||'').trim();if(!q){el.innerHTML='';return}
+ const dg=thDig(q).replace(/\D/g,''),txt=q.toLowerCase(),hit=[];   // ไม่ตัดเลข 0 ข้างหน้า (ค้นบางส่วนเช่น 0099)
+ const pm=(p,d)=>{if(!p||!d||p.length!==8)return false;for(let i=0;i+d.length<=8;i++){let ok=true;for(let k=0;k<d.length;k++)if(p[i+k]!=='?'&&p[i+k]!==d[k]){ok=false;break}if(ok)return true}return false};
+ PC.groups.forEach(g=>g.files.forEach(f=>{const x=f.x||{};let sc=0,why='';
+  if(dg.length>=3){if(f.meter===dg){sc=100;why='เลขตรง'}else if(f.meter&&f.meter.indexOf(dg)>=0){sc=80;why='เลขมีส่วนนี้'}
+   else if(f.guess&&f.guess.indexOf(dg)>=0){sc=70;why='AI เดาว่า '+f.guess}
+   else if([x.v2].concat(x.more||[]).some(m=>m&&m.indexOf(dg)>=0)){sc=60;why='AI เห็นเลขนี้ในรูป'}
+   else if(pm(x.part,dg)){sc=50;why='ตรงกับเลขบางส่วนที่ AI เห็น ('+x.part+')'}}
+  if(!sc&&txt.length>=2&&!/^\d+$/.test(q)){const t=[x.name,x.addr,f.name,f.dirs.join('/')].join(' ').toLowerCase();if(t.indexOf(txt)>=0){sc=40;why=x.name&&x.name.toLowerCase().indexOf(txt)>=0?'ชื่อ: '+x.name:x.addr&&x.addr.toLowerCase().indexOf(txt)>=0?'ที่อยู่: '+x.addr:'ชื่อไฟล์/โฟลเดอร์'}}
+  if(sc)hit.push({f,g,sc,why})}));
+ hit.sort((a,b)=>b.sc-a.sc);
+ const inf=m=>m&&S.info&&S.info[m]?'<div class="dpl">📄 ใบปลด 2: '+esc(S.info[m])+'</div>':'';
+ el.innerHTML=!hit.length?`<div class="dpl">ไม่พบรูปที่ตรงกับ "${esc(q)}"${dg.length>=3&&dg.length<8?' · ลองพิมพ์ให้ยาวขึ้น':''}${S.info&&S.info[dg]?'<br>📄 แต่มีในใบปลด 2: '+esc(S.info[dg])+' → ยังไม่มีรูป':''}${PD.items&&PD.items[dg]?'<br>📌 อยู่ในรายการค้างรูป: '+esc([PD.items[dg].who?'👤 '+PD.items[dg].who:'',PD.items[dg].trip?'ทริป '+PD.items[dg].trip:'',PD.items[dg].info||''].filter(Boolean).join(' · ')):''}</div>`
+  :`<div class="dpl">พบ ${hit.length} รูป${hit.length>30?' (แสดง 30 รูปแรก)':''}</div>`+hit.slice(0,30).map(({f,g,why})=>{const j=PC.files.indexOf(f),who=fWho(f,g),tr=f.trip||g.trip,day=f.day||g.day;
+   return `<div class="slr${f.st==='bad'?' bad':''}"><span class="m">${f.st==='ok'?esc(f.meter):f.unsure?'❓ '+esc(f.guess||'ไม่มั่นใจ'):f.st==='bad'?'⚠️ อ่านไม่ออก':'ยังไม่อ่าน'}</span><span class="s"><b>👤 ${esc(who)}</b>${tr?' · ทริป '+esc(tr):''}${day?' · '+esc(thD(day)):''} · ${esc(f.type||g.type||'')}<br>📁 ${esc(f.dirs.join(' / ')||'(โฟลเดอร์หลัก)')} / ${esc(f.name)}<br><span class="dpl">${esc(why)}${x2(f)}</span>${inf(f.meter||f.guess)}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button>${f.st!=='new'?`<button type="button" class="btn sm" onclick="fEdit(${j})">✏️ แก้เลข</button>`:''}</div>`}).join('')}
+const x2=f=>{const x=f.x||{};return (x.name?' · ชื่อในรูป: '+x.name:'')+(x.addr?' · '+x.addr:'')};
 function pcWho(){const el=$('pcW');if(!el)return;const {M,ks}=whoMap();
  if(!ks.length){el.innerHTML='';return}
  if(S.pcWho&&!M[S.pcWho])S.pcWho='';
@@ -774,7 +793,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-14c';
+const BUILD='2026-12-15a';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
