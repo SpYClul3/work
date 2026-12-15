@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b24">
+<meta name="robots" content="noindex,nofollow">
+<title>ตรวจรูปใบปลดสาย - ศิวภัทร ไฟฟ้า เซอร์วิส</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="apple-touch-icon" href="icon-180-apple.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>
+// ===== ลิงก์เว็บแอป Apps Script ของแอปนี้ (ลงท้าย /exec) — ใส่ในหน้า ⚙️ ตั้งค่า ของแอปก็ได้ =====
+window.API_URL = 'https://script.google.com/macros/s/AKfycbyXrHq_IvbhqxSLWIOAWBakIoUpJaxBIZuW0wcbG6-wd8MxHcsa876XvVYzhYAbik1O/exec';
+</script>
+<style>
+:root{--bg:#050b24;--p:#0a1642;--b:#1d3a8a;--t:#e8eeff;--m:#8fa3d6;--blue:#1e6bff;--cy:#22b8ff;--ok:#5cf29a;--bad:#ff8b8b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}body{background:radial-gradient(1200px 600px at 70% -10%,#1b2a7a55,transparent),var(--bg);color:var(--t);font-family:Kanit,'Noto Sans Thai',Thonburi,sans-serif;font-size:16px;line-height:1.55;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:#071437;border:1px solid var(--b);border-radius:9px;padding:8px 10px;font-size:16px;min-width:0}
+textarea{width:100%;min-height:110px}
+.wrap{max-width:1280px;margin:0 auto;padding:12px 12px calc(40px + env(safe-area-inset-bottom));padding-top:calc(12px + env(safe-area-inset-top))}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--b);border-radius:14px;background:linear-gradient(90deg,#0a1a5a,#2a1a58 70%,#7a3a5a);position:relative;overflow:hidden}
+header>*:not(.art){position:relative}
+header .art{position:absolute;inset:0 0 0 auto;width:45%;height:100%;object-fit:cover;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+header img.logo{width:48px;height:48px;border-radius:12px;flex:none}
+header h1{flex:1;font-size:19px;font-weight:600;color:#cfe0ff;line-height:1.3}header h1 small{display:block;font-size:13.5px;color:#ffd23a;font-weight:500}
+.chip{background:#0b1a5a;border:1px solid #2a4aaa;border-radius:99px;padding:4px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tab{background:#0b1a5a;border:1px solid #2a4aaa;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:15px}.tab.on{background:linear-gradient(135deg,var(--blue),var(--cy));border-color:transparent;color:#fff;font-weight:500}
+.card{background:linear-gradient(180deg,#0a1646ee,#070f33ee);border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:12px}
+.btn{background:#0f2163;border:1px solid #2a4aaa;border-radius:9px;padding:7px 13px;cursor:pointer;font-size:15px}.btn.f{background:linear-gradient(135deg,var(--blue),var(--cy));border-color:transparent;color:#fff;font-weight:500}.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:3px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row>input,.row>select{flex:1;min-width:110px}
+.dpl{color:var(--m);font-size:14px}.slh{line-height:1.75;font-size:15px}.slh code{background:#102470;border-radius:5px;padding:1px 6px}
+.qbar{background:#3a2a05;border:1px solid #8a6a10;border-radius:9px;padding:7px 10px;margin:8px 0;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sl2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.sl2 div{border:1px solid #2a4aaa;border-radius:10px;padding:8px;text-align:center;background:#0b1a5a;font-size:14px}.sl2 b{display:block;font-size:28px}.sl2 .g b{color:var(--ok)}.sl2 .r b{color:var(--bad)}
+.slr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #1b2a6a;font-size:14px}.slr .m{font-weight:600;min-width:90px}.slr .s{color:var(--m);font-size:13px;flex:1;min-width:150px}.slr.bad .m{color:#ffb980}
+.slg{margin:10px 0 4px;padding:7px 10px;border-radius:8px;background:#102470;display:flex;gap:8px;align-items:center;flex-wrap:wrap;cursor:pointer;list-style:none}.slg b{flex:1}
+.grp{border:1px solid #2a4aaa;border-radius:10px;padding:8px 10px;margin:8px 0;background:#0b1a5a}.grp .p{font-size:13px;color:var(--m);word-break:break-all}.grp.off{opacity:.45}
+.grp .row input,.grp .row select{flex:1;min-width:90px}
+.sum{border-radius:12px;padding:12px 14px;margin:8px 0;font-size:18px;line-height:1.5}.sum b{font-size:22px}.sum small{display:block;font-size:14px;margin-top:4px;color:#ffe3a0}.sum.bad{background:#3a0c18;border:1px solid #a03040}.sum.good{background:#0b3a22;border:1px solid #2a9a5a}
+.gt{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.gt th,.gt td{border-bottom:1px solid #1b2a6a;padding:5px 6px;text-align:center}.gt th{color:var(--m);font-weight:500}.gt td:first-child,.gt th:first-child{text-align:left}.gt tr{cursor:pointer}.gt tr.bad td:last-child b{color:var(--bad)}
+.wt tr.on td{background:#1b2a6a}.wb{font-weight:400;font-size:13px;margin-left:6px;padding:1px 8px;border-radius:10px;background:#1b2a6a;color:#cfe0ff}
+select.own{max-width:130px;font-size:13px;padding:3px 6px}
+.empty{color:var(--m);text-align:center;padding:24px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}.modal.show{display:flex}
+.modal .box{background:#0a1646;border:1px solid var(--b);border-radius:14px;padding:16px;width:min(460px,100%);max-height:92vh;overflow:auto}
+.modal h3{margin-bottom:8px}.modal label{display:block;margin:8px 0 3px;font-size:14px;color:var(--m)}.modal input{width:100%}
+#zv{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:30;overflow:hidden;cursor:zoom-in;user-select:none}#zv.show{display:flex}#zv.zm{cursor:grab}#zv.drag{cursor:grabbing}#zv img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;transition:transform .08s}#zv.drag img{transition:none}
+.zvt{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:#0b1640e6;border:1px solid #2a4a9a;border-radius:12px;padding:6px 10px;z-index:2}.zvt .dpl{min-width:48px;text-align:center}
+.zvh{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#aab}
+#zv .cap{position:absolute;top:10px;left:0;right:0;text-align:center;font-weight:600;text-shadow:0 1px 4px #000}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f2163;border:1px solid #2a4aaa;border-radius:10px;padding:9px 16px;z-index:40;display:none;max-width:92vw;text-align:center}#toast.err{background:#5a1020;border-color:#a03040}
+h4{margin:14px 0 2px;color:#cfe0ff}
+#rv{position:fixed;inset:0;background:#020617;display:none;z-index:25}#rv.show{display:flex}
+#rvSt{flex:1;position:relative;overflow:hidden;background:#000;cursor:grab;touch-action:none;min-height:0}#rvSt.drag{cursor:grabbing}
+#rvImg{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#rvSt .tools{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}#rvSt .tools .btn{background:#0f2163dd}
+#rvSt .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--m)}
+.rvS{width:360px;flex:none;display:flex;flex-direction:column;gap:8px;padding:12px;border-left:1px solid var(--b);background:#0a1646;overflow:auto}
+.rvS .bar{height:6px;border-radius:9px;background:#102470;overflow:hidden}.rvS .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cy))}
+#rvIn{font-size:30px;letter-spacing:3px;font-weight:600;text-align:center;width:100%;padding:10px;border-width:2px}#rvIn.good{border-color:var(--ok)}#rvIn.bad{border-color:var(--bad)}
+.rvS .hint{font-size:13px;color:var(--m)}.rvS .nt{font-size:14px;background:#3a2a05;border:1px solid #8a6a10;border-radius:8px;padding:5px 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{background:#102470;border:1px solid #2a4aaa;border-radius:99px;padding:3px 11px;cursor:pointer;font-size:15px}.chips button:first-child.k{border-color:var(--cy)}
+.kb{font-size:12.5px;color:var(--m);line-height:1.7}.kb kbd{background:#102470;border:1px solid #2a4aaa;border-radius:5px;padding:0 5px;font:inherit;color:var(--t)}
+#pdW select{width:auto;min-width:130px;padding:5px 8px;font-size:14px}#pdW .row>select{min-width:170px}
+.cys select{width:auto;min-width:200px;max-width:420px;padding:6px 10px;font-size:14px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{background:#0d1a45;border:1px solid #2a4a9a;color:inherit;border-radius:999px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}.chip.on{background:#2a6aca;border-color:#5a9aff}
+.pgh{display:flex;gap:8px;align-items:center;margin:12px 0 4px}.pgh b{flex:1}.pdt{width:100%;border-collapse:collapse;font-size:14px}.pdt th{color:var(--m);font-weight:500;text-align:left;padding:4px 6px;border-bottom:1px solid #2a4a9a}.pdt td{padding:4px 6px;border-bottom:1px solid #1b2a6a;vertical-align:middle}.pdt td.m{font-weight:600;white-space:nowrap}.pdt select{max-width:150px}.pdi{width:100%;min-width:260px;background:#0a1438;border:1px solid #2a4a9a;color:inherit;border-radius:6px;padding:4px 6px;font:inherit;font-size:13px}
+.upb{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99;background:#1f7a3a;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 4px 18px #0008;cursor:pointer;font-size:15px;max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img class="art" src="hdr.jpg" alt=""><img class="logo" src="icon-192.png" alt=""><h1>ตรวจรูปใบปลดสาย<small>ศิวภัทร ไฟฟ้า เซอร์วิส</small></h1><span class="chip" onclick="openSet()" title="ตั้งค่า">👤 <span id="meChip">—</span> ⚙️</span></header>
+<div class="tabs" id="tabs"></div>
+<div class="card" id="body"></div>
+</div>
+
+<div class="modal" id="setM"><div class="box"><h3>⚙️ ตั้งค่า</h3>
+ <label>ชื่อผู้ใช้เครื่องนี้</label><input id="meIn" placeholder="เช่น หัวหน้า / บาส">
+ <label>รหัสทีม (ดูได้จากหน้า Apps Script หลังกด setup)</label><input id="keyIn" type="password" autocomplete="off" inputmode="numeric">
+ <label>ลิงก์เว็บแอป Apps Script (ลงท้าย /exec)</label><input id="apiIn" placeholder="https://script.google.com/macros/s/…/exec">
+ <details id="nkBox" style="margin-top:10px"><summary class="dpl" style="cursor:pointer">🔒 เปลี่ยนรหัสทีม (ทุกเครื่องจะต้องใส่รหัสใหม่)</summary>
+ <label>รหัสทีมใหม่ (ตัวเลข/อังกฤษ 4-20 ตัว)</label><input id="nk1" type="password" autocomplete="new-password" inputmode="numeric">
+ <label>พิมพ์รหัสใหม่อีกครั้ง</label><input id="nk2" type="password" autocomplete="new-password" inputmode="numeric">
+ <div class="row" style="justify-content:flex-end"><button class="btn f" id="nkB" type="button" onclick="newKey()">เปลี่ยนรหัสทีม</button></div></details>
+ <div class="dpl" id="setMsg" style="margin-top:8px"></div>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeSet()">ปิด</button><button class="btn f" id="saveB" onclick="saveSet()">บันทึก</button></div></div></div>
+<div id="zv"><div class="cap" id="zvCap"></div><img id="zvImg" alt="" draggable="false">
+ <div class="zvt"><button type="button" class="btn sm" onclick="zvZoom(1.4)" title="ซูมเข้า (+ หรือหมุนลูกกลิ้งเมาส์)">➕ ซูมเข้า</button><button type="button" class="btn sm" onclick="zvZoom(1/1.4)" title="ซูมออก (-)">➖ ซูมออก</button><button type="button" class="btn sm" onclick="zvFit()" title="พอดีจอ (F)">🔲 พอดีจอ</button><button type="button" class="btn sm" onclick="zv100()" title="ขนาดจริงของรูป ทุกจุดชัดเท่าที่กล้องถ่ายได้ (1)">🔍 100% ขนาดจริง</button><button type="button" class="btn sm" onclick="zvRot()" title="หมุน (R)">🔄 หมุน</button><button type="button" class="btn sm" id="zvE" onclick="zvEnh()" title="ปรับให้ชัด (E)">✨ ปรับชัด</button><span class="dpl" id="zvP">100%</span><button type="button" class="btn sm" onclick="zvClose()" title="ปิด (Esc)">✖ ปิด</button></div>
+ <div class="zvh">หมุนลูกกลิ้งเมาส์ = ซูมตรงจุดที่ชี้ · ดับเบิลคลิก = ซูม 3 เท่า/กลับ · ลากรูป = เลื่อนดู · Esc = ปิด</div></div>
+<div id="rv"><div id="rvSt"><img id="rvImg" alt=""><div class="ld" id="rvLd">⏳ กำลังเปิดรูป…</div>
+ <div class="tools"><button type="button" class="btn sm" onclick="rvRot(-90)" title="หมุนซ้าย">⟲</button><button type="button" class="btn sm" onclick="rvRot(90)" title="หมุนขวา (R)">⟳ หมุน</button><button type="button" class="btn sm" onclick="rvZoom(1.4)">🔍+</button><button type="button" class="btn sm" onclick="rvZoom(1/1.4)">🔍−</button><button type="button" class="btn sm" onclick="rvFit()" title="F">⤢ พอดีจอ</button><button type="button" class="btn sm" onclick="rvEnh()" title="E">✨ ปรับภาพให้ชัด</button></div></div>
+ <div class="rvS"><div class="row" style="margin:0"><b style="flex:1" id="rvT">✏️ พิมพ์เลขจากรูป</b><button type="button" class="btn sm" onclick="rvClose()" title="Esc">✖ ปิด</button></div>
+ <div class="bar"><i id="rvBar"></i></div><div class="hint" id="rvF"></div><div id="rvNt"></div>
+ <label class="hint" for="rvIn">เลขเครื่องวัด (ดูจากรูป · ตัวเลข 8 หลักเท่านั้น)</label><input id="rvIn" inputmode="numeric" autocomplete="off" spellcheck="false">
+ <div class="hint" id="rvC"></div><div class="chips" id="rvCh"></div>
+ <div class="row" style="margin:0"><button type="button" class="btn f" style="flex:1" onclick="rvSave()">✅ บันทึก + รูปถัดไป</button></div>
+ <button type="button" class="btn" id="rvDp" onclick="rvDeep()">🤖 ให้ AI ดูรูปนี้ใหม่แบบละเอียด</button>
+ <div class="row" style="margin:0"><button type="button" class="btn" onclick="rvGo(-1)">◀ ก่อนหน้า</button><button type="button" class="btn" style="flex:1" onclick="rvGo(1)">ข้าม ▶</button><button type="button" class="btn" onclick="rvNo()" title="ตั้งเป็นอ่านไม่ออก">🚫 อ่านไม่ได้จริง</button></div>
+ <div class="kb"><kbd>Enter</kbd> บันทึก+ถัดไป · <kbd>Tab</kbd> ใช้เลขที่แนะนำ · <kbd>PgDn</kbd>/<kbd>PgUp</kbd> ถัดไป/ก่อนหน้า · <kbd>R</kbd> หมุน · <kbd>F</kbd> พอดีจอ · <kbd>E</kbd> ปรับภาพให้ชัด · ล้อเมาส์ = ซูม · ลาก = เลื่อนรูป · ดับเบิลคลิก = ซูมตรงนั้น · <kbd>Esc</kbd> ปิด</div></div></div>
+<div id="toast"></div>
+
+<script>
+// ===== พื้นฐาน =====
+const $=id=>document.getElementById(id);
+const LS=k=>{try{return localStorage.getItem('sp_'+k)||''}catch(e){return''}};
+const LSset=(k,v)=>{try{if(v)localStorage.setItem('sp_'+k,v);else localStorage.removeItem('sp_'+k)}catch(e){}};
+const jq=v=>esc(JSON.stringify(String(v==null?'':v)));// ใส่ข้อความใน onclick ได้ปลอดภัย (ชื่อมี ' หรือ \ ก็ไม่พัง)
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=n=>(n<10?'0':'')+n;
+const api=()=>(LS('api')||window.API_URL||'').trim();
+let TT=null;
+function toast(t,ok){const e=$('toast');e.textContent=t;e.className=ok===false?'err':'';e.style.display='block';clearTimeout(TT);TT=setTimeout(()=>e.style.display='none',ok===false?5000:2600)}
+// เรียกเซิร์ฟเวอร์: คืน Promise ของ data · รหัสทีมผิด/ยังไม่ใส่ → เปิดหน้าตั้งค่า
+async function call(fn,args){const u=api();if(!u){openSet('ใส่ลิงก์เว็บแอป Apps Script ก่อน');throw new Error('ยังไม่ได้ใส่ลิงก์เว็บแอป')}
+ let j;try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LS('key'),tok:LS('tok'),fn,args:args||{},who:LS('me')||'ไม่ระบุ'})});j=await r.json()}
+ catch(e){throw new Error('ต่อเซิร์ฟเวอร์ไม่ได้ (เน็ตหลุด หรือลิงก์ผิด)')}
+ if(j.tok)LSset('tok',j.tok);   // บัตรเครื่อง: ใส่รหัสถูกแล้วได้บัตร → ไม่โดนพักเมื่อคนอื่นใส่รหัสผิด
+ if(!j.ok){if(j.badKey||j.noKey)openSet(j.error);throw new Error(j.error||'ผิดพลาด')}
+ return j.data}
+const callT=(fn,args)=>call(fn,args).catch(e=>{toast(String(e&&e.message||e),false);throw e});
+function openSet(msg){$('meIn').value=LS('me');$('keyIn').value=LS('key');$('apiIn').value=LS('api')||window.API_URL||'';$('setMsg').textContent=msg||'';$('setM').classList.add('show')}
+function closeSet(){$('setM').classList.remove('show')}
+function saveSet(){const u=$('apiIn').value.trim();if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){$('setMsg').textContent='❌ ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec';return}
+ LSset('me',$('meIn').value.trim());LSset('key',$('keyIn').value.trim());if(u!==api())LSset('tok','');LSset('api',u===window.API_URL?'':u);meShow();closeSet();INFO=null;loadInfo();tab(S.tab)}
+async function newKey(){const a=$('nk1').value.trim(),b=$('nk2').value.trim(),m=$('setMsg');
+ if(!/^[0-9A-Za-z]{4,20}$/.test(a)){m.textContent='❌ รหัสใหม่ต้องเป็นตัวเลข/ตัวอักษรอังกฤษ 4-20 ตัว';return}
+ if(a!==b){m.textContent='❌ รหัสใหม่ 2 ช่องไม่ตรงกัน';return}
+ if(!LS('key')){m.textContent='❌ ใส่รหัสทีมเดิมแล้วกดบันทึกก่อน';return}
+ if(!confirm('เปลี่ยนรหัสทีมเป็น '+a+' ?\nทุกเครื่องจะต้องใส่รหัสใหม่'))return;
+ m.textContent='⏳ กำลังเปลี่ยน…';try{await call('setKey',{key:a});LSset('key',a);$('keyIn').value=a;$('nk1').value=$('nk2').value='';$('nkBox').open=false;m.textContent='✅ เปลี่ยนรหัสทีมแล้ว — แจ้งรหัสใหม่ให้ทีม';toast('เปลี่ยนรหัสทีมแล้ว')}catch(e){m.textContent='❌ '+(e&&e.message||e)}}
+function meShow(){$('meChip').textContent=LS('me')||'ตั้งค่า'}
+let INFO=null;
+function loadInfo(){if(!api()||!LS('key'))return Promise.resolve(null);return call('info').then(r=>{INFO=r;return r}).catch(()=>null)}
+const wk=()=>(INFO&&INFO.workers)||[];
+const day0=n=>{const d=new Date();d.setDate(d.getDate()-(n||0));return d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate())};
+const thD=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d.slice(8,10)+'/'+d.slice(5,7)+'/'+(+d.slice(0,4)+543):String(d||'');
+const thDig=s=>String(s==null?'':s).replace(/[๐-๙]/g,c=>'๐๑๒๓๔๕๖๗๘๙'.indexOf(c));
+const norm=s=>thDig(s).replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+function copyTxt(t,msg){const done=()=>toast(msg||'คัดลอกแล้ว');const old=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()};
+ try{navigator.clipboard.writeText(t).then(done,old)}catch(e){old()}}
+function lineShare(t){window.open('https://line.me/R/share?text='+encodeURIComponent(t),'_blank')}
+// ย่อรูปก่อนส่ง (ด้านยาวสุด max px) → dataURL jpeg
+function imgSmall(file,max,q){return new Promise(ok=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
+
+// ---- อ่านเลขจากใบปลด 2 (วาง/พิมพ์ · Excel · CSV · PDF · รูป) ----
+function nums(t){const seen={},out=[];(thDig(t).match(/\d+/g)||[]).forEach(x=>{const m=norm(x);if(/^\d{8}$/.test(m)&&!/^4400/.test(m)&&!seen[m]){seen[m]=1;out.push(m)}});return out}
+function cnt(){const e=$('inT');if(!e)return;S.inTxt=e.value;const n=nums(e.value).length;$('cntT').textContent=n?'พบเลขเครื่องวัด '+n+' เลข':''}
+function addNums(a){const e=$('inT'),have=nums(e.value),add=a.filter(x=>have.indexOf(x)<0);if(add.length)e.value=(e.value.trim()?e.value.trim()+'\n':'')+add.join('\n');cnt();return add.length}
+function msg(t){const e=$('msg');if(e)e.innerHTML=t}
+// ตารางจาก Excel/CSV: มีหัวคอลัมน์ "เครื่องวัด…" = เอาคอลัมน์นั้น · ไม่มี = เลข 8 หลักทุกช่อง
+// ชื่อผู้ปฏิบัติงานจากไฟล์ (เช่น "นายบาส ใจดี") → ใช้ชื่อเดียวกับโฟลเดอร์/รายชื่อทีม ("บาส") จะได้อยู่กลุ่มเดียวกัน
+function canonWho(v){v=fnClean(v).slice(0,40);const ks={};wk().forEach(w=>ks[w]=1);PC.files.forEach(f=>{if(f.who)ks[f.who]=1});
+ const hit=Object.keys(ks).filter(w=>w.length>=2&&v.indexOf(w)>=0).sort((a,b)=>b.length-a.length)[0];return hit||v.slice(0,30)}
+let LENBAD=[];   // ช่องเลขเครื่องวัดในไฟล์ที่ไม่ใช่ 8 หลัก (ไม่นำมาใช้ · แจ้งให้ดู)
+const MHEAD=/เครื่องวัด|มิเตอร์|มิเตอ|หมายเลขเครื่อง|meter|PEA\s*No/i;
+function fromTable(rows){rows=rows.map(r=>Array.from(r||[],c=>c==null?'':String(c)));let hc=-1,hr=-1;rows.slice(0,40).some((r,i)=>r.some((c,j)=>{if(MHEAD.test(c)&&!/ใกล้เคียง|ยี่ห้อ|ขนาด|ชนิด|แบบ|รุ่น/.test(c)&&c.length<40){hr=i;hc=j;return true}return false}));
+ if(hc<0){const cnt={};rows.forEach(r=>r.forEach((c,j)=>{const t=norm(thDig(c));if(/^\d{8}$/.test(t)&&!/^4400/.test(t))cnt[j]=(cnt[j]||0)+1}));const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  if(best!=null&&cnt[best]>=3){hc=+best;hr=rows.findIndex(r=>/^\d{8}$/.test(norm(thDig(r[hc]||''))))-1}}
+ if(hc>=0){const H=rows[hr]||[],col=re=>H.findIndex((h,j)=>j!==hc&&re.test(h||'')),cw=col(/พนักงาน|ผู้ปฏิบัติ|ผู้รับผิดชอบ|ช่าง|ผู้ส่ง|ผู้ตัด|ผู้ปลด/),cm=col(/MRU|สายจด/i),ct=col(/ทริป|trip/i),dc=H.map((h,j)=>j!==hc&&/ชื่อ|ที่อยู่|ที่ตั้ง|บ้านเลขที่|ซอย|ถนน|แขวง|เขต|บัญชี|CA|สาย|ทริป/i.test(h||'')&&!/ใกล้เคียง|เครื่องวัด/.test(h)&&j!==cw&&j!==cm&&j!==ct?j:-1).filter(j=>j>=0);
+
+  rows.slice(hr+1).forEach(r=>{const m=nums(r[hc]||'')[0];if(!m){const z=norm(r[hc]||'');if(z.length>=5&&z.length<=12&&!/^4400/.test(z))LENBAD.push(String(r[hc]).trim().slice(0,20));return}const t=dc.map(j=>String(r[j]==null?'':r[j]).trim()).filter(Boolean).join(' · ').slice(0,140);if(t)S.info[m]=t;
+   if(cw>=0&&String(r[cw]||'').trim())S.own[m]=canonWho(r[cw]);if(cm>=0&&String(r[cm]||'').trim())S.mru[m]=String(r[cm]).replace(/\s/g,'').toUpperCase();if(ct>=0&&tIx(r[ct])>=0)S.tripOf[m]=norm(r[ct])});
+  return nums(rows.slice(hr+1).map(r=>r[hc]||'').join('\n'))}
+ return nums(rows.map(r=>r.join(' ')).join('\n')).filter(m=>m.length===8)}
+async function unzip(buf){const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('อ่านไฟล์ Excel ไม่ได้ — ถ้าเป็น .xls แบบเก่า ให้บันทึกเป็น .xlsx หรือ .csv ก่อน');
+ const n=v.getUint16(e+10,true),out={},td=new TextDecoder();let p=v.getUint32(e+16,true);
+ for(let k=0;k<n;k++){const meth=v.getUint16(p+10,true),csz=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);let name=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  const nn=name.replace(/^\//,'').toLowerCase();if(!/^xl\/(sharedstrings|worksheets\/sheet\d+)\.xml$/.test(nn))continue;name=nn.replace('sharedstrings','sharedStrings');
+  const s=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),data=u8.subarray(s,s+csz);
+  out[name]=meth===0?td.decode(data):await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+ return out}
+const unXml=s=>String(s).replace(/&#x([0-9a-f]+);/gi,(_,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(_,d)=>String.fromCodePoint(+d)).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+async function xlsx(buf){const z=await unzip(buf),ss=[];(z['xl/sharedStrings.xml']||'').replace(/<si>([\s\S]*?)<\/si>/g,(_,x)=>{ss.push(unXml((x.match(/<t[^>]*>([\s\S]*?)<\/t>/g)||[]).map(t=>t.replace(/<[^>]+>/g,'')).join('')));return ''});
+ let out=[];Object.keys(z).filter(k=>/worksheets/.test(k)).sort().forEach(k=>{const rows={};let rn=0;z[k].replace(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g,(_,ra,rb)=>{const rr=(ra.match(/\br="(\d+)"/)||[])[1];rn=rr?+rr:rn+1;let cn=0;
+  (rb||'').replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,(_,a,body)=>{const r=(a.match(/\br="([A-Z]+)\d+"/)||[]),t=(a.match(/\bt="(\w+)"/)||[])[1];
+   let c=0;if(r[1]){for(const ch of r[1])c=c*26+ch.charCodeAt(0)-64}else c=cn+1;cn=c;if(!body)return '';
+   let val=(body.match(/<v>([\s\S]*?)<\/v>/)||[])[1];if(t==='s')val=ss[+val];else if(t==='inlineStr')val=(body.match(/<t[^>]*>([\s\S]*?)<\/t>/)||[])[1];
+   (rows[rn]=rows[rn]||[])[c-1]=unXml(val==null?'':val);return ''});return ''});
+  out=out.concat(fromTable(Object.keys(rows).sort((a,b)=>a-b).map(i=>Array.from(rows[i],x=>x==null?'':String(x)))))});
+ return out}
+// อ่าน Excel แบบเก่า (.xls): ไฟล์ตาราง HTML ที่ตั้งชื่อเป็น .xls · หรือ .xls จริง (BIFF8 ในไฟล์ CFB)
+function xlsOld(buf){const u8=new Uint8Array(buf),v=new DataView(buf);
+ if(!(u8[0]===0xD0&&u8[1]===0xCF&&u8[2]===0x11&&u8[3]===0xE0)){let t=new TextDecoder().decode(u8);if(/<table/i.test(t))return htmlRows(t);if(/[,\t]/.test(t))return [t.split(/\r?\n/).map(l=>l.split(/[,\t;|]/))];throw new Error('อ่านไฟล์ .xls นี้ไม่ได้ — เปิดแล้วบันทึกเป็น .xlsx หรือ .csv ก่อน')}
+ const ss=1<<v.getUint16(30,true),ms=1<<v.getUint16(32,true),cut=v.getUint32(56,true),sec=i=>512+i*ss;
+ const difat=[];for(let i=0;i<109;i++){const x=v.getUint32(76+i*4,true);if(x<0xFFFFFFFA)difat.push(x)}
+ let dn=v.getUint32(68,true),nd=v.getUint32(72,true);while(nd-->0&&dn<0xFFFFFFFA){const per=ss/4-1;for(let i=0;i<per;i++){const x=v.getUint32(sec(dn)+i*4,true);if(x<0xFFFFFFFA)difat.push(x)}dn=v.getUint32(sec(dn)+per*4,true)}
+ const fat=[];difat.forEach(s=>{for(let i=0;i<ss/4;i++)fat.push(v.getUint32(sec(s)+i*4,true))});
+ const chain=(st,f,sz,rd)=>{const out=[];let s=st,g=0;while(s<0xFFFFFFFA&&g++<1e6){out.push(rd(s));s=f[s]}const r=new Uint8Array(out.reduce((a,b)=>a+b.length,0));let o=0;out.forEach(b=>{r.set(b,o);o+=b.length});return sz!=null?r.subarray(0,sz):r};
+ const big=(st,sz)=>chain(st,fat,sz,s=>u8.subarray(sec(s),sec(s)+ss));
+ const dir=big(v.getUint32(48,true)),dv=new DataView(dir.buffer,dir.byteOffset,dir.byteLength),ents=[];
+ for(let o=0;o+128<=dir.length;o+=128){const nl=dv.getUint16(o+64,true);let nm='';for(let i=0;i<nl/2-1;i++)nm+=String.fromCharCode(dv.getUint16(o+i*2,true));ents.push({nm,type:dir[o+66],st:dv.getUint32(o+116,true),sz:dv.getUint32(o+120,true)})}
+ const wb=ents.find(e=>e.type===2&&/^(workbook|book)$/i.test(e.nm));if(!wb)throw new Error('ไม่พบข้อมูลตารางในไฟล์ .xls');
+ let data;if(wb.sz<cut){const root=ents[0],mstream=big(root.st),mf=[];const mfs=big(v.getUint32(60,true));const mv=new DataView(mfs.buffer,mfs.byteOffset,mfs.byteLength);for(let i=0;i<mfs.length/4;i++)mf.push(mv.getUint32(i*4,true));
+  data=chain(wb.st,mf,wb.sz,s=>mstream.subarray(s*ms,s*ms+ms))}else data=big(wb.st,wb.sz);
+ return biff(data)}
+function htmlRows(t){const d=new DOMParser().parseFromString(t,'text/html');return Array.from(d.querySelectorAll('table')).map(tb=>Array.from(tb.rows).map(r=>Array.from(r.cells).map(c=>c.textContent.trim())))}
+function biff(d){const v=new DataView(d.buffer,d.byteOffset,d.byteLength),sst=[],sheets=[];let cur=null,p=0,lastF=null;
+ const rk=x=>{let n;if(x&2)n=x>>2;else{const b=new DataView(new ArrayBuffer(8));b.setUint32(4,x&0xFFFFFFFC,true);n=b.getFloat64(0,true)}return x&1?n/100:n};
+ const put=(r,c,val)=>{if(!cur)return;(cur[r]=cur[r]||[])[c]=val==null?'':typeof val==='number'?(Number.isInteger(val)?String(val):String(+val.toFixed(6))):String(val)};
+ const str16=(o,lenBytes)=>{const n=lenBytes===1?d[o]:v.getUint16(o,true),fl=d[o+lenBytes];let q=o+lenBytes+1,s='';if(fl&8)q+=2;if(fl&4)q+=4;for(let i=0;i<n;i++){if(fl&1){s+=String.fromCharCode(v.getUint16(q,true));q+=2}else s+=String.fromCharCode(d[q++])}return s};
+ while(p+4<=d.length){const ty=v.getUint16(p,true),ln=v.getUint16(p+2,true),b=p+4;p=b+ln;
+  if(ty===0x0809){const kind=v.getUint16(b+2,true);if(kind===0x10){cur=[];sheets.push(cur)}else cur=null}
+  else if(ty===0x00FC){const segs=[[b,ln]];let q=p;while(q+4<=d.length&&v.getUint16(q,true)===0x003C){const l2=v.getUint16(q+2,true);segs.push([q+4,l2]);q+=4+l2}p=q;readSST(segs)}
+  else if(ty===0x00FD)put(v.getUint16(b,true),v.getUint16(b+2,true),sst[v.getUint32(b+6,true)]);
+  else if(ty===0x0203)put(v.getUint16(b,true),v.getUint16(b+2,true),v.getFloat64(b+6,true));
+  else if(ty===0x027E)put(v.getUint16(b,true),v.getUint16(b+2,true),rk(v.getUint32(b+6,true)));
+  else if(ty===0x00BD){const r=v.getUint16(b,true),c0=v.getUint16(b+2,true),n=(ln-6)/6;for(let i=0;i<n;i++)put(r,c0+i,rk(v.getUint32(b+4+i*6+2,true)))}
+  else if(ty===0x0204)put(v.getUint16(b,true),v.getUint16(b+2,true),str16(b+6,2));
+  else if(ty===0x00D6)put(v.getUint16(b,true),v.getUint16(b+2,true),str16(b+6,2));
+  else if(ty===0x0006){const r=v.getUint16(b,true),c=v.getUint16(b+2,true);if(v.getUint16(b+12,true)===0xFFFF){if(d[b+6]===0)lastF=[r,c]}else put(r,c,v.getFloat64(b+6,true))}
+  else if(ty===0x0207&&lastF){put(lastF[0],lastF[1],str16(b,2));lastF=null}}
+ function readSST(segs){let si=0,o=segs[0][0],end=segs[0][0]+segs[0][1];const n=v.getUint32(o+4,true);o+=8;
+  const nextSeg=()=>{si++;if(si>=segs.length)return false;o=segs[si][0];end=o+segs[si][1];return true};
+  const need=k=>{if(o+k>end&&o>=end)nextSeg()};
+  const skip=k=>{while(k>0){const a=Math.min(k,end-o);o+=a;k-=a;if(k>0&&!nextSeg())return}};
+  for(let i=0;i<n;i++){need(3);if(si>=segs.length)break;const cch=v.getUint16(o,true);let fl=d[o+2];o+=3;let runs=0,ext=0;
+   if(fl&8){need(2);runs=v.getUint16(o,true);o+=2}if(fl&4){need(4);ext=v.getUint32(o,true);o+=4}
+   let s='',left=cch;while(left>0){if(o>=end){if(!nextSeg())break;fl=d[o++]}const w=fl&1?2:1,can=Math.min(left,Math.floor((end-o)/w));
+    for(let k=0;k<can;k++){s+=String.fromCharCode(w===2?v.getUint16(o,true):d[o]);o+=w}left-=can;if(can===0&&left>0&&o<end)o=end}
+   skip(runs*4+ext);sst.push(s)}}
+ return sheets.map(sh=>Array.from(sh,r=>r?Array.from(r,x=>x==null?'':x):[]))}
+const readF=(f,how)=>new Promise((ok,bad)=>{const fr=new FileReader();fr.onerror=()=>bad(new Error('อ่านไฟล์ไม่ได้'));fr.onload=()=>ok(fr.result);fr[how](f)});
+async function oneFile(f){const nm=String(f.name||'').toLowerCase(),ty=String(f.type||'');
+ if(/\.xlsx$/.test(nm))return xlsx(await readF(f,'readAsArrayBuffer'));
+ if(/\.xls$/.test(nm)){const b=await readF(f,'readAsArrayBuffer'),u=new Uint8Array(b);if(u[0]===0x50&&u[1]===0x4B)return xlsx(b);return [].concat(...xlsOld(b).map(fromTable))}
+ if(/\.(csv|txt)$/.test(nm)||ty.indexOf('text/')===0){const t=await readF(f,'readAsText');return fromTable(t.split(/\r?\n/).map(l=>l.split(/[,\t;|]/)))}
+ if(/\.pdf$/.test(nm)||ty==='application/pdf'){if(f.size>10e6)throw new Error('PDF ใหญ่เกิน 10 MB');const d=await readF(f,'readAsDataURL');const r=await call('readList',{b64:d,mime:'application/pdf'});Object.assign(S.info,r.info||{});Object.assign(S.mru,r.mru||{});return r.meters||[]}
+ if(ty.indexOf('image/')===0||/\.(jpe?g|png|webp)$/.test(nm)){const d=await imgSmall(f,2400,.9);if(!d)throw new Error('เปิดรูปไม่ได้');const r=await call('readList',{b64:d,mime:'image/jpeg'});Object.assign(S.info,r.info||{});Object.assign(S.mru,r.mru||{});return r.meters||[]}
+ throw new Error('ไม่รู้จักไฟล์ '+f.name)}
+async function loadFiles(inp){const fs=Array.from(inp.files||[]);inp.value='';if(!fs.length)return;let n=0;const err=[];LENBAD=[];
+ for(let i=0;i<fs.length;i++){msg('⏳ กำลังอ่าน '+esc(fs[i].name||'รูป')+(fs.length>1?' ('+(i+1)+'/'+fs.length+')':'')+' …');
+  try{const a=await oneFile(fs[i]);n+=addNums(a);if(!a.length)err.push((fs[i].name||'รูป')+': ไม่พบเลขเครื่องวัด')}catch(e){err.push((fs[i].name||'รูป')+': '+(e&&e.message||e))}}
+ const note=(n?'✅ ได้เลข '+n+' เลข — ตรวจดูในช่องด้านบน (แก้/ลบได้)':'ไม่ได้เลขใหม่')+(err.length?'<br>⚠️ '+err.map(esc).join('<br>⚠️ '):'')+(LENBAD.length?'<br>⚠️ ช่องเลขเครื่องวัดที่ไม่ใช่ 8 หลัก '+LENBAD.length+' แถว (ไม่ได้นำมาใช้ ตรวจในไฟล์): '+LENBAD.slice(0,10).map(esc).join(', ')+(LENBAD.length>10?' …':''):'');msg(note);if(n)check(note)}
+
+// ===== แท็บ =====
+const S={tab:'pc',res:null,inTxt:'',busy:false,open:{},stop:false,info:{},own:{},mru:{},tripOf:{}};
+const TABS=[['pc','📁 จัดรูปในคอม'],['chk','🔎 ตรวจใบปลด 2'],['help','❔ วิธีใช้']];
+function tab(t){S.tab=t;$('tabs').innerHTML=TABS.map(x=>`<button type="button" class="tab${x[0]===t?' on':''}" onclick="tab('${x[0]}')">${x[1]}</button>`).join('');
+ if(t==='chk')chkDraw();else if(t==='pc')pcDraw();else helpDraw()}
+
+// ===== โฟลเดอร์ในคอม (Chrome/Edge บนคอม: อ่าน + เปลี่ยนชื่อไฟล์ในโฟลเดอร์ที่เลือกเท่านั้น) =====
+const IMG_RE=/\.(jpe?g|png|webp)$/i;
+// ===== ลำดับทริปในแต่ละรอบ (เดือน): 400 500 600 700 800 900 42 37 100 200 300 → จบแล้วเริ่ม 400 ใหม่ =====
+const TRIPS=['400','500','600','700','800','900','42','37','100','200','300'];
+const tIx=t=>TRIPS.indexOf(norm(t));
+// แบ่งรอบจากวันที่+ทริปของรูป: วันไหนมีทริปต้นรอบ (400/500/600) หลังจากเดินไปถึงช่วงท้าย (42 ขึ้นไป) แล้ว = เริ่มรอบใหม่ · ทริปท้ายรอบที่ส่งช้าในวันเดียวกันยังนับรอบเดิม
+function cycles(){const days={};PC.files.forEach(f=>{if(f.st==='new'||!f.day)return;(days[f.day]=days[f.day]||{})[norm(f.trip)]=1});
+ const C=[],map={};let cur=null,prog=-1;
+ Object.keys(days).sort().forEach(d=>{const ts=Object.keys(days[d]),ix=ts.map(tIx).filter(i=>i>=0);
+  if(!cur||(prog>=6&&ix.some(i=>i<=2))){const old=cur;cur={n:C.length,start:d,end:d};C.push(cur);prog=-1;
+   ts.forEach(t=>{const i=tIx(t);map[d+'|'+t]=(old&&i>=6)?old.n:cur.n});ix.filter(i=>!old||i<=5).forEach(i=>{prog=Math.max(prog,i)})}
+  else{ts.forEach(t=>map[d+'|'+t]=cur.n);ix.forEach(i=>{prog=Math.max(prog,i)})}
+  cur.end=d});
+ C.forEach((c,i)=>c.label='รอบที่เริ่ม '+thD(c.start)+(i===C.length-1?' (ล่าสุด)':''));
+ return {list:C,of:f=>f.day&&map[f.day+'|'+norm(f.trip)]!=null?map[f.day+'|'+norm(f.trip)]:-1}}
+const PC={root:null,files:[],groups:[],ready:false,scanning:false,log:[]};
+const pcOk=()=>typeof window.showDirectoryPicker==='function';
+// จำโฟลเดอร์ที่เลือกไว้ (IndexedDB) — เปิดแอปครั้งหน้าไม่ต้องเลือกใหม่
+function idb(){return new Promise((ok,bad)=>{const r=indexedDB.open('slip-pc',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error)})}
+async function hGet(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction('h').objectStore('h').get('root');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function hSet(h){try{const d=await idb();d.transaction('h','readwrite').objectStore('h').put(h,'root')}catch(e){}}
+const dTh=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d.slice(8,10)+'-'+d.slice(5,7)+'-'+(+d.slice(0,4)+543):'';
+const fnClean=s=>String(s||'').replace(/[\\/:*?"<>|\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();
+// ชื่อที่แอปตั้งให้แล้ว: "55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg" · "อ่านไม่ออก 12-12-2569 ปลด1 …"
+const DONE_RE=/^(\d{7,10}|อ่านไม่ออก|ไม่มั่นใจ(?: \d{7,10})?) (\d{2})-(\d{2})-(\d{4}) (ปลด1|งานเตือน)(?: ทริป (\d{1,4}))?(?: (.+?))?(?: \(\d+\))?\.[A-Za-z]+$/;
+function doneOf(name){const m=DONE_RE.exec(name);if(!m)return null;const y=+m[4]-543;
+ const dg=/^\d/.test(m[1]),odd=dg&&m[1].length!==8,un=odd||/^ไม่มั่นใจ/.test(m[1]);   // เลขเครื่องวัดมี 8 หลักเสมอ · ชื่อเก่าที่ไม่ใช่ 8 หลัก = ไม่มั่นใจ ให้คนตรวจ
+ return {meter:dg&&!odd?m[1]:'',st:dg&&!odd?'ok':'bad',unsure:un?1:0,guess:un?m[1].replace(/\D/g,''):'',day:y+'-'+m[3]+'-'+m[2],type:m[5],trip:m[6]||'',who:m[7]||''}}
+// ไฟล์จากอัลบั้ม LINE บนคอม: "LINE_ALBUM_<ชื่ออัลบั้ม>_<ปีเดือนวัน>_<ลำดับ>.jpg"
+function albumOf(name){const m=/^LINE_ALBUM_(.+?)(?:_(\d{6}))?_\d+\.[A-Za-z]+$/i.exec(name);if(!m)return null;
+ let day='';if(m[2]){const y=2000+ +m[2].slice(0,2),mo=+m[2].slice(2,4),d=+m[2].slice(4,6);if(mo>=1&&mo<=12&&d>=1&&d<=31)day=y+'-'+P(mo)+'-'+P(d)}
+ return {album:m[1].replace(/_/g,' ').trim(),day}}
+// เดาประเภท/ทริป/คน/วันที่ จากชื่อโฟลเดอร์ เช่น "บาส/ปลด1 ทริป 500" · "12-12-2569/บาส ปลด1 ทริป 500" · "งานเตือน/300/เดียร์"
+// มีชื่อคนจากรายชื่อทีมในชื่อโฟลเดอร์จริงไหม (ไม่ใช่เดาจากคำท้าย)
+const hasWho=(dirs,ws)=>{const t=thDig(dirs.join(' / '));return ws.some(w=>w.length>=2&&t.indexOf(w)>=0)};
+function guess(dirs,ws){const txt=thDig(dirs.join(' / '));let day='',rest=txt;
+ const dm=rest.match(/(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/);if(dm){let y=+dm[3];if(y<100)y+=2500;if(y>2400)y-=543;const d=+dm[1],m=+dm[2];if(m>=1&&m<=12&&d>=1&&d<=31)day=y+'-'+P(m)+'-'+P(d);rest=rest.replace(dm[0],' ')}
+ const type=/เตือน/.test(rest)?'งานเตือน':'ปลด1';
+ let trip='';const tm=rest.match(/(?:ทริป|ทริบ|ทิป|trip)\s*(\d{2,4})/i);if(tm)trip=tm[1];else{const all=rest.replace(/ปลด\s*(สาย)?\s*1/g,' ').match(/(^|[^\d])(\d{2,4})(?!\d)/g);if(all){const ns=all.map(x=>x.replace(/\D/g,'')),inL=ns.filter(x=>TRIPS.indexOf(x)>=0);trip=(inL.length?inL:ns).pop()}}
+ // ชื่อคนจากโฟลเดอร์ · โฟลเดอร์เดียวมีหลายชื่อ (ออกงานคู่ เช่น "ทริป 700 บาส เดียร์") = รวมชื่อ "บาส + เดียร์"
+ const hits=ws.filter(w=>w.length>=2&&txt.indexOf(w)>=0).sort((a,b)=>b.length-a.length).filter((w,i,A)=>!A.slice(0,i).some(o=>o.indexOf(w)>=0)).sort((a,b)=>txt.indexOf(a)-txt.indexOf(b));
+ let who=hits.join(' + ');
+ if(!who){const last=dirs.map(d=>thDig(d).replace(/(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/g,' ').replace(/ปลด\s*(สาย)?\s*1|งาน\s*เตือน|เตือน|ใบปลด\s*(สาย)?|รูป|(ทริป|ทริบ|ทิป|trip)\s*\d*|\d+/gi,' ').replace(/[_\-.()]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);who=last.length?last[last.length-1].slice(0,30):''}
+ return {type,trip,who,day}}
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate())};
+const nameFor=(meter,g,ext,guess)=>fnClean([meter||(guess!=null?'ไม่มั่นใจ'+(guess?' '+guess:''):'อ่านไม่ออก'),dTh(g.day),g.type,g.trip?'ทริป '+g.trip:'',g.who].filter(Boolean).join(' '))+ext;
+const extOf=n=>((/\.[A-Za-z]+$/.exec(n)||['.jpg'])[0]).toLowerCase().replace('.jpeg','.jpg');
+
+async function pcPick(){if(!pcOk()){toast('ต้องใช้ Chrome หรือ Edge บนคอมพิวเตอร์',false);return}
+ let h;try{h=await window.showDirectoryPicker({id:'slip',mode:'readwrite'})}catch(e){return}
+ if(!await pcPerm(h,true))return;PC.root=h;PC.saved=h.name;PC.groups=[];hSet(h);S.open={};await pcScan()}
+async function pcPerm(h,ask){try{const o={mode:'readwrite'};if(await h.queryPermission(o)==='granted')return true;if(!ask)return false;return await h.requestPermission(o)==='granted'}catch(e){return false}}
+// ปุ่มเปิดโฟลเดอร์จากหน้าตรวจ (ต้องกดเอง เบราว์เซอร์ถึงยอมให้สิทธิ์) → เปิดเสร็จตรวจต่อเลย
+async function pcOpenGo(){if(!PC.saved){tab('pc');return}await pcReopen();if(PC.ready){if(S.tab!=='chk')tab('chk');else chkDraw();if(nums(S.inTxt).length)check()}}
+async function pcReopen(){const h=await hGet();if(!h){pcPick();return}if(!await pcPerm(h,true)){toast('ไม่ได้รับอนุญาตให้แก้ไฟล์ในโฟลเดอร์',false);return}PC.root=h;await pcScan()}
+async function pcInit(){if(PC.root||!pcOk())return;const h=await hGet();if(!h)return;PC.saved=h.name;if(await pcPerm(h,false)){PC.root=h;await pcScan()}else if(S.tab==='pc')pcDraw()}
+
+// ไล่อ่านทุกโฟลเดอร์ย่อย (ไม่เปิดรูป แค่ดูชื่อไฟล์) → จัดกลุ่มตามโฟลเดอร์ (+ อัลบั้ม LINE)
+async function pcScan(){if(!PC.root||PC.scanning)return;PC.scanning=true;if(S.tab==='pc')pcDraw();
+ const files=[],ws=wk();
+ const walk=async(dir,dirs,depth)=>{for await(const [name,h] of dir.entries()){if(name.charAt(0)==='.')continue;
+  if(h.kind==='directory'){if(depth<6)await walk(h,dirs.concat(name),depth+1)}
+  else if(IMG_RE.test(name))files.push({h,dir,dirs,name})}};
+ try{await walk(PC.root,[],0)}catch(e){toast('อ่านโฟลเดอร์ไม่ได้: '+(e&&e.message||e),false)}
+ PC.meta={};try{const mh=await PC.root.getFileHandle(METAN);PC.meta=JSON.parse(await (await mh.getFile()).text())||{}}catch(e){PC.meta={}}
+ const by={},mn={};Object.keys(PC.meta).forEach(k=>{const b=k.split('/').pop();(mn[b]=mn[b]||[]).push(k)});
+ // ย้ายโฟลเดอร์/จัดโฟลเดอร์ใหม่: หาข้อมูลรูปจากชื่อไฟล์ (ชื่อมีเลข·วันที่·ทริป·ชื่อ ไม่ซ้ำกัน) แล้วย้ายไปที่อยู่ใหม่
+ const metaOf=f=>{const k=mkey(f);if(PC.meta[k])return PC.meta[k];const L=(mn[f.name]||[]).filter(o=>PC.meta[o]);if(L.length!==1)return null;const x=PC.meta[L[0]];delete PC.meta[L[0]];PC.meta[k]=x;PC.metaDirty=1;return x};
+ for(const f of files){f.x=metaOf(f);const d=doneOf(f.name),al=d?null:albumOf(f.name);Object.assign(f,d||{st:'new',meter:''});f.album=al&&al.album||'';
+  const k=f.dirs.join('/')+(f.album?' · อัลบั้ม '+f.album:'');(by[k]=by[k]||{key:k,dirs:f.dirs,album:f.album,files:[]}).files.push(f);if(al&&al.day)by[k].aday=al.day}
+ // รูปที่ตั้งชื่อแล้วแต่ถูกย้ายไปโฟลเดอร์ทริป/คนอื่น: ยึดตามโฟลเดอร์ (ชื่อไฟล์เก่า = แก้ได้ด้วยปุ่ม "ปรับชื่อให้ตรงโฟลเดอร์")
+ const gc={};for(const f of files){if(f.st==='new')continue;const dk=f.dirs.join('/');const g0=gc[dk]||(gc[dk]=guess(f.dirs,ws));f.fix=0;
+  if(g0.trip&&tIx(g0.trip)>=0&&norm(g0.trip)!==norm(f.trip)){f.trip=norm(g0.trip);f.fix=1}
+  if(g0.who&&hasWho(f.dirs,ws)&&g0.who!==f.who){f.who=g0.who;f.fix=1}
+  if(g0.type==='งานเตือน'&&f.type!=='งานเตือน'){f.type='งานเตือน';f.fix=1}}
+ const old={};PC.groups.forEach(g=>old[g.key]=g);
+ PC.groups=Object.keys(by).sort().map(k=>{const g=by[k],o=old[k];if(o){['type','trip','who','day','on'].forEach(x=>g[x]=o[x]);return g}
+  const dn=g.files.find(f=>f.st!=='new');
+  if(dn)Object.assign(g,{type:dn.type,trip:dn.trip,who:dn.who,day:dn.day});
+  else{Object.assign(g,guess(g.dirs.concat(g.album?[g.album]:[]),ws));if(!g.day)g.day=g.aday||''}
+  if(!g.day){const nw=g.files.filter(f=>f.st==='new');g.lm=nw.length?nw:g.files}
+  g.on=true;return g});
+ // วันที่จากไฟล์ (วันที่บันทึกลงคอม) เมื่อชื่อโฟลเดอร์ไม่มีวันที่
+ for(const g of PC.groups)if(!g.day){let t=Date.now();for(const f of g.lm.slice(0,40)){try{t=Math.min(t,(await f.h.getFile()).lastModified||t)}catch(e){}}g.day=ymd(t);g.dayGuess=1}
+ await pdLoad();PC.files=files;PC.ready=true;PC.scanning=false;if(S.tab==='pc')pcDraw();else if(S.tab==='chk'&&S.res)check()}
+
+function pcDraw(){const el=$('body');
+ if(!pcOk()){el.innerHTML=`<div class="empty">📁 การจัดรูปในโฟลเดอร์ ต้องเปิดแอปนี้ใน <b>Chrome</b> หรือ <b>Edge</b> บน<b>คอมพิวเตอร์</b><br>(มือถือ/Safari เปลี่ยนชื่อไฟล์ในเครื่องไม่ได้)</div>`;return}
+ if(!PC.root){el.innerHTML=`<div class="slh"><b>จัดรูปใบปลดในโฟลเดอร์บนคอม</b> — AI อ่านเลขเครื่องวัดจากรูป แล้ว<b>เปลี่ยนชื่อไฟล์</b>ให้ เช่น <code>55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg</code><br>
+  เลือก<b>โฟลเดอร์ใหญ่</b>ที่เก็บรูปใบปลด (ข้างในแยกโฟลเดอร์ย่อยตามคน/ทริปได้) — แอปแก้ได้เฉพาะในโฟลเดอร์ที่เลือก</div>
+  <div class="row"><button type="button" class="btn f" onclick="pcPick()">📁 เลือกโฟลเดอร์ใบปลด</button>${PC.saved?`<button type="button" class="btn" onclick="pcReopen()">📂 เปิดโฟลเดอร์เดิม "${esc(PC.saved)}"</button>`:''}</div>`;return}
+ if(PC.scanning){el.innerHTML='<div class="empty">⏳ กำลังดูรูปในโฟลเดอร์ "'+esc(PC.root.name)+'" …</div>';return}
+ const F=PC.files,nNew=F.filter(f=>f.st==='new').length,nOk=F.filter(f=>f.st==='ok').length,nBad=F.filter(f=>f.st==='bad').length,nUn=F.filter(f=>f.unsure).length,nOld=F.filter(f=>f.st==='ok'&&!(f.x&&(f.x.ok2||f.x.vok))).length;
+ const onNew=PC.groups.filter(g=>g.on).reduce((s,g)=>s+g.files.filter(f=>f.st==='new').length,0);
+ el.innerHTML=`<div class="row"><b style="flex:1">📂 ${esc(PC.root.name)}</b><button type="button" class="btn sm" onclick="pcScan()">🔄 อ่านโฟลเดอร์ใหม่</button><button type="button" class="btn sm" onclick="pcPick()">📁 เปลี่ยนโฟลเดอร์</button></div>
+ <div class="sl2"><div><b>${nNew}</b>ยังไม่ได้อ่าน</div><div class="g"><b>${nOk}</b>✅ ตั้งชื่อแล้ว</div><div class="r"><b>${nUn}</b>❓ ไม่มั่นใจ</div><div class="r"><b>${nBad-nUn}</b>⚠️ อ่านไม่ออก</div></div>
+ ${nOld&&!nNew?`<div class="qbar">🔍 <b>${nOld}</b> รูปตั้งชื่อก่อนมีระบบอ่านสองชั้น (หรือยังไม่ได้ยืนยัน) <button type="button" class="btn sm" id="vfB" onclick="pcVerify()" ${S.busy?'disabled':''}>ให้ AI อีกตัวอ่านซ้ำเพื่อยืนยัน</button><span class="dpl">อ่านไม่ตรง/ไม่มั่นใจ = เปลี่ยนเป็น "ไม่มั่นใจ" ให้ตรวจ</span></div>`:''}
+ ${F.some(f=>f.fix)?`<div class="qbar">📝 <b>${F.filter(f=>f.fix).length}</b> รูปชื่อไฟล์ไม่ตรงกับโฟลเดอร์ที่อยู่ (ถูกย้ายมาจากทริป/คนอื่น) — ตอนตรวจแอปยึดตามโฟลเดอร์แล้ว <button type="button" class="btn sm" id="fixB" onclick="pcFixNames()" ${S.busy?'disabled':''}>ปรับชื่อไฟล์ให้ตรงโฟลเดอร์</button></div>`:''}
+ ${nBad?`<div class="row"><button type="button" class="btn f" id="rvB" onclick="rvBad()">✏️ ตรวจ/พิมพ์เลข ${nUn?'รูปไม่มั่นใจ '+nUn+' ':''}${nBad-nUn?'อ่านไม่ออก '+(nBad-nUn)+' ':''}รูป</button><span class="dpl">เปิดรูปใหญ่ทีละรูป พิมพ์เลขแล้วกด Enter</span></div>`:''}
+ ${F.length?'':'<div class="empty">ไม่พบรูป (.jpg .png) ในโฟลเดอร์นี้</div>'}
+ ${nNew&&PC.groups.length>1?(()=>{const {M,ks}=whoMap(),L=ks.filter(k=>M[k].nw);if(L.length<2)return'';const all=PC.groups.every(g=>g.on||!g.files.some(f=>f.st==='new')),one=L.filter(k=>whoOn(M[k]));
+  return `<div class="row"><b>👤 เลือกอ่านของ:</b> <select id="whoPick" onchange="this.value?whoOnly(this.value):(PC.groups.forEach(g=>g.on=true),S.pcWho='',pcDraw())" ${S.busy?'disabled':''}><option value="">ทุกคน (${nNew} รูป)</option>${L.map(k=>`<option value="${esc(k)}" ${!all&&one.length===1&&one[0]===k?'selected':''}>${esc(k)} (${M[k].nw} รูป)</option>`).join('')}</select><span class="dpl">หรือติ๊กหลายคนในตาราง 👥 ด้านล่าง</span></div>`})():''}
+ ${nNew?`<div class="row"><button type="button" class="btn f" id="goB" onclick="pcGo()" ${S.busy||!onNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลขและเปลี่ยนชื่อ '+onNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}<span class="dpl" id="goP">${esc(S.goMsg||'')}</span>${S.againAt&&!S.busy?`<button type="button" class="btn sm" onclick="clearTimeout(S.again);S.againAt=0;S.goMsg='';pcDraw()">✖ ไม่ต้องลองต่อเอง</button>`:''}</div>
+  <div class="dpl">ตรวจ <b>ประเภท · ทริป · คน · วันที่</b> ของแต่ละโฟลเดอร์ก่อนกด (แอปเดาจากชื่อโฟลเดอร์ แก้ได้) — ใช้ตั้งชื่อไฟล์</div>`:(S.goMsg?`<div class="dpl">${esc(S.goMsg)}</div>`:'')}
+ <datalist id="trL">${TRIPS.map(t=>`<option value="${t}">`).join('')}</datalist><datalist id="wkL">${wk().map(w=>`<option value="${esc(w)}">`).join('')}</datalist><div class="grp"><div class="row" style="margin:0"><b>🔎 ค้นหารูป</b><input id="pcQ" value="${esc(S.pcQ||'')}" placeholder="พิมพ์เลขเครื่องวัด (บางส่วนก็ได้) / ชื่อ / ที่อยู่ / ชื่อไฟล์" style="flex:1;min-width:260px" oninput="S.pcQ=this.value;pcFind()" autocomplete="off"></div><div id="pcQR"></div></div><div id="pcW"></div><div id="grps"></div>`;pcFind();pcWho();grpDraw()}
+// 👥 สรุปแยกตามพนักงาน (ชื่อจากไฟล์ที่ตั้งแล้ว หรือจากโฟลเดอร์) · กดชื่อ = ดูเฉพาะของคนนั้น
+const fWho=(f,g)=>fnClean(f.who||g.who||'')||'(ไม่รู้ชื่อ)';
+function whoMap(){const M={};
+ PC.groups.forEach((g,gi)=>g.files.forEach(f=>{const w=fWho(f,g),o=M[w]||(M[w]={n:0,ok:0,un:0,bad:0,nw:0,tr:{},gs:{}});o.n++;
+  if(f.st==='new'){o.nw++;o.gs[gi]=1}else if(f.unsure)o.un++;else if(f.st==='bad')o.bad++;else o.ok++;const t=f.trip||g.trip;if(t)o.tr[t]=1}));
+ const ks=Object.keys(M).sort((a,b)=>(a==='(ไม่รู้ชื่อ)')-(b==='(ไม่รู้ชื่อ)')||a.localeCompare(b,'th'));return {M,ks}}
+// เลือกอ่านทีละพนักงาน: ติ๊ก = อ่านทุกโฟลเดอร์ที่มีรูปยังไม่อ่านของคนนั้น
+const whoOn=o=>{const gs=Object.keys(o.gs);return gs.length&&gs.every(i=>PC.groups[i].on)};
+function whoSel(k,on){const o=whoMap().M[k];if(!o)return;Object.keys(o.gs).forEach(i=>PC.groups[i].on=on);pcDraw()}
+function whoOnly(k){PC.groups.forEach(g=>g.on=false);const o=whoMap().M[k];if(o)Object.keys(o.gs).forEach(i=>PC.groups[i].on=true);S.pcWho=k;pcDraw()}
+// 🔎 ค้นหา: เลขเครื่องวัด (บางส่วน) · เลขที่ AI เดา/เห็น · ชื่อ/ที่อยู่ที่ AI เห็น · ชื่อไฟล์/โฟลเดอร์ → เจอรูป + งาน (คน ทริป วันที่) + ข้อมูลใบปลด 2
+function pcFind(){const el=$('pcQR');if(!el)return;const q=String(S.pcQ||'').trim();if(!q){el.innerHTML='';return}
+ const dg=thDig(q).replace(/\D/g,''),txt=q.toLowerCase(),hit=[];   // ไม่ตัดเลข 0 ข้างหน้า (ค้นบางส่วนเช่น 0099)
+ const pm=(p,d)=>{if(!p||!d||p.length!==8)return false;for(let i=0;i+d.length<=8;i++){let ok=true;for(let k=0;k<d.length;k++)if(p[i+k]!=='?'&&p[i+k]!==d[k]){ok=false;break}if(ok)return true}return false};
+ PC.groups.forEach(g=>g.files.forEach(f=>{const x=f.x||{};let sc=0,why='';
+  if(dg.length>=3){if(f.meter===dg){sc=100;why='เลขตรง'}else if(f.meter&&f.meter.indexOf(dg)>=0){sc=80;why='เลขมีส่วนนี้'}
+   else if(f.guess&&f.guess.indexOf(dg)>=0){sc=70;why='AI เดาว่า '+f.guess}
+   else if([x.v2].concat(x.more||[]).some(m=>m&&m.indexOf(dg)>=0)){sc=60;why='AI เห็นเลขนี้ในรูป'}
+   else if(pm(x.part,dg)){sc=50;why='ตรงกับเลขบางส่วนที่ AI เห็น ('+x.part+')'}}
+  if(!sc&&txt.length>=2&&!/^\d+$/.test(q)){const t=[x.name,x.addr,f.name,f.dirs.join('/')].join(' ').toLowerCase();if(t.indexOf(txt)>=0){sc=40;why=x.name&&x.name.toLowerCase().indexOf(txt)>=0?'ชื่อ: '+x.name:x.addr&&x.addr.toLowerCase().indexOf(txt)>=0?'ที่อยู่: '+x.addr:'ชื่อไฟล์/โฟลเดอร์'}}
+  if(sc)hit.push({f,g,sc,why})}));
+ hit.sort((a,b)=>b.sc-a.sc);
+ const inf=m=>m&&S.info&&S.info[m]?'<div class="dpl">📄 ใบปลด 2: '+esc(S.info[m])+'</div>':'';
+ el.innerHTML=!hit.length?`<div class="dpl">ไม่พบรูปที่ตรงกับ "${esc(q)}"${dg.length>=3&&dg.length<8?' · ลองพิมพ์ให้ยาวขึ้น':''}${S.info&&S.info[dg]?'<br>📄 แต่มีในใบปลด 2: '+esc(S.info[dg])+' → ยังไม่มีรูป':''}${PD.items&&PD.items[dg]?'<br>📌 อยู่ในรายการค้างรูป: '+esc([PD.items[dg].who?'👤 '+PD.items[dg].who:'',PD.items[dg].trip?'ทริป '+PD.items[dg].trip:'',PD.items[dg].info||''].filter(Boolean).join(' · ')):''}</div>`
+  :`<div class="dpl">พบ ${hit.length} รูป${hit.length>30?' (แสดง 30 รูปแรก)':''}</div>`+hit.slice(0,30).map(({f,g,why})=>{const j=PC.files.indexOf(f),who=fWho(f,g),tr=f.trip||g.trip,day=f.day||g.day;
+   return `<div class="slr${f.st==='bad'?' bad':''}"><span class="m">${f.st==='ok'?esc(f.meter):f.unsure?'❓ '+esc(f.guess||'ไม่มั่นใจ'):f.st==='bad'?'⚠️ อ่านไม่ออก':'ยังไม่อ่าน'}</span><span class="s"><b>👤 ${esc(who)}</b>${tr?' · ทริป '+esc(tr):''}${day?' · '+esc(thD(day)):''} · ${esc(f.type||g.type||'')}<br>📁 ${esc(f.dirs.join(' / ')||'(โฟลเดอร์หลัก)')} / ${esc(f.name)}<br><span class="dpl">${esc(why)}${x2(f)}</span>${inf(f.meter||f.guess)}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button>${f.st!=='new'?`<button type="button" class="btn sm" onclick="fEdit(${j})">✏️ แก้เลข</button>`:''}</div>`}).join('')}
+const x2=f=>{const x=f.x||{};return (x.name?' · ชื่อในรูป: '+x.name:'')+(x.addr?' · '+x.addr:'')};
+function pcWho(){const el=$('pcW');if(!el)return;const {M,ks}=whoMap();
+ if(!ks.length){el.innerHTML='';return}
+ if(S.pcWho&&!M[S.pcWho])S.pcWho='';
+ const tr=o=>Object.keys(o.tr).sort((a,b)=>tIx(a)-tIx(b)).join(', ');
+ el.innerHTML=`<div class="grp"><div class="row" style="margin:0"><b style="flex:1">👥 สรุปแยกตามพนักงาน (${ks.length} คน)</b>${S.pcWho?`<button type="button" class="btn sm" onclick="S.pcWho='';pcWho();grpDraw()">✖ ดูทุกคน</button>`:''}</div>
+ <table class="gt wt"><tr><th title="ติ๊ก = เลือกอ่านรูปของคนนี้">อ่าน</th><th>พนักงาน</th><th>ทริป</th><th>รูปทั้งหมด</th><th>✅ ตั้งชื่อแล้ว</th><th>❓ ไม่มั่นใจ</th><th>⚠️ อ่านไม่ออก</th><th>ยังไม่อ่าน</th></tr>
+ ${ks.map(k=>{const o=M[k];return `<tr class="${S.pcWho===k?'on':''}" style="cursor:pointer" onclick="S.pcWho=S.pcWho===${jq(k)}?'':${jq(k)};pcWho();grpDraw()" title="กดเพื่อดูเฉพาะของ ${esc(k)}"><td onclick="event.stopPropagation()">${o.nw?`<input type="checkbox" ${whoOn(o)?'checked':''} ${S.busy?'disabled':''} onchange="whoSel(${jq(k)},this.checked)" title="เลือกอ่านรูปของ ${esc(k)} (${o.nw} รูป)">`:''}</td><td><b>👤 ${esc(k)}</b></td><td>${esc(tr(o))}</td><td>${o.n}</td><td>${o.ok||'-'}</td><td>${o.un||'-'}</td><td>${o.bad||'-'}</td><td>${o.nw||'-'}</td></tr>`}).join('')}</table>
+ <div class="dpl">ติ๊กช่อง "อ่าน" = เลือกว่าจะให้ AI อ่านรูปของใคร · กดชื่อ = ดูเฉพาะรูปของคนนั้น · ชื่อมาจากชื่อไฟล์หรือชื่อโฟลเดอร์ (เช่น 900 / ก๊อต)</div></div>`}
+function grpDraw(){const el=$('grps');if(!el)return;
+ el.innerHTML=PC.groups.map((g,i)=>{if(S.pcWho&&!g.files.some(f=>fWho(f,g)===S.pcWho))return'';const nw=g.files.filter(f=>f.st==='new').length,bd=g.files.filter(f=>f.st==='bad').length,un=g.files.filter(f=>f.st==='bad'&&f.unsure).length,ok=g.files.length-nw-bd,op=S.open[g.key]!=null?S.open[g.key]:bd>0&&!nw;
+  return `<div class="grp${g.on||!nw?'':' off'}"><div class="row" style="margin:0">${nw?`<input type="checkbox" style="flex:0 0 auto;min-width:0;width:18px;height:18px" ${g.on?'checked':''} onchange="PC.groups[${i}].on=this.checked;pcDraw()" title="อ่านโฟลเดอร์นี้">`:''}<b style="flex:1;cursor:pointer" onclick="gTog(${i})">📁 ${esc(g.key||'(โฟลเดอร์หลัก)')} ${op?'▲':'▼'}${g.who?` <span class="wb">👤 ${esc(g.who)}${g.trip?' · ทริป '+esc(g.trip):''}</span>`:''}</b><span class="dpl">${g.files.length} รูป${ok?' · ✅ '+ok:''}${un?' · ❓ ไม่มั่นใจ '+un:''}${bd-un?' · ⚠️ อ่านไม่ออก '+(bd-un):''}${nw?' · ยังไม่อ่าน '+nw:''}</span>${ok+bd?`<button type="button" class="btn sm" onclick="rvGroup(${i})">👁️ ตรวจทีละรูป</button>`:''}<button type="button" class="btn sm" onclick="copyG(${i})">📋 คัดลอกเลข</button></div>
+  ${nw?`<div class="row"><select onchange="PC.groups[${i}].type=this.value"><option${g.type==='ปลด1'?' selected':''}>ปลด1</option><option${g.type==='งานเตือน'?' selected':''}>งานเตือน</option></select><input value="${esc(g.trip)}" placeholder="ทริป เช่น 500" inputmode="numeric" list="trL" title="${TRIPS.join(' → ')}" oninput="PC.groups[${i}].trip=this.value;const w=this.parentNode.parentNode.querySelector('.tw');if(w)w.style.display=this.value&&tIx(this.value)<0?'':'none'"><input value="${esc(g.who)}" placeholder="ชื่อพนักงาน" list="wkL" oninput="PC.groups[${i}].who=this.value"><input type="date" value="${esc(g.day)}" title="${g.dayGuess?'วันที่บันทึกรูปลงคอม — แก้ได้':''}" onchange="PC.groups[${i}].day=this.value;PC.groups[${i}].dayGuess=0"></div><div class="tw dpl" style="color:#ffb980;${g.trip&&tIx(g.trip)<0?'':'display:none'}">⚠️ ทริปนี้ไม่อยู่ในลำดับ ${TRIPS.join(' → ')} — ตรวจว่าพิมพ์ถูกไหม</div>`:''}
+  ${op?g.files.slice().sort((a,b)=>(a.st==='bad'?0:1)-(b.st==='bad'?0:1)||(a.name<b.name?-1:1)).map(f=>fRow(f)).join(''):''}</div>`}).join('')}
+function fRow(f){const j=PC.files.indexOf(f);
+ return `<div class="slr${f.st==='bad'?' bad':''}"><span class="m">${f.st==='ok'?esc(f.meter):f.unsure?'❓ ไม่มั่นใจ'+(f.guess?' <span style="font-weight:400">('+esc(f.guess)+'?)</span>':''):f.st==='bad'?'⚠️ อ่านไม่ออก':'ยังไม่อ่าน'}</span><span class="s">${esc(f.name)}${(f.note||f.x&&f.x.note)?' · '+esc(f.note||f.x.note):''}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button>${f.st!=='new'?`<button type="button" class="btn sm" onclick="fEdit(${j})">✏️ แก้เลข</button>`:''}</div>`}
+function gTog(i){const g=PC.groups[i],bd=g.files.some(f=>f.st==='bad'),nw=g.files.some(f=>f.st==='new');S.open[g.key]=!(S.open[g.key]!=null?S.open[g.key]:bd&&!nw);grpDraw()}
+function copyG(i){const g=PC.groups[i],ok=g.files.filter(f=>f.st==='ok'),bd=g.files.filter(f=>f.st==='bad').length,un=g.files.filter(f=>f.st==='bad'&&f.unsure).length;
+ copyTxt([thD(g.day),g.type,g.trip?'ทริป '+g.trip:'',g.who].filter(Boolean).join(' ')+' ('+g.files.length+' รูป'+(un?' ไม่มั่นใจ '+un:'')+(bd-un?' อ่านไม่ออก '+(bd-un):'')+')\n'+ok.map(f=>f.meter).join('\n'),'คัดลอกเลขเครื่องวัด '+ok.length+' เลขแล้ว')}
+// ดูรูปเต็มจอ: ซูม (ลูกกลิ้งเมาส์/ปุ่ม/ดับเบิลคลิก) · ลากเลื่อน · หมุน · ปรับชัด
+const ZV={z:1,x:0,y:0,rot:0,enh:false};
+function zvApply(){const im=$('zvImg'),v=$('zv');let k=1;if(ZV.rot%180&&im.naturalWidth){const W=v.clientWidth,H=v.clientHeight,s0=Math.min(W/im.naturalWidth,H/im.naturalHeight,1),dw=im.naturalWidth*s0,dh=im.naturalHeight*s0;k=Math.min(W/dh,H/dw,1)}
+ im.style.transform=`translate(${ZV.x}px,${ZV.y}px) scale(${ZV.z*k}) rotate(${ZV.rot}deg)`;im.style.filter=ZV.enh?'grayscale(1) contrast(1.8) brightness(1.08)':'';
+ v.classList.toggle('zm',ZV.z>1);if($('zvP'))$('zvP').textContent=Math.round(ZV.z*100)+'%';if($('zvE'))$('zvE').classList.toggle('f',ZV.enh)}
+function zvZoom(k,cx,cy){const v=$('zv'),r=v.getBoundingClientRect();if(cx==null){cx=r.width/2;cy=r.height/2}else{cx-=r.left;cy-=r.top}
+ const z=Math.max(1,Math.min(16,ZV.z*k));k=z/ZV.z;const ox=cx-r.width/2,oy=cy-r.height/2;ZV.x=ox-(ox-ZV.x)*k;ZV.y=oy-(oy-ZV.y)*k;ZV.z=z;if(z===1)ZV.x=ZV.y=0;zvApply()}
+// 100% = 1 จุดของรูป = 1 จุดบนจอ (ชัดที่สุดเท่าที่รูปมี) · ซูมที่กลางจอ
+function zv100(){const im=$('zvImg'),v=$('zv');if(!im.naturalWidth)return;const s0=Math.min(v.clientWidth/im.naturalWidth,v.clientHeight/im.naturalHeight,1);zvZoom(Math.max(1,1/s0)/ZV.z)}
+const zvFit=()=>{ZV.z=1;ZV.x=ZV.y=0;zvApply()},zvRot=()=>{ZV.rot=(ZV.rot+90)%360;ZV.x=ZV.y=0;zvApply()},zvEnh=()=>{ZV.enh=!ZV.enh;zvApply()};
+function zvClose(){$('zv').classList.remove('show');$('zvImg').removeAttribute('src')}
+(()=>{const v=$('zv');let d=null,moved=false;
+ v.addEventListener('wheel',e=>{if(!v.classList.contains('show'))return;e.preventDefault();zvZoom(e.deltaY<0?1.25:1/1.25,e.clientX,e.clientY)},{passive:false});
+ v.addEventListener('dblclick',e=>{if(e.target.closest('.zvt'))return;if(ZV.z>1)zvFit();else zvZoom(3,e.clientX,e.clientY)});
+ v.addEventListener('pointerdown',e=>{if(e.target.closest('.zvt')||e.button!==0)return;d={x:e.clientX,y:e.clientY,ox:ZV.x,oy:ZV.y};moved=false;v.setPointerCapture(e.pointerId)});
+ v.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;v.classList.add('drag')}if(moved&&ZV.z>1){ZV.x=d.ox+dx;ZV.y=d.oy+dy;zvApply()}});
+ v.addEventListener('pointerup',e=>{const was=d;d=null;v.classList.remove('drag');if(!was||moved||e.target.closest('.zvt'))return;
+  // คลิกเดียวนอกรูปตอนไม่ได้ซูม = ปิด (แบบเดิม) · คลิกบนรูป = ไม่ปิด (ดับเบิลคลิกเพื่อซูม)
+  if(ZV.z===1&&e.target!==$('zvImg'))setTimeout(()=>{if(!d)zvClose()},250)});
+ document.addEventListener('keydown',e=>{if(!v.classList.contains('show'))return;const k=e.key;
+  if(k==='Escape'){e.preventDefault();zvClose()}else if(k==='+'||k==='='){e.preventDefault();zvZoom(1.4)}else if(k==='-'){e.preventDefault();zvZoom(1/1.4)}
+  else if(k==='r'||k==='R'||k==='พ'){e.preventDefault();zvRot()}else if(k==='f'||k==='F'||k==='ด'||k==='0'){e.preventDefault();zvFit()}else if(k==='e'||k==='E'||k==='ำ'){e.preventDefault();zvEnh()}else if(k==='1'||k==='ๅ'){e.preventDefault();zv100()}});
+ window.addEventListener('resize',()=>{if(v.classList.contains('show'))zvApply()})})();
+async function fView(j){const f=PC.files[j];if(!f)return;try{const b=await f.h.getFile();const u=URL.createObjectURL(b);$('zvImg').onload=()=>URL.revokeObjectURL(u);$('zvImg').src=u;$('zvCap').textContent=(f.meter||f.name)+(f.who?' · '+f.who:'')+(f.trip?' · ทริป '+f.trip:'');ZV.z=1;ZV.x=ZV.y=0;ZV.rot=0;ZV.enh=false;zvApply();$('zv').classList.add('show');$('zvImg').onload=()=>{URL.revokeObjectURL(u);zvApply();const im=$('zvImg');$('zvCap').textContent+=' · รูป '+im.naturalWidth+'×'+im.naturalHeight+' จุด'}}catch(e){toast('เปิดรูปไม่ได้ (ไฟล์ถูกย้าย/ลบ?) — กด 🔄 อ่านโฟลเดอร์ใหม่',false)}}
+function fEdit(j){const f=PC.files[j];if(!f)return;const g=PC.groups.find(x=>x.files.indexOf(f)>=0);rvOpen(g?rvSort(g.files.filter(x=>x.st!=='new')):[f],f)}
+
+// ===== จับคู่รูปที่อ่านไม่ออกกับใบปลด 2 ที่ยังไม่มีรูป: เลขบางส่วน (5519??99) · ชื่อ · บ้านเลขที่ · เลขอื่นในรูป · AI เทียบให้ =====
+const missList=()=>S.res?S.res.list.filter(x=>!x.hit.length).map(x=>x.m):[];
+const nmTok=t=>thDig(String(t||'')).replace(/นางสาว|น\.ส\.|นาย|นาง|คุณ|บริษัท|บจก\.?|หจก\.?|จำกัด|\(มหาชน\)/g,' ').split(/[\s·,]+/).filter(w=>w.length>=2&&!/^\d/.test(w));
+const houseNo=t=>(thDig(String(t||'')).match(/\d+(?:\/\d+)?/)||[''])[0];
+function cands(f){const x=f.x||{},miss=missList(),out=[];if(!miss.length)return out;
+ const part=String(x.part||''),nt=nmTok(x.name),hn=houseNo(x.addr),more=f.more||x.more||[];
+ miss.forEach(m=>{let sc=0;const why=[];
+  if(x.pick===m){sc+=100;why.push('AI เทียบแล้วตรง'+(x.why?' ('+x.why+')':''))}
+  if(part.length===m.length&&/\d/.test(part)){let hit=0,bad=0,kn=0;for(let i=0;i<m.length;i++){if(part[i]==='?')continue;kn++;if(part[i]===m[i])hit++;else bad++}
+   if(hit>=4&&bad<=1){sc+=hit*8-bad*12;why.push('เลขตรง '+hit+' ใน '+m.length+' ตัว'+(bad?' (ต่าง '+bad+')':''))}}
+  if(f.unsure&&f.guess===m){sc+=70;why.push('AI อ่านได้เลขนี้ (ยังไม่มั่นใจ)'+(x.v2===m?' · AI ตัวที่สองก็อ่านได้เลขนี้':''))}
+  else if(more.some(o=>o===m||near(o,m))||(f.unsure&&f.guess&&near(f.guess,m))){sc+=40;why.push('เลขในรูปใกล้เคียง')}
+  const info=S.info[m]||'';
+  if(info&&nt.length){const it=nmTok(info.split(' · ')[0]),same=nt.filter(w=>it.indexOf(w)>=0).length;if(same){sc+=same>=2?60:30;why.push(same>=2?'ชื่อ-นามสกุลตรง':'ชื่อตรงบางส่วน')}}
+  if(info&&hn&&houseNo(info.split(' · ').slice(1).join(' '))===hn){sc+=20;why.push('บ้านเลขที่ตรง '+hn)}
+  if(sc>0&&f.trip&&S.tripOf[m]&&norm(S.tripOf[m])===norm(f.trip)){sc+=10;why.push('ทริปเดียวกัน')}
+  if(sc>0&&f.who&&S.own[m]===f.who){sc+=10;why.push('งานของคนเดียวกัน')}
+  if(sc>=30)out.push({m,sc,why:why.join(' + ')})});
+ return out.sort((a,b)=>b.sc-a.sc).slice(0,4)}
+// ปรับภาพให้ชัด (ขาวดำ + เร่งความต่างสี) ก่อนให้ AI อ่านใหม่
+function imgEnh(file){return new Promise(ok=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*s),h=Math.round(im.naturalHeight*s);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+ try{const d=x.getImageData(0,0,w,h),p=d.data,hist=new Array(256).fill(0);for(let i=0;i<p.length;i+=4){const g=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)|0;p[i]=g;hist[g]++}
+  let lo=0,hi=255,n=0,t=w*h*.01;while(lo<255&&(n+=hist[lo])<t)lo++;n=0;while(hi>0&&(n+=hist[hi])<t)hi--;const k=255/Math.max(1,hi-lo);
+  for(let i=0;i<p.length;i+=4){const g=Math.max(0,Math.min(255,(p[i]-lo)*k));p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0)}catch(e){}
+ ok(c.toDataURL('image/jpeg',.9))};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
+const GUIDE='📸 วิธีถ่ายรูปใบปลดให้ระบบอ่านเลขได้\n1) ถ่ายตรง ๆ เห็นทั้งใบ โดยเฉพาะช่อง "เครื่องวัดเลขที่" ต้องชัด\n2) ไม่ย้อนแสง ไม่มีเงา นิ้วไม่บังเลข\n3) แตะจอให้โฟกัสก่อนกดถ่าย ถือนิ่ง ๆ ไม่สั่น\n4) 1 รูป = 1 ใบ (หลายใบถ่ายแยก)\n5) ใบเปียก/ยับ/ตัวเลขจาง ถ่ายใกล้ ๆ ช่องเลขเพิ่มอีก 1 รูป';
+const candArg=()=>missList().slice(0,300).map(m=>m+(S.info[m]?' '+S.info[m]:''));
+// ให้ AI ดูรูปที่อ่านไม่ออกใหม่ (ภาพปรับชัด + รุ่นอ่านแม่น + รายการใบปลด 2 ที่ยังไม่มีรูป) · อ่านเลขได้ชัด = เปลี่ยนชื่อเลย · เทียบเจอ = รอคนกดยืนยัน
+async function deepOne(f){const d=await imgEnh(await f.h.getFile());if(!d)throw new Error('เปิดรูปไม่ได้');
+ const r=await call('readPhoto',{b64:d,deep:true,cands:candArg()});const x=Object.assign({},f.x||{});
+ ['part','name','addr','pick','why'].forEach(k=>{if(r[k])x[k]=r[k]});if(r.more&&r.more.length)x.more=r.more;x.deep=1;
+ // อ่านละเอียดได้เลข ก็ยังต้องผ่านชั้นที่ 2 (AI อีกรุ่นอ่านตรงกัน + มั่นใจทั้งคู่) ถึงจะนับ
+ if(r.meter){let v=null;try{v=await call('readPhoto',{b64:d,verify:1,avoid:r.model||''})}catch(e){}x.v2=v?v.meter:'';
+  if(v&&v.meter===r.meter&&r.sure&&v.sure){x.ok2=1;await fSet(f,r.meter,f);metaPut(f,x);return 'read'}
+  if(v&&v.meter&&v.meter!==r.meter)x.more=[v.meter].concat(x.more||[]);await fSetU(f,r.meter,f);metaPut(f,x);return 'unsure'}
+ metaPut(f,x);return r.pick?'pick':'none'}
+async function deepAll(){if(S.busy)return;const L=PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1');if(!L.length)return;
+ S.busy=true;S.stop=false;S.dpMsg='';resDraw();let a=0,b=0,n=0,why='';const el=()=>$('dpP');wake(true);
+ for(const f of L){if(S.stop)break;n++;if(el())el().textContent='⏳ '+n+'/'+L.length+' รูป · อ่านได้ '+a+' · เทียบเจอ '+b;
+  try{const k=await deepOne(f);if(k==='read')a++;else if(k==='pick')b++}catch(e){const m=String(e&&e.message||e),k=errKind(m);if(k==='wait'){if(el())el().textContent='⏸ AI ไม่ว่าง รอ 1 นาที…';await sleep(65000*(S.waitScale||1));n--;L.push(f);continue}why=m;break}}
+ await logFlush();S.busy=false;wake(false);S.dpMsg='🤖 ดูใหม่ '+n+' รูป · อ่านเลขได้ '+a+' รูป (เปลี่ยนชื่อแล้ว) · เทียบกับใบปลด 2 เจอ '+b+' รูป (รอกด ✔ ยืนยัน)'+(why?' · ⏸ หยุด: '+why.slice(0,100):'');check()}
+
+// ===== หน้าพิมพ์เลขจากรูป (รูปใหญ่ซ้าย · ช่องพิมพ์ขวา · Enter = บันทึกแล้วไปรูปถัดไป) =====
+const RV={list:[],i:0,z:1,x:0,y:0,rot:0,url:null,pre:{}};
+const rvSort=a=>a.slice().sort((p,q)=>(p.st==='bad'?0:1)-(q.st==='bad'?0:1)||(p.name<q.name?-1:1));
+function rvBad(){const L=rvSort(PC.files.filter(f=>f.st==='bad'));rvOpen(L.filter(f=>f.unsure).concat(L.filter(f=>!f.unsure)))}
+function rvGroup(i){const g=PC.groups[i];rvOpen(rvSort(g.files.filter(f=>f.st!=='new')))}
+function rvOpen(list,start){if(!list.length){toast('ไม่มีรูปให้ตรวจ');return}RV.list=list;RV.i=Math.max(0,list.indexOf(start));RV.done=0;$('rv').classList.add('show');rvShow()}
+function rvClose(){$('rv').classList.remove('show');Object.values(RV.pre).forEach(u=>URL.revokeObjectURL(u));RV.pre={};RV.url=null;$('rvImg').removeAttribute('src');
+ if(RV.done)toast('แก้ชื่อรูปแล้ว '+RV.done+' รูป');if(S.tab==='chk'&&S.res)check();else if(S.tab==='pc')pcDraw()}
+async function rvUrl(f){if(RV.pre[f.name+'|'+f.dirs.join('/')])return RV.pre[f.name+'|'+f.dirs.join('/')];const u=URL.createObjectURL(await f.h.getFile());RV.pre[f.name+'|'+f.dirs.join('/')]=u;return u}
+async function rvShow(){const f=RV.list[RV.i];if(!f){rvClose();return}const n=RV.list.length;
+ $('rvT').textContent='✏️ พิมพ์เลขจากรูป '+(RV.i+1)+' / '+n;$('rvBar').style.width=Math.round((RV.i+1)/n*100)+'%';
+ $('rvF').innerHTML=esc(f.name)+'<br>📁 '+esc(f.dirs.join(' / ')||'(โฟลเดอร์หลัก)');
+ const x=f.x||{},kn=[x.part?'เลขที่เห็น <b>'+esc(x.part)+'</b>':'',x.name?'ชื่อ '+esc(x.name):'',x.addr?'ที่อยู่ '+esc(x.addr):''].filter(Boolean).join(' · ');
+ $('rvNt').innerHTML=f.unsure?'<div class="nt">❓ <b>ไม่มั่นใจ</b> — AI ตัวแรกอ่านได้ <b>'+esc(f.guess||'-')+'</b>'+(x.v2&&x.v2!==f.guess?' · AI ตัวที่สองอ่านได้ <b>'+esc(x.v2)+'</b> (ไม่ตรงกัน)':x.v2?' · AI ตัวที่สองอ่านตรงกัน แต่ไม่มั่นใจบางตัว':'')+'<br>ดูเลขในรูปให้ชัด (ซูมได้) ถ้าถูกกด Enter · ผิดให้แก้ก่อน'+(kn?'<br>👀 AI เห็น: '+kn:'')+'</div>':f.st==='bad'?'<div class="nt">⚠️ AI อ่านไม่ออก'+((f.note||x.note)?': '+esc(f.note||x.note):'')+(kn?'<br>👀 AI เห็น: '+kn:'')+'</div>':'<div class="hint">✅ AI อ่านได้ <b>'+esc(f.meter)+'</b> — ถูกแล้วกด Enter ผ่านได้เลย</div>';
+ const inp=$('rvIn');inp.value=f.meter||f.guess||'';RV.z=1;RV.x=RV.y=0;rvApply();rvHint();setTimeout(()=>{inp.focus();inp.select()},0);
+ $('rvLd').style.display='flex';const im=$('rvImg');im.style.visibility='hidden';
+ try{const u=await rvUrl(f);if(RV.list[RV.i]!==f)return;im.onload=()=>{$('rvLd').style.display='none';im.style.visibility='';rvApply()};im.src=u}
+ catch(e){$('rvLd').textContent='เปิดรูปไม่ได้ (ไฟล์ถูกย้าย/ลบ?) — ปิดแล้วกด 🔄 อ่านโฟลเดอร์ใหม่'}
+ // เปิดรูปถัดไปรอไว้ · เก็บไว้แค่ 3 รูปรอบ ๆ
+ const keep={};[RV.i-1,RV.i,RV.i+1].forEach(k=>{const x=RV.list[k];if(x)keep[x.name+'|'+x.dirs.join('/')]=1});
+ Object.keys(RV.pre).forEach(k=>{if(!keep[k]){URL.revokeObjectURL(RV.pre[k]);delete RV.pre[k]}});const nx=RV.list[RV.i+1];if(nx)rvUrl(nx).catch(()=>{})}
+// ซูม/หมุน/เลื่อนรูป (หมุนแล้วจำไว้ใช้รูปต่อไป — รูปจากคนเดียวกันมักเอียงแบบเดียวกัน)
+function rvApply(){const im=$('rvImg'),st=$('rvSt');let k=1;
+ if(RV.rot%180&&im.naturalWidth){const W=st.clientWidth,H=st.clientHeight,s0=Math.min(W/im.naturalWidth,H/im.naturalHeight),dw=im.naturalWidth*s0,dh=im.naturalHeight*s0;k=Math.min(W/dh,H/dw)}
+ im.style.transform=`translate(${RV.x}px,${RV.y}px) scale(${RV.z*k}) rotate(${RV.rot}deg)`;im.style.filter=RV.enh?'grayscale(1) contrast(1.8) brightness(1.08)':''}
+function rvRot(d){RV.rot=((RV.rot+d)%360+360)%360;RV.x=RV.y=0;rvApply()}
+function rvFit(){RV.z=1;RV.x=RV.y=0;rvApply()}
+function rvZoom(k,cx,cy){const st=$('rvSt'),r=st.getBoundingClientRect();if(cx==null){cx=r.width/2;cy=r.height/2}else{cx-=r.left;cy-=r.top}
+ const z=Math.max(1,Math.min(8,RV.z*k));k=z/RV.z;const ox=cx-r.width/2,oy=cy-r.height/2;RV.x=ox-(ox-RV.x)*k;RV.y=oy-(oy-RV.y)*k;RV.z=z;if(z===1)RV.x=RV.y=0;rvApply()}
+// คำแนะนำ: เลขที่ AI เห็นในรูป + เลขใบปลด 2 ที่ยังไม่มีรูป (ถ้าตรวจไว้แล้ว) ที่ตรงกับตัวเลขที่พิมพ์
+function rvHint(){const f=RV.list[RV.i];if(!f)return;const v=norm($('rvIn').value),inp=$('rvIn'),L=v.length;
+ inp.className=!L?'':/^\d{8}$/.test(v)?'good':'bad';
+ const miss=missList(),cd=cands(f);RV.why={};cd.forEach(k=>RV.why[k.m]=k.why);let c=cd.map(k=>k.m).concat(f.more||(f.x&&f.x.more)||[]);
+ if(L>=3)miss.forEach(m=>{if(m.indexOf(v)>=0||(m.length===L&&near(m,v)))c.push(m)});c=c.filter((m,i)=>m!==v&&c.indexOf(m)===i).slice(0,6);RV.sug=c;
+ const dup=v&&PC.files.find(x=>x!==f&&x.meter===v&&x.st==='ok');
+ $('rvC').innerHTML=(L?L+' หลัก'+(/^\d{8}$/.test(v)?' ✓':' — ต้อง 8 หลัก'):'')+(dup?' · ℹ️ มีรูปเลขนี้แล้ว ('+esc(dup.who||dup.dirs.join('/'))+') ถ่ายซ้ำได้':'')+(S.res&&miss.indexOf(v)>=0?' · 🎯 ตรงกับใบปลด 2 ที่ยังไม่มีรูป':'');
+ $('rvCh').innerHTML=c.length?c.map((m,i)=>`<button type="button" class="${i?'':'k'}" title="${esc(RV.why[m]||'')}" onclick="rvPick('${m}')">${esc(m)}${miss.indexOf(m)>=0?' 🎯':''}${RV.why[m]?'<small style="display:block;font-size:11px;color:var(--m)">'+esc(RV.why[m])+'</small>':''}</button>`).join(''):''}
+function rvEnh(){RV.enh=!RV.enh;rvApply();$('rvIn').focus()}
+async function rvDeep(){const f=RV.list[RV.i];if(!f||RV.busy)return;RV.busy=true;const b=$('rvDp');b.disabled=true;b.textContent='⏳ AI กำลังดูรูปนี้ใหม่…';
+ try{const k=await deepOne(f);await logFlush();if(RV.list[RV.i]===f){rvShow();toast(k==='read'?'AI อ่านได้ '+f.meter+' — ถูกแล้วกด Enter':k==='pick'?'AI เทียบกับใบปลด 2 เจอ — ดูเลขแนะนำ 🎯':'AI ยังอ่านไม่ได้ — ลองซูม/ปรับภาพแล้วพิมพ์เอง',k==='none'?false:undefined)}}
+ catch(e){toast(String(e&&e.message||e),false)}finally{RV.busy=false;b.disabled=false;b.textContent='🤖 ให้ AI ดูรูปนี้ใหม่แบบละเอียด'}}
+function rvPick(m){$('rvIn').value=m;rvHint();$('rvIn').focus()}
+function rvGo(d){const n=RV.i+d;if(n<0){toast('รูปแรกแล้ว');return}if(n>=RV.list.length){toast('ครบทุกรูปแล้ว ✅');rvClose();return}RV.i=n;rvShow()}
+async function rvSet(f,m){if(RV.busy)return false;RV.busy=true;try{await fSet(f,m,f);await logFlush();RV.done++;return true}catch(e){toast('เปลี่ยนชื่อไม่ได้: '+(e&&e.message||e),false);return false}finally{RV.busy=false}}
+async function rvSave(){const f=RV.list[RV.i];if(!f)return;const m=norm($('rvIn').value);
+ if(!m){rvGo(1);return}
+ if(!/^\d{8}$/.test(m)){toast('เลขเครื่องวัดต้องเป็นตัวเลข 8 หลัก',false);$('rvIn').focus();return}
+ if(!(f.st==='ok'&&f.meter===m)&&!await rvSet(f,m))return;if(f.x){f.x.vok=1;PC.meta[mkey(f)]=f.x;PC.metaDirty=1}rvGo(1)}
+async function rvNo(){const f=RV.list[RV.i];if(!f)return;if((f.st!=='bad'||f.unsure)&&!await rvSet(f,''))return;rvGo(1)}
+(function(){const st=$('rvSt');let d=null;
+ st.addEventListener('wheel',e=>{e.preventDefault();rvZoom(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
+ st.addEventListener('pointerdown',e=>{if(e.target.closest('.tools'))return;d={x:e.clientX,y:e.clientY,ox:RV.x,oy:RV.y};st.setPointerCapture(e.pointerId);st.classList.add('drag')});
+ st.addEventListener('pointermove',e=>{if(!d)return;RV.x=d.ox+e.clientX-d.x;RV.y=d.oy+e.clientY-d.y;rvApply()});
+ const up=()=>{d=null;st.classList.remove('drag');setTimeout(()=>$('rvIn').focus(),0)};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+ st.addEventListener('dblclick',e=>{if(e.target.closest('.tools'))return;if(RV.z>1)rvFit();else rvZoom(2.5,e.clientX,e.clientY)});
+ $('rvIn').addEventListener('input',rvHint);
+ window.addEventListener('resize',()=>{if($('rv').classList.contains('show'))rvApply()});
+ document.addEventListener('keydown',e=>{if(!$('rv').classList.contains('show'))return;const k=e.key;
+  if(k==='Enter'){e.preventDefault();rvSave()}else if(k==='Escape'){e.preventDefault();rvClose()}
+  else if(k==='Tab'&&RV.sug&&RV.sug.length&&!e.shiftKey){e.preventDefault();rvPick(RV.sug[0])}
+  else if(k==='PageDown'){e.preventDefault();rvGo(1)}else if(k==='PageUp'){e.preventDefault();rvGo(-1)}
+  else if(k==='r'||k==='R'||k==='พ'){e.preventDefault();rvRot(90)}else if(k==='f'||k==='F'||k==='ด'){e.preventDefault();rvFit()}else if(k==='e'||k==='E'||k==='ำ'){e.preventDefault();rvEnh()}
+  else if(k==='+'||k==='='){e.preventDefault();rvZoom(1.4)}else if(k==='-'){e.preventDefault();rvZoom(1/1.4)}})})();
+
+// เปลี่ยนชื่อไฟล์ในโฟลเดอร์เดิม · ชื่อชน (ใบเดียวกันถ่าย 2 รูป) → "… (2).jpg" · จดชื่อเดิมไว้ในไฟล์บันทึก
+async function exists(dir,n){try{await dir.getFileHandle(n);return true}catch(e){return false}}
+async function freeName(dir,n,self){if(n===self||!await exists(dir,n))return n;const ext=extOf(n),b=n.slice(0,n.length-ext.length);for(let i=2;i<500;i++){const c=b+' ('+i+')'+ext;if(c===self||!await exists(dir,c))return c}throw new Error('ชื่อซ้ำเยอะเกิน')}
+// เปลี่ยนชื่อทีละรูปเท่านั้น (อ่านพร้อมกัน 3 รูป) · กันรูปเลขเดียวกัน 2 รูปเห็นชื่อว่างพร้อมกันแล้วทับกันจนรูปหาย
+let RNQ=Promise.resolve();
+function rename(f,want){const p=RNQ.then(()=>rename0(f,want));RNQ=p.catch(()=>{});return p}
+async function rename0(f,want){want=await freeName(f.dir,want,f.name);if(want===f.name)return;const from=f.name;
+ if(typeof f.h.move==='function'){await f.h.move(want)}
+ else{const src=await f.h.getFile(),nh=await f.dir.getFileHandle(want,{create:true}),w=await nh.createWritable();await w.write(src);await w.close();await f.dir.removeEntry(from)}
+ try{f.h=await f.dir.getFileHandle(want)}catch(e){}
+ const k0=mkey(f);f.name=want;if(PC.meta&&PC.meta[k0]){PC.meta[mkey(f)]=PC.meta[k0];delete PC.meta[k0];PC.metaDirty=1}PC.log.push([new Date().toLocaleString('th-TH'),f.dirs.join('/')||'.',from,want].join('\t'));logSoon()}
+// ยืนยันรูปที่ตั้งชื่อไว้แล้ว: AI อีกรุ่นอ่านเลขซ้ำ · ตรง+มั่นใจ = จดว่ายืนยันแล้ว · ไม่ตรง/ไม่มั่นใจ = เปลี่ยนเป็น "ไม่มั่นใจ" ให้คนตรวจ
+async function pcVerify(){if(S.busy)return;const L=PC.files.filter(f=>f.st==='ok'&&!(f.x&&(f.x.ok2||f.x.vok)));if(!L.length)return;
+ S.busy=true;S.stop=false;wake(true);pcDraw();let n=0,good=0,un=0,stop='';const set=t=>{const e=$('vfB');if(e)e.textContent=t};
+ for(const f of L){if(S.stop)break;set('⏳ อ่านซ้ำ '+(n+1)+'/'+L.length+' · ✅ '+good+' · ❓ '+un);
+  try{const d=await imgSmall(await f.h.getFile(),1600,.85);let v=null;
+   for(let w=0;w<9&&!v;w++){try{v=await call('readPhoto',{b64:d,verify:1})}catch(e){const m=String(e&&e.message||e),k=errKind(m);if(k==='wait'){set('⏸ AI ไม่ว่าง รอ 1 นาที…');await sleep(65000*(S.waitScale||1));continue}if(k){stop=m;break}throw e}}
+   if(stop)break;if(!v)continue;const x=Object.assign({},f.x||{});
+   if(v.meter===f.meter&&v.sure){x.vok=1;good++}else{x.v2=v.meter||'';if(v.meter&&v.meter!==f.meter)x.more=[v.meter].concat(x.more||[]);await fSetU(f,f.meter,f);un++}
+   f.x=x;PC.meta[mkey(f)]=x;PC.metaDirty=1}catch(e){}n++}
+ await logFlush();S.busy=false;wake(false);toast('อ่านซ้ำแล้ว '+n+' รูป · ✅ ยืนยันแล้ว '+good+' · ❓ ไม่มั่นใจ '+un+(stop?' · ⏸ '+stop.slice(0,60):''),!un&&!stop);pcDraw()}
+async function pcFixNames(){const L=PC.files.filter(f=>f.fix);if(!L.length||S.busy)return;S.busy=true;let n=0,er=0;
+ for(const f of L){try{await rename(f,nameFor(f.meter,{type:f.type,trip:f.trip,who:fnClean(f.who),day:f.day},extOf(f.name)));f.fix=0;n++}catch(e){er++}}
+ await logFlush();S.busy=false;toast('ปรับชื่อไฟล์แล้ว '+n+' รูป'+(er?' · ไม่สำเร็จ '+er:''),!er);pcDraw()}
+async function fSet(f,meter,g){const gg={type:g.type,trip:norm(g.trip),who:fnClean(g.who),day:g.day};
+ await rename(f,nameFor(meter,gg,extOf(f.name)));Object.assign(f,{meter:meter||'',st:meter?'ok':'bad',unsure:0,guess:''},gg)}
+// ไม่มั่นใจ: ตั้งชื่อ "ไม่มั่นใจ 55190084 …" (เลขที่ AI น่าจะอ่านได้) · ไม่นับว่ามีรูปจนกว่าคนจะยืนยัน
+async function fSetU(f,guess,g){const gg={type:g.type,trip:norm(g.trip),who:fnClean(g.who),day:g.day};
+ await rename(f,nameFor('',gg,extOf(f.name),guess||''));Object.assign(f,{meter:'',st:'bad',unsure:1,guess:guess||''},gg)}
+const LOGN='_ชื่อเดิม (แอปตรวจใบปลด).txt',METAN='_ข้อมูลรูป (แอปตรวจใบปลด).json';
+// สิ่งที่ AI เห็นในรูป (เลขบางส่วน · ชื่อ · ที่อยู่) เก็บเป็นไฟล์ในโฟลเดอร์ ใช้จับคู่รูปที่อ่านไม่ออกกับใบปลด 2 (เปิดแอปครั้งหน้ายังอยู่)
+const mkey=f=>f.dirs.concat(f.name).join('/');
+function metaPut(f,x){const o={};['part','name','addr','mru','note','more','pick','why','v2','s1','s2','ok2','vok'].forEach(k=>{const v=x[k];if(v&&(!Array.isArray(v)||v.length))o[k]=v});f.x=Object.keys(o).length?o:null;if(f.x)PC.meta[mkey(f)]=f.x;else delete PC.meta[mkey(f)];PC.metaDirty=1}
+async function metaSave(){if(!PC.metaDirty||!PC.root)return;PC.metaDirty=0;try{const h=await PC.root.getFileHandle(METAN,{create:true}),w=await h.createWritable();await w.write(JSON.stringify(PC.meta));await w.close()}catch(e){}}
+// จดชื่อเดิม/ข้อมูลรูประหว่างอ่าน (ทุก 10 รูป หรือ 15 วินาที) ไม่รอจบชุด · ปิดคอมกลางคันยังมีบันทึกชื่อเดิม · เขียนไฟล์ทีละครั้ง
+let LGQ=Promise.resolve(),LGT=0;
+function logSoon(){if(PC.log.length>=10||Date.now()-LGT>15000)logFlush()}
+function logFlush(){LGT=Date.now();const p=LGQ.then(logFlush0);LGQ=p.catch(()=>{});return p}
+async function logFlush0(){await metaSave();if(!PC.log.length||!PC.root)return;const t=PC.log.join('\n')+'\n';PC.log=[];
+ try{const h=await PC.root.getFileHandle(LOGN,{create:true}),sz=(await h.getFile()).size,w=await h.createWritable({keepExistingData:true});await w.seek(sz);await w.write((sz?'':'เวลา\tโฟลเดอร์\tชื่อเดิม\tชื่อใหม่\n')+t);await w.close()}catch(e){}}
+
+// อ่านเลขทีละรูป (พร้อมกัน 3 รูป) → เปลี่ยนชื่อทันที · ใช้ AI ฟรี:
+//  · ติดจำกัดต่อนาที / AI ไม่ว่าง / เน็ตสะดุด → รอแล้วอ่านต่อเอง
+//  · โควตาวันนี้หมด → หยุด · เปิดหน้านี้ทิ้งไว้ = ลองต่อเองทุก 30 นาที (รูปที่ทำแล้วไม่อ่านซ้ำ)
+const errKind=m=>/วันนี้|ครบโควตา/.test(m)?'day':/รหัส|GEMINI_KEY|ลิงก์/.test(m)?'stop':/ต่อนาที|ไม่ว่าง|อ่านไม่ได้ตอนนี้|ต่อเซิร์ฟเวอร์/.test(m)?'wait':'';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let WL=null;const wake=async on=>{try{if(on&&!WL&&navigator.wakeLock)WL=await navigator.wakeLock.request('screen');else if(!on&&WL){await WL.release();WL=null}}catch(e){WL=null}};
+const T0=document.title,hm=t=>{const d=new Date(t);return P(d.getHours())+':'+P(d.getMinutes())};
+// เว้นจังหวะเรียก AI อย่างน้อย 2 วินาทีต่อครั้ง (รวมทุกงาน) → ไม่ชนเพดานต่อนาทีของโควตาฟรี
+let GAPT=0;const gap=async()=>{const w=GAPT-Date.now();GAPT=Math.max(Date.now(),GAPT)+2000*(S.waitScale==null?1:S.waitScale);if(w>0)await sleep(w)};
+async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;const gs=PC.groups.filter(g=>g.on&&g.files.some(f=>f.st==='new'));
+ for(const g of gs){g.trip=norm(g.trip);g.who=fnClean(g.who);if(!g.day){toast('โฟลเดอร์ "'+g.key+'" ยังไม่มีวันที่',false);return}}
+ const jobs=[];gs.forEach(g=>g.files.filter(f=>f.st==='new').forEach(f=>jobs.push({g,f})));if(!jobs.length)return;
+ S.busy=true;S.stop=false;S.goMsg='';pcDraw();wake(true);let i=0,ok=0,bad=0,unsure=0,stopWhy='',waitN=0;const err=[],t0=Date.now(),total=jobs.length;
+ const P0=w=>{const n=ok+bad+unsure+err.length,e=$('goP');let eta='';if(n>=6){const left=(Date.now()-t0)/n*(total-n)/60000;eta=' · เหลืออีกประมาณ '+(left<1?'ไม่ถึง 1':Math.round(left))+' นาที'}
+  const t=w||('⏳ '+n+'/'+total+' รูป · ✅ มั่นใจ '+ok+(unsure?' · ❓ ไม่มั่นใจ '+unsure:'')+(bad?' · ⚠️ อ่านไม่ออก '+bad:'')+eta);if(e)e.textContent=t;document.title='⏳ '+n+'/'+total+' · '+T0};
+ let pause='';
+ const one=async()=>{while(i<jobs.length&&!S.stop&&!stopWhy&&!pause){const j=jobs[i++];P0();
+  try{const d=await imgSmall(await j.f.h.getFile(),1600,.85);if(!d)throw new Error('เปิดรูปไม่ได้');
+   // ชั้นที่ 1: อ่านทั้งใบ · ชั้นที่ 2: AI อีกรุ่นอ่านเฉพาะเลขทีละตัว → ตรงกันทุกตัว + มั่นใจทั้งคู่ = ตั้งชื่อ · ไม่งั้น = "ไม่มั่นใจ" ให้คนตรวจ
+   let r=j.f._r1,v=null;const ek=e=>{const m=String(e&&e.message||e),k=errKind(m);if(k){if(k==='wait')pause=pause||m;else stopWhy=m;return true}return false};
+   if(!r){try{await gap();r=await call('readPhoto',{b64:d})}catch(e){if(ek(e))return;throw e}j.f._r1=r}
+   if(r.meter){try{await gap();v=await call('readPhoto',{b64:d,verify:1,avoid:r.model||''})}catch(e){if(ek(e))return;throw e}}
+   j.f.more=r.more||[];const x=Object.assign({},r,{v2:v?v.meter:'',s1:r.sure?1:0,s2:v&&v.sure?1:0});
+   if(r.meter&&v&&v.meter===r.meter&&r.sure&&v.sure){await fSet(j.f,r.meter,j.g);x.ok2=1;ok++}
+   else if(r.meter){await fSetU(j.f,r.meter,j.g);if(v&&v.meter&&v.meter!==r.meter)x.more=[v.meter].concat(x.more||[]);unsure++}
+   else{await fSet(j.f,'',j.g);bad++;j.f.note=r.note||''}
+   delete j.f._r1;metaPut(j.f,x);waitN=0}
+  catch(e){err.push(j.f.name+': '+(e&&e.message||e))}}};
+ while(true){pause='';i=0;const todo=jobs.filter(x=>x.f.st==='new'&&!err.some(t=>t.indexOf(x.f.name+':')===0));jobs.length=0;jobs.push(...todo);if(!jobs.length)break;
+  await Promise.all([one(),one()]);   // อ่านพร้อมกัน 2 รูป (เดิม 3 ชนเพดานต่อนาทีของโควตาฟรีบ่อย)
+  if(S.stop||stopWhy||!pause)break;
+  waitN++;if(waitN>8){stopWhy=pause;break}
+  const sec=/ต่อนาที/.test(pause)?65:Math.min(120,20*waitN);
+  for(let k=sec;k>0&&!S.stop;k--){P0('⏸ '+pause.slice(0,70)+' — อ่านต่อเองใน '+k+' วินาที (✅ '+ok+' รูป)');await sleep(1000*(S.waitScale||1))}
+  if(S.stop)break}
+ await logFlush();S.busy=false;wake(false);document.title=T0;const left=PC.files.filter(f=>f.st==='new'&&gs.indexOf(PC.groups.find(g=>g.files.indexOf(f)>=0))>=0).length;
+ const day=stopWhy&&errKind(stopWhy)==='day'&&!S.stop;
+ if(day&&left){S.againAt=Date.now()+30*60000;S.again=setTimeout(()=>{if(!S.busy&&PC.root)pcGo(true)},30*60000)}
+ S.goMsg=(auto?'🔁 ':'')+'✅ อ่านสองชั้นตรงกัน (มั่นใจ) '+ok+' รูป'+(unsure?' · ❓ ไม่มั่นใจ '+unsure+' รูป':'')+(bad?' · ⚠️ อ่านไม่ออก '+bad+' รูป':'')+(unsure||bad?' (กด ✏️ ตรวจ/พิมพ์เลข)':'')+(err.length?' · ไม่สำเร็จ '+err.length+' รูป: '+err.slice(0,3).join(' · '):'')
+  +(stopWhy?' · ⏸ หยุดไว้: '+stopWhy.slice(0,120)+' — เหลือ '+left+' รูป'+(S.againAt?' · เปิดหน้านี้ทิ้งไว้ แอปจะลองอ่านต่อเองเวลา '+hm(S.againAt)+' น. (หรือกดปุ่มอ่านต่อเองภายหลัง)':' กดอ่านต่อได้ภายหลัง'):S.stop&&left?' · ⏸ หยุดแล้ว เหลือ '+left+' รูป':'');
+ if(bad)gs.forEach(g=>{if(g.files.some(f=>f.st==='bad'))S.open[g.key]=true});if(S.tab==='pc')pcDraw()}
+
+// ===== ตรวจใบปลด 2 (เทียบกับชื่อไฟล์ในโฟลเดอร์คอม) =====
+function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเครื่องวัดจาก<b>ใบปลดสาย 2</b> แล้วกด <b>ตรวจ</b> — เทียบกับรูปใบปลด 1 ในโฟลเดอร์คอม บอกว่าเหลือกี่รายที่<b>ไม่มีรูป</b> (งานเตือนไม่นับ)<br>วาง/พิมพ์เลข หรือถ่ายรูปใบ / เลือกไฟล์ Excel (.xlsx และ .xls แบบเก่า), CSV, PDF</div>
+ ${PC.ready?`<div class="dpl">📂 เทียบกับโฟลเดอร์ "${esc(PC.root.name)}" · รูปใบปลด 1 ที่ตั้งชื่อแล้ว ${PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1').length} รูป</div>${cySel()}`:`<div class="qbar">📁 ยังไม่ได้เปิดโฟลเดอร์รูปใบปลด 1 <button type="button" class="btn sm" onclick="pcOpenGo()">${PC.saved?'📂 เปิดโฟลเดอร์ "'+esc(PC.saved)+'"':'ไปเลือกโฟลเดอร์'}</button></div>`}<div id="pdW">${pdBox()}</div>
+ <textarea id="inT" placeholder="55190084&#10;55190085&#10;…" oninput="cnt()"></textarea><div class="dpl" id="cntT"></div>
+ <div class="row"><button type="button" class="btn" onclick="$('cam').click()">🖼️ รูปใบปลด 2</button><button type="button" class="btn" onclick="$('fl').click()">📄 เลือกไฟล์</button><button type="button" class="btn f" onclick="check('')">🔎 ตรวจ</button><button type="button" class="btn" onclick="$('inT').value='';cnt();S.res=null;S.info={};S.own={};S.mru={};S.tripOf={};if(S.cyc==='pend')S.cyc='last';$('res').innerHTML='';msg('')">ล้าง</button></div>
+ <input type="file" id="cam" accept="image/*" multiple style="display:none" onchange="loadFiles(this)"><input type="file" id="fl" accept=".xlsx,.xls,.csv,.txt,.pdf,image/*" multiple style="display:none" onchange="loadFiles(this)">
+ <div id="msg" class="dpl"></div><div id="res"></div>`;$('inT').value=S.inTxt;cnt();if(S.res)resDraw()}
+// ===== ใบปลด 2 ค้างตรวจ: รายที่ยังไม่มีรูป เก็บไว้เอง (ไฟล์ในโฟลเดอร์ + เครื่องนี้) · ครั้งหน้ากดตรวจซ้ำได้เลย · มีรูปแล้ว = เอาออกเอง =====
+const PDN='_ใบปลด2 ค้างรูป (แอปตรวจใบปลด).json';
+const PD={items:{},msg:'',root:''};
+const pdMin=()=>Object.values(PD.items).map(x=>x.since||'').sort()[0]||'';
+async function pdLoad(){let o=null;try{const h=await PC.root.getFileHandle(PDN);o=JSON.parse(await (await h.getFile()).text())}catch(e){}
+ // รายการค้างเป็นของโฟลเดอร์ (เดือน) นั้นเท่านั้น — เปิดโฟลเดอร์เดือนอื่นไม่ยกมา
+ if(!o)try{const b=JSON.parse(LS('pend')||'null');if(b&&b.root&&PC.root&&b.root===PC.root.name)o=b}catch(e){}PD.items=(o&&o.items)||{};PD.root=PC.root?PC.root.name:''}
+async function pdSave(){const t=JSON.stringify({root:PC.root?PC.root.name:(PD.root||''),items:PD.items});LSset('pend',Object.keys(PD.items).length?t:'');
+ if(PC.root)try{const h=await PC.root.getFileHandle(PDN,{create:true}),w=await h.createWritable();await w.write(t);await w.close()}catch(e){}}
+// หลังตรวจทุกครั้ง: รายที่ไม่มีรูป → เพิ่มเข้าค้างตรวจ · รายที่ค้างอยู่แล้วมีรูปแล้ว → เอาออก
+function pdUpdate(r,meta){const today=day0(0);let add=0,done=0;
+ r.list.forEach(x=>{const it=PD.items[x.m];
+  if(x.hit.length){if(it){delete PD.items[x.m];done++}}
+  else if(meta){if(!it){PD.items[x.m]={since:meta.since||'',trip:meta.trip||'',added:today,info:S.info[x.m]||''};add++}else{if(S.info[x.m])it.info=S.info[x.m]}PD.items[x.m].last=today}
+  else if(it)it.last=today});
+ PD.msg=(add?'📌 เก็บเข้ารายการค้างตรวจ '+add+' ราย':'')+(done?(add?' · ':'')+'✅ ค้างตรวจที่มีรูปแล้ว '+done+' ราย (เอาออกให้แล้ว)':'');
+ if(add||done||!meta)pdSave()}
+// ตัวกรองรายการค้าง: เลือกคน / ทริป / พิมพ์ค้นหา (เลข ชื่อ ที่อยู่)
+const PF={who:'*',trip:'*',q:'',open:false};
+const pdKeys=()=>Object.keys(PD.items).filter(m=>{const x=PD.items[m],q=thDig(PF.q.trim()).toLowerCase();
+ if(PF.who!=='*'&&(x.who||'')!==PF.who)return false;if(PF.trip!=='*'&&(x.trip||'')!==PF.trip)return false;
+ return !q||(m+' '+(x.info||'')+' '+(x.who||'')).toLowerCase().indexOf(q)>=0}).sort((a,b)=>tIx(PD.items[a].trip)-tIx(PD.items[b].trip)||(PD.items[a].added||'').localeCompare(PD.items[b].added||'')||a.localeCompare(b));
+const pdFil=()=>PF.who!=='*'||PF.trip!=='*'||PF.q.trim();
+function pdRecheck(only){const ks=only?pdKeys():Object.keys(PD.items);if(!ks.length)return;S.inTxt=ks.join('\n');ks.forEach(m=>{if(PD.items[m].info&&!S.info[m])S.info[m]=PD.items[m].info;if(PD.items[m].who&&PD.items[m].whoSet)S.own[m]=PD.items[m].who;if(PD.items[m].trip&&PD.items[m].tripSet)S.tripOf[m]=PD.items[m].trip});S.cyc='pend';chkDraw();check('🔄 ตรวจรายการค้าง '+ks.length+' ราย'+(only&&pdFil()?' (เฉพาะที่เลือกดู)':''))}
+function pdDel(m){if(!confirm('เอาเลข '+m+' ออกจากรายการค้างตรวจ? (เช่น ลูกค้าจ่ายแล้ว/ยกเลิก)'))return;delete PD.items[m];pdSave();pdRedraw()}
+function pdClear(){const ks=pdFil()?pdKeys():Object.keys(PD.items);if(!confirm('ล้างรายการค้างตรวจ'+(pdFil()?'เฉพาะที่เลือกดูอยู่ ':'ทั้งหมด ')+ks.length+' ราย?'))return;ks.forEach(m=>delete PD.items[m]);pdSave();pdRedraw()}
+function pdSet(m,k,v){const x=PD.items[m];if(!x)return;v=String(v||'').trim();
+ if(k==='who'){x.who=v;x.whoSet=v?1:0;if(v)S.own[m]=v;else delete S.own[m]}
+ else if(k==='trip'){x.trip=v;x.tripSet=v?1:0;if(v)S.tripOf[m]=v;else delete S.tripOf[m]}
+ else if(k==='info'){x.info=v;if(v)S.info[m]=v}
+ pdSave();pdRedraw();toast('บันทึก '+m+' แล้ว')}
+function pdF(k,v){PF[k]=v;PF.open=true;const l=$('pdL');if(l)l.outerHTML=pdList();else pdRedraw()}
+function pdRedraw(){const w=$('pdW');if(w)w.innerHTML=pdBox();else chkDraw()}
+function pdGroups(ks){const G={};(ks||Object.keys(PD.items)).forEach(m=>{const x=PD.items[m],k=(x.who||'')+'|'+(x.trip||'');(G[k]=G[k]||{k,who:x.who||'',trip:x.trip||'',ms:[]}).ms.push(m)});
+ return Object.values(G).sort((a,b)=>(!a.who)-(!b.who)||a.who.localeCompare(b.who,'th')||(tIx(a.trip)-tIx(b.trip)))}
+const pdTxt=k=>{const gs=pdGroups(k==null?pdKeys():null).filter(g=>k==null||g.k===k),n=gs.reduce((a,g)=>a+g.ms.length,0);
+ return 'ใบปลดสาย 2 ค้างตรวจ (ยังไม่มีรูปใบปลด 1): '+n+' ราย\n'+gs.map(g=>(g.who?'👤 '+g.who:'❓ ยังไม่รู้ผู้ปฏิบัติงาน')+(g.trip?' ทริป '+g.trip:'')+' — '+g.ms.length+' ราย\n'+g.ms.map((m,i)=>{const x=PD.items[m];return (i+1)+'. '+m+(x.info?' '+x.info:'')+' · ค้างตั้งแต่ '+thD(x.added)}).join('\n')).join('\n')};
+function pdList(){const ks=pdKeys(),tot=Object.keys(PD.items).length,ws=whoList(),ar=m=>"'"+m+"'";
+ const opt=(cur,list,none)=>`<option value="">${none}</option>`+list.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')+(cur&&list.indexOf(cur)<0?`<option selected>${esc(cur)}</option>`:'');
+ return `<div id="pdL"><div class="dpl" style="margin:6px 0">แสดง <b>${ks.length}</b> จาก ${tot} ราย${pdFil()?' · <a href="#" onclick="PF.who=\'*\';PF.trip=\'*\';PF.q=\'\';pdRedraw();return false">ดูทั้งหมด</a>':''}</div>
+ ${pdGroups(ks).map(g=>`<div class="pgh"><b>${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้ผู้ปฏิบัติงาน'}${g.trip?' · ทริป '+esc(g.trip):' · ไม่รู้ทริป'} — ${g.ms.length} ราย</b><button type="button" class="btn sm" onclick="copyTxt(pdTxt(${jq(g.k)}),'คัดลอกแล้ว')">📋 คัดลอก</button><button type="button" class="btn sm" onclick="lineShare(pdTxt(${jq(g.k)}))">💬 ส่ง LINE</button></div>
+ <table class="pdt"><tr><th>#</th><th>เลขเครื่องวัด</th><th>ชื่อ / ที่อยู่</th><th>ผู้ปฏิบัติงาน</th><th>ทริป</th><th>ค้างตั้งแต่</th><th></th></tr>${g.ms.map((m,i)=>{const x=PD.items[m];return `<tr><td>${i+1}</td><td class="m">${esc(m)}</td>
+ <td><input class="pdi" value="${esc(x.info||'')}" placeholder="พิมพ์ชื่อ/ที่อยู่" onchange="pdSet(${ar(m)},'info',this.value)"></td>
+ <td><select onchange="pdSet(${ar(m)},'who',this.value)">${opt(x.who||'',ws,'— ยังไม่รู้ —')}</select>${x.who&&!x.whoSet?'<div class="dpl">(แอปเดา)</div>':''}</td>
+ <td><select onchange="pdSet(${ar(m)},'trip',this.value)">${opt(x.trip||'',TRIPS,'— ไม่รู้ —')}</select></td>
+ <td>${thD(x.added)}${x.added<day0(30)?' <span style="color:#ff8a8a">(เกิน 30 วัน)</span>':''}${x.last&&x.last!==x.added?'<div class="dpl">ตรวจล่าสุด '+thD(x.last)+'</div>':''}</td>
+ <td><button type="button" class="btn sm" onclick="pdDel(${ar(m)})" title="เอาออก (ลูกค้าจ่ายแล้ว/ยกเลิก)">✖</button></td></tr>`}).join('')}</table>`).join('')||'<div class="dpl" style="padding:10px">ไม่มีรายการที่ตรงกับที่เลือก</div>'}</div>`}
+function pdBox(){const ks=Object.keys(PD.items);if(!ks.length)return '';const old=ks.filter(m=>PD.items[m].added<day0(30)).length,G=pdGroups(),ws={},ts={};
+ ks.forEach(m=>{ws[PD.items[m].who||'']=1;ts[PD.items[m].trip||'']=1});
+ const wo=Object.keys(ws).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,'th')),to=Object.keys(ts).sort((a,b)=>tIx(a)-tIx(b));
+ return `<div class="qbar" style="background:#102a5a;border-color:#2a6aca;display:block"><div class="row" style="margin:0"><b style="flex:1">📌 ใบปลด 2 ค้างตรวจ ${ks.length} ราย${PD.root?' <span class="dpl" style="font-weight:400">· โฟลเดอร์ "'+esc(PD.root)+'"</span>':''}${old?' (ค้างเกิน 30 วัน '+old+')':''}</b><button type="button" class="btn f sm" id="pdB" onclick="pdRecheck(1)">🔄 ตรวจรายการค้างอีกครั้ง${pdFil()?' (เฉพาะที่เลือกดู)':''}</button></div>
+ <div class="pchips">${G.map(g=>`<button type="button" class="chip${PF.who===g.who&&PF.trip===g.trip?' on':''}" onclick="PF.who=${esc(JSON.stringify(g.who))};PF.trip=${esc(JSON.stringify(g.trip))};PF.open=true;pdRedraw()">${esc((g.who||'ยังไม่รู้ผู้ปฏิบัติงาน')+(g.trip?' · ทริป '+g.trip:''))} <b>${g.ms.length}</b></button>`).join('')}</div>
+ <details${PF.open?' open':''} ontoggle="PF.open=this.open"><summary class="dpl" style="cursor:pointer">ดูรายการ / เลือกดูตามผู้ปฏิบัติงาน-ทริป / แก้ชื่อ-ผู้ปฏิบัติงาน-ทริป / เอาออก</summary>
+ <div class="row" style="margin-top:6px"><span class="dpl">ผู้ปฏิบัติงาน</span><select onchange="pdF('who',this.value)"><option value="*">ทุกผู้ปฏิบัติงาน</option>${wo.map(w=>`<option value="${esc(w)}"${PF.who===w?' selected':''}>${w?esc(w):'ยังไม่รู้ผู้ปฏิบัติงาน'}</option>`).join('')}</select>
+ <span class="dpl">ทริป</span><select onchange="pdF('trip',this.value)"><option value="*">ทุกทริป</option>${to.map(t=>`<option value="${esc(t)}"${PF.trip===t?' selected':''}>${t?esc(t):'ไม่รู้ทริป'}</option>`).join('')}</select>
+ <input type="search" placeholder="🔍 ค้นหา เลข / ชื่อ / ที่อยู่" value="${esc(PF.q)}" oninput="pdF('q',this.value)" style="flex:1;min-width:220px">
+ <button type="button" class="btn sm" onclick="copyTxt(pdTxt(),'คัดลอกรายการค้างแล้ว')">📋 คัดลอกที่เลือกดู</button><button type="button" class="btn sm" onclick="lineShare(pdTxt())">💬 ส่ง LINE</button><button type="button" class="btn sm" onclick="pdClear()">🗑️ ล้าง${pdFil()?'ที่เลือกดู':'ทั้งหมด'}</button></div>
+ ${pdList()}</details></div>`}
+function cySel(){const tv=S.trip||'auto',tc={};PC.files.forEach(f=>{if(f.st==='ok'&&f.type==='ปลด1'&&f.meter){const t=norm(f.trip)||'?';tc[t]=(tc[t]||0)+1}});
+ const ex=Object.keys(tc).filter(t=>t!=='?'&&TRIPS.indexOf(t)<0),tl=TRIPS.concat(ex),go="chkDraw();if(nums(S.inTxt).length&&PC.ready)check()";
+ return `<div class="row cys"><span class="dpl">ทริป</span><select onchange="S.trip=this.value;${go}"><option value="auto"${tv==='auto'?' selected':''}>อัตโนมัติ — ทริปที่ตรงมากที่สุด</option>${tl.map(t=>`<option value="${t}"${tv===t?' selected':''}${tc[t]?'':' style="color:#8893b8"'}>ทริป ${t} · ${tc[t]||0} รูป</option>`).join('')}<option value="all"${tv==='all'?' selected':''}>ทุกทริป</option></select>
+ ${tv!=='auto'&&tv!=='all'&&!tc[tv]?`<span class="tw">⚠️ ไม่มีรูปใบปลด 1 ของทริป ${esc(tv)} ในโฟลเดอร์นี้ <button type="button" class="btn sm" onclick="S.trip='auto';${go}">ให้เลือกอัตโนมัติ</button></span>`:''}</div>`}
+// รอบอัตโนมัติ: รอบที่มีรูปใบปลด 1 ตรงกับเลขใบปลด 2 มากที่สุด (เท่ากัน = รอบหลัง) · ไม่ตรงเลย = รอบล่าสุด
+function autoCyc(a,CY){const want={},c={};a.forEach(m=>want[m]=1);PC.files.forEach(f=>{if(f.st==='ok'&&f.type==='ปลด1'&&want[f.meter]){const n=CY.of(f);c[n]=(c[n]||0)+1}});
+ let best=CY.list.length-1,bc=0;Object.keys(c).forEach(n=>{if(c[n]>bc||(c[n]===bc&&+n>best)){bc=c[n];best=+n}});return best}
+// เลขใกล้เคียง: ต่าง 1 ตัว หรือสลับ 2 ตัวติดกัน (AI อ่านเพี้ยน/คนพิมพ์ผิด)
+function near(a,b){if(a.length!==b.length||a===b)return false;const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i]){d.push(i);if(d.length>2)return false}
+ return d.length===1||(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])}
+function check(note){const e=$('inT'),a=nums(e?e.value:S.inTxt);if(!a.length){toast('ยังไม่มีเลขเครื่องวัด',false);return}
+ if(!PC.ready){msg(`<div class="qbar" style="display:block;font-size:15px">✅ ได้เลขใบปลด 2 แล้ว <b>${a.length}</b> เลข — ต้อง<b>เปิดโฟลเดอร์รูปใบปลด 1</b> ก่อนถึงจะตรวจได้<br><button type="button" class="btn f" style="margin-top:6px" onclick="pcOpenGo()">📂 ${PC.saved?'เปิดโฟลเดอร์ "'+esc(PC.saved)+'" แล้วตรวจเลย':'เลือกโฟลเดอร์รูปใบปลด 1'}</button></div>`);return}
+ // เทียบเฉพาะรูปใบปลด 1 ของรอบที่เลือก (ค่าเริ่ม = รอบล่าสุด) และทริปที่เลือก (อัตโนมัติ = ทริปที่ตรงมากที่สุด)
+ // ไม่แบ่งรอบ: เทียบกับรูปทุกรูปในโฟลเดอร์ที่เปิด (เจ้าของแยกโฟลเดอร์ใหญ่ตามเดือนเอง → โฟลเดอร์ย่อยทริป → ชื่อคน)
+ const pm=S.cyc==='pend',inC=()=>true;
+ const P1=PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1'&&f.meter),pool=P1.filter(inC);
+ let tr=pm?'all':S.trip||'auto',auto='';
+ if(tr==='auto'){const c={};a.forEach(m=>pool.forEach(f=>{if(f.meter===m)c[norm(f.trip)]=(c[norm(f.trip)]||0)+1}));const best=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
+  const tot=Object.values(c).reduce((x,y)=>x+y,0);tr=best&&c[best]>=tot*.6?best:'all';auto=tr}
+ const inT=f=>tr==='all'||norm(f.trip)===tr,by={},oth={},old={},wn={};
+ pool.forEach(f=>{(inT(f)?by:oth)[f.meter]=((inT(f)?by:oth)[f.meter]||[]).concat(f)});
+ P1.forEach(f=>{if(!inC(f))old[f.meter]=f});
+ PC.files.forEach(f=>{if(f.st==='ok'&&f.type!=='ปลด1'&&f.meter&&inC(f))wn[f.meter]=f});
+ const ks=Object.keys(by);
+ S.res={list:a.map(m=>by[m]?{m,hit:by[m]}:oth[m]?{m,hit:oth[m],other:1}:{m,hit:[],warn:wn[m]||null,old:old[m]||null,near:ks.filter(k=>near(m,k)).slice(0,3).map(k=>by[k][0])}),
+  wait:PC.files.filter(f=>f.st==='new').length,bad:PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1'&&inC(f)).length,
+  trip:tr==='all'?'':tr,scope:(pm?'รายการค้างตรวจ — ':'')+'ทุกรูปในโฟลเดอร์ "'+(PC.root&&PC.root.name||'')+'"'+' · '+(tr==='all'?'ทุกทริป':'ทริป '+tr)+(auto?' (เลือกให้อัตโนมัติ)':''),inC};
+ pdUpdate(S.res,pm?null:{since:'',trip:tr==='all'?'':tr});
+ if(typeof note==='string')msg(note);resDraw();const sb=$('sumB');if(sb&&note&&sb.scrollIntoView)sb.scrollIntoView({behavior:'smooth',block:'center'})}
+const hitTxt=f=>esc([f.who||'-',f.type+(f.trip?' ทริป '+f.trip:''),thD(f.day)].join(' · '));
+// ใบปลด 2 แต่ละเลขเป็นของใคร/ทริปไหน: มีรูป = ตามรูป · ไม่มีรูป = คอลัมน์ในไฟล์ / เลือกเอง > MRU เดียวกันกับรูปรอบนี้ > คนที่ส่งรูปที่อาจเป็นเลขนี้ > คนที่ส่งรูปรอบก่อน/งานเตือน
+function whoList(){const w={};wk().forEach(x=>w[x]=1);PC.files.forEach(f=>{if(f.who)w[f.who]=1});Object.values(S.own).forEach(x=>{if(x)w[x]=1});Object.values(PD.items).forEach(x=>{if(x.who)w[x.who]=1});return Object.keys(w).sort()}
+function ownMap(r,mOf){const mw={};PC.files.forEach(f=>{const mr=f.x&&f.x.mru;if(!mr||f.type!=='ปลด1'||f.st==='new'||(r.inC&&!r.inC(f)))return;const k=(f.who||'')+'|'+norm(f.trip);(mw[mr]=mw[mr]||{})[k]=(mw[mr][k]||0)+1});
+ const G={};r.list.forEach(x=>{let o;
+  if(x.hit.length){const f=x.hit[0];o={who:f.who||'',trip:norm(f.trip),how:''}}
+  else{const p0=PD.items[x.m],tr=S.tripOf[x.m]||(p0&&p0.tripSet&&p0.trip)||r.trip||(p0&&p0.trip)||'',pi=PD.items[x.m],mr=S.mru[x.m];
+   const fromF=f=>({who:f.who||'',trip:tr||norm(f.trip)});
+   if(S.own[x.m])o={who:S.own[x.m],trip:tr,how:'ตามที่กำหนด'};
+   else if(pi&&pi.who&&pi.whoSet)o={who:pi.who,trip:tr||pi.trip||'',how:'ตามที่เลือกไว้'};
+   else if(mr&&mw[mr]){const k=Object.keys(mw[mr]).sort((a,b)=>mw[mr][b]-mw[mr][a])[0].split('|');o={who:k[0],trip:tr||k[1],how:'เดาจาก MRU '+mr+' (สายเดียวกับรูปของคนนี้)'}}
+   else if(mOf[x.m])o=Object.assign(fromF(mOf[x.m].f),{how:'เดาจากรูปที่อ่านไม่ออกที่อาจเป็นเลขนี้'});
+   else if(x.near&&x.near.length)o=Object.assign(fromF(x.near[0]),{how:'เดาจากรูปเลขใกล้เคียง'});
+   else if(x.old)o=Object.assign({who:x.old.who||'',trip:tr},{how:'เดาจากคนที่ส่งรูปรอบก่อน'});
+   else if(x.warn)o=Object.assign({who:x.warn.who||'',trip:tr},{how:'เดาจากคนที่ส่งรูปงานเตือน'});
+   else if(pi&&pi.who)o={who:pi.who,trip:tr||pi.trip||'',how:'ตามที่เดาไว้ครั้งก่อน'};
+   else o={who:'',trip:tr,how:''}}
+  x.own=o;const k=o.who+'|'+o.trip;(G[k]=G[k]||{who:o.who,trip:o.trip,no:[],yes:[],bad:0})[x.hit.length?'yes':'no'].push(x)});
+ PC.files.forEach(f=>{if(f.st!=='bad'||f.type!=='ปลด1'||(r.inC&&!r.inC(f)))return;const k=(f.who||'')+'|'+norm(f.trip),k2=(f.who||'')+'|'+(r.trip||'');(G[k]||G[k2]||(G[k]={who:f.who||'',trip:norm(f.trip),no:[],yes:[],bad:0})).bad++});
+ const tk=t=>{const i=tIx(t);return i<0?99:i};
+ return {groups:Object.values(G).sort((a,b)=>(!a.who)-(!b.who)||(b.no.length>0)-(a.no.length>0)||a.who.localeCompare(b.who,'th')||tk(a.trip)-tk(b.trip))}}
+const gTxt=(g,short)=>(short?'':'ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1 · ')+(g.who?'👤 '+g.who:'❓ ยังไม่รู้ผู้ปฏิบัติงาน')+(g.trip?' ทริป '+g.trip:'')+' — '+g.no.length+' ราย\n'+g.no.map((x,i)=>(i+1)+'. '+x.m+(S.info[x.m]?' '+S.info[x.m]:'')+(x.warn?' (มีแค่รูปงานเตือน)':'')).join('\n')+(g.bad?'\n⚠️ รูปใบปลด 1 ที่อ่านเลขไม่ออก '+g.bad+' รูป (ช่วยถ่ายใหม่ให้เห็นเลขชัด)':'');
+const grpSum=()=>'สรุปใบปลด 2 แยกตามผู้ปฏิบัติงาน ('+(S.res&&S.res.scope||'')+')\n'+(S.grp||[]).map(g=>(g.who||'ยังไม่รู้ผู้ปฏิบัติงาน')+(g.trip?' ทริป '+g.trip:'')+': ใบปลด 2 '+(g.no.length+g.yes.length)+' · มีรูป '+g.yes.length+' · ไม่มีรูป '+g.no.length+(g.bad?' · รูปอ่านไม่ออก '+g.bad:'')).join('\n');
+function setOwn(m,w){if(!w)return;S.own[m]=w;const it=PD.items[m];if(it){it.who=w;it.whoSet=1;pdSave()}resDraw();toast('ตั้งผู้ปฏิบัติงานของ '+m+' เป็น '+w+' แล้ว')}
+function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no=L.filter(x=>!x.hit.length),yes=L.filter(x=>x.hit.length),nn=no.filter(x=>x.near&&x.near.length),ix=f=>PC.files.indexOf(f),ot=yes.filter(x=>x.other).length;
+ const inf=m=>S.info[m]||'',unk=r.wait+r.bad;
+ let h=`<div class="sl2"><div><b>${L.length}</b>ใบปลด 2 ทั้งหมด</div><div class="g"><b>${yes.length}</b>✅ มีรูปใบปลด 1</div><div class="r"><b>${no.length}</b>❌ ไม่มีรูป</div></div>`;
+ if(r.scope)h+=`<div class="dpl">🔎 เทียบกับรูปใบปลด 1: <b>${esc(r.scope)}</b></div>`;if(PD.msg)h+=`<div class="dpl">${esc(PD.msg)} — ครั้งหน้ากด 🔄 ตรวจรายการค้างอีกครั้ง ไม่ต้องใส่เลขใหม่</div>`;if($('pdW'))$('pdW').innerHTML=pdBox();
+ h+=no.length?`<div class="sum bad" id="sumB">❌ เหลือ <b>${no.length}</b> ราย ที่<b>ไม่มีรูปใบปลด 1</b> (จากใบปลด 2 ทั้งหมด ${L.length} ราย)${ot?`<small>📂 มีรูปแต่อยู่คนละทริป ${ot} ราย (นับว่ามีรูป — ดูรายการ ✅ ด้านล่าง)</small>`:''}${unk?`<small>⚠️ ยังมีรูปที่ไม่รู้เลข ${unk} รูป — บางรายในนี้อาจมีรูปอยู่แล้ว ให้พิมพ์เลขรูปเหล่านั้นก่อน แล้วตรวจอีกครั้ง</small>`:'<small>รูปในโฟลเดอร์อ่านเลขครบแล้ว — รายการนี้คือไม่มีรูปจริง</small>'}</div>`
+  :`<div class="sum good" id="sumB">✅ ครบทุกราย — ใบปลด 2 ทั้ง ${L.length} ราย มีรูปใบปลด 1 แล้ว${ot?`<small>📂 มีรูปแต่อยู่คนละทริป ${ot} ราย</small>`:''}</div>`;
+ if(r.wait||r.bad)h+=`<div class="qbar">⚠️ ${r.wait?'ยังไม่ได้อ่านเลข '+r.wait+' รูป ':''}${r.bad?'มีรูปใบปลด 1 ที่อ่านไม่ออก '+r.bad+' รูป ':''}— ผลอาจยังไม่ครบ ${r.bad?`<button type="button" class="btn sm" onclick="rvOpen(rvSort(PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1')))">✏️ พิมพ์เลขรูปที่อ่านไม่ออก</button>`:''}<button type="button" class="btn sm" onclick="tab('pc')">ไปจัดรูป</button></div>`;
+ const BF=PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1'&&(!r.inC||r.inC(f))),mOf={};
+ if(BF.length&&no.length){const cs=BF.map(f=>({f,c:cands(f)}));cs.forEach(({f,c})=>c.forEach(k=>{if(!mOf[k.m])mOf[k.m]={f,k}}));cs.sort((p,q)=>(q.c.length?q.c[0].sc:0)-(p.c.length?p.c[0].sc:0)),mt=cs.filter(x=>x.c.length).length;
+  h+=`<div class="slg" style="cursor:default"><b>🔗 รูปใบปลด 1 ที่อ่านไม่ออก ${BF.length} รูป — ลองจับคู่กับใบปลด 2 ที่ยังไม่มีรูป${mt?' · จับคู่ได้ '+mt+' รูป รอยืนยัน':''}</b></div>
+  <div class="row"><button type="button" class="btn f" onclick="deepAll()" ${S.busy?'disabled':''}>🤖 ให้ AI ดูใหม่แบบละเอียด + เทียบกับใบปลด 2 (${BF.length} รูป)</button><button type="button" class="btn" onclick="rvOpen(rvSort(PC.files.filter(f=>f.st==='bad'&&f.type==='ปลด1')))">✏️ พิมพ์เลขเอง</button><button type="button" class="btn sm" onclick="copyTxt(GUIDE,'คัดลอกวิธีถ่ายรูปแล้ว — วางในกลุ่ม LINE ได้เลย')">📋 วิธีถ่ายรูปให้พนักงาน</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}<span class="dpl" id="dpP">${esc(S.dpMsg||'')}</span></div>`;
+  h+=cs.map(({f,c})=>{const x=f.x||{},kn=[x.part?'เลขที่เห็น '+x.part:'',x.name?'ชื่อ '+x.name:'',x.addr?'ที่อยู่ '+x.addr:''].filter(Boolean).join(' · '),j=ix(f);
+   return `<div class="slr bad"><span class="m">⚠️ อ่านไม่ออก</span><span class="s">${esc(f.who||'-')} · ทริป ${esc(f.trip||'-')} · ${esc(f.name)}${kn?'<br>👀 AI เห็น: '+esc(kn):''}${(x.note||f.note)?'<br>📝 '+esc(x.note||f.note):''}${c.length?c.map((k,i)=>`<br>${i?'หรือ':'🎯 น่าจะเป็น'} <b>${esc(k.m)}</b>${S.info[k.m]?' ('+esc(S.info[k.m])+')':''} — ${esc(k.why)} <button type="button" class="btn sm" onclick="fixTo(${j},'${k.m}')">✔ ใช่ ใช้เลข ${esc(k.m)}</button>`).join(''):'<br>ยังจับคู่ไม่ได้'}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button><button type="button" class="btn sm" onclick="fEdit(${j})">✏️ พิมพ์เลข</button></div>`}).join('')}
+ // ---- แยกตามคน + ทริป ----
+ const ow=ownMap(r,mOf);S.grp=ow.groups;let pdc=0;no.forEach(x=>{const it=PD.items[x.m];if(!it)return;if(!it.whoSet&&x.own.who&&it.who!==x.own.who){it.who=x.own.who;pdc++}if(!it.tripSet&&x.own.trip&&it.trip!==x.own.trip){it.trip=x.own.trip;pdc++}});if(pdc){pdSave();if($('pdW'))$('pdW').innerHTML=pdBox()}
+ if(ow.groups.length>1||ow.groups.some(g=>g.who)){h+=`<div class="slg" style="cursor:default"><b>👥 สรุปแยกตามผู้ปฏิบัติงาน/ทริป</b><button type="button" class="btn sm" onclick="copyTxt(grpSum(),'คัดลอกสรุปแล้ว')">📋 คัดลอกสรุป</button><button type="button" class="btn sm" onclick="lineShare(grpSum())">💬 ส่ง LINE</button></div>
+  <table class="gt"><tr><th>ผู้ปฏิบัติงาน</th><th>ทริป</th><th>ใบปลด 2</th><th>✅ มีรูป</th><th>❌ ไม่มีรูป</th><th>⚠️ รูปอ่านไม่ออก</th></tr>${ow.groups.map((g,i)=>`<tr${g.no.length?' class="bad"':''} onclick="document.getElementById('g${i}').scrollIntoView({behavior:'smooth'})"><td>${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้ผู้ปฏิบัติงาน'}</td><td>${esc(g.trip||'-')}</td><td>${g.no.length+g.yes.length}</td><td>${g.yes.length}</td><td><b>${g.no.length}</b></td><td>${g.bad||'-'}</td></tr>`).join('')}</table>`}
+ S.noTxt='ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: '+no.length+' ราย (จาก '+L.length+')\n'+ow.groups.filter(g=>g.no.length).map(g=>gTxt(g,1)).join('\n');
+ if(no.length)h+=`<div class="row"><button type="button" class="btn sm" onclick="copyTxt(S.noTxt,'คัดลอกรายการที่ไม่มีรูปแล้ว')">📋 คัดลอกทั้งหมด</button><button type="button" class="btn sm" onclick="lineShare(S.noTxt)">💬 ส่ง LINE ทั้งหมด</button><button type="button" class="btn sm" onclick="xls()">📊 Excel</button></div>`;
+ const noRow=(x,i)=>`<div class="slr bad"><span class="dpl" style="min-width:26px">${i+1}.</span><span class="m">${esc(x.m)}</span><span class="s">${inf(x.m)?'🏠 '+esc(inf(x.m))+'<br>':''}${x.own.how?'<span class="dpl">👤 '+esc(x.own.how)+'</span><br>':''}${x.old?'📅 มีรูปแค่<b>รอบก่อน</b> ('+hitTxt(x.old)+') รอบนี้ยังไม่มีรูป <button type="button" class="btn sm" onclick="fView('+ix(x.old)+')">🖼️ ดูรูป</button><br>':''}${x.warn?'📎 มีแค่รูป<b>งานเตือน</b> ('+hitTxt(x.warn)+') ยังไม่มีรูปใบปลด 1 <button type="button" class="btn sm" onclick="fView('+ix(x.warn)+')">🖼️ ดูรูป</button><br>':''}${mOf[x.m]?'🔗 อาจเป็นรูปที่อ่านไม่ออก ('+esc(mOf[x.m].k.why)+') <button type="button" class="btn sm" onclick="fView('+ix(mOf[x.m].f)+')">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo('+ix(mOf[x.m].f)+',\''+x.m+'\')">✔ ใช่ ใช้เลข '+esc(x.m)+'</button><br>':''}${x.near&&x.near.length?x.near.map(f=>`อาจเป็นรูป <b>${esc(f.meter)}</b> (${hitTxt(f)}) — AI อาจอ่านเลขเพี้ยน <button type="button" class="btn sm" onclick="fView(${ix(f)})">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo(${ix(f)},'${esc(x.m)}')">✔ ใช่ ใช้เลข ${esc(x.m)}</button>`).join('<br>'):x.warn||x.old||mOf[x.m]?'':'ไม่มีรูป'}</span><select class="own" title="ผู้ปฏิบัติงาน" onchange="setOwn('${x.m}',this.value)"><option value="">${x.own.who?'เปลี่ยนผู้ปฏิบัติงาน…':'เลือกผู้ปฏิบัติงาน…'}</option>${whoList().map(w=>`<option${w===x.own.who?' selected':''}>${esc(w)}</option>`).join('')}</select></div>`;
+ const yesRow=x=>`<div class="slr"><span class="m">${esc(x.m)}</span><span class="s">${x.other?'📂 <b>อยู่คนละทริป</b>: ':''}${x.hit.map(hitTxt).join(' · ')}${inf(x.m)?' · 🏠 '+esc(inf(x.m)):''}</span><button type="button" class="btn sm" onclick="fView(${ix(x.hit[0])})">🖼️ ดูรูป</button></div>`;
+ h+=ow.groups.map((g,gi)=>`<div class="grp" id="g${gi}"><div class="row" style="margin:0"><b style="flex:1">${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้ผู้ปฏิบัติงาน'}${g.trip?' · ทริป '+esc(g.trip):''}</b><span class="dpl">${g.no.length?'<b style="color:var(--bad)">❌ ไม่มีรูป '+g.no.length+'</b> · ':''}✅ มีรูป ${g.yes.length}</span>${g.no.length?`<button type="button" class="btn sm" onclick="copyTxt(gTxt(S.grp[${gi}]),'คัดลอกของ ${esc(g.who||'ที่ยังไม่รู้')} แล้ว')">📋 คัดลอก</button><button type="button" class="btn sm" onclick="lineShare(gTxt(S.grp[${gi}]))">💬 ส่ง LINE</button>`:''}</div>
+  ${!g.who&&g.no.length?'<div class="dpl">เลือกคนที่ช่องด้านขวาของแต่ละราย แอปจำไว้ (ครั้งหน้าไม่ต้องเลือกซ้ำ)</div>':''}${g.no.map(noRow).join('')}
+  ${g.yes.length?`<details><summary class="dpl" style="cursor:pointer">✅ มีรูปแล้ว ${g.yes.length} ราย${g.yes.some(x=>x.other)?' (คนละทริป '+g.yes.filter(x=>x.other).length+')':''}</summary>${g.yes.map(yesRow).join('')}</details>`:''}</div>`).join('');
+ el.innerHTML=h}
+async function fixTo(j,m){const f=PC.files[j];if(!f)return;try{await fSet(f,m,f);await logFlush();toast('ตั้งชื่อรูปเป็นเลข '+m+' แล้ว');check()}catch(e){toast('เปลี่ยนชื่อไม่ได้: '+(e&&e.message||e),false)}}
+// ส่งออกรายการที่ไม่มีรูป (เปิดด้วย Excel ได้)
+function xls(){const r=S.res;if(!r)return;const rows=[['ลำดับ','ผู้ปฏิบัติงาน','ทริป','เครื่องวัดเลขที่','ชื่อ / ที่อยู่ (จากใบปลด 2)','ผลตรวจ','เลขใกล้เคียงในรูป']];let n=0;
+ (S.grp||[]).forEach(g=>g.no.forEach(x=>rows.push([++n,g.who||'ยังไม่รู้',g.trip||'',x.m,S.info[x.m]||'',x.warn?'มีแค่รูปงานเตือน ไม่มีรูปใบปลด 1':'ไม่มีรูปใบปลด 1',(x.near||[]).map(f=>f.meter+' ('+(f.who||'-')+' ทริป '+(f.trip||'-')+')').join(', ')])));
+ const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ใบปลด2 ไม่มีรูป '+dTh(day0(0))+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+// ===== วิธีใช้ =====
+function helpDraw(){$('body').innerHTML=`<div class="slh">
+ <b>1) บันทึกรูปจาก LINE ลงคอม</b><br>
+ · ใช้ LINE บนคอม: เปิดอัลบั้ม/รูปในกลุ่ม → เลือกทั้งหมด → <b>บันทึก</b> → เลือกโฟลเดอร์<br>
+ · ตั้งโฟลเดอร์แบบนี้: <code>ใบปลด / 12-12-2569 / บาส ปลด1 ทริป 500</code> (งานเตือนใส่คำว่า <code>เตือน</code>) — แอปอ่านวันที่ ทริป และชื่อคนจากชื่อโฟลเดอร์<br>
+ · ส่งมาเป็นอัลบั้มหรือรูปเดี่ยวก็ได้ · ลืมแยกโฟลเดอร์ก็ได้ แอปแยกตามชื่ออัลบั้มของ LINE ให้ (ไฟล์ที่ขึ้นต้น <code>LINE_ALBUM_</code>)<br><br>
+ <b>2) ให้แอปเปลี่ยนชื่อรูป</b> (Chrome/Edge บนคอม)<br>
+ · แท็บ 📁 จัดรูปในคอม → <b>📁 เลือกโฟลเดอร์ใบปลด</b> (ครั้งแรกครั้งเดียว · กด "แก้ไขไฟล์" / "Allow" ให้แอป)<br>
+ · ตรวจ ประเภท · ทริป · คน · วันที่ ของแต่ละโฟลเดอร์ → กด <b>🤖 อ่านเลขและเปลี่ยนชื่อ</b><br>
+ · ได้ชื่อ <code>55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg</code> · อ่านไม่ออก = <code>อ่านไม่ออก 12-12-2569 …</code><br>
+ · <b>อ่านสองชั้น (กันพลาด)</b>: AI ตัวแรกอ่านทั้งใบ → AI <b>อีกรุ่น</b>อ่านเฉพาะเลขเครื่องวัดทีละตัว → <b>ตรงกันทุกตัวและมั่นใจทั้งคู่</b> ถึงตั้งชื่อเป็นเลข · ไม่งั้นตั้งชื่อ <code>ไม่มั่นใจ 55190084 …</code> (ยังไม่นับว่ามีรูป) ให้คนตรวจเอง — ใช้โควตา AI ฟรี 2 ครั้งต่อรูป
+ · รูปที่ตั้งชื่อไว้ก่อนมีระบบนี้ กด <b>ให้ AI อีกตัวอ่านซ้ำเพื่อยืนยัน</b> ได้ · ดูรูปกด <b>🔍 100% ขนาดจริง</b> (หรือกดเลข 1) เห็นเลขชัดที่สุดเท่าที่รูปมี
+ · กด <b>✏️ ตรวจ/พิมพ์เลข</b> → รูปใหญ่ขึ้นทีละรูป พิมพ์เลขแล้วกด <b>Enter</b> = เปลี่ยนชื่อ + ไปรูปถัดไป (ล้อเมาส์ = ซูม · ลาก = เลื่อน · <b>R</b> = หมุน · <b>Tab</b> = ใช้เลขที่แนะนำ)<br>
+ · อยากเช็กว่า AI อ่านถูก → กด <b>👁️ ตรวจทีละรูป</b> ที่โฟลเดอร์ เลขถูกกด Enter ผ่าน ผิดพิมพ์ทับ<br>
+ · <b>AI ฟรี</b> อ่านได้หลายร้อยรูป/วัน (อ่านสองชั้น = ใช้ AI 2 ครั้งต่อรูป · จำนวนแน่นอนขึ้นกับ Google) · ติดจำกัดต่อนาที แอปรอแล้วอ่านต่อเอง · โควตาวันนี้หมด แอปหยุดและ<b>ลองต่อเองทุก 30 นาที</b>ถ้าเปิดหน้านี้ทิ้งไว้ (โควตา Google เริ่มใหม่ประมาณ 15:00 น. · ตัวสำรอง OpenRouter/Groq เริ่มใหม่ 07:00 น.) · ระหว่างอ่าน จอจะไม่ดับเอง<br>
+ · บันทึกรูปเพิ่มทีหลัง → กด <b>🔄 อ่านโฟลเดอร์ใหม่</b> · รูปที่ตั้งชื่อแล้วไม่อ่านซ้ำ · ชื่อเดิมจดไว้ในไฟล์ <code>${esc(LOGN)}</code><br><br>
+ <b>3) เมื่อได้ใบปลดสาย 2</b><br>
+ · รายที่ตรวจแล้ว<b>ยังไม่มีรูป</b> แอปเก็บเข้า <b>📌 ค้างตรวจ</b> ให้เอง (พร้อมชื่อ/ที่อยู่) · ได้รูปเพิ่มทีหลัง กด <b>🔄 ตรวจรายการค้างอีกครั้ง</b> ไม่ต้องใส่รูป/ไฟล์/เลขใหม่ · มีรูปแล้วแอปเอาออกจากรายการเอง · ลูกค้าจ่ายแล้ว/ยกเลิก กด ✖ เอาออก<br>
+ · ทริปวนทุกเดือน: <b>${TRIPS.join(' → ')}</b> จบแล้วเริ่ม 400 ใหม่ · แอปเทียบกับ<b>ทุกรูปในโฟลเดอร์ที่เปิด</b> (ไม่แบ่งรอบ) — แนะนำจัดโฟลเดอร์: <b>โฟลเดอร์ใหญ่ของแต่ละเดือน → ทริป 700 → บาส / เดียร์</b> แล้วเปิดโฟลเดอร์ของเดือนนั้น · ทริปเลือกอัตโนมัติ หรือเลือกเองได้ · รูปที่อยู่คนละทริปนับว่ามีรูป แต่บอกให้รู้<br>
+ · แท็บ 🔎 ตรวจใบปลด 2 → วางเลข / รูปใบ / ไฟล์ Excel·PDF → กด <b>🔎 ตรวจ</b><br>
+ · บอกทันทีว่าเหลือกี่รายที่<b>ไม่มีรูปใบปลด 1</b> (งานเตือนไม่นับ) · เลขที่ต่าง 1 ตัว แอปถามว่าใช่รูปเดียวกันไหม · คัดลอก / ส่ง LINE / Excel ได้<br>
+ · <b>รูปที่อ่านไม่ออก</b> ตรวจใบปลด 2 แล้วจะมีส่วน 🔗 จับคู่ให้: แอปเทียบ <b>เลขบางส่วน</b> (เช่น 5519??99) · <b>ชื่อ</b> · <b>บ้านเลขที่</b> ที่ AI เห็นในรูป กับใบปลด 2 ที่ยังไม่มีรูป → 🎯 น่าจะเป็น… กด ✔ ใช่<br>
+ · ยังไม่เจอ → กด <b>🤖 ให้ AI ดูใหม่แบบละเอียด</b> (ปรับภาพให้ชัด + รุ่นอ่านแม่น + ส่งรายการใบปลด 2 ให้เทียบ) · ในหน้าพิมพ์เลขกด <b>E</b> = ปรับภาพให้ชัดช่วยดูด้วยตา<br>
+ · กันปัญหาตั้งแต่ต้น: กด <button type="button" class="btn sm" onclick="copyTxt(GUIDE,'คัดลอกวิธีถ่ายรูปแล้ว')">📋 วิธีถ่ายรูปให้พนักงาน</button> แล้ววางในกลุ่ม LINE<br>
+ · ตรวจใบปลด 2 ก่อน แล้วค่อยพิมพ์เลขรูปที่อ่านไม่ออก → พิมพ์แค่ 3-4 ตัว แอปขึ้นเลขใบปลด 2 ที่ยังไม่มีรูปให้เลือก (🎯) กด Tab ได้เลย</div>`}
+
+try{const b=JSON.parse(LS('pend')||'null')||{};if(b.root){PD.items=b.items||{};PD.root=b.root}}catch(e){}
+meShow();tab('pc');pcInit();
+if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
+const BUILD='2026-12-15b';
+async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
+ if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
+setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
+</script>
+</body>
+</html>

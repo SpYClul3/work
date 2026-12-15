@@ -437,9 +437,9 @@ function saveFields_(d) {
   var size = String(d.size || ''), phase = String(d.phase || '');
   if (size && SIZES.indexOf(size) < 0) throw new Error('ขนาดมิเตอร์ไม่ถูกต้อง');
   if (phase && PHASES.indexOf(phase) < 0) throw new Error('เฟสไม่ถูกต้อง');
-  var reading = unit_(d.reading, chg ? 'หน่วยสุดท้ายเครื่องเดิม' : 'หน่วยเริ่มต้น');
+  var reading = unit_(d.reading, chg ? 'เลขอ่านเครื่องเดิม' : 'เลขอ่าน');
   var newMeter = chg ? clean_(d.newMeter, 40) : '';
-  var newReading = chg ? unit_(d.newReading, 'หน่วยเริ่มต้นเครื่องใหม่') : '';
+  var newReading = chg ? unit_(d.newReading, 'เลขอ่านเครื่องใหม่') : '';
   var id = clean_(d.id, 40);
   if (!/^M[0-9A-Za-z]{6,38}$/.test(id)) throw new Error('รหัสรายการไม่ถูกต้อง');
   return {

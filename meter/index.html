@@ -430,7 +430,7 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
      <select id="f_company"><option value="">— เลือกบริษัท —</option><option>ณภัทร</option><option>สุเทพ</option><option>อวจร</option></select></label>
     <label class="f"><span>ทริปงาน <span class="req">*</span></span>
      <select id="f_trip"><option value="">— เลือกทริป —</option></select></label>
-    <label class="f">เลขที่ใบสั่งงาน
+    <label class="f">MEA รื้อถอด
      <input id="f_order" inputmode="numeric" placeholder="ถ้ามี เช่น 440012345678" maxlength="40">
      <span class="hint" id="orderHint"></span></label>
     <div class="f">ขนาดมิเตอร์ / ระบบไฟ
@@ -442,7 +442,7 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
      <div class="f"><label for="f_meter"><span id="m1Label">เครื่องวัดเลขที่</span> <span class="req">*</span></label>
       <div class="inb"><input id="f_meter" inputmode="numeric" placeholder="เช่น 55012345" maxlength="40"><button type="button" class="bcbtn" onclick="bcStart('f_meter')" aria-label="สแกนบาร์โค้ดเลขเครื่องวัด" title="สแกนบาร์โค้ดบนตัวเครื่อง"><svg viewBox="0 0 24 18" width="22" height="17" aria-hidden="true" fill="currentColor"><rect x="1" width="2" height="18"/><rect x="4.5" width="1" height="18"/><rect x="7" width="2.5" height="18"/><rect x="11" width="1" height="18"/><rect x="13.5" width="2" height="18"/><rect x="17" width="1" height="18"/><rect x="19.5" width="1.5" height="18"/><rect x="22.5" width="1" height="18"/></svg><span>สแกน</span></button></div>
       <span class="hint" id="meterHint"></span></div>
-     <label class="f"><span id="r1Label">หน่วยที่อ่านได้ (kWh)</span>
+     <label class="f"><span id="r1Label">เลขอ่าน</span>
       <input id="f_reading" inputmode="decimal" placeholder="เช่น 12345" maxlength="15">
       <span class="hint" id="r1Hint"></span></label>
     </div>
@@ -451,7 +451,7 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
      <div class="f"><label for="f_newMeter">เครื่องวัดใหม่เลขที่</label>
       <div class="inb"><input id="f_newMeter" inputmode="numeric" placeholder="เลขเครื่องที่ติดตั้ง" maxlength="40"><button type="button" class="bcbtn" onclick="bcStart('f_newMeter')" aria-label="สแกนบาร์โค้ดเลขเครื่องวัดใหม่" title="สแกนบาร์โค้ดบนตัวเครื่อง"><svg viewBox="0 0 24 18" width="22" height="17" aria-hidden="true" fill="currentColor"><rect x="1" width="2" height="18"/><rect x="4.5" width="1" height="18"/><rect x="7" width="2.5" height="18"/><rect x="11" width="1" height="18"/><rect x="13.5" width="2" height="18"/><rect x="17" width="1" height="18"/><rect x="19.5" width="1.5" height="18"/><rect x="22.5" width="1" height="18"/></svg><span>สแกน</span></button></div>
       <span class="hint" id="newMeterHint"></span></div>
-     <label class="f">หน่วยเริ่มต้น (kWh)
+     <label class="f">เลขอ่าน (เครื่องใหม่)
       <input id="f_newReading" inputmode="decimal" placeholder="เช่น 0" maxlength="15"></label>
     </div>
     <div class="sec"><i>3</i>ผู้ใช้ไฟ</div>
@@ -494,7 +494,7 @@ html.sun .shot{background:#fff;color:var(--t)}html.sun .shot.ok{background:#dcfc
  <!-- ===== หน้าค้นหางาน ===== -->
  <section class="page" id="p-find">
   <div class="card">
-   <div class="sbox"><span>🔎</span><input id="q" type="search" placeholder="ค้นหาเลขเครื่อง บ้านเลขที่ ชื่อ เบอร์ ใบสั่งงาน" aria-label="ค้นหา: เลขเครื่องวัด เลขที่ใบสั่งงาน บ้านเลขที่ ชื่อผู้ใช้ไฟ เบอร์โทร" oninput="qType()"><button onclick="$('q').value='';draw()" title="ล้างคำค้น" aria-label="ล้างคำค้น">✕</button></div>
+   <div class="sbox"><span>🔎</span><input id="q" type="search" placeholder="ค้นหาเลขเครื่อง บ้านเลขที่ ชื่อ เบอร์ MEA รื้อถอด" aria-label="ค้นหา: เลขเครื่องวัด MEA รื้อถอด บ้านเลขที่ ชื่อผู้ใช้ไฟ เบอร์โทร" oninput="qType()"><button onclick="$('q').value='';draw()" title="ล้างคำค้น" aria-label="ล้างคำค้น">✕</button></div>
    <div class="chips scroll" id="dchips" style="margin-top:10px">
     <button class="chip act" data-d="all">ทั้งหมด</button><button class="chip" data-d="today">วันนี้</button><button class="chip" data-d="yest">เมื่อวาน</button><button class="chip" data-d="week">7 วันล่าสุด</button><button class="chip" data-d="month">เดือนนี้</button><button class="chip" data-d="lmonth">เดือนที่แล้ว</button><button class="chip" data-d="pick">เลือกช่วง…</button>
    </div>
@@ -782,7 +782,7 @@ function failDraw(a){
 }
 // ฟอร์มมีข้อมูลที่ยังไม่ได้บันทึก (เกณฑ์เดียวกับที่จำฟอร์มไว้)
 function formDirty(){return !!EDIT||PH.length>0||DIRTY.some(k=>$('f_'+k).value.trim())}
-const FL={type:'ประเภทงาน',status:'สถานะ',company:'บริษัท',trip:'ทริป',order:'เลขที่ใบสั่งงาน',meter:'เลขเครื่องวัด',reading:'หน่วย',newMeter:'เครื่องวัดใหม่',newReading:'หน่วยเครื่องใหม่',size:'ขนาดมิเตอร์',phase:'เฟส',customer:'ชื่อผู้ใช้ไฟ',house:'บ้านเลขที่',phone:'เบอร์โทร',worker:'ผู้ปฏิบัติงาน',date:'วันที่ปฏิบัติงาน',appt:'วันที่นัด',note:'หมายเหตุ'};
+const FL={type:'ประเภทงาน',status:'สถานะ',company:'บริษัท',trip:'ทริป',order:'MEA รื้อถอด',meter:'เลขเครื่องวัด',reading:'เลขอ่าน',newMeter:'เครื่องวัดใหม่',newReading:'เลขอ่าน (เครื่องใหม่)',size:'ขนาดมิเตอร์',phase:'เฟส',customer:'ชื่อผู้ใช้ไฟ',house:'บ้านเลขที่',phone:'เบอร์โทร',worker:'ผู้ปฏิบัติงาน',date:'วันที่ปฏิบัติงาน',appt:'วันที่นัด',note:'หมายเหตุ'};
 // เปิดรายการที่ส่งไม่สำเร็จมาแก้ · รายการในคิวยังอยู่จนกว่าจะบันทึกใหม่สำเร็จ (หรือกดทิ้ง)
 async function failOpen(i){
  const it=FAIL[i];if(!it)return;const a=it.args;
@@ -949,8 +949,8 @@ function typeUI(){
  $('mbk1').classList.toggle('n',nw);$('mbk2').hidden=!chg;
  $('m1Title').textContent=chg?'🔁 เครื่องวัดเดิม (ตามใบสั่งงาน)':nw?'🔌 เครื่องวัดที่ติดตั้ง':'🔢 เครื่องวัด';
  $('m1Label').textContent=chg?'เครื่องวัดเดิมเลขที่':nw?'เครื่องวัดเลขที่ (ที่ติดตั้ง)':'เครื่องวัดเลขที่';
- $('r1Label').textContent=chg?'หน่วยสุดท้าย (kWh)':nw?'หน่วยเริ่มต้น (kWh)':'หน่วยที่อ่านได้ (kWh)';
- $('f_reading').placeholder=chg?'เลขหน่วยก่อนถอด':'เช่น 0';
+ $('r1Label').textContent=chg?'เลขอ่าน (เครื่องเดิม)':'เลขอ่าน';
+ $('f_reading').placeholder=chg?'เลขอ่านก่อนถอด':'เช่น 0';
  $('phTip').textContent='แตะหัวข้อเพื่อถ่ายรูปนั้น · '+(chg?'เครื่องเดิมให้เห็นเลขเครื่องและเลขหน่วยชัด':nw?'เครื่องที่ติดตั้งให้เห็นเลขเครื่องและเลขหน่วยชัด':'เลือกประเภทงานก่อน จะบอกรูปที่ควรถ่าย');
  drawShots();chkMeter();
 }
@@ -1066,7 +1066,7 @@ function chkMeter(){chkNum('f_meter','meterHint');chkNum('f_newMeter','newMeterH
 function chkOrder(){
  const d=digits($('f_order').value),h=$('orderHint');h.className='hint';h.textContent='';if(!d)return;
  const s=DATA.find(x=>x.id!==(EDIT&&EDIT.id)&&digits(x.order)===d);
- if(s){h.className='hint w';h.textContent='⚠️ ใบสั่งงานนี้เคยลงแล้ว: เครื่อง '+s.meter+' '+thDate(s.date)+' ('+s.status+')'}
+ if(s){h.className='hint w';h.textContent='⚠️ เลข MEA รื้อถอดนี้เคยลงแล้ว: เครื่อง '+s.meter+' '+thDate(s.date)+' ('+s.status+')'}
 }
 function chkUnit(id){const v=$(id).value.replace(/[,\s]/g,'');const bad=!unitOk(v);$(id).classList.toggle('bad',bad);return!bad}
 function phOk(v){const d=digits(v.replace(/^\+66/,'0'));return/^0[689]\d{8}$/.test(d)||/^0[2-7]\d{7}$/.test(d)}
@@ -1092,7 +1092,7 @@ async function save(){
  if(d.date>today()){focusBad('f_date');toast('วันที่ปฏิบัติงานต้องไม่เกินวันนี้','err');return}
  if(d.appt&&d.appt<d.date){focusBad('f_appt');toast('วันที่นัดต้องไม่ก่อนวันที่ปฏิบัติงาน','err');return}
  const chg=d.type===CHG,dm=digits(d.meter),dn=digits(d.newMeter);
- for(const id of chg?['f_reading','f_newReading']:['f_reading'])if(!chkUnit(id)){focusBad(id);toast('หน่วยต้องเป็นตัวเลข เช่น 12345 หรือ 1234.5','err');return}
+ for(const id of chg?['f_reading','f_newReading']:['f_reading'])if(!chkUnit(id)){focusBad(id);toast('เลขอ่านต้องเป็นตัวเลข เช่น 12345 หรือ 1234.5','err');return}
  if(chg&&dn&&dn===dm){focusBad('f_newMeter');toast('เลขเครื่องใหม่ซ้ำกับเครื่องเดิม','err');return}
  for(const [num,lbl] of [[dm,'เลขเครื่องวัด'+(chg?'เดิม':'')],[dn,'เลขเครื่องวัดใหม่']]){
   if(!num)continue;
@@ -1268,9 +1268,9 @@ function applyScan(r){
   else if(nk(cur)===nk(v))out.push(['same',label,v,id]);else out.push(['diff',label,v,id,cur])};
  const t=$('f_type').value,m1=$('f_meter').value.trim();
  // รูปหน้าเครื่องวัดของงานเปลี่ยนมิเตอร์ ที่ใส่เครื่องเดิมไว้แล้ว = รูปเครื่องใหม่
- if(r.kind==='meter'&&t===CHG&&m1&&r.meter&&digits(m1)!==r.meter){put('f_newMeter','เครื่องวัดใหม่',r.meter);put('f_newReading','หน่วยเครื่องใหม่',r.reading)}
- else{put('f_meter',t===CHG?'เครื่องวัดเดิม':'เครื่องวัด',r.meter);put('f_reading',t===CHG?'หน่วยสุดท้าย':'หน่วย',r.reading)}
- put('f_order','ใบสั่งงาน',r.order);put('f_customer','ชื่อผู้ใช้ไฟ',r.customer);put('f_house','บ้านเลขที่',r.house);put('f_phone','เบอร์โทร',r.phone);
+ if(r.kind==='meter'&&t===CHG&&m1&&r.meter&&digits(m1)!==r.meter){put('f_newMeter','เครื่องวัดใหม่',r.meter);put('f_newReading','เลขอ่าน (เครื่องใหม่)',r.reading)}
+ else{put('f_meter',t===CHG?'เครื่องวัดเดิม':'เครื่องวัด',r.meter);put('f_reading',t===CHG?'เลขอ่าน (เครื่องเดิม)':'เลขอ่าน',r.reading)}
+ put('f_order','MEA รื้อถอด',r.order);put('f_customer','ชื่อผู้ใช้ไฟ',r.customer);put('f_house','บ้านเลขที่',r.house);put('f_phone','เบอร์โทร',r.phone);
  put('f_size','ขนาด',r.size);put('f_phase','เฟส',r.phase);put('f_company','บริษัท',r.company);
  const li=out.map(([k,l,v,id,cur])=>'<li>'+(k==='fill'?'✨ <b>'+esc(l)+'</b> '+esc(v)+' <span class="small">(เติมให้แล้ว)</span>':k==='same'?'✅ '+esc(l)+' '+esc(v)+' <span class="small">ตรงกับที่กรอก</span>':'⚠️ '+esc(l)+': AI อ่านได้ <b>'+esc(v)+'</b> <span class="small">(ที่กรอกไว้ '+esc(cur)+')</span> <button type="button" class="lnk" data-id="'+id+'" data-v="'+esc(v)+'">ใช้ค่านี้</button>')+'</li>').join('');
  const oth=(r.others||[]).length?'<div class="small" style="margin-top:4px">เลขอื่นในรูปที่อาจเป็นเลขเครื่อง: '+r.others.map(x=>'<button type="button" class="lnk" data-id="'+(r.kind==='meter'&&t===CHG&&m1&&digits(m1)!==r.meter?'f_newMeter':'f_meter')+'" data-v="'+esc(x)+'">'+esc(x)+'</button>').join(' ')+'</div>':'';
@@ -1352,7 +1352,7 @@ function bcFound(list){   // คืนจำนวนเลขที่อ่า
  if(!n)return got.length;
  if(navigator.vibrate)navigator.vibrate(70);
  const vs=[...BC.seen.keys()];
- $('bcRes').innerHTML=vs.map(v=>'<button type="button" class="btn pri" data-v="'+esc(v)+'">✅ ใช้'+(bcOrder(v)?'เลขใบสั่งงาน':'เลข')+' <b>'+esc(v)+'</b> <span>('+v.length+' หลัก)</span></button>').join('');
+ $('bcRes').innerHTML=vs.map(v=>'<button type="button" class="btn pri" data-v="'+esc(v)+'">✅ ใช้'+(bcOrder(v)?'เลข MEA รื้อถอด':'เลข')+' <b>'+esc(v)+'</b> <span>('+v.length+' หลัก)</span></button>').join('');
  $('bcRes').querySelectorAll('button').forEach(b=>b.onclick=()=>bcUse(b.dataset.v));
  bcMsg(vs.length>1?'อ่านได้หลายเลข — แตะเลขที่ตรงกับป้ายเครื่อง':'อ่านได้แล้ว — เทียบกับเลขบนป้าย แล้วแตะเพื่อใช้');
  return got.length;
@@ -1362,7 +1362,7 @@ function bcUse(v){
  el.value=v;el.classList.remove('bad');el.classList.add('ai');
  bcClose();chkMeter();chkOrder();
  const pf=id==='f_order'?[]:preFill(id,true);draftSave();   // สแกนเลขเครื่องที่เคยมีงาน → เติมชื่อ/บ้าน/เบอร์จากงานเดิมให้เอง
- toast('▥ ใส่'+(id==='f_order'?'เลขใบสั่งงาน':'เลขเครื่อง')+' '+v+' แล้ว'+(pf.length?' · เติมข้อมูลเดิม: '+pf.join(' '):'')+' — ตรวจกับป้ายอีกครั้ง','ok');
+ toast('▥ ใส่'+(id==='f_order'?'เลข MEA รื้อถอด':'เลขเครื่อง')+' '+v+' แล้ว'+(pf.length?' · เติมข้อมูลเดิม: '+pf.join(' '):'')+' — ตรวจกับป้ายอีกครั้ง','ok');
 }
 async function bcTorch(){
  const S=BC,tr=S&&S.stream&&S.stream.getVideoTracks()[0];if(!tr)return;
@@ -1556,9 +1556,9 @@ function showRec(id){
  $('dlgBox').innerHTML='<h3><span>'+(chg?'🔁':'🔌')+' '+esc(x.type)+'</span><button class="x" aria-label="ปิด" onclick="closeDlg()">✕</button></h3>'
  +'<div class="row" style="margin-bottom:10px">'+stTag(x.status)+(x.status==='นัดใหม่'&&x.appt?'<span class="small">นัดวันที่ <b>'+thDate(x.appt)+'</b></span>':'')+'</div><dl>'
  +'<dt>'+(chg?'เครื่องวัดเดิม':'เครื่องวัดที่ติดตั้ง')+'</dt><dd style="font-size:19px;font-weight:600">'+esc(x.meter)+cp(x.meter)+'</dd>'
- +dd(chg?'หน่วยสุดท้าย':'หน่วยเริ่มต้น',esc(x.reading))
- +(chg?'<dt>เครื่องวัดใหม่</dt><dd style="font-size:19px;font-weight:600">'+(esc(x.newMeter)||'<span class="hint w" style="font-size:14px">ยังไม่ได้ใส่</span>')+cp(x.newMeter)+'</dd>'+dd('หน่วยเริ่มต้นเครื่องใหม่',esc(x.newReading)):'')
- +op('ขนาด / เฟส',esc([x.size,x.phase].filter(Boolean).join(' · ')))+op('เลขที่ใบสั่งงาน',x.order?esc(x.order)+cp(x.order):'')
+ +dd(chg?'เลขอ่าน (เครื่องเดิม)':'เลขอ่าน',esc(x.reading))
+ +(chg?'<dt>เครื่องวัดใหม่</dt><dd style="font-size:19px;font-weight:600">'+(esc(x.newMeter)||'<span class="hint w" style="font-size:14px">ยังไม่ได้ใส่</span>')+cp(x.newMeter)+'</dd>'+dd('เลขอ่าน (เครื่องใหม่)',esc(x.newReading)):'')
+ +op('ขนาด / เฟส',esc([x.size,x.phase].filter(Boolean).join(' · ')))+op('MEA รื้อถอด',x.order?esc(x.order)+cp(x.order):'')
  +'<div class="sep"></div>'+op('ชื่อผู้ใช้ไฟ',esc(x.customer))+dd('บ้านเลขที่',esc(x.house))+op('เบอร์โทร',telHtml(x.phone,1))
  +dd('บริษัท',esc(x.company))+dd('ทริปงาน',esc(x.trip))+dd('ผู้ปฏิบัติงาน',esc(x.worker))+dd('วันที่ปฏิบัติงาน',thDate(x.date))
  +(x.note?'<dt>หมายเหตุ</dt><dd style="white-space:pre-wrap">'+esc(x.note)+'</dd>':'')
@@ -1599,11 +1599,11 @@ function jobText(x){
  if(!x)return'';
  const chg=x.type===CHG,j=a=>a.filter(Boolean).join(' · '),L=[];
  L.push(j([(chg?'🔁 ':'🔌 ')+x.type,ST_ICON[x.status]+' '+x.status+(x.status==='นัดใหม่'&&x.appt?' (นัด '+thDate(x.appt)+')':'')]));
- L.push(j([(chg?'เครื่องเดิม ':'เครื่องวัด ')+(x.meter||'-'),x.reading&&'หน่วย'+(chg?'สุดท้าย ':'เริ่มต้น ')+x.reading]));
- if(chg)L.push(j(['เครื่องใหม่ '+(x.newMeter||'(ยังไม่ได้ใส่)'),x.newReading&&'หน่วยเริ่มต้น '+x.newReading]));
+ L.push(j([(chg?'เครื่องเดิม ':'เครื่องวัด ')+(x.meter||'-'),x.reading&&'เลขอ่าน '+x.reading]));
+ if(chg)L.push(j(['เครื่องใหม่ '+(x.newMeter||'(ยังไม่ได้ใส่)'),x.newReading&&'เลขอ่าน '+x.newReading]));
  if(x.size||x.phase)L.push('ขนาด '+j([x.size,x.phase]));
  L.push(j(['บ้านเลขที่ '+(x.house||'-'),x.customer,x.phone&&'โทร '+x.phone]));
- L.push(j([x.company&&'บริษัท '+x.company,x.trip&&'ทริป '+x.trip,x.order&&'ใบสั่งงาน '+x.order]));
+ L.push(j([x.company&&'บริษัท '+x.company,x.trip&&'ทริป '+x.trip,x.order&&'MEA รื้อถอด '+x.order]));
  L.push('👷 '+j([x.worker||'-',thDate(x.date)]));
  if(x.note)L.push('📝 '+x.note);
  const n=(x.photos||[]).length;if(n)L.push('📷 มีรูป '+n+' รูป (ดูในแอปบันทึกงาน)');
@@ -1658,7 +1658,7 @@ const csvSafe=v=>{const t=String(v==null?'':v);return/^[=+\-@\t\r\n]/.test(t)?"'
 const csvQ=v=>'"'+csvSafe(v).replace(/"/g,'""')+'"';
 function exportCsv(rows,name){
  if(!rows.length){toast('ไม่มีรายการให้ส่งออก','err');return}
- const head=['ประเภทงาน','สถานะ','บริษัท','ทริปงาน','เลขที่ใบสั่งงาน','เครื่องวัดเลขที่ (เดิม/ที่ติดตั้ง)','หน่วยที่อ่านได้','เครื่องวัดใหม่','หน่วยเครื่องใหม่','ขนาดมิเตอร์','เฟส','ชื่อผู้ใช้ไฟ','บ้านเลขที่','เบอร์โทร','ผู้ปฏิบัติงาน','วันที่ปฏิบัติงาน','วันที่นัด','หมายเหตุ','จำนวนรูป','ลิงก์รูป','ผู้บันทึก','เวลาบันทึก','แก้ไขล่าสุด'];
+ const head=['ประเภทงาน','สถานะ','บริษัท','ทริปงาน','MEA รื้อถอด','เครื่องวัดเลขที่ (เดิม/ที่ติดตั้ง)','เลขอ่าน','เครื่องวัดใหม่','เลขอ่านเครื่องใหม่','ขนาดมิเตอร์','เฟส','ชื่อผู้ใช้ไฟ','บ้านเลขที่','เบอร์โทร','ผู้ปฏิบัติงาน','วันที่ปฏิบัติงาน','วันที่นัด','หมายเหตุ','จำนวนรูป','ลิงก์รูป','ผู้บันทึก','เวลาบันทึก','แก้ไขล่าสุด'];
  const q=csvQ;
  const tx=v=>v?'="'+String(v).replace(/"/g,'""')+'"':'""';   // กัน Excel ตัด 0 นำหน้า (ข้อความในเครื่องหมายคำพูด ไม่ถูกคำนวณ)
  const lines=[head.map(q).join(',')].concat(rows.map(x=>[q(x.type),q(x.status),q(x.company),q(x.trip),tx(x.order),tx(x.meter),tx(x.reading),tx(x.newMeter),tx(x.newReading),q(x.size),q(x.phase),q(x.customer),q(x.house),tx(x.phone),q(x.worker),q(thDate(x.date)),q(thDate(x.appt)),q(x.note),q((x.photos||[]).length),q((x.photos||[]).filter(p=>!p.startsWith('data:')).map(p=>'https://drive.google.com/file/d/'+p+'/view').join(' ')),q(x.by),q(x.at),q(x.edited)].join(',')));
