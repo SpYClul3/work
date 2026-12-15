@@ -446,7 +446,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
       whoSel('ก๊อต', true); const both = [g1.on, g2.on]; whoSel('บาส', false); const off = [g1.on, g2.on]; PC.root = r0;
       S.pcWho = ''; PC.groups = old.g; PC.files = old.f; return { t, n1, n2, badge, only, sel, both, off }; });
     ok(JSON.stringify([w.only, w.sel, w.both, w.off]) === '[[false,true],"บาส",[true,true],[true,false]]', 'เลือกอ่านเฉพาะพนักงาน (ดรอปดาวน์ + ติ๊กหลายคน): ' + JSON.stringify(w));
-    ok(/ก๊อต\s+900\s+3\s+1\s+1\s+1/.test(w.t) && /บาส\s+700\s+1/.test(w.t), 'ตารางสรุปแยกพนักงาน (ทริป · รูป · ตั้งชื่อแล้ว · ไม่มั่นใจ · ยังไม่อ่าน): ' + JSON.stringify(w.t));
+    ok(/ก๊อต\s+900\s+3\s+1\s+1\s+-\s+1/.test(w.t) && /บาส\s+700\s+1/.test(w.t), 'ตารางสรุปแยกพนักงาน (ทริป · รูป · ตั้งชื่อแล้ว · ไม่มั่นใจ · ยังไม่อ่าน): ' + JSON.stringify(w.t));
     ok(w.n1 === 2 && w.n2 === 1 && /👤 ก๊อต · ทริป 900/.test(w.badge), 'กดชื่อ = ดูเฉพาะคนนั้น + ป้ายชื่อในโฟลเดอร์: ' + JSON.stringify(w));
   }
   // 🔎 ค้นหารูปจากเลข/ชื่อ + ย้ายโฟลเดอร์แล้วข้อมูลรูปตามมา

@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 21;
+var VER = 22;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -663,7 +663,7 @@ function gem_(parts, opt) {
     }
     var st2 = gemState_(key), now2 = Date.now(), minute = models.some(function (m) { var x = st2[m]; return x && x.until > now2 && x.why === 'นาที'; });
     if (minute) throw new Error('AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ');
-    throw new Error('AI ใช้ครบโควตาฟรีวันนี้แล้ว (เริ่มนับใหม่ประมาณ 14:00-15:00 น.) ระบบจะลองใหม่เอง');
+    throw new Error('AI ใช้ครบโควตาฟรีวันนี้แล้ว (Google เริ่มนับใหม่ประมาณ 15:00 น. · ตัวสำรอง 07:00 น.) ระบบจะลองใหม่เอง');
   }
   throw new Error('AI อ่านไม่ได้ตอนนี้ (' + fails.join(' · ').slice(0, 160) + ')');
 }
