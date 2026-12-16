@@ -441,5 +441,38 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   ok(!v.ok && !seen.includes('gemini-3.5-flash-lite'), 'ยืนยันไม่ใช้รุ่นเดิม (รุ่นอื่นหมด = รอ ไม่ยืนยันกับตัวเอง): ' + JSON.stringify(v) + ' ' + seen);
 }
 
+// ---- 24) รหัส AI ของแต่ละคน: ใช้รหัสคนนั้น · หมด = ไม่ใช้รหัสกลาง · ไปตัวสำรองกลางได้ · ทดสอบรหัส ----
+{
+  const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'CENTRALKEY_aaaaaaaaaaaaaaaa'; const R = (c, t) => ({ getResponseCode: () => c, getContentText: () => t }), used = [];
+  const MINE = 'AIzaMINE_bbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+  T.G._net = (u, o) => { const k = (o && o.headers || {})['x-goog-api-key'];
+    if (/\/models\?/.test(u)) return k === MINE ? R(200, '{"models":[]}') : R(400, '{}');
+    if (/generativelanguage/.test(u)) { used.push(k); return k === MINE ? R(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"meter":"55190084","sure":true,"part":"55190084"}' }] } }] })) : R(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"meter":"11111111","sure":true}' }] } }] })); }
+    return R(404, '{}'); };
+  const a = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', gkey: MINE } });
+  ok(a.ok && a.data.meter === '55190084' && used.length && used.every(k => k === MINE), 'ใส่รหัสของตัวเอง = ใช้รหัสนั้นเท่านั้น: ' + JSON.stringify(a));
+  used.length = 0; const b = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
+  ok(b.ok && used.every(k => k === T.props.GEMINI_KEY), 'ไม่ใส่ = ใช้รหัสกลาง');
+  ok(!JSON.stringify(T.cache).includes(MINE) && !JSON.stringify(T.props).includes(MINE), 'ไม่เก็บรหัสของคนในระบบ');
+  // รหัสของคนนั้นหมดโควตาทุกรุ่น → ไม่แตะรหัสกลาง
+  used.length = 0;
+  T.G._net = (u, o) => { const k = (o && o.headers || {})['x-goog-api-key']; if (/\/models\?/.test(u)) return R(200, '{"models":[]}');
+    if (/generativelanguage/.test(u)) { used.push(k); return R(429, '{"error":{"message":"PerDay"}}'); } return R(404, '{}'); };
+  const c = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', gkey: MINE } });
+  ok(!c.ok && /ของรหัสคุณ/.test(c.error) && used.length && used.every(k => k === MINE), 'โควตาของคนนั้นหมด = บอกว่าหมดของคุณ ไม่ไปใช้รหัสกลาง: ' + c.error);
+  // หมด → ไปตัวสำรองกลาง (OpenRouter)
+  T.props.OPENROUTER_KEY = 'or';
+  T.G._net = (u, o) => { if (/openrouter.*models/.test(u)) return R(200, JSON.stringify({ data: [{ id: 'x/vis:free', architecture: { input_modalities: ['image'] } }] }));
+    if (/openrouter/.test(u)) return R(200, JSON.stringify({ choices: [{ message: { content: '{"meter":"55190084","sure":true,"part":"55190084"}' } }] }));
+    if (/\/models\?/.test(u)) return R(200, '{"models":[]}'); return R(429, '{"error":{"message":"PerDay"}}'); };
+  const d = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', gkey: MINE } });
+  ok(d.ok && /^or:/.test(d.data.model), 'โควตาของคนนั้นหมด → ตัวสำรองฟรีกลาง: ' + JSON.stringify(d));
+  const e = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', gkey: 'ผิด รูปแบบ' } });
+  ok(!e.ok && /ไม่ถูกรูปแบบ/.test(e.error), 'รหัสผิดรูปแบบ = แจ้ง');
+  T.G._net = (u, o) => { const k = (o && o.headers || {})['x-goog-api-key']; return R(k === MINE ? 200 : 400, '{"models":[]}'); };
+  const f = post(T.G, { key: K, fn: 'testKey', args: { gkey: MINE } }), g = post(T.G, { key: K, fn: 'testKey', args: { gkey: 'AIzaWRONG_cccccccccccccccccccccccc' } });
+  ok(f.ok && f.data.ok && g.ok && !g.data.ok && /ใช้ไม่ได้/.test(g.data.why), 'ทดสอบรหัส: ' + JSON.stringify([f, g]));
+}
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

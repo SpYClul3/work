@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 22;
+var VER = 23;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -112,7 +112,7 @@ function aiNow_() {
   for (var id in OTHERS) { var k = prop_(OTHERS[id].prop); if (!k) { oth[OTHERS[id].name] = 'ยังไม่ใส่รหัส'; continue; }
     var so = gemState_(k), L = []; try { L = otherModels_(id, k); } catch (e) { /* ไม่เป็นไร */ }
     oth[OTHERS[id].name] = L.map(function (m) { var x = so[id + ':' + m]; return m + (x && x.until > now ? ' (' + x.why + ')' : ''); }); }
-  return { out: out, spare: sp, others: oth, last: CacheService.getScriptCache().get('GEMLAST' + key.slice(-6)) || '' };
+  return { out: out, spare: sp, others: oth, last: CacheService.getScriptCache().get('GEMLAST' + kid_(key)) || '' };
 }
 
 
@@ -155,7 +155,7 @@ function setupState_() {
 }
 
 // คำสั่งที่หน้าเว็บเรียกได้ (ต้องผ่านรหัสทีมทุกครั้ง)
-var API_ = { info: info_, list: list_, check: check_, set: set_, del: del_, add: add_, photo: photo_, readList: readList_, readPhoto: readPhoto_, run: runApi_, addWorker: addWorker_, setKey: setKey_ };
+var API_ = { info: info_, list: list_, check: check_, set: set_, del: del_, add: add_, photo: photo_, readList: readList_, readPhoto: readPhoto_, testKey: testKey_, run: runApi_, addWorker: addWorker_, setKey: setKey_ };
 var CUR_USER = '';
 
 function doPost(e) {
@@ -469,7 +469,28 @@ function readNow() { Logger.log(JSON.stringify(run_(300000))); }   // เจ้�
 
 // หน้าเว็บส่งรูปจากโฟลเดอร์ในคอมมาให้อ่านเลข (ไม่เก็บรูป ไม่ลงชีต) · AI ไม่ว่าง = error ให้หน้าเว็บลองใหม่
 // a.deep = อ่านใหม่แบบละเอียด (รุ่นอ่านรูปแม่นก่อน) · a.cands = เลขใบปลด 2 ที่ยังไม่มีรูป (+ชื่อ) ให้ AI เทียบ → pick (ต้องให้คนกดยืนยันในหน้าเว็บ)
+// รหัส AI ของแต่ละคน (ใส่ในหน้าตั้งค่าของเครื่องตัวเอง) · ใช้เฉพาะคำขอนี้ ไม่เก็บ ไม่จดลงชีต · ไม่ใส่ = ใช้รหัสกลาง GEMINI_KEY
+// โควตาของคนนั้นหมด → ไม่ไปใช้รหัสกลาง/รหัสคนอื่น (ไปตัวสำรองฟรีกลาง OpenRouter/Groq แทน)
+var USERKEY_ = '';
+function userKey_(a) {
+  var k = String(a && a.gkey || '').trim();
+  if (!k) return '';
+  if (!/^[A-Za-z0-9_\-]{20,100}$/.test(k)) throw new Error('รหัส AI ของคุณไม่ถูกรูปแบบ (ไปแก้ที่ ⚙️ ตั้งค่า)');
+  return k;
+}
+function kid_(k) { var h = 5381; for (var i = 0; i < k.length; i++) h = ((h * 33) ^ k.charCodeAt(i)) >>> 0; return h.toString(36) + k.length; }   // ชื่อแทนรหัส (ไม่เก็บตัวรหัส)
+// ทดสอบรหัส AI ของคนนั้น: ใช้ได้ไหม + รุ่นไหนโควตาหมดอยู่ (ไม่ใช้โควตาอ่านรูป)
+function testKey_(a) {
+  var k = userKey_(a); if (!k) throw new Error('ยังไม่ได้ใส่รหัส AI ของคุณ');
+  var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { muteHttpExceptions: true, headers: { 'x-goog-api-key': k } });
+  var c = r.getResponseCode();
+  if (c !== 200) return { ok: false, why: c === 400 || c === 401 || c === 403 ? 'รหัสใช้ไม่ได้ (พิมพ์ผิด หรือถูกลบ)' : 'Google ตอบ ' + c + ' ลองใหม่ภายหลัง' };
+  var st = gemState_(k), now = Date.now(), out = [];
+  Object.keys(st).forEach(function (m) { if (st[m].until > now && st[m].why !== 'ไม่มีรุ่น') out.push(m + ' (' + st[m].why + ')'); });
+  return { ok: true, out: out };
+}
 function readPhoto_(a) {
+  USERKEY_ = userKey_(a);
   var b = String(a.b64 || '').replace(/^data:[^,]*,/, '');
   if (!b) throw new Error('ไม่มีรูป');
   if (b.length > 4800000) throw new Error('รูปใหญ่เกิน');
@@ -571,7 +592,7 @@ var IMG_MODELS = ['gemini-3.6-flash', 'gemini-3.8-flash'];   // รุ่นท�
 // รุ่นสำรองเมื่อโควตา Gemini หมด: Gemma (อ่านรูปได้ โควตาฟรีต่อวันเยอะกว่ามาก) · หาชื่อรุ่นจากรายการของ Google เอง จำไว้ 6 ชม.
 // เลือกรุ่นใหญ่ก่อน (แม่นกว่า) · ไม่เอารุ่นเล็กกว่า 4b (อ่านรูปไม่ได้/ไม่แม่น)
 function spare_(key) {
-  var c = CacheService.getScriptCache(), ck = 'SPARE2' + key.slice(-6), hit = c.get(ck);
+  var c = CacheService.getScriptCache(), ck = 'SPARE2' + kid_(key), hit = c.get(ck);
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* หาใหม่ */ } }
   var L = [], tok = '', okList = false;
   for (var p = 0; p < 5; p++) {
@@ -614,7 +635,7 @@ function grabJson_(t) {
 var isGemma_ = function (m) { return /^gemma-/.test(m); };
 function gem_(parts, opt) {
   opt = opt || {};
-  var key = prop_('GEMINI_KEY');
+  var own = !!USERKEY_, key = USERKEY_ || prop_('GEMINI_KEY');
   if (!key) throw new Error('ยังไม่ได้ตั้ง GEMINI_KEY ในหน้า Apps Script (⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์)');
   var img = parts.some(function (p) { return p && p.inline_data; });
   var models = opt.only ? opt.only.slice() : opt.lite ? GEMINI_MODELS.slice() : img ? IMG_MODELS.concat(GEMINI_MODELS) : GEMINI_MODELS.slice();
@@ -648,8 +669,8 @@ function gem_(parts, opt) {
       break;
     }
   }
-  try { if (fails.length) CacheService.getScriptCache().put('GEMLAST' + key.slice(-6), new Date().toISOString().slice(11, 16) + ' UTC · ' + fails.join(' · ').slice(0, 300), 21600); } catch (e) { /* ไม่เป็นไร */ }
-  if (authN && authN === list.length) throw new Error('GEMINI_KEY ไม่ถูกต้อง หรือยังไม่เปิดใช้');
+  try { if (fails.length) CacheService.getScriptCache().put('GEMLAST' + kid_(key), new Date().toISOString().slice(11, 16) + ' UTC · ' + fails.join(' · ').slice(0, 300), 21600); } catch (e) { /* ไม่เป็นไร */ }
+  if (authN && authN === list.length) throw new Error(own ? 'รหัส AI ของคุณใช้ไม่ได้ (ไปแก้ที่ ⚙️ ตั้งค่า หรือลบออกเพื่อใช้รหัสกลาง)' : 'GEMINI_KEY ไม่ถูกต้อง หรือยังไม่เปิดใช้');
   if (!list.length || quotaN + busyN === list.length) {   // หมดโควตา หรือ Google ไม่ว่างทุกรุ่น → ไปตัวสำรอง
     if (img && opt.spare !== false) {   // Gemini โควตาหมดทุกรุ่น → Gemma สำรอง (รุ่นใหญ่ก่อน)
       var sp = []; try { sp = spare_(key).filter(function (m) { return m !== opt.avoid; }); } catch (e) { /* หาไม่ได้ = ไม่มีสำรอง */ }
@@ -657,13 +678,13 @@ function gem_(parts, opt) {
       var ot = others_(parts, opt);   // Google หมด → เจ้าอื่น (ถ้าใส่รหัสไว้)
       if (ot.model) return ot;
       if (ot.fails.length) fails = fails.concat(ot.fails);
-      try { CacheService.getScriptCache().put('GEMLAST' + key.slice(-6), new Date().toISOString().slice(11, 16) + ' UTC · ' + fails.join(' · ').slice(0, 400), 21600); } catch (e) { /* ไม่เป็นไร */ }
+      try { CacheService.getScriptCache().put('GEMLAST' + kid_(key), new Date().toISOString().slice(11, 16) + ' UTC · ' + fails.join(' · ').slice(0, 400), 21600); } catch (e) { /* ไม่เป็นไร */ }
       if (ot.minute) throw new Error('AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ');
       if (busyN) throw new Error('AI ไม่ว่าง (Google มีคนใช้เยอะ) รอ 1 นาทีแล้วอ่านต่อ');
     }
     var st2 = gemState_(key), now2 = Date.now(), minute = models.some(function (m) { var x = st2[m]; return x && x.until > now2 && x.why === 'นาที'; });
     if (minute) throw new Error('AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ');
-    throw new Error('AI ใช้ครบโควตาฟรีวันนี้แล้ว (Google เริ่มนับใหม่ประมาณ 15:00 น. · ตัวสำรอง 07:00 น.) ระบบจะลองใหม่เอง');
+    throw new Error((own ? 'AI ใช้ครบโควตาฟรีวันนี้ของรหัสคุณแล้ว' : 'AI ใช้ครบโควตาฟรีวันนี้แล้ว') + ' (Google เริ่มนับใหม่ประมาณ 15:00 น. · ตัวสำรอง 07:00 น.) ระบบจะลองใหม่เอง');
   }
   throw new Error('AI อ่านไม่ได้ตอนนี้ (' + fails.join(' · ').slice(0, 160) + ')');
 }
@@ -674,7 +695,7 @@ var OTHERS = {
   groq: { prop: 'GROQ_KEY', url: 'https://api.groq.com/openai/v1/chat/completions', list: 'https://api.groq.com/openai/v1/models', name: 'Groq' }
 };
 function otherModels_(id, key) {
-  var P = OTHERS[id], c = CacheService.getScriptCache(), ck = 'OTH2' + id + key.slice(-6), hit = c.get(ck);
+  var P = OTHERS[id], c = CacheService.getScriptCache(), ck = 'OTH2' + id + kid_(key), hit = c.get(ck);
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* หาใหม่ */ } }
   var out = [], ok = false;
   try {
@@ -733,12 +754,12 @@ function untilReset_() {
   if (r.getTime() <= n.getTime()) r = new Date(r.getTime() + 86400000);
   return Math.max(60, Math.min(21600, Math.round((r.getTime() - n.getTime()) / 1000)));
 }
-function gemState_(key) { try { return JSON.parse(CacheService.getScriptCache().get('GEM_ST' + key.slice(-6)) || '{}') || {}; } catch (e) { return {}; } }
+function gemState_(key) { try { return JSON.parse(CacheService.getScriptCache().get('GEM_ST' + kid_(key)) || '{}') || {}; } catch (e) { return {}; } }
 function gemMark_(key, m, secs, why) {
   var st = gemState_(key), now = Date.now();
   Object.keys(st).forEach(function (k) { if (!(st[k].until > now)) delete st[k]; });
   st[m] = { until: now + secs * 1000, why: why };
-  CacheService.getScriptCache().put('GEM_ST' + key.slice(-6), JSON.stringify(st), 21600);
+  CacheService.getScriptCache().put('GEM_ST' + kid_(key), JSON.stringify(st), 21600);
 }
 function testAI() {
   try { Logger.log('✅ AI ใช้ได้ · รุ่น ' + gem_([{ text: 'ตอบเป็น JSON เท่านั้น: {"ok":true}' }]).model); }

@@ -207,7 +207,7 @@ a.tel{color:var(--cy);text-decoration:none}
 .x{border:0;background:var(--p2);border-radius:50%;width:40px;height:40px;cursor:pointer;color:var(--t);font-size:17px;flex:none}
 dl{display:grid;grid-template-columns:150px 1fr;gap:9px 12px;font-size:17px;align-items:baseline}
 dt{color:var(--m);font-size:15px}dd{word-break:break-word;font-weight:500}
-dl .small{font-size:16px}
+dl .small{font-size:inherit}
 #dlgBox .st{font-size:15px;padding:4px 12px}#dlgBox>p.small,#dlgBox .row .small{font-size:16px}
 dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
 .zoom{position:fixed;inset:0;background:#000;z-index:70;display:none;align-items:center;justify-content:center}
@@ -405,6 +405,15 @@ label.f,div.f{font-size:16px;font-weight:600;color:var(--t);gap:7px}
 html.sun .sec i{color:#fff}
 .mbk .ttl{font-size:17px;font-weight:600}
 @media(min-width:701px){label.f,div.f{font-size:17px}.sec{font-size:20px}}
+/* รายละเอียดงาน: หัวข้อซ้ายเข้มหนา · ข้อมูลขวาขนาดเดียวกันทุกแถว · เส้นบางคั่นแถวให้อ่านตามแถวง่าย */
+dl{gap:0 14px;font-size:17px}
+dl>dt,dl>dd{padding:8px 0;border-bottom:1px solid #1d3a8a66;font-size:17px;line-height:1.45}
+dl>dt{color:var(--t);font-weight:500;opacity:.78}
+dl>dd{font-weight:600}
+dl>dd.mtrd{font-size:22px;padding:4px 0}
+html.sun dl>dt,html.sun dl>dd{border-bottom-color:#d5ddee}
+@media(min-width:701px){dl>dt,dl>dd{font-size:18px}dl>dd.mtrd{font-size:24px}}
+@media(max-width:380px){dl>dt{border-bottom:0;padding:8px 0 0;font-size:15px}dl>dd{padding:0 0 8px}}
 /* ตัวอักษร: ตัวหนาน้ำหนักเดียวกันทั้งแอป · ตัวเลขกว้างเท่ากันให้ตรงแนว */
 b,strong,th{font-weight:600}
 input,.mtr,.kpi b,table,.num{font-variant-numeric:tabular-nums}
@@ -471,7 +480,7 @@ input::placeholder,textarea::placeholder{opacity:1;color:#7486b8}
      <select id="f_phase"><option value="">— เฟส —</option><option>1 เฟส</option><option>3 เฟส</option></select></div></div>
     <div class="sec"><i>2</i>เครื่องวัด</div>
     <div class="full mbk" id="mbk1">
-     <div class="ttl" id="m1Title">🔢 เครื่องวัด</div>
+     <div class="ttl" id="m1Title" hidden></div>
      <div class="f"><label for="f_meter"><span id="m1Label">เครื่องวัดเลขที่</span> <span class="req">*</span></label>
       <div class="inb"><input id="f_meter" inputmode="numeric" placeholder="เช่น 55012345" maxlength="40"><button type="button" class="bcbtn" onclick="bcStart('f_meter')" aria-label="สแกนบาร์โค้ดเลขเครื่องวัด" title="สแกนบาร์โค้ดบนตัวเครื่อง"><svg viewBox="0 0 24 18" width="22" height="17" aria-hidden="true" fill="currentColor"><rect x="1" width="2" height="18"/><rect x="4.5" width="1" height="18"/><rect x="7" width="2.5" height="18"/><rect x="11" width="1" height="18"/><rect x="13.5" width="2" height="18"/><rect x="17" width="1" height="18"/><rect x="19.5" width="1.5" height="18"/><rect x="22.5" width="1" height="18"/></svg><span>สแกน</span></button></div>
       <span class="hint" id="meterHint"></span></div>
@@ -980,7 +989,7 @@ function setStatus(s){
 function typeUI(){
  const t=$('f_type').value,chg=t===CHG,nw=t===NEW;
  $('mbk1').classList.toggle('n',nw);$('mbk2').hidden=!chg;
- $('m1Title').textContent=chg?'🔁 เครื่องวัดเดิม (ตามใบสั่งงาน)':nw?'🔌 เครื่องวัดที่ติดตั้ง':'🔢 เครื่องวัด';
+ $('m1Title').textContent=chg?'🔁 เครื่องวัดเดิม (ตามใบสั่งงาน)':nw?'🔌 เครื่องวัดที่ติดตั้ง':'';$('m1Title').hidden=!(chg||nw);
  $('m1Label').textContent=chg?'เครื่องวัดเดิมเลขที่':nw?'เครื่องวัดเลขที่ (ที่ติดตั้ง)':'เครื่องวัดเลขที่';
  $('r1Label').textContent=chg?'เลขอ่าน (เครื่องเดิม)':'เลขอ่าน';
  $('f_reading').placeholder=chg?'เลขอ่านก่อนถอด':'เช่น 0';
@@ -1595,7 +1604,7 @@ function showRec(id){
  +'<div class="sep"></div>'+op('ชื่อผู้ใช้ไฟ',esc(x.customer))+dd('บ้านเลขที่',esc(x.house))+op('เบอร์โทร',telHtml(x.phone,1))
  +dd('บริษัท',esc(x.company))+dd('ทริปงาน',esc(x.trip))+dd('ผู้ปฏิบัติงาน',esc(x.worker))+dd('วันที่ปฏิบัติงาน',thDate(x.date))
  +(x.note?'<dt>หมายเหตุ</dt><dd style="white-space:pre-wrap">'+esc(x.note)+'</dd>':'')
- +'<dt>ผู้บันทึก</dt><dd class="small">'+esc(x.by||'-')+' · '+esc(thAt(x.at))+(x.edited?'<br>แก้ไขล่าสุด '+esc(thAt(x.edited)):'')+'</dd></dl>'
+ +'<dt>ผู้บันทึก</dt><dd>'+esc(x.by||'-')+' · '+esc(thAt(x.at))+(x.edited?'<br>แก้ไขล่าสุด '+esc(thAt(x.edited)):'')+'</dd></dl>'
  +(ph.length?'<div class="photos">'+ph.map((p,i)=>'<div class="ph"><img loading="lazy" src="'+esc(phSrc(p))+'" onclick="zOpen(\''+x.id+'\','+i+')" alt=""></div>').join('')+'</div>':'<p class="small" style="margin-top:12px">📷 ไม่มีรูป</p>')
  +(x._q?'<p class="hint w" style="margin-top:10px">รายการนี้ยังรอส่งขึ้นระบบ</p>':'')
  +(isPend(x)&&!x._q?'<button class="btn ok" style="width:100%;margin-top:14px" onclick="finishRec(\''+x.id+'\')">✅ กลับไปทำแล้ว — อัปเดตเป็นเสร็จแล้ว</button>':'')

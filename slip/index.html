@@ -84,6 +84,8 @@ h4{margin:14px 0 2px;color:#cfe0ff}
  <label>ชื่อผู้ใช้เครื่องนี้</label><input id="meIn" placeholder="เช่น หัวหน้า / บาส">
  <label>รหัสทีม (ดูได้จากหน้า Apps Script หลังกด setup)</label><input id="keyIn" type="password" autocomplete="off" inputmode="numeric">
  <label>ลิงก์เว็บแอป Apps Script (ลงท้าย /exec)</label><input id="apiIn" placeholder="https://script.google.com/macros/s/…/exec">
+ <label>🔑 รหัส AI ของฉัน (ไม่บังคับ · ใส่แล้วใช้โควตาฟรีของเมลตัวเอง ไม่แย่งกับคนอื่น)</label><div class="row" style="margin:0"><input id="gkIn" type="password" autocomplete="off" placeholder="เว้นว่าง = ใช้รหัสกลางของทีม"><button type="button" class="btn sm" onclick="gkTest()">ทดสอบ</button></div>
+ <div class="dpl">สร้างรหัสเอง 2 นาที: เข้า <b>aistudio.google.com/apikey</b> ด้วยเมลของตัวเอง → กด "Create API key" (สร้างรหัส) → คัดลอกมาวางช่องนี้ · รหัสเก็บไว้ในคอมเครื่องนี้เท่านั้น <b>ห้ามส่งรหัสทางไลน์/แชท</b></div>
  <details id="nkBox" style="margin-top:10px"><summary class="dpl" style="cursor:pointer">🔒 เปลี่ยนรหัสทีม (ทุกเครื่องจะต้องใส่รหัสใหม่)</summary>
  <label>รหัสทีมใหม่ (ตัวเลข/อังกฤษ 4-20 ตัว)</label><input id="nk1" type="password" autocomplete="new-password" inputmode="numeric">
  <label>พิมพ์รหัสใหม่อีกครั้ง</label><input id="nk2" type="password" autocomplete="new-password" inputmode="numeric">
@@ -118,15 +120,16 @@ let TT=null;
 function toast(t,ok){const e=$('toast');e.textContent=t;e.className=ok===false?'err':'';e.style.display='block';clearTimeout(TT);TT=setTimeout(()=>e.style.display='none',ok===false?5000:2600)}
 // เรียกเซิร์ฟเวอร์: คืน Promise ของ data · รหัสทีมผิด/ยังไม่ใส่ → เปิดหน้าตั้งค่า
 async function call(fn,args){const u=api();if(!u){openSet('ใส่ลิงก์เว็บแอป Apps Script ก่อน');throw new Error('ยังไม่ได้ใส่ลิงก์เว็บแอป')}
- let j;try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LS('key'),tok:LS('tok'),fn,args:args||{},who:LS('me')||'ไม่ระบุ'})});j=await r.json()}
+ let j;try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:LS('key'),tok:LS('tok'),fn,args:fn==='readPhoto'&&LS('gkey')?Object.assign({},args,{gkey:LS('gkey')}):(args||{}),who:LS('me')||'ไม่ระบุ'})});j=await r.json()}
  catch(e){throw new Error('ต่อเซิร์ฟเวอร์ไม่ได้ (เน็ตหลุด หรือลิงก์ผิด)')}
  if(j.tok)LSset('tok',j.tok);   // บัตรเครื่อง: ใส่รหัสถูกแล้วได้บัตร → ไม่โดนพักเมื่อคนอื่นใส่รหัสผิด
  if(!j.ok){if(j.badKey||j.noKey)openSet(j.error);throw new Error(j.error||'ผิดพลาด')}
  return j.data}
 const callT=(fn,args)=>call(fn,args).catch(e=>{toast(String(e&&e.message||e),false);throw e});
-function openSet(msg){$('meIn').value=LS('me');$('keyIn').value=LS('key');$('apiIn').value=LS('api')||window.API_URL||'';$('setMsg').textContent=msg||'';$('setM').classList.add('show')}
+function openSet(msg){$('gkIn').value=LS('gkey');$('meIn').value=LS('me');$('keyIn').value=LS('key');$('apiIn').value=LS('api')||window.API_URL||'';$('setMsg').textContent=msg||'';$('setM').classList.add('show')}
 function closeSet(){$('setM').classList.remove('show')}
 function saveSet(){const u=$('apiIn').value.trim();if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){$('setMsg').textContent='❌ ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec';return}
+ const gk=$('gkIn').value.trim();if(gk&&!/^[A-Za-z0-9_\-]{20,100}$/.test(gk)){$('setMsg').textContent='❌ รหัส AI ไม่ถูกรูปแบบ (คัดลอกมาไม่ครบ หรือมีช่องว่าง)';return}LSset('gkey',gk);
  LSset('me',$('meIn').value.trim());LSset('key',$('keyIn').value.trim());if(u!==api())LSset('tok','');LSset('api',u===window.API_URL?'':u);meShow();closeSet();INFO=null;loadInfo();tab(S.tab)}
 async function newKey(){const a=$('nk1').value.trim(),b=$('nk2').value.trim(),m=$('setMsg');
  if(!/^[0-9A-Za-z]{4,20}$/.test(a)){m.textContent='❌ รหัสใหม่ต้องเป็นตัวเลข/ตัวอักษรอังกฤษ 4-20 ตัว';return}
@@ -134,6 +137,9 @@ async function newKey(){const a=$('nk1').value.trim(),b=$('nk2').value.trim(),m=
  if(!LS('key')){m.textContent='❌ ใส่รหัสทีมเดิมแล้วกดบันทึกก่อน';return}
  if(!confirm('เปลี่ยนรหัสทีมเป็น '+a+' ?\nทุกเครื่องจะต้องใส่รหัสใหม่'))return;
  m.textContent='⏳ กำลังเปลี่ยน…';try{await call('setKey',{key:a});LSset('key',a);$('keyIn').value=a;$('nk1').value=$('nk2').value='';$('nkBox').open=false;m.textContent='✅ เปลี่ยนรหัสทีมแล้ว — แจ้งรหัสใหม่ให้ทีม';toast('เปลี่ยนรหัสทีมแล้ว')}catch(e){m.textContent='❌ '+(e&&e.message||e)}}
+async function gkTest(){const k=$('gkIn').value.trim(),m=$('setMsg');if(!k){m.textContent='ยังไม่ได้ใส่รหัส AI — จะใช้รหัสกลางของทีม';return}
+ m.textContent='⏳ กำลังทดสอบรหัส AI…';try{const r=await call('testKey',{gkey:k});m.textContent=r.ok?'✅ รหัส AI ใช้ได้'+(r.out&&r.out.length?' · ตอนนี้โควตาหมด: '+r.out.join(', '):' · โควตาวันนี้ยังเหลือ')+' — กดบันทึก':'❌ '+r.why}catch(e){m.textContent='❌ '+(e&&e.message||e)}}
+const gkTxt=()=>LS('gkey')?'🔑 ใช้รหัส AI ของ '+(LS('me')||'เครื่องนี้'):'🔑 ใช้รหัส AI กลางของทีม';
 function meShow(){$('meChip').textContent=LS('me')||'ตั้งค่า'}
 let INFO=null;
 function loadInfo(){if(!api()||!LS('key'))return Promise.resolve(null);return call('info').then(r=>{INFO=r;return r}).catch(()=>null)}
@@ -310,7 +316,7 @@ async function pcScan(){if(!PC.root||PC.scanning)return;PC.scanning=true;if(S.ta
   if(h.kind==='directory'){if(depth<6)await walk(h,dirs.concat(name),depth+1)}
   else if(IMG_RE.test(name))files.push({h,dir,dirs,name})}};
  try{await walk(PC.root,[],0)}catch(e){toast('อ่านโฟลเดอร์ไม่ได้: '+(e&&e.message||e),false)}
- PC.meta={};try{const mh=await PC.root.getFileHandle(METAN);PC.meta=JSON.parse(await (await mh.getFile()).text())||{}}catch(e){PC.meta={}}
+ PC.meta=(await readJson(METAN))||{};PC.metaBase=clone(PC.meta);await lockRead();
  const by={},mn={};Object.keys(PC.meta).forEach(k=>{const b=k.split('/').pop();(mn[b]=mn[b]||[]).push(k)});
  // ย้ายโฟลเดอร์/จัดโฟลเดอร์ใหม่: หาข้อมูลรูปจากชื่อไฟล์ (ชื่อมีเลข·วันที่·ทริป·ชื่อ ไม่ซ้ำกัน) แล้วย้ายไปที่อยู่ใหม่
  const metaOf=f=>{const k=mkey(f);if(PC.meta[k])return PC.meta[k];const L=(mn[f.name]||[]).filter(o=>PC.meta[o]);if(L.length!==1)return null;const x=PC.meta[L[0]];delete PC.meta[L[0]];PC.meta[k]=x;PC.metaDirty=1;return x};
@@ -341,17 +347,21 @@ function pcDraw(){const el=$('body');
  const F=PC.files,nNew=F.filter(f=>f.st==='new').length,nOk=F.filter(f=>f.st==='ok').length,nBad=F.filter(f=>f.st==='bad').length,nUn=F.filter(f=>f.unsure).length,nOld=F.filter(f=>f.st==='ok'&&!(f.x&&(f.x.ok2||f.x.vok))).length;
  const onNew=PC.groups.filter(g=>g.on).reduce((s,g)=>s+g.files.filter(f=>f.st==='new').length,0);
  el.innerHTML=`<div class="row"><b style="flex:1">📂 ${esc(PC.root.name)}</b><button type="button" class="btn sm" onclick="pcScan()">🔄 อ่านโฟลเดอร์ใหม่</button><button type="button" class="btn sm" onclick="pcPick()">📁 เปลี่ยนโฟลเดอร์</button></div>
+ ${PC.lock?`<div class="qbar">${esc(lockTxt(PC.lock))} — ดู/ตรวจพร้อมกันได้ปกติ · ถ้าจะอ่านด้วย ให้เลือกอ่านคนละพนักงาน <button type="button" class="btn sm" onclick="lockRead().then(pcDraw)">🔄 เช็กใหม่</button></div>`:''}
  <div class="sl2"><div><b>${nNew}</b>ยังไม่ได้อ่าน</div><div class="g"><b>${nOk}</b>✅ ตั้งชื่อแล้ว</div><div class="r"><b>${nUn}</b>❓ ไม่มั่นใจ</div><div class="r"><b>${nBad-nUn}</b>⚠️ อ่านไม่ออก</div></div>
  ${nOld&&!nNew?`<div class="qbar">🔍 <b>${nOld}</b> รูปตั้งชื่อก่อนมีระบบอ่านสองชั้น (หรือยังไม่ได้ยืนยัน) <button type="button" class="btn sm" id="vfB" onclick="pcVerify()" ${S.busy?'disabled':''}>ให้ AI อีกตัวอ่านซ้ำเพื่อยืนยัน</button><span class="dpl">อ่านไม่ตรง/ไม่มั่นใจ = เปลี่ยนเป็น "ไม่มั่นใจ" ให้ตรวจ</span></div>`:''}
  ${F.some(f=>f.fix)?`<div class="qbar">📝 <b>${F.filter(f=>f.fix).length}</b> รูปชื่อไฟล์ไม่ตรงกับโฟลเดอร์ที่อยู่ (ถูกย้ายมาจากทริป/คนอื่น) — ตอนตรวจแอปยึดตามโฟลเดอร์แล้ว <button type="button" class="btn sm" id="fixB" onclick="pcFixNames()" ${S.busy?'disabled':''}>ปรับชื่อไฟล์ให้ตรงโฟลเดอร์</button></div>`:''}
+ ${(()=>{const D=dupMeters();return D.length?`<div class="qbar">🔁 เลขซ้ำ <b>${D.length}</b> เลข (มีรูปใบเดียวกันมากกว่า 1 รูป — อาจถ่ายซ้ำ หรือ AI อ่านผิด 1 รูป) ${D.slice(0,8).map(m=>`<button type="button" class="btn sm" onclick="S.pcQ='${m}';pcDraw()">${m}</button>`).join('')}${D.length>8?' …':''}</div>`:''})()}
  ${nBad?`<div class="row"><button type="button" class="btn f" id="rvB" onclick="rvBad()">✏️ ตรวจ/พิมพ์เลข ${nUn?'รูปไม่มั่นใจ '+nUn+' ':''}${nBad-nUn?'อ่านไม่ออก '+(nBad-nUn)+' ':''}รูป</button><span class="dpl">เปิดรูปใหญ่ทีละรูป พิมพ์เลขแล้วกด Enter</span></div>`:''}
  ${F.length?'':'<div class="empty">ไม่พบรูป (.jpg .png) ในโฟลเดอร์นี้</div>'}
  ${nNew&&PC.groups.length>1?(()=>{const {M,ks}=whoMap(),L=ks.filter(k=>M[k].nw);if(L.length<2)return'';const all=PC.groups.every(g=>g.on||!g.files.some(f=>f.st==='new')),one=L.filter(k=>whoOn(M[k]));
   return `<div class="row"><b>👤 เลือกอ่านของ:</b> <select id="whoPick" onchange="this.value?whoOnly(this.value):(PC.groups.forEach(g=>g.on=true),S.pcWho='',pcDraw())" ${S.busy?'disabled':''}><option value="">ทุกคน (${nNew} รูป)</option>${L.map(k=>`<option value="${esc(k)}" ${!all&&one.length===1&&one[0]===k?'selected':''}>${esc(k)} (${M[k].nw} รูป)</option>`).join('')}</select><span class="dpl">หรือติ๊กหลายคนในตาราง 👥 ด้านล่าง</span></div>`})():''}
- ${nNew?`<div class="row"><button type="button" class="btn f" id="goB" onclick="pcGo()" ${S.busy||!onNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลขและเปลี่ยนชื่อ '+onNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}<span class="dpl" id="goP">${esc(S.goMsg||'')}</span>${S.againAt&&!S.busy?`<button type="button" class="btn sm" onclick="clearTimeout(S.again);S.againAt=0;S.goMsg='';pcDraw()">✖ ไม่ต้องลองต่อเอง</button>`:''}</div>
+ ${nNew?`<div class="row"><button type="button" class="btn f" id="goB" onclick="pcGo()" ${S.busy||!onNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลขและเปลี่ยนชื่อ '+onNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}<span class="wb" title="เปลี่ยนได้ที่ ⚙️ ตั้งค่า" style="cursor:pointer" onclick="openSet()">${esc(gkTxt())}</span><span class="dpl" id="goP">${esc(S.goMsg||'')}</span>${S.againAt&&!S.busy?`<button type="button" class="btn sm" onclick="clearTimeout(S.again);S.againAt=0;S.goMsg='';pcDraw()">✖ ไม่ต้องลองต่อเอง</button>`:''}</div>
   <div class="dpl">ตรวจ <b>ประเภท · ทริป · คน · วันที่</b> ของแต่ละโฟลเดอร์ก่อนกด (แอปเดาจากชื่อโฟลเดอร์ แก้ได้) — ใช้ตั้งชื่อไฟล์</div>`:(S.goMsg?`<div class="dpl">${esc(S.goMsg)}</div>`:'')}
  <datalist id="trL">${TRIPS.map(t=>`<option value="${t}">`).join('')}</datalist><datalist id="wkL">${wk().map(w=>`<option value="${esc(w)}">`).join('')}</datalist><div class="grp"><div class="row" style="margin:0"><b>🔎 ค้นหารูป</b><input id="pcQ" value="${esc(S.pcQ||'')}" placeholder="พิมพ์เลขเครื่องวัด (บางส่วนก็ได้) / ชื่อ / ที่อยู่ / ชื่อไฟล์" style="flex:1;min-width:260px" oninput="S.pcQ=this.value;pcFind()" autocomplete="off"></div><div id="pcQR"></div></div><div id="pcW"></div><div id="grps"></div>`;pcFind();pcWho();grpDraw()}
 // 👥 สรุปแยกตามพนักงาน (ชื่อจากไฟล์ที่ตั้งแล้ว หรือจากโฟลเดอร์) · กดชื่อ = ดูเฉพาะของคนนั้น
+// เลขเดียวกัน ประเภทเดียวกัน มีหลายรูป (ปลด1 กับ งานเตือน เลขเดียวกันได้ ไม่นับ)
+function dupMeters(){const c={};PC.files.forEach(f=>{if(f.st==='ok'&&f.meter){const k=f.meter+'|'+(f.type||'');c[k]=(c[k]||0)+1}});return Object.keys(c).filter(k=>c[k]>1).map(k=>k.split('|')[0]).filter((m,i,a)=>a.indexOf(m)===i).sort()}
 const fWho=(f,g)=>fnClean(f.who||g.who||'')||'(ไม่รู้ชื่อ)';
 function whoMap(){const M={};
  PC.groups.forEach((g,gi)=>g.files.forEach(f=>{const w=fWho(f,g),o=M[w]||(M[w]={n:0,ok:0,un:0,bad:0,nw:0,tr:{},gs:{}});o.n++;
@@ -542,14 +552,14 @@ async function rename0(f,want){want=await freeName(f.dir,want,f.name);if(want===
  const k0=mkey(f);f.name=want;if(PC.meta&&PC.meta[k0]){PC.meta[mkey(f)]=PC.meta[k0];delete PC.meta[k0];PC.metaDirty=1}PC.log.push([new Date().toLocaleString('th-TH'),f.dirs.join('/')||'.',from,want].join('\t'));logSoon()}
 // ยืนยันรูปที่ตั้งชื่อไว้แล้ว: AI อีกรุ่นอ่านเลขซ้ำ · ตรง+มั่นใจ = จดว่ายืนยันแล้ว · ไม่ตรง/ไม่มั่นใจ = เปลี่ยนเป็น "ไม่มั่นใจ" ให้คนตรวจ
 async function pcVerify(){if(S.busy)return;const L=PC.files.filter(f=>f.st==='ok'&&!(f.x&&(f.x.ok2||f.x.vok)));if(!L.length)return;
- S.busy=true;S.stop=false;wake(true);pcDraw();let n=0,good=0,un=0,stop='';const set=t=>{const e=$('vfB');if(e)e.textContent=t};
+ S.busy=true;S.stop=false;wake(true);pcDraw();await lockWrite(true,['ยืนยันรูปเดิม']);let n=0,good=0,un=0,stop='';const set=t=>{const e=$('vfB');if(e)e.textContent=t};
  for(const f of L){if(S.stop)break;set('⏳ อ่านซ้ำ '+(n+1)+'/'+L.length+' · ✅ '+good+' · ❓ '+un);
   try{const d=await imgSmall(await f.h.getFile(),1600,.85);let v=null;
    for(let w=0;w<9&&!v;w++){try{v=await call('readPhoto',{b64:d,verify:1})}catch(e){const m=String(e&&e.message||e),k=errKind(m);if(k==='wait'){set('⏸ AI ไม่ว่าง รอ 1 นาที…');await sleep(65000*(S.waitScale||1));continue}if(k){stop=m;break}throw e}}
    if(stop)break;if(!v)continue;const x=Object.assign({},f.x||{});
    if(v.meter===f.meter&&v.sure){x.vok=1;good++}else{x.v2=v.meter||'';if(v.meter&&v.meter!==f.meter)x.more=[v.meter].concat(x.more||[]);await fSetU(f,f.meter,f);un++}
    f.x=x;PC.meta[mkey(f)]=x;PC.metaDirty=1}catch(e){}n++}
- await logFlush();S.busy=false;wake(false);toast('อ่านซ้ำแล้ว '+n+' รูป · ✅ ยืนยันแล้ว '+good+' · ❓ ไม่มั่นใจ '+un+(stop?' · ⏸ '+stop.slice(0,60):''),!un&&!stop);pcDraw()}
+ await lockWrite(false); await logFlush();S.busy=false;wake(false);toast('อ่านซ้ำแล้ว '+n+' รูป · ✅ ยืนยันแล้ว '+good+' · ❓ ไม่มั่นใจ '+un+(stop?' · ⏸ '+stop.slice(0,60):''),!un&&!stop);pcDraw()}
 async function pcFixNames(){const L=PC.files.filter(f=>f.fix);if(!L.length||S.busy)return;S.busy=true;let n=0,er=0;
  for(const f of L){try{await rename(f,nameFor(f.meter,{type:f.type,trip:f.trip,who:fnClean(f.who),day:f.day},extOf(f.name)));f.fix=0;n++}catch(e){er++}}
  await logFlush();S.busy=false;toast('ปรับชื่อไฟล์แล้ว '+n+' รูป'+(er?' · ไม่สำเร็จ '+er:''),!er);pcDraw()}
@@ -559,10 +569,26 @@ async function fSet(f,meter,g){const gg={type:g.type,trip:norm(g.trip),who:fnCle
 async function fSetU(f,guess,g){const gg={type:g.type,trip:norm(g.trip),who:fnClean(g.who),day:g.day};
  await rename(f,nameFor('',gg,extOf(f.name),guess||''));Object.assign(f,{meter:'',st:'bad',unsure:1,guess:guess||''},gg)}
 const LOGN='_ชื่อเดิม (แอปตรวจใบปลด).txt',METAN='_ข้อมูลรูป (แอปตรวจใบปลด).json';
+// หลายเครื่องใช้โฟลเดอร์เดียวกัน (ไดรฟ์แชร์): ก่อนบันทึกอ่านไฟล์ล่าสุดก่อน แล้วใส่เฉพาะที่เครื่องนี้เปลี่ยน (เพิ่ม/แก้/ลบ) → ไม่เขียนทับของเครื่องอื่น
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+// ใส่ของเครื่องอื่นลงในข้อมูลของเครื่องนี้ (แก้ในที่เดิม): รายการที่เครื่องนี้ไม่ได้แตะ → เอาตามไฟล์ · ที่เครื่องนี้เพิ่ม/แก้/ลบ → คงไว้
+function mergeInto(mine,base,disk){base=base||{};disk=disk||{};const J=JSON.stringify;
+ Object.keys(disk).forEach(k=>{if(J(base[k])===J(mine[k]))mine[k]=disk[k]});
+ Object.keys(mine).forEach(k=>{if(!(k in disk)&&(k in base)&&J(base[k])===J(mine[k]))delete mine[k]});return mine}
+// บอกเครื่องอื่นว่า "ใครกำลังสั่ง AI อ่านในโฟลเดอร์นี้" (ไฟล์เล็กในโฟลเดอร์ อัปเดตทุก 1 นาที · เกิน 3 นาทีไม่อัปเดต = ถือว่าเลิกแล้ว)
+const LOCKN='_กำลังอ่าน (แอปตรวจใบปลด).json';
+const devId=()=>{let d=LS('dev');if(!d){d=Math.random().toString(36).slice(2,10);LSset('dev',d)}return d};
+async function lockRead(){const o=PC.root?await readJson(LOCKN):null;PC.lock=o&&o.dev!==devId()&&Date.now()-(+o.at||0)<180000?o:null;return PC.lock}
+async function lockWrite(on,whos){if(!PC.root)return;try{if(on){const h=await PC.root.getFileHandle(LOCKN,{create:true}),w=await h.createWritable();await w.write(JSON.stringify({dev:devId(),who:LS('me')||'ไม่ระบุชื่อ',at:Date.now(),whos:whos||[]}));await w.close()}
+ else{const o=await readJson(LOCKN);if(o&&o.dev===devId())await PC.root.removeEntry(LOCKN)}}catch(e){}}
+const lockTxt=o=>'👤 '+(o.who||'อีกเครื่อง')+' กำลังสั่ง AI อ่านรูปในโฟลเดอร์นี้อยู่'+(o.whos&&o.whos.length?' (ของ '+o.whos.slice(0,6).join(', ')+')':'')+' · อัปเดตล่าสุด '+hm(+o.at)+' น.';
+async function readJson(n){try{const h=await PC.root.getFileHandle(n);return JSON.parse(await (await h.getFile()).text())}catch(e){return null}}
 // สิ่งที่ AI เห็นในรูป (เลขบางส่วน · ชื่อ · ที่อยู่) เก็บเป็นไฟล์ในโฟลเดอร์ ใช้จับคู่รูปที่อ่านไม่ออกกับใบปลด 2 (เปิดแอปครั้งหน้ายังอยู่)
 const mkey=f=>f.dirs.concat(f.name).join('/');
 function metaPut(f,x){const o={};['part','name','addr','mru','note','more','pick','why','v2','s1','s2','ok2','vok'].forEach(k=>{const v=x[k];if(v&&(!Array.isArray(v)||v.length))o[k]=v});f.x=Object.keys(o).length?o:null;if(f.x)PC.meta[mkey(f)]=f.x;else delete PC.meta[mkey(f)];PC.metaDirty=1}
-async function metaSave(){if(!PC.metaDirty||!PC.root)return;PC.metaDirty=0;try{const h=await PC.root.getFileHandle(METAN,{create:true}),w=await h.createWritable();await w.write(JSON.stringify(PC.meta));await w.close()}catch(e){}}
+let MTQ=Promise.resolve();function metaSave(){const p=MTQ.then(metaSave0);MTQ=p.catch(()=>{});return p}
+async function metaSave0(){if(!PC.metaDirty||!PC.root)return;PC.metaDirty=0;try{const disk=await readJson(METAN),all=mergeInto(PC.meta,PC.metaBase,disk);
+ const txt=JSON.stringify(all),h=await PC.root.getFileHandle(METAN,{create:true}),w=await h.createWritable();await w.write(txt);await w.close();PC.metaBase=JSON.parse(txt)}catch(e){PC.metaDirty=1}}
 // จดชื่อเดิม/ข้อมูลรูประหว่างอ่าน (ทุก 10 รูป หรือ 15 วินาที) ไม่รอจบชุด · ปิดคอมกลางคันยังมีบันทึกชื่อเดิม · เขียนไฟล์ทีละครั้ง
 let LGQ=Promise.resolve(),LGT=0;
 function logSoon(){if(PC.log.length>=10||Date.now()-LGT>15000)logFlush()}
@@ -582,7 +608,11 @@ let GAPT=0;const gap=async()=>{const w=GAPT-Date.now();GAPT=Math.max(Date.now(),
 async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;const gs=PC.groups.filter(g=>g.on&&g.files.some(f=>f.st==='new'));
  for(const g of gs){g.trip=norm(g.trip);g.who=fnClean(g.who);if(!g.day){toast('โฟลเดอร์ "'+g.key+'" ยังไม่มีวันที่',false);return}}
  const jobs=[];gs.forEach(g=>g.files.filter(f=>f.st==='new').forEach(f=>jobs.push({g,f})));if(!jobs.length)return;
- S.busy=true;S.stop=false;S.goMsg='';pcDraw();wake(true);let i=0,ok=0,bad=0,unsure=0,stopWhy='',waitN=0;const err=[],t0=Date.now(),total=jobs.length;
+ const whos=[...new Set(jobs.map(j=>fWho(j.f,j.g)).filter(Boolean))];
+ if(!auto&&await lockRead()){const o=PC.lock,both=(o.whos||[]).filter(w=>whos.indexOf(w)>=0);
+  if(!confirm(lockTxt(o)+'\n\n'+(both.length?'⚠️ ซ้ำกับที่คุณจะอ่าน: '+both.join(', ')+' — อ่านซ้ำกันจะเปลืองโควตา\nแนะนำ: เลือกอ่านคนละพนักงาน (👤 เลือกอ่านของ)\n\n':'')+'จะอ่านต่อพร้อมกันไหม?'))return}
+ S.busy=true;S.stop=false;S.goMsg='';pcDraw();wake(true);let i=0,ok=0,bad=0,unsure=0,stopWhy='',waitN=0,goneN=0;
+ await lockWrite(true,whos);const hb=setInterval(()=>lockWrite(true,whos),60000);const err=[],t0=Date.now(),total=jobs.length;
  const P0=w=>{const n=ok+bad+unsure+err.length,e=$('goP');let eta='';if(n>=6){const left=(Date.now()-t0)/n*(total-n)/60000;eta=' · เหลืออีกประมาณ '+(left<1?'ไม่ถึง 1':Math.round(left))+' นาที'}
   const t=w||('⏳ '+n+'/'+total+' รูป · ✅ มั่นใจ '+ok+(unsure?' · ❓ ไม่มั่นใจ '+unsure:'')+(bad?' · ⚠️ อ่านไม่ออก '+bad:'')+eta);if(e)e.textContent=t;document.title='⏳ '+n+'/'+total+' · '+T0};
  let pause='';
@@ -597,18 +627,18 @@ async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;con
    else if(r.meter){await fSetU(j.f,r.meter,j.g);if(v&&v.meter&&v.meter!==r.meter)x.more=[v.meter].concat(x.more||[]);unsure++}
    else{await fSet(j.f,'',j.g);bad++;j.f.note=r.note||''}
    delete j.f._r1;metaPut(j.f,x);waitN=0}
-  catch(e){err.push(j.f.name+': '+(e&&e.message||e))}}};
- while(true){pause='';i=0;const todo=jobs.filter(x=>x.f.st==='new'&&!err.some(t=>t.indexOf(x.f.name+':')===0));jobs.length=0;jobs.push(...todo);if(!jobs.length)break;
+  catch(e){if(e&&e.name==='NotFoundError'){goneN++;j.f.gone=1}else err.push(j.f.name+': '+(e&&e.message||e))}}};
+ while(true){pause='';i=0;const todo=jobs.filter(x=>x.f.st==='new'&&!x.f.gone&&!err.some(t=>t.indexOf(x.f.name+':')===0));jobs.length=0;jobs.push(...todo);if(!jobs.length)break;
   await Promise.all([one(),one()]);   // อ่านพร้อมกัน 2 รูป (เดิม 3 ชนเพดานต่อนาทีของโควตาฟรีบ่อย)
   if(S.stop||stopWhy||!pause)break;
   waitN++;if(waitN>8){stopWhy=pause;break}
   const sec=/ต่อนาที/.test(pause)?65:Math.min(120,20*waitN);
   for(let k=sec;k>0&&!S.stop;k--){P0('⏸ '+pause.slice(0,70)+' — อ่านต่อเองใน '+k+' วินาที (✅ '+ok+' รูป)');await sleep(1000*(S.waitScale||1))}
   if(S.stop)break}
- await logFlush();S.busy=false;wake(false);document.title=T0;const left=PC.files.filter(f=>f.st==='new'&&gs.indexOf(PC.groups.find(g=>g.files.indexOf(f)>=0))>=0).length;
+ clearInterval(hb);await logFlush();await lockWrite(false);S.busy=false;wake(false);document.title=T0;const left=PC.files.filter(f=>f.st==='new'&&!f.gone&&gs.indexOf(PC.groups.find(g=>g.files.indexOf(f)>=0))>=0).length;
  const day=stopWhy&&errKind(stopWhy)==='day'&&!S.stop;
  if(day&&left){S.againAt=Date.now()+30*60000;S.again=setTimeout(()=>{if(!S.busy&&PC.root)pcGo(true)},30*60000)}
- S.goMsg=(auto?'🔁 ':'')+'✅ อ่านสองชั้นตรงกัน (มั่นใจ) '+ok+' รูป'+(unsure?' · ❓ ไม่มั่นใจ '+unsure+' รูป':'')+(bad?' · ⚠️ อ่านไม่ออก '+bad+' รูป':'')+(unsure||bad?' (กด ✏️ ตรวจ/พิมพ์เลข)':'')+(err.length?' · ไม่สำเร็จ '+err.length+' รูป: '+err.slice(0,3).join(' · '):'')
+ S.goMsg=(auto?'🔁 ':'')+'✅ อ่านสองชั้นตรงกัน (มั่นใจ) '+ok+' รูป'+(unsure?' · ❓ ไม่มั่นใจ '+unsure+' รูป':'')+(bad?' · ⚠️ อ่านไม่ออก '+bad+' รูป':'')+(unsure||bad?' (กด ✏️ ตรวจ/พิมพ์เลข)':'')+(goneN?' · ข้าม '+goneN+' รูปที่เครื่องอื่นอ่าน/ย้ายไปแล้ว (กด 🔄 อ่านโฟลเดอร์ใหม่)':'')+(err.length?' · ไม่สำเร็จ '+err.length+' รูป: '+err.slice(0,3).join(' · '):'')
   +(stopWhy?' · ⏸ หยุดไว้: '+stopWhy.slice(0,120)+' — เหลือ '+left+' รูป'+(S.againAt?' · เปิดหน้านี้ทิ้งไว้ แอปจะลองอ่านต่อเองเวลา '+hm(S.againAt)+' น. (หรือกดปุ่มอ่านต่อเองภายหลัง)':' กดอ่านต่อได้ภายหลัง'):S.stop&&left?' · ⏸ หยุดแล้ว เหลือ '+left+' รูป':'');
  if(bad)gs.forEach(g=>{if(g.files.some(f=>f.st==='bad'))S.open[g.key]=true});if(S.tab==='pc')pcDraw()}
 
@@ -625,9 +655,11 @@ const PD={items:{},msg:'',root:''};
 const pdMin=()=>Object.values(PD.items).map(x=>x.since||'').sort()[0]||'';
 async function pdLoad(){let o=null;try{const h=await PC.root.getFileHandle(PDN);o=JSON.parse(await (await h.getFile()).text())}catch(e){}
  // รายการค้างเป็นของโฟลเดอร์ (เดือน) นั้นเท่านั้น — เปิดโฟลเดอร์เดือนอื่นไม่ยกมา
- if(!o)try{const b=JSON.parse(LS('pend')||'null');if(b&&b.root&&PC.root&&b.root===PC.root.name)o=b}catch(e){}PD.items=(o&&o.items)||{};PD.root=PC.root?PC.root.name:''}
-async function pdSave(){const t=JSON.stringify({root:PC.root?PC.root.name:(PD.root||''),items:PD.items});LSset('pend',Object.keys(PD.items).length?t:'');
- if(PC.root)try{const h=await PC.root.getFileHandle(PDN,{create:true}),w=await h.createWritable();await w.write(t);await w.close()}catch(e){}}
+ if(!o)try{const b=JSON.parse(LS('pend')||'null');if(b&&b.root&&PC.root&&b.root===PC.root.name)o=b}catch(e){}PD.items=(o&&o.items)||{};PD.base=clone(PD.items);PD.root=PC.root?PC.root.name:''}
+let PDQ=Promise.resolve();function pdSave(){const p=PDQ.then(pdSave0);PDQ=p.catch(()=>{});return p}   // บันทึกทีละครั้ง (กันอ่าน-เขียนสลับกัน)
+async function pdSave0(){if(PC.root){const d=await readJson(PDN);if(d&&d.items&&(!d.root||d.root===PC.root.name))mergeInto(PD.items,PD.base,d.items)}
+ const t=JSON.stringify({root:PC.root?PC.root.name:(PD.root||''),items:PD.items});LSset('pend',Object.keys(PD.items).length?t:'');
+ if(PC.root)try{const h=await PC.root.getFileHandle(PDN,{create:true}),w=await h.createWritable();await w.write(t);await w.close();PD.base=JSON.parse(t).items}catch(e){}}
 // หลังตรวจทุกครั้ง: รายที่ไม่มีรูป → เพิ่มเข้าค้างตรวจ · รายที่ค้างอยู่แล้วมีรูปแล้ว → เอาออก
 function pdUpdate(r,meta){const today=day0(0);let add=0,done=0;
  r.list.forEach(x=>{const it=PD.items[x.m];
@@ -776,6 +808,9 @@ function helpDraw(){$('body').innerHTML=`<div class="slh">
  · รูปที่ตั้งชื่อไว้ก่อนมีระบบนี้ กด <b>ให้ AI อีกตัวอ่านซ้ำเพื่อยืนยัน</b> ได้ · ดูรูปกด <b>🔍 100% ขนาดจริง</b> (หรือกดเลข 1) เห็นเลขชัดที่สุดเท่าที่รูปมี
  · กด <b>✏️ ตรวจ/พิมพ์เลข</b> → รูปใหญ่ขึ้นทีละรูป พิมพ์เลขแล้วกด <b>Enter</b> = เปลี่ยนชื่อ + ไปรูปถัดไป (ล้อเมาส์ = ซูม · ลาก = เลื่อน · <b>R</b> = หมุน · <b>Tab</b> = ใช้เลขที่แนะนำ)<br>
  · อยากเช็กว่า AI อ่านถูก → กด <b>👁️ ตรวจทีละรูป</b> ที่โฟลเดอร์ เลขถูกกด Enter ผ่าน ผิดพิมพ์ทับ<br>
+ · <b>🔑 รหัส AI ของแต่ละคน</b> (ไม่บังคับ): แต่ละคนเข้า <b>aistudio.google.com/apikey</b> ด้วยเมลตัวเอง → กดสร้างรหัส → วางในช่อง ⚙️ ตั้งค่า → กดทดสอบ → บันทึก · ได้โควตาฟรีของเมลตัวเอง ไม่แย่งกับคนอื่น · โควตาของคนนั้นหมด แอปไปใช้ตัวสำรองฟรีกลางแทน ไม่ไปใช้โควตาคนอื่น · เครื่องที่ไม่ใส่ = ใช้รหัสกลางของทีม · ห้ามส่งรหัสทางไลน์/แชท<br>
+ · <b>🖧 ใช้หลายเครื่องพร้อมกัน</b> (ไดรฟ์แชร์ในวง LAN เช่น Z:): ดู/ค้นหา/ตรวจใบปลด 2 พร้อมกันได้ทุกเครื่อง · ตอนบันทึก แอปรวมข้อมูลของทุกเครื่องก่อน ไม่เขียนทับกัน · ถ้ามีคนกำลังสั่ง AI อ่านอยู่ จะขึ้นแถบบอกชื่อ → ถ้าจะอ่านด้วย ให้เลือกอ่านคนละพนักงาน (👤 เลือกอ่านของ) · รูปที่เครื่องอื่นอ่านไปแล้วระหว่างนั้น แอปข้ามให้เอง<br>
+ · <b>🔁 เลขซ้ำ</b>: เลขเดียวกันมี 2 รูปขึ้นไป (ประเภทเดียวกัน) แอปขึ้นเตือน กดที่เลขเพื่อดูรูป — อาจถ่ายซ้ำ หรือ AI อ่านผิด 1 รูป<br>
  · <b>AI ฟรี</b> อ่านได้หลายร้อยรูป/วัน (อ่านสองชั้น = ใช้ AI 2 ครั้งต่อรูป · จำนวนแน่นอนขึ้นกับ Google) · ติดจำกัดต่อนาที แอปรอแล้วอ่านต่อเอง · โควตาวันนี้หมด แอปหยุดและ<b>ลองต่อเองทุก 30 นาที</b>ถ้าเปิดหน้านี้ทิ้งไว้ (โควตา Google เริ่มใหม่ประมาณ 15:00 น. · ตัวสำรอง OpenRouter/Groq เริ่มใหม่ 07:00 น.) · ระหว่างอ่าน จอจะไม่ดับเอง<br>
  · บันทึกรูปเพิ่มทีหลัง → กด <b>🔄 อ่านโฟลเดอร์ใหม่</b> · รูปที่ตั้งชื่อแล้วไม่อ่านซ้ำ · ชื่อเดิมจดไว้ในไฟล์ <code>${esc(LOGN)}</code><br><br>
  <b>3) เมื่อได้ใบปลดสาย 2</b><br>
@@ -788,12 +823,12 @@ function helpDraw(){$('body').innerHTML=`<div class="slh">
  · กันปัญหาตั้งแต่ต้น: กด <button type="button" class="btn sm" onclick="copyTxt(GUIDE,'คัดลอกวิธีถ่ายรูปแล้ว')">📋 วิธีถ่ายรูปให้พนักงาน</button> แล้ววางในกลุ่ม LINE<br>
  · ตรวจใบปลด 2 ก่อน แล้วค่อยพิมพ์เลขรูปที่อ่านไม่ออก → พิมพ์แค่ 3-4 ตัว แอปขึ้นเลขใบปลด 2 ที่ยังไม่มีรูปให้เลือก (🎯) กด Tab ได้เลย</div>`}
 
-try{const b=JSON.parse(LS('pend')||'null')||{};if(b.root){PD.items=b.items||{};PD.root=b.root}}catch(e){}
+try{const b=JSON.parse(LS('pend')||'null')||{};if(b.root){PD.items=b.items||{};PD.base=clone(PD.items);PD.root=b.root}}catch(e){}
 meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-15b';
+const BUILD='2026-12-16a';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
