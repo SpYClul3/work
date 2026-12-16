@@ -81,10 +81,11 @@ h4{margin:14px 0 2px;color:#cfe0ff}
 </div>
 
 <div class="modal" id="setM"><div class="box"><h3>⚙️ ตั้งค่า</h3>
- <label>ชื่อผู้ใช้เครื่องนี้</label><input id="meIn" placeholder="เช่น หัวหน้า / บาส">
+ <label>ชื่อผู้ใช้เครื่องนี้</label><input id="meIn" placeholder="เช่น หัวหน้า / บาส" oninput="const e=gkL().find(x=>x.n===this.value.trim());$('gkIn').value=e?e.k:''">
  <label>รหัสทีม (ดูได้จากหน้า Apps Script หลังกด setup)</label><input id="keyIn" type="password" autocomplete="off" inputmode="numeric">
  <label>ลิงก์เว็บแอป Apps Script (ลงท้าย /exec)</label><input id="apiIn" placeholder="https://script.google.com/macros/s/…/exec">
- <label>🔑 รหัส AI ของฉัน (ไม่บังคับ · ใส่แล้วใช้โควตาฟรีของเมลตัวเอง ไม่แย่งกับคนอื่น)</label><div class="row" style="margin:0"><input id="gkIn" type="password" autocomplete="off" placeholder="เว้นว่าง = ใช้รหัสกลางของทีม"><button type="button" class="btn sm" onclick="gkTest()">ทดสอบ</button></div>
+ <div id="gkList"></div>
+ <label>🔑 รหัส AI ของคนที่ชื่อข้างบน (ไม่บังคับ · ใช้โควตาฟรีของเมลตัวเอง · เครื่องนี้จำไว้ได้หลายคน)</label><div class="row" style="margin:0"><input id="gkIn" type="password" autocomplete="off" placeholder="เว้นว่าง = ใช้รหัสกลางของทีม"><button type="button" class="btn sm" onclick="gkTest()">ทดสอบ</button></div>
  <div class="dpl">สร้างรหัสเอง 2 นาที: เข้า <b>aistudio.google.com/apikey</b> ด้วยเมลของตัวเอง → กด "Create API key" (สร้างรหัส) → คัดลอกมาวางช่องนี้ · รหัสเก็บไว้ในคอมเครื่องนี้เท่านั้น <b>ห้ามส่งรหัสทางไลน์/แชท</b></div>
  <details id="nkBox" style="margin-top:10px"><summary class="dpl" style="cursor:pointer">🔒 เปลี่ยนรหัสทีม (ทุกเครื่องจะต้องใส่รหัสใหม่)</summary>
  <label>รหัสทีมใหม่ (ตัวเลข/อังกฤษ 4-20 ตัว)</label><input id="nk1" type="password" autocomplete="new-password" inputmode="numeric">
@@ -126,10 +127,12 @@ async function call(fn,args){const u=api();if(!u){openSet('ใส่ลิงก
  if(!j.ok){if(j.badKey||j.noKey)openSet(j.error);throw new Error(j.error||'ผิดพลาด')}
  return j.data}
 const callT=(fn,args)=>call(fn,args).catch(e=>{toast(String(e&&e.message||e),false);throw e});
-function openSet(msg){$('gkIn').value=LS('gkey');$('meIn').value=LS('me');$('keyIn').value=LS('key');$('apiIn').value=LS('api')||window.API_URL||'';$('setMsg').textContent=msg||'';$('setM').classList.add('show')}
+function openSet(msg){$('gkList').innerHTML=gkListHtml();$('gkIn').value=LS('gkey');$('meIn').value=LS('me');$('keyIn').value=LS('key');$('apiIn').value=LS('api')||window.API_URL||'';$('setMsg').textContent=msg||'';$('setM').classList.add('show')}
 function closeSet(){$('setM').classList.remove('show')}
 function saveSet(){const u=$('apiIn').value.trim();if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){$('setMsg').textContent='❌ ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec';return}
- const gk=$('gkIn').value.trim();if(gk&&!/^[A-Za-z0-9_\-]{20,100}$/.test(gk)){$('setMsg').textContent='❌ รหัส AI ไม่ถูกรูปแบบ (คัดลอกมาไม่ครบ หรือมีช่องว่าง)';return}LSset('gkey',gk);
+ const gk=$('gkIn').value.trim(),nm=$('meIn').value.trim();if(gk&&!/^[A-Za-z0-9_\-]{20,100}$/.test(gk)){$('setMsg').textContent='❌ รหัส AI ไม่ถูกรูปแบบ (คัดลอกมาไม่ครบ หรือมีช่องว่าง)';return}
+ if(gk&&!nm){$('setMsg').textContent='❌ ใส่ชื่อของเจ้าของรหัส AI ก่อน (ช่อง ชื่อผู้ใช้เครื่องนี้)';return}
+ {const L=gkL().filter(e=>e.n!==nm);if(gk){const o=gkL().find(e=>e.n===nm);L.push({n:nm,k:gk,out:o&&o.k===gk?o.out:0})}gkSave(L)}LSset('gkey',gk);
  LSset('me',$('meIn').value.trim());LSset('key',$('keyIn').value.trim());if(u!==api())LSset('tok','');LSset('api',u===window.API_URL?'':u);meShow();closeSet();INFO=null;loadInfo();tab(S.tab)}
 async function newKey(){const a=$('nk1').value.trim(),b=$('nk2').value.trim(),m=$('setMsg');
  if(!/^[0-9A-Za-z]{4,20}$/.test(a)){m.textContent='❌ รหัสใหม่ต้องเป็นตัวเลข/ตัวอักษรอังกฤษ 4-20 ตัว';return}
@@ -139,6 +142,19 @@ async function newKey(){const a=$('nk1').value.trim(),b=$('nk2').value.trim(),m=
  m.textContent='⏳ กำลังเปลี่ยน…';try{await call('setKey',{key:a});LSset('key',a);$('keyIn').value=a;$('nk1').value=$('nk2').value='';$('nkBox').open=false;m.textContent='✅ เปลี่ยนรหัสทีมแล้ว — แจ้งรหัสใหม่ให้ทีม';toast('เปลี่ยนรหัสทีมแล้ว')}catch(e){m.textContent='❌ '+(e&&e.message||e)}}
 async function gkTest(){const k=$('gkIn').value.trim(),m=$('setMsg');if(!k){m.textContent='ยังไม่ได้ใส่รหัส AI — จะใช้รหัสกลางของทีม';return}
  m.textContent='⏳ กำลังทดสอบรหัส AI…';try{const r=await call('testKey',{gkey:k});m.textContent=r.ok?'✅ รหัส AI ใช้ได้'+(r.out&&r.out.length?' · ตอนนี้โควตาหมด: '+r.out.join(', '):' · โควตาวันนี้ยังเหลือ')+' — กดบันทึก':'❌ '+r.why}catch(e){m.textContent='❌ '+(e&&e.message||e)}}
+// เครื่องนี้จำรหัส AI ได้หลายคน (เหมือนสลับบัญชีในแอปทั่วไป): เลือกว่าตอนนี้ใครใช้ · ไม่สลับเองอัตโนมัติ (คนที่ใช้งานเลือกเอง)
+const gkL=()=>{let L=[];try{L=JSON.parse(LS('gkeys')||'[]')||[]}catch(e){}const k=LS('gkey');if(k&&!L.some(e=>e.k===k))L.push({n:LS('me')||'เครื่องนี้',k,out:0});return L};
+const gkSave=L=>LSset('gkeys',L.length?JSON.stringify(L):'');
+const gkOut=e=>e&&e.out>Date.now()?' ⛔ โควตาหมด ถึง '+hm(e.out)+' น.':'';
+function nextReset(){const n=new Date(),r=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),8,5));if(r<=n)r.setTime(r.getTime()+86400000);return r.getTime()}   // โควตาฟรี Google เริ่มใหม่ ≈ 15:05 น.
+function gkMarkOut(){const k=LS('gkey');if(!k)return;const L=gkL();L.forEach(e=>{if(e.k===k)e.out=nextReset()});gkSave(L)}
+function gkUse(n){if(S.busy)return;if(n==='*'){LSset('gkey','')}else{const e=gkL().find(x=>x.n===n);if(!e)return;LSset('gkey',e.k);LSset('me',e.n)}meShow();toast(gkTxt());if(S.tab==='pc')pcDraw();if($('setM').classList.contains('show'))openSet()}
+function gkDel(n){if(!confirm('ลบรหัส AI ของ '+n+' ออกจากเครื่องนี้?'))return;const e=gkL().find(x=>x.n===n);gkSave(gkL().filter(x=>x.n!==n));if(e&&LS('gkey')===e.k)LSset('gkey','');openSet()}
+function gkListHtml(){const L=gkL(),cur=LS('gkey');if(!L.length)return'';
+ return '<label>👥 รหัส AI ที่เครื่องนี้จำไว้ ('+L.length+' คน) — กดเลือกคนที่ใช้งานตอนนี้</label>'+L.map(e=>`<div class="row" style="margin:4px 0"><b style="flex:1">${e.k===cur?'✅':'👤'} ${esc(e.n)} <span class="dpl">รหัสลงท้าย …${esc(e.k.slice(-4))}${esc(gkOut(e))}</span></b>${e.k===cur?'<span class="dpl">กำลังใช้</span>':`<button type="button" class="btn sm" onclick="gkUse(${jq(e.n)})">ใช้คนนี้</button>`}<button type="button" class="btn sm" onclick="gkDel(${jq(e.n)})">ลบ</button></div>`).join('')+(cur?`<div class="row" style="margin:4px 0"><button type="button" class="btn sm" onclick="gkUse('*')">ใช้รหัสกลางของทีมแทน</button></div>`:'')}
+// ปุ่มเลือกคนใช้รหัส AI (ข้างปุ่มอ่านเลข)
+function gkPick(){const L=gkL(),cur=LS('gkey');if(!L.length)return `<span class="wb" title="ใส่รหัส AI ของตัวเองได้ที่ ⚙️ ตั้งค่า" style="cursor:pointer" onclick="openSet()">🔑 ใช้รหัส AI กลางของทีม</span>`;
+ return `<label class="dpl" style="margin:0">🔑 ใช้รหัส AI ของ</label><select style="flex:0 1 auto;min-width:160px" onchange="gkUse(this.value)" ${S.busy?'disabled':''}>${L.map(e=>`<option value="${esc(e.n)}" ${e.k===cur?'selected':''}>${esc(e.n)}${esc(gkOut(e))}</option>`).join('')}<option value="*" ${cur?'':'selected'}>รหัสกลางของทีม</option></select>`}
 const gkTxt=()=>LS('gkey')?'🔑 ใช้รหัส AI ของ '+(LS('me')||'เครื่องนี้'):'🔑 ใช้รหัส AI กลางของทีม';
 function meShow(){$('meChip').textContent=LS('me')||'ตั้งค่า'}
 let INFO=null;
@@ -356,7 +372,7 @@ function pcDraw(){const el=$('body');
  ${F.length?'':'<div class="empty">ไม่พบรูป (.jpg .png) ในโฟลเดอร์นี้</div>'}
  ${nNew&&PC.groups.length>1?(()=>{const {M,ks}=whoMap(),L=ks.filter(k=>M[k].nw);if(L.length<2)return'';const all=PC.groups.every(g=>g.on||!g.files.some(f=>f.st==='new')),one=L.filter(k=>whoOn(M[k]));
   return `<div class="row"><b>👤 เลือกอ่านของ:</b> <select id="whoPick" onchange="this.value?whoOnly(this.value):(PC.groups.forEach(g=>g.on=true),S.pcWho='',pcDraw())" ${S.busy?'disabled':''}><option value="">ทุกคน (${nNew} รูป)</option>${L.map(k=>`<option value="${esc(k)}" ${!all&&one.length===1&&one[0]===k?'selected':''}>${esc(k)} (${M[k].nw} รูป)</option>`).join('')}</select><span class="dpl">หรือติ๊กหลายคนในตาราง 👥 ด้านล่าง</span></div>`})():''}
- ${nNew?`<div class="row"><button type="button" class="btn f" id="goB" onclick="pcGo()" ${S.busy||!onNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลขและเปลี่ยนชื่อ '+onNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}<span class="wb" title="เปลี่ยนได้ที่ ⚙️ ตั้งค่า" style="cursor:pointer" onclick="openSet()">${esc(gkTxt())}</span><span class="dpl" id="goP">${esc(S.goMsg||'')}</span>${S.againAt&&!S.busy?`<button type="button" class="btn sm" onclick="clearTimeout(S.again);S.againAt=0;S.goMsg='';pcDraw()">✖ ไม่ต้องลองต่อเอง</button>`:''}</div>
+ ${nNew?`<div class="row"><button type="button" class="btn f" id="goB" onclick="pcGo()" ${S.busy||!onNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลขและเปลี่ยนชื่อ '+onNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="S.stop=true">⏹ หยุด</button>':''}${gkPick()}<span class="dpl" id="goP">${esc(S.goMsg||'')}</span>${S.againAt&&!S.busy?`<button type="button" class="btn sm" onclick="clearTimeout(S.again);S.againAt=0;S.goMsg='';pcDraw()">✖ ไม่ต้องลองต่อเอง</button>`:''}</div>
   <div class="dpl">ตรวจ <b>ประเภท · ทริป · คน · วันที่</b> ของแต่ละโฟลเดอร์ก่อนกด (แอปเดาจากชื่อโฟลเดอร์ แก้ได้) — ใช้ตั้งชื่อไฟล์</div>`:(S.goMsg?`<div class="dpl">${esc(S.goMsg)}</div>`:'')}
  <datalist id="trL">${TRIPS.map(t=>`<option value="${t}">`).join('')}</datalist><datalist id="wkL">${wk().map(w=>`<option value="${esc(w)}">`).join('')}</datalist><div class="grp"><div class="row" style="margin:0"><b>🔎 ค้นหารูป</b><input id="pcQ" value="${esc(S.pcQ||'')}" placeholder="พิมพ์เลขเครื่องวัด (บางส่วนก็ได้) / ชื่อ / ที่อยู่ / ชื่อไฟล์" style="flex:1;min-width:260px" oninput="S.pcQ=this.value;pcFind()" autocomplete="off"></div><div id="pcQR"></div></div><div id="pcW"></div><div id="grps"></div>`;pcFind();pcWho();grpDraw()}
 // 👥 สรุปแยกตามพนักงาน (ชื่อจากไฟล์ที่ตั้งแล้ว หรือจากโฟลเดอร์) · กดชื่อ = ดูเฉพาะของคนนั้น
@@ -636,10 +652,12 @@ async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;con
   for(let k=sec;k>0&&!S.stop;k--){P0('⏸ '+pause.slice(0,70)+' — อ่านต่อเองใน '+k+' วินาที (✅ '+ok+' รูป)');await sleep(1000*(S.waitScale||1))}
   if(S.stop)break}
  clearInterval(hb);await logFlush();await lockWrite(false);S.busy=false;wake(false);document.title=T0;const left=PC.files.filter(f=>f.st==='new'&&!f.gone&&gs.indexOf(PC.groups.find(g=>g.files.indexOf(f)>=0))>=0).length;
- const day=stopWhy&&errKind(stopWhy)==='day'&&!S.stop;
+ const day=stopWhy&&errKind(stopWhy)==='day'&&!S.stop;if(day&&/ของรหัสคุณ/.test(stopWhy))gkMarkOut();
+ const others=day&&LS('gkey')?gkL().filter(e=>e.k!==LS('gkey')&&!gkOut(e)).map(e=>e.n):[];
  if(day&&left){S.againAt=Date.now()+30*60000;S.again=setTimeout(()=>{if(!S.busy&&PC.root)pcGo(true)},30*60000)}
  S.goMsg=(auto?'🔁 ':'')+'✅ อ่านสองชั้นตรงกัน (มั่นใจ) '+ok+' รูป'+(unsure?' · ❓ ไม่มั่นใจ '+unsure+' รูป':'')+(bad?' · ⚠️ อ่านไม่ออก '+bad+' รูป':'')+(unsure||bad?' (กด ✏️ ตรวจ/พิมพ์เลข)':'')+(goneN?' · ข้าม '+goneN+' รูปที่เครื่องอื่นอ่าน/ย้ายไปแล้ว (กด 🔄 อ่านโฟลเดอร์ใหม่)':'')+(err.length?' · ไม่สำเร็จ '+err.length+' รูป: '+err.slice(0,3).join(' · '):'')
   +(stopWhy?' · ⏸ หยุดไว้: '+stopWhy.slice(0,120)+' — เหลือ '+left+' รูป'+(S.againAt?' · เปิดหน้านี้ทิ้งไว้ แอปจะลองอ่านต่อเองเวลา '+hm(S.againAt)+' น. (หรือกดปุ่มอ่านต่อเองภายหลัง)':' กดอ่านต่อได้ภายหลัง'):S.stop&&left?' · ⏸ หยุดแล้ว เหลือ '+left+' รูป':'');
+ if(day&&LS('gkey'))S.goMsg+=' · 🔑 โควตาฟรีของ '+(LS('me')||'เครื่องนี้')+' หมดแล้ววันนี้'+(others.length?' — ถ้า '+others.join(' / ')+' จะอ่านต่อ ให้เลือกชื่อที่ช่อง 🔑 แล้วกดอ่านต่อ':' — ให้คนอื่นใส่รหัสของตัวเองที่ ⚙️ ตั้งค่า แล้วอ่านต่อได้');
  if(bad)gs.forEach(g=>{if(g.files.some(f=>f.st==='bad'))S.open[g.key]=true});if(S.tab==='pc')pcDraw()}
 
 // ===== ตรวจใบปลด 2 (เทียบกับชื่อไฟล์ในโฟลเดอร์คอม) =====
@@ -809,6 +827,7 @@ function helpDraw(){$('body').innerHTML=`<div class="slh">
  · กด <b>✏️ ตรวจ/พิมพ์เลข</b> → รูปใหญ่ขึ้นทีละรูป พิมพ์เลขแล้วกด <b>Enter</b> = เปลี่ยนชื่อ + ไปรูปถัดไป (ล้อเมาส์ = ซูม · ลาก = เลื่อน · <b>R</b> = หมุน · <b>Tab</b> = ใช้เลขที่แนะนำ)<br>
  · อยากเช็กว่า AI อ่านถูก → กด <b>👁️ ตรวจทีละรูป</b> ที่โฟลเดอร์ เลขถูกกด Enter ผ่าน ผิดพิมพ์ทับ<br>
  · <b>🔑 รหัส AI ของแต่ละคน</b> (ไม่บังคับ): แต่ละคนเข้า <b>aistudio.google.com/apikey</b> ด้วยเมลตัวเอง → กดสร้างรหัส → วางในช่อง ⚙️ ตั้งค่า → กดทดสอบ → บันทึก · ได้โควตาฟรีของเมลตัวเอง ไม่แย่งกับคนอื่น · โควตาของคนนั้นหมด แอปไปใช้ตัวสำรองฟรีกลางแทน ไม่ไปใช้โควตาคนอื่น · เครื่องที่ไม่ใส่ = ใช้รหัสกลางของทีม · ห้ามส่งรหัสทางไลน์/แชท<br>
+ · <b>👥 คอมเครื่องเดียวใช้หลายคน</b>: แต่ละคนใส่ชื่อ + รหัสของตัวเองครั้งเดียว เครื่องจำไว้ทุกคน · วันต่อไปไม่ต้องใส่ใหม่ แค่เลือกชื่อที่ช่อง <b>🔑 ใช้รหัส AI ของ</b> ข้างปุ่มอ่านเลข · โควตาของใครหมด ชื่อนั้นขึ้น ⛔ จนถึงเวลาเริ่มใหม่ (ประมาณ 15:00 น.) · แอปไม่สลับคนให้เอง ต้องเลือกเอง<br>
  · <b>🖧 ใช้หลายเครื่องพร้อมกัน</b> (ไดรฟ์แชร์ในวง LAN เช่น Z:): ดู/ค้นหา/ตรวจใบปลด 2 พร้อมกันได้ทุกเครื่อง · ตอนบันทึก แอปรวมข้อมูลของทุกเครื่องก่อน ไม่เขียนทับกัน · ถ้ามีคนกำลังสั่ง AI อ่านอยู่ จะขึ้นแถบบอกชื่อ → ถ้าจะอ่านด้วย ให้เลือกอ่านคนละพนักงาน (👤 เลือกอ่านของ) · รูปที่เครื่องอื่นอ่านไปแล้วระหว่างนั้น แอปข้ามให้เอง<br>
  · <b>🔁 เลขซ้ำ</b>: เลขเดียวกันมี 2 รูปขึ้นไป (ประเภทเดียวกัน) แอปขึ้นเตือน กดที่เลขเพื่อดูรูป — อาจถ่ายซ้ำ หรือ AI อ่านผิด 1 รูป<br>
  · <b>AI ฟรี</b> อ่านได้หลายร้อยรูป/วัน (อ่านสองชั้น = ใช้ AI 2 ครั้งต่อรูป · จำนวนแน่นอนขึ้นกับ Google) · ติดจำกัดต่อนาที แอปรอแล้วอ่านต่อเอง · โควตาวันนี้หมด แอปหยุดและ<b>ลองต่อเองทุก 30 นาที</b>ถ้าเปิดหน้านี้ทิ้งไว้ (โควตา Google เริ่มใหม่ประมาณ 15:00 น. · ตัวสำรอง OpenRouter/Groq เริ่มใหม่ 07:00 น.) · ระหว่างอ่าน จอจะไม่ดับเอง<br>
@@ -828,7 +847,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-16a';
+const BUILD='2026-12-16b';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
