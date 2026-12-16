@@ -508,6 +508,21 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     ok(await pg.evaluate(() => /ใช้รหัส AI ของ/.test(gkTxt())), 'บอกว่าใช้รหัส AI ของใคร');
     await pg.evaluate(() => { for (const k of Object.keys(localStorage)) if (/gkey/.test(k)) localStorage.removeItem(k); });
     ok(await pg.evaluate(() => /กลาง/.test(gkTxt())), 'ไม่ใส่รหัส = ใช้รหัสกลาง');
+    // เครื่องเดียวจำได้หลายคน: บาสใส่ → เดียร์ใส่ → พรุ่งนี้บาสกลับมาเลือกชื่อ ไม่ต้องใส่ใหม่
+    const mk = await pg.evaluate(() => { const K1 = 'AIzaBAS_aaaaaaaaaaaaaaaaaaaaaaaaaaaa', K2 = 'AIzaDEAR_bbbbbbbbbbbbbbbbbbbbbbbbbbb', o = {};
+      const save = (n, k) => { openSet(); $('meIn').value = n; $('gkIn').value = k; saveSet(); };
+      const me0 = LS('me'), api0 = LS('api');
+      save('บาส', K1); gkMarkOut(); save('เดียร์', K2);
+      o.two = gkL().map(e => e.n).join(); o.cur = LS('gkey') === K2 && LS('me') === 'เดียร์';
+      o.basOut = /โควตาหมด/.test(gkOut(gkL().find(e => e.n === 'บาส'))) && !gkOut(gkL().find(e => e.n === 'เดียร์'));
+      openSet(); const mi = $('meIn'); mi.value = 'แจ็ค'; mi.dispatchEvent(new Event('input')); o.blank = $('gkIn').value === ''; mi.value = 'บาส'; mi.dispatchEvent(new Event('input')); o.fill = $('gkIn').value === K1; closeSet();
+      gkUse('บาส'); o.back = LS('gkey') === K1 && LS('me') === 'บาส';
+      o.pick = /เดียร์/.test(gkPick()) && /รหัสกลางของทีม/.test(gkPick());
+      openSet(); o.list = /2 คน/.test($('gkList').textContent) && !$('gkList').innerHTML.includes(K1); closeSet();
+      gkUse('*'); o.central = !LS('gkey') && gkL().length === 2;
+      window.confirm = () => true; gkDel('บาส'); closeSet(); o.del = gkL().map(e => e.n).join();
+      gkSave([]); LSset('gkey', ''); LSset('me', me0); return o; });
+    ok(mk.two === 'บาส,เดียร์' && mk.cur && mk.basOut && mk.back && mk.pick && mk.list && mk.central && mk.del === 'เดียร์' && mk.blank && mk.fill, 'จำรหัส AI ได้หลายคน + สลับคน + บอกโควตาหมด: ' + JSON.stringify(mk));
   }
   ok(!errs.length, 'ไม่มี error ในหน้า: ' + errs.join(' | '));
   await br.close();
