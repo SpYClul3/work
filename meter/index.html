@@ -5,18 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050b24">
 <meta name="robots" content="noindex,nofollow">
+<meta name="description" content="บันทึกงานเปลี่ยนมิเตอร์และงานติดตั้งไฟใหม่ ของทีม ศิวภัทร ไฟฟ้า เซอร์วิส">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="เปลี่ยนมิเตอร์">
 <title>บันทึกงานเปลี่ยนมิเตอร์ - ศิวภัทร ไฟฟ้า เซอร์วิส</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180-apple.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">
 <!-- ฟอนต์ Kanit เก็บไว้ในแอปเอง (ใช้ได้แม้ไม่มีเน็ต) · สัญญาอนุญาต fonts/OFL.txt -->
-<link rel="preload" href="fonts/kanit-400-thai.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/kanit-500-thai.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kanit-400-thai.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/kanit-500-thai.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/kanit-600-thai.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่าง ' ' (หรือใส่ในหน้า ⚙️ ตั้งค่า ของแอปก็ได้) =====
 // ว่างไว้ = โหมดทดลอง (ข้อมูลเก็บในเครื่องนี้เท่านั้น) · ห้ามใส่รหัสทีมในไฟล์นี้ (ไฟล์นี้อยู่บน GitHub แบบสาธารณะ)
 window.API_URL = 'https://script.google.com/macros/s/AKfycbzVLZ2EKFtSmX0eC61BPR0U-g8DbX6x4-udPGO0dcgkyQIDDSR7QGNOlnWSB7ypR0z2/exec';
-try{if(localStorage.getItem('mt_theme')!=='dark')document.documentElement.classList.add('sun')}catch(e){document.documentElement.classList.add('sun')}   // จอสว่างเป็นค่าเริ่ม (เจ้าของงานเลือก 10/12/2026) · กดเปลี่ยนเป็นจอมืดได้ เครื่องจะจำไว้
+try{if(localStorage.getItem('mt_theme')!=='dark')document.documentElement.classList.add('sun')}catch(e){document.documentElement.classList.add('sun')}
+if(document.documentElement.classList.contains('sun')){const m=document.querySelector('meta[name=theme-color]');if(m)m.content='#e9eef7'}   // จอสว่างเป็นค่าเริ่ม (เจ้าของงานเลือก 10/12/2026) · กดเปลี่ยนเป็นจอมืดได้ เครื่องจะจำไว้
 </script>
 <style>
 /* ฟอนต์ Kanit ในแอป */
@@ -42,11 +44,11 @@ header .logo{width:64px;height:64px;flex:none;border-radius:50%;filter:drop-shad
 header h1{font-size:23px;font-weight:600;color:#cfe0ff;line-height:1.35}
 header h1 small{display:block;font-size:15px;color:#ffd23a;font-weight:500}
 .hchips{display:flex;gap:8px;flex-wrap:wrap}
-@media(min-width:701px){.hchips{margin-left:auto}}
 .hchip{border:1px solid var(--b);border-radius:10px;padding:8px 12px;background:#0b1850cc;font-size:14px;white-space:nowrap;cursor:pointer}
 .hchip.demo{border-color:var(--warn);color:#fcd34d}.hchip.off{border-color:var(--bad);color:#fca5a5}
 .on-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-left:5px;box-shadow:0 0 6px var(--ok)}
-.on-dot.demo{background:var(--warn);box-shadow:0 0 6px var(--warn)}.on-dot.off{background:var(--bad);box-shadow:0 0 6px var(--bad)}.on-dot.wait{background:var(--m);box-shadow:none}
+.on-dot.demo{background:var(--warn);box-shadow:0 0 6px var(--warn)}.on-dot.off{background:var(--bad);box-shadow:0 0 6px var(--bad)}.on-dot.wait{background:var(--m);box-shadow:none;animation:dotp 1s ease-in-out infinite}
+@keyframes dotp{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.on-dot.wait{animation:none}}
 .mnav{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
 .mnav button{flex:none;border:1px solid #2a4aaa;background:#0b1a5a;border-radius:8px;padding:8px 14px;cursor:pointer;color:#cfe0ff;font-size:15px;position:relative}
 .mnav button i{font-style:normal;margin-right:6px}
@@ -203,6 +205,7 @@ a.tel{color:var(--cy);text-decoration:none}
 .modal.open{display:flex}
 .mbox{background:var(--p);border:1px solid var(--b);border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:701px){.modal{align-items:center}.mbox{border-radius:18px}}
+#dlgBox:focus{outline:none}
 .mbox h3{font-size:21px;font-weight:500;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .x{border:0;background:var(--p2);border-radius:50%;width:40px;height:40px;cursor:pointer;color:var(--t);font-size:17px;flex:none}
 dl{display:grid;grid-template-columns:172px 1fr;gap:9px 12px;font-size:17px;align-items:baseline}
@@ -302,6 +305,9 @@ dl .sep{grid-column:1/-1;border-top:1px solid var(--b);margin:2px 0}
 /* ปุ่มสลับจอสว่าง (มุมขวาบนของหัวแอป) */
 .sunb{flex:none;border:1px solid #2a4aaa;border-radius:99px;background:#0b1850d9;color:#e8eeff;padding:8px 13px;font-size:14px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:40px}
 @media(max-width:700px){header .sunb{position:absolute;top:12px;right:12px}}
+/* คอม: หัวแอป 2 แถวคงที่ (ชื่อบริษัท / วันที่·ผู้ใช้·สถานะ) — ความสูงไม่เปลี่ยนตามความยาวชื่อหรือป้ายสถานะ หน้าไม่กระโดดตอนเปิด */
+@media(min-width:701px){header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logo title sun" "logo chips sun";column-gap:16px;row-gap:6px;align-items:center}
+ header .logo{grid-area:logo}header h1{grid-area:title}header .hchips{grid-area:chips}header .sunb{grid-area:sun;align-self:start}}
 /* ===== ☀️ โหมดกลางแจ้ง: พื้นขาว ตัวหนังสือเข้ม (อ่านง่ายกลางแดด) — หัวแอปยังเป็นสีเดิม ===== */
 html.sun{--bg:#e9eef7;--p:#fff;--p2:#e7edf9;--b:#7186b6;--t:#0b1633;--m:#3b4a6b;--blue:#1d5fe0;--cy:#0b62a8;--new:#12a150;--newbar:#15964f}
 html.sun header{--b:#1d3a8a;--t:#e8eeff;--m:#8fa3d6;color:var(--t)}
@@ -437,6 +443,13 @@ input::placeholder,textarea::placeholder{opacity:1;color:#7486b8}
  </div>
  <button type="button" class="sunb" id="sunBtn" onclick="sunSet(!document.documentElement.classList.contains('sun'))" aria-pressed="false" title="สลับจอสว่าง (อ่านง่ายกลางแดด) / จอมืด">☀️ จอสว่าง</button>
 </header>
+<script>
+// เติมวันที่ ชื่อผู้ใช้ และปุ่มจอ ก่อนหน้าแอปขึ้น → หัวแอปกว้าง/สูงเท่าตอนใช้งานจริงตั้งแต่แรก (หน้าไม่กระโดดตอนเปิด)
+(()=>{const p=n=>String(n).padStart(2,'0'),d=new Date(),c=document.getElementById('clock');
+ c.innerHTML='วันที่ '+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' <b>'+p(d.getHours())+':'+p(d.getMinutes())+' น.</b>';
+ try{const me=localStorage.getItem('mt_me');if(me)document.getElementById('meChip').textContent=me}catch(e){}
+ const on=document.documentElement.classList.contains('sun'),b=document.getElementById('sunBtn');b.textContent=on?'🌙 จอมืด':'☀️ จอสว่าง';b.setAttribute('aria-pressed',on)})();
+</script>
 <nav class="mnav">
  <button data-p="add" class="act" onclick="go('add',1)"><i>📝</i>บันทึกงาน</button>
  <button data-p="find" onclick="go('find',1)"><i>🔍</i>ค้นหางาน<span class="nb" id="pendNb" hidden></span></button>
@@ -469,7 +482,7 @@ input::placeholder,textarea::placeholder{opacity:1;color:#7486b8}
     <div class="f full"><span>สถานะงาน <span class="req">*</span></span>
      <div class="seg" id="segSt"><button type="button" data-s="เสร็จแล้ว">✅ เสร็จแล้ว</button><button type="button" data-s="ยังไม่เสร็จ">⏳ ยังไม่เสร็จ</button><button type="button" data-s="นัดใหม่">📅 นัดใหม่</button><button type="button" data-s="ติดปัญหา">⚠️ ติดปัญหา</button></div>
      <input type="hidden" id="f_status" value="เสร็จแล้ว"></div>
-    <label class="f full" id="apptBox" hidden><span>วันที่นัดเข้าไปใหม่ <span class="req">*</span></span>
+    <label class="f full" id="apptBox" for="f_appt" hidden><span>วันที่นัดเข้าไปใหม่ <span class="req">*</span></span>
      <input id="f_appt" class="dpi" readonly placeholder="วว/ดด/ปปปป">
      <span class="row" style="gap:6px;margin-top:2px"><button type="button" class="chip" onclick="setAppt(1)">พรุ่งนี้</button><button type="button" class="chip" onclick="setAppt(2)">มะรืนนี้</button><button type="button" class="chip" onclick="setAppt(7)">อีก 7 วัน</button></span></label>
     <label class="f"><span>บริษัท <span class="req">*</span></span>
@@ -480,8 +493,8 @@ input::placeholder,textarea::placeholder{opacity:1;color:#7486b8}
      <input id="f_order" inputmode="numeric" placeholder="ถ้ามี เช่น 440012345678" maxlength="40">
      <span class="hint" id="orderHint"></span></label>
     <div class="f">ขนาดมิเตอร์ / ระบบไฟ
-     <div class="two"><select id="f_size"><option value="">— ขนาด —</option><option>5(15)A</option><option>15(45)A</option><option>30(100)A</option><option>50(150)A</option></select>
-     <select id="f_phase"><option value="">— เฟส —</option><option>1 เฟส</option><option>3 เฟส</option></select></div></div>
+     <div class="two"><select id="f_size" aria-label="ขนาดมิเตอร์"><option value="">— ขนาด —</option><option>5(15)A</option><option>15(45)A</option><option>30(100)A</option><option>50(150)A</option></select>
+     <select id="f_phase" aria-label="ระบบไฟ (เฟส)"><option value="">— เฟส —</option><option>1 เฟส</option><option>3 เฟส</option></select></div></div>
     <div class="sec"><i>2</i>เครื่องวัด</div>
     <div class="full mbk" id="mbk1">
      <div class="ttl" id="m1Title" hidden></div>
@@ -511,7 +524,7 @@ input::placeholder,textarea::placeholder{opacity:1;color:#7486b8}
     <div class="sec"><i>4</i>ผู้ปฏิบัติงาน · วันที่</div>
     <label class="f"><span>ผู้ปฏิบัติงาน <span class="req">*</span></span>
      <select id="f_worker"></select></label>
-    <label class="f"><span>วันที่ปฏิบัติงาน <span class="req">*</span></span>
+    <label class="f" for="f_date"><span>วันที่ปฏิบัติงาน <span class="req">*</span></span>
      <input id="f_date" class="dpi" readonly placeholder="วว/ดด/ปปปป">
      <span class="row" style="gap:6px;margin-top:2px"><button type="button" class="chip" onclick="setDay(0)">วันนี้</button><button type="button" class="chip" onclick="setDay(-1)">เมื่อวาน</button></span></label>
     <div class="sec"><i>5</i>หมายเหตุ · รูปถ่าย</div>
@@ -551,13 +564,13 @@ input::placeholder,textarea::placeholder{opacity:1;color:#7486b8}
    </div>
    <div id="fPanel" hidden>
     <div class="fgrid">
-    <select id="s_status" onchange="draw()"><option value="">ทุกสถานะ</option><option value="pending">📌 งานค้างทั้งหมด</option><option value="เสร็จแล้ว">✅ เสร็จแล้ว</option><option value="ยังไม่เสร็จ">⏳ ยังไม่เสร็จ</option><option value="นัดใหม่">📅 นัดใหม่</option><option value="ติดปัญหา">⚠️ ติดปัญหา</option></select>
-    <select id="s_type" onchange="draw()"><option value="">ทุกประเภทงาน</option><option>งานเปลี่ยนมิเตอร์</option><option>งานติดตั้งไฟใหม่</option></select>
-    <select id="s_company" onchange="draw()"><option value="">ทุกบริษัท</option><option>ณภัทร</option><option>สุเทพ</option><option>อวจร</option></select>
-    <select id="s_trip" onchange="draw()"><option value="">ทุกทริป</option></select>
-    <select id="s_worker" onchange="draw()"><option value="">ผู้ปฏิบัติงานทุกคน</option></select>
+    <select id="s_status" aria-label="สถานะ" onchange="draw()"><option value="">ทุกสถานะ</option><option value="pending">📌 งานค้างทั้งหมด</option><option value="เสร็จแล้ว">✅ เสร็จแล้ว</option><option value="ยังไม่เสร็จ">⏳ ยังไม่เสร็จ</option><option value="นัดใหม่">📅 นัดใหม่</option><option value="ติดปัญหา">⚠️ ติดปัญหา</option></select>
+    <select id="s_type" aria-label="ประเภทงาน" onchange="draw()"><option value="">ทุกประเภทงาน</option><option>งานเปลี่ยนมิเตอร์</option><option>งานติดตั้งไฟใหม่</option></select>
+    <select id="s_company" aria-label="บริษัท" onchange="draw()"><option value="">ทุกบริษัท</option><option>ณภัทร</option><option>สุเทพ</option><option>อวจร</option></select>
+    <select id="s_trip" aria-label="ทริปงาน" onchange="draw()"><option value="">ทุกทริป</option></select>
+    <select id="s_worker" aria-label="ผู้ปฏิบัติงาน" onchange="draw()"><option value="">ผู้ปฏิบัติงานทุกคน</option></select>
     </div>
-    <div class="row" style="justify-content:space-between;margin-top:10px"><select id="sort" onchange="draw()" style="width:auto;padding:8px 32px 8px 10px"><option value="new">วันที่ใหม่ → เก่า</option><option value="old">วันที่เก่า → ใหม่</option><option value="appt">วันนัดใกล้สุดก่อน</option><option value="meter">เลขเครื่องวัด</option></select><button class="btn sm" type="button" onclick="clearF()">ล้างตัวกรอง</button></div>
+    <div class="row" style="justify-content:space-between;margin-top:10px"><select id="sort" aria-label="เรียงลำดับ" onchange="draw()" style="width:auto;padding:8px 32px 8px 10px"><option value="new">วันที่ใหม่ → เก่า</option><option value="old">วันที่เก่า → ใหม่</option><option value="appt">วันนัดใกล้สุดก่อน</option><option value="meter">เลขเครื่องวัด</option></select><button class="btn sm" type="button" onclick="clearF()">ล้างตัวกรอง</button></div>
    </div>
    <div class="chips" id="fAct"></div>
    <div class="sumline" id="stats"></div>
@@ -575,7 +588,7 @@ input::placeholder,textarea::placeholder{opacity:1;color:#7486b8}
     <button class="chip act" data-d="month">เดือนนี้</button><button class="chip" data-d="lmonth">เดือนที่แล้ว</button><button class="chip" data-d="week">7 วันล่าสุด</button><button class="chip" data-d="today">วันนี้</button><button class="chip" data-d="all">ทั้งหมด</button><button class="chip" data-d="pick">เลือกช่วง…</button>
    </div>
    <div class="row" id="rrange" style="display:none;margin-top:8px"><input class="dpi" readonly placeholder="วว/ดด/ปปปป" id="r1" onchange="drawReport()" style="flex:1"> ถึง <input class="dpi" readonly placeholder="วว/ดด/ปปปป" id="r2" onchange="drawReport()" style="flex:1"></div>
-   <div class="row" style="margin-top:10px"><select id="r_company" onchange="drawReport()" style="flex:1"><option value="">ทุกบริษัท</option><option>ณภัทร</option><option>สุเทพ</option><option>อวจร</option></select></div>
+   <div class="row" style="margin-top:10px"><select id="r_company" aria-label="บริษัท" onchange="drawReport()" style="flex:1"><option value="">ทุกบริษัท</option><option>ณภัทร</option><option>สุเทพ</option><option>อวจร</option></select></div>
    <p class="rnote" id="rDesc"></p>
    <div class="kpis" id="rKpi"></div>
    <div class="legend"><span><i class="sw c"></i>เปลี่ยนมิเตอร์</span><span><i class="sw n"></i>ติดตั้งไฟใหม่</span></div>
@@ -609,14 +622,14 @@ input::placeholder,textarea::placeholder{opacity:1;color:#7486b8}
   <div class="card">
    <h2>👥 รายชื่อผู้ปฏิบัติงาน</h2>
    <div class="team" id="teamList"></div>
-   <div class="row"><input id="teamIn" maxlength="40" placeholder="พิมพ์ชื่อคนใหม่" style="flex:1;min-width:160px"><button class="btn pri" onclick="teamAdd()">➕ เพิ่มชื่อ</button></div>
+   <div class="row"><input id="teamIn" aria-label="ชื่อผู้ปฏิบัติงานคนใหม่" enterkeyhint="done" maxlength="40" placeholder="พิมพ์ชื่อคนใหม่" style="flex:1;min-width:160px"><button class="btn pri" onclick="teamAdd()">➕ เพิ่มชื่อ</button></div>
    <p class="hint" id="teamHint" style="margin-top:8px"></p>
   </div>
   <div class="card">
    <h2>🔗 เชื่อมต่อ Google Sheet</h2>
    <a class="btn" href="setup.html" style="margin-bottom:12px">📖 วิธีตั้งค่าทีละขั้น + ปุ่มคัดลอกโค้ด Apps Script</a>
    <label class="f">ลิงก์เว็บแอป Apps Script (ลงท้าย /exec)<input id="apiIn" placeholder="https://script.google.com/macros/s/…/exec"></label>
-   <label class="f" style="margin-top:10px">รหัสทีมที่เครื่องนี้ใช้<span class="row" style="flex-wrap:nowrap"><input id="keyIn" type="password" placeholder="รหัสทีม" autocomplete="current-password"><button class="btn sm" type="button" onclick="const k=$('keyIn');k.type=k.type==='password'?'text':'password'">👁</button></span></label>
+   <label class="f" for="keyIn" style="margin-top:10px">รหัสทีมที่เครื่องนี้ใช้<span class="row" style="flex-wrap:nowrap"><input id="keyIn" type="password" placeholder="รหัสทีม" autocomplete="current-password"><button class="btn sm" type="button" aria-label="แสดง/ซ่อนรหัส" onclick="const k=$('keyIn');k.type=k.type==='password'?'text':'password'">👁</button></span></label>
    <p class="hint" style="margin-top:6px">🔑 จะเปลี่ยนรหัสของทั้งทีม? ช่องนี้เปลี่ยนไม่ได้ — เจ้าของ Google Sheet เปลี่ยนที่หน้า Apps Script · <a href="setup.html#teamkey">ดูวิธี ›</a></p>
    <div class="row" style="margin-top:12px"><button class="btn pri" onclick="saveConn()">บันทึกและทดสอบ</button><button class="btn" onclick="reload(true)">🔄 โหลดข้อมูลใหม่</button></div>
    <p class="hint" id="connMsg" style="margin-top:8px"></p>
@@ -638,7 +651,7 @@ input::placeholder,textarea::placeholder{opacity:1;color:#7486b8}
  <img class="ulogo" src="icon-512.png" alt="โลโก้ บริษัท ศิวภัทร ไฟฟ้า เซอร์วิส จำกัด">
  <h3>🔒 ใส่รหัสทีม</h3>
  <p class="small" style="margin-bottom:10px">ใส่ครั้งแรกครั้งเดียว เครื่องนี้จะจำไว้</p>
- <input id="kIn" type="password" autocomplete="current-password" placeholder="รหัสทีม">
+ <input id="kIn" type="password" aria-label="รหัสทีม" enterkeyhint="go" autocomplete="current-password" placeholder="รหัสทีม">
  <div class="kmsg" id="kMsg"></div>
  <button class="btn pri" id="kOk" style="width:100%;font-size:17px" onclick="keyOk()">เข้าใช้งาน</button>
  <p class="small" style="margin-top:10px">ไม่ทราบรหัส? ถามหัวหน้าทีม หรือเจ้าของ Google Sheet<br><button class="lnk" onclick="go('set');$('km').classList.remove('open')">เปลี่ยนลิงก์เชื่อมต่อ</button></p>
@@ -655,8 +668,8 @@ input::placeholder,textarea::placeholder{opacity:1;color:#7486b8}
  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="uClose" onclick="closePick()">ปิด</button><button class="btn pri" onclick="useName($('uName').value)">ใช้ชื่อนี้</button></div>
 </div></div>
 
-<div class="modal" id="dlg" onclick="if(event.target===this)closeDlg()"><div class="mbox" id="dlgBox"></div></div>
-<div class="zoom" id="zoom"><img id="zImg" alt=""><button class="nv" style="left:8px" aria-label="รูปก่อนหน้า" onclick="zStep(-1)">‹</button><button class="nv" style="right:8px" aria-label="รูปถัดไป" onclick="zStep(1)">›</button><button class="x" aria-label="ปิดรูป" onclick="zClose()">✕</button></div>
+<div class="modal" id="dlg" onclick="if(event.target===this)closeDlg()"><div class="mbox" id="dlgBox" role="dialog" aria-modal="true" aria-labelledby="dlgT" tabindex="-1"></div></div>
+<div class="zoom" id="zoom"><img id="zImg" src="data:," alt=""><button class="nv" style="left:8px" aria-label="รูปก่อนหน้า" onclick="zStep(-1)">‹</button><button class="nv" style="right:8px" aria-label="รูปถัดไป" onclick="zStep(1)">›</button><button class="x" aria-label="ปิดรูป" onclick="zClose()">✕</button></div>
 <!-- ถ่ายรูปสแกนด้วย AI บนคอมพิวเตอร์ (เว็บแคม) -->
 <div class="bc" id="cm" role="dialog" aria-modal="true" aria-labelledby="cmT">
  <video id="cmV" playsinline muted autoplay style="object-fit:contain"></video>
@@ -777,10 +790,13 @@ async function keyOk(){
  }
 }
 $('kIn').addEventListener('keydown',e=>{if(e.key==='Enter')keyOk()});
+$('teamIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();teamAdd()}});
 function srvBan(t){const b=$('srvBan');b.hidden=!t;b.innerHTML=t?'⚠️ '+t:''}
 
 // ---------- โหลดข้อมูล ----------
+let LOADING=false,LAST_LOAD=0,BG_AT=0;
 async function applyList(d){
+ LAST_LOAD=Date.now();
  if(Array.isArray(d)){DATA=d.map(fromV1);SRV={ver:1,ai:false,line:false,workers:[]}}   // เซิร์ฟเวอร์เวอร์ชันเก่า
  else{DATA=(d.rows||[]).map(a=>{const o={};d.cols.forEach((k,i)=>o[k]=a[i]);return norm(o)});SRV={ver:d.ver||2,ai:!!d.ai,line:!!d.line,daily:!!d.daily,hour:d.hour||18,workers:d.workers||[],backup:d.backup||null}}
  saveCache();await mergeQueue();drawAll();pill();oldSrv();
@@ -792,12 +808,12 @@ async function reload(manual){
  if(demo()){DATA=(await iGetAll('local')).map(norm);SRV={ver:2,ai:false,line:false,workers:localTeam()};await mergeQueue();drawAll();if(manual)toast('โหลดแล้ว (โหมดทดลอง)','ok');return}
  if(!DATA.length){const c=await iGet('kv','cache_'+api()).catch(()=>null);if(c){if(Array.isArray(c))DATA=c.map(norm);else{DATA=(c.rows||[]).map(norm);SRV=c.srv||SRV}await mergeQueue();drawAll()}}
  try{
-  setPill('⏳ กำลังโหลด','wait');
-  const d=await call('list',{});srvBan('');
+  LOADING=true;$('dot').className='on-dot wait';$('dot').title='กำลังโหลดข้อมูล';
+  const d=await call('list',{});srvBan('');LOADING=false;
   await applyList(d);
   if(manual)toast('โหลดข้อมูลล่าสุดแล้ว ('+DATA.filter(x=>!x._q).length+' รายการ)','ok');
   flush();
- }catch(e){pill(!e.server);if(!keyErr(e))toast(e.server?'โหลดข้อมูลไม่ได้: '+e.message:'📴 โหลดข้อมูลไม่ได้ · แสดงข้อมูลที่จำไว้','err')}
+ }catch(e){LOADING=false;pill(!e.server);drawAll();if(!keyErr(e))toast(e.server?'โหลดข้อมูลไม่ได้: '+e.message:'📴 โหลดข้อมูลไม่ได้ · แสดงข้อมูลที่จำไว้','err')}
 }
 async function mergeQueue(){
  const all=await iGetAll('queue').catch(()=>[]),q=all.filter(it=>!it.err);
@@ -848,16 +864,26 @@ async function flush(manual){
  qBan(left);
 }
 addEventListener('online',()=>flush());
+// ลายเซ็นข้อมูล (รหัสเนื้อหาของทุกแถว + รายชื่อทีม + ค่าระบบ) ใช้ดูว่าข้อมูลบนเซิร์ฟเวอร์เปลี่ยนไหม
+const sigSrv=d=>(d.rows||[]).map(a=>a[a.length-1]).join()+'|'+(d.workers||[]).join()+'|'+[!!d.ai,!!d.line,!!d.daily,JSON.stringify(d.backup||null)].join();
+const sigNow=()=>DATA.filter(x=>!x._q).map(x=>x.v||'').join()+'|'+(SRV.workers||[]).join()+'|'+[!!SRV.ai,!!SRV.line,!!SRV.daily,JSON.stringify(SRV.backup||null)].join();
+async function bgReload(maxAge){
+ if(demo()||document.hidden||!navigator.onLine||LOADING||$('km').classList.contains('open'))return;
+ if(Date.now()-LAST_LOAD<maxAge||Date.now()-BG_AT<60000)return;
+ BG_AT=Date.now();
+ try{const d=await call('list',{});srvBan('');if(Array.isArray(d)||sigSrv(d)!==sigNow())await applyList(d);else{LAST_LOAD=Date.now();pill()}}
+ catch(e){}finally{BG_AT=0}
+}
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden){flush();if(BC&&BC.resume){BC.resume=false;bcLive()}return}
+ if(!document.hidden){flush();bgReload(3*60000);if(BC&&BC.resume){BC.resume=false;bcLive()}return}
  draftSave(true);   // สลับไปแอปอื่น/เปิดกล้อง → จำฟอร์มทันที
  if(BC&&BC.stream){bcStop();BC.resume=true}   // ปิดกล้องสแกนไว้ก่อน (ประหยัดแบต) กลับมาแล้วเปิดให้ใหม่
 });
 addEventListener('pagehide',()=>draftSave(true));
-setInterval(()=>flush(),30000);
+setInterval(()=>{flush();bgReload(10*60000)},30000);
 
 // สถานะการเชื่อมต่อ: จุดหลังชื่อผู้ใช้ (เขียว = เชื่อมต่อแล้ว เหมือนแอปศิวภัทร) + ป้ายเมื่อไม่ปกติ
-function setPill(t,c){const p=$('pill');p.textContent=t;p.className='hchip '+c;p.style.display=t?'':'none';$('dot').className='on-dot '+c}
+function setPill(t,c){const p=$('pill');p.textContent=t;p.className='hchip '+c;p.style.display=t?'':'none';$('dot').className='on-dot '+c;$('dot').title=''}
 function pill(off){
  $('demoBan').style.display=demo()?'block':'none';
  if(demo())setPill('🧪 โหมดทดลอง','demo');else if(off||!navigator.onLine)setPill('📴 ออฟไลน์','off');else setPill('','on');
@@ -899,7 +925,9 @@ function drawTeam(){
  $('teamList').querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>teamDel(t[+b.dataset.d]));
  $('teamHint').textContent=demo()?'โหมดทดลอง: รายชื่อเก็บในเครื่องนี้':SRV.ver===1?'อัปเดตโค้ด Apps Script ก่อน จึงจะใช้รายชื่อร่วมกันทั้งทีมได้':'ใช้ร่วมกันทั้งทีม (เก็บในแท็บ "ผู้ปฏิบัติงาน" ของ Google Sheet) · ลบชื่อแล้ว งานเดิมของคนนั้นยังอยู่ครบ';
 }
-async function teamAdd(){const n=$('teamIn').value;if(!n.trim()){$('teamIn').focus();return}if(await addWorker(n)){$('teamIn').value='';drawTeam();fillWorker();toast('เพิ่มชื่อแล้ว','ok')}}
+async function teamAdd(){const n=$('teamIn').value;if(!n.trim()){$('teamIn').focus();return}
+ if(/[\s,]/.test(n.trim())&&!await ask('เพิ่มชื่อ "'+esc(n.trim().replace(/\s+/g,' '))+'" ?','<p>ชื่อนี้มีเว้นวรรค — ถ้าจะเพิ่ม <b>หลายคน</b> ให้เพิ่ม<b>ทีละชื่อ</b></p><p class="small" style="margin-top:6px">ถ้าเป็นชื่อของคนเดียว (เช่น พี่ กอล์ฟ) กด "เพิ่มชื่อนี้" ได้เลย</p>','➕ เพิ่มชื่อนี้','แก้ไขก่อน')){$('teamIn').focus();return}
+ if(await addWorker(n)){$('teamIn').value='';drawTeam();fillWorker();toast('เพิ่มชื่อแล้ว','ok')}}
 // ชื่อนี้ถูกลบ/เปลี่ยน → ไม่ให้ค้างอยู่ในฟอร์ม ตัวกรอง หรือชื่อของเครื่องนี้
 function nameGone(from,to){
  if(LS('me')===from){if(to)LSset('me',to);else localStorage.removeItem('mt_me');meShow()}
@@ -1433,7 +1461,7 @@ function draw(keepShow){
  $('stats').innerHTML='<span>พบ <b>'+all.length+'</b> งาน</span><span title="งานเปลี่ยนมิเตอร์"><i class="sw c"></i>เปลี่ยน <b>'+c[0]+'</b></span><span title="งานติดตั้งไฟใหม่"><i class="sw n"></i>ติดตั้ง <b>'+c[1]+'</b></span>'
   +'<button type="button" class="pb'+(pf?' on':'')+'" aria-pressed="'+pf+'" onclick="$(\'s_status\').value=$(\'s_status\').value===\'pending\'?\'\':\'pending\';draw()" title="แตะเพื่อดูเฉพาะงานค้าง / แตะอีกครั้งเพื่อดูทั้งหมด">📌 งานค้าง <b>'+p+'</b></button>';
  fActive();
- $('res').innerHTML=all.length?all.slice(0,SHOW).map(x=>itemHtml(x)).join(''):(DATA.length?'<div class="empty"><b>🔍</b>ไม่พบรายการที่ตรงกับการค้นหา<br><button class="btn sm" style="margin-top:10px" onclick="clearF()">ล้างตัวกรอง</button></div>':'<div class="empty"><b>🗒️</b>ยังไม่มีข้อมูล<br><span class="small">เริ่มจากเมนู 📝 บันทึกงาน</span></div>');
+ $('res').innerHTML=all.length?all.slice(0,SHOW).map(x=>itemHtml(x)).join(''):(DATA.length?'<div class="empty"><b>🔍</b>ไม่พบรายการที่ตรงกับการค้นหา<br><button class="btn sm" style="margin-top:10px" onclick="clearF()">ล้างตัวกรอง</button></div>':(LOADING?'<div class="empty"><b>⏳</b>กำลังโหลดข้อมูล…</div>':'<div class="empty"><b>🗒️</b>ยังไม่มีข้อมูล<br><span class="small">เริ่มจากเมนู 📝 บันทึกงาน</span></div>'));
  $('moreBtn').style.display=all.length>SHOW?'block':'none';$('moreBtn').textContent='แสดงเพิ่ม (เหลืออีก '+(all.length-SHOW)+')';
 }
 // ตัวกรองที่ใช้อยู่: นับไว้บนปุ่ม + แสดงเป็นป้าย แตะเพื่อเอาออก (เห็นได้แม้พับตัวกรองไว้)
@@ -1587,7 +1615,10 @@ addEventListener('popstate',e=>{
  const c=HST.pop();if(c)c();else if(e.state&&e.state.mt)history.back();   // ขั้นที่ค้างจากก่อนรีเฟรช → ข้าม
 });
 let DLG_X=null;   // คำถามที่ยังไม่ได้ตอบ: ปิดหน้าต่างด้วยวิธีอื่น (ย้อนกลับ/แตะพื้นหลัง/Esc) = ยกเลิก
-function openDlg(cancel){const p=DLG_X;DLG_X=cancel||null;if(p)p();if(!$('dlg').classList.contains('open')){$('dlg').classList.add('open');hPush(closeDlg)}}
+function openDlg(cancel){const p=DLG_X;DLG_X=cancel||null;if(p)p();
+ const h=$('dlgBox').querySelector('h3');if(h){h.id='dlgT';h.setAttribute('role','heading');h.setAttribute('aria-level','2')}
+ if(!$('dlg').classList.contains('open')){$('dlg').classList.add('open');hPush(closeDlg)}
+ if(!$('dlgBox').contains(document.activeElement))$('dlgBox').focus({preventScroll:true})}
 function closeDlg(){hDrop(closeDlg);$('dlg').classList.remove('open');const x=DLG_X;DLG_X=null;if(x)x()}
 function copyT(t,long){
  const done=()=>toast(long?'📋 คัดลอกแล้ว — ไปวางในแชตได้เลย':'คัดลอกแล้ว','ok');
@@ -1777,6 +1808,15 @@ document.querySelectorAll('#frm input,#frm select,#frm textarea').forEach(e=>e.a
 ['f_type','f_company','f_trip','f_date','f_size','f_phase'].forEach(i=>$(i).addEventListener('change',()=>$(i).classList.remove('bad','ai')));
 ['input','change'].forEach(ev=>$('frm').addEventListener(ev,()=>draftSave()));
 clock();setInterval(clock,20000);
+(()=>{const F=$('frm'),ok=el=>el.offsetParent!==null&&!el.disabled&&!el.readOnly;
+ const txt=()=>[...F.querySelectorAll('input,textarea')].filter(el=>!/^(hidden|file|checkbox|radio|button|submit)$/.test(el.type)&&ok(el));
+ F.querySelectorAll('input').forEach(el=>{if(!/^(hidden|file|checkbox|radio)$/.test(el.type)&&!el.readOnly)el.enterKeyHint='next'});
+ F.addEventListener('keydown',e=>{
+  const t=e.target;if(e.key!=='Enter'||e.defaultPrevented||e.isComposing||e.keyCode===229||t.tagName!=='INPUT'||t.readOnly||/^(button|submit|checkbox|radio|file)$/.test(t.type))return;
+  e.preventDefault();const L=txt(),i=L.indexOf(t),nx=L[i+1];
+  if(nx){nx.focus();if(nx.select&&nx.tagName==='INPUT')nx.select()}else t.blur();
+ });
+})();
 fToggle(matchMedia('(min-width:701px)').matches);   // คอมพิวเตอร์: เปิดตัวกรองไว้ · มือถือ: พับเก็บ
 // แป้นพิมพ์มือถือเปิดอยู่ → ปุ่มบันทึกไม่ลอย จะได้ไม่บังช่องที่กำลังพิมพ์
 if(matchMedia('(pointer:coarse)').matches){
