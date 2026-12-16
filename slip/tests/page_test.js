@@ -465,6 +465,50 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     ok(/AI เดาว่า 55190099/.test(r.b), 'ค้นเลขบางส่วน → เจอรูปไม่มั่นใจ: ' + JSON.stringify(r.b));
     ok(/เลขบางส่วนที่ AI เห็น/.test(r.c) && /สมชาย/.test(r.d) && /ไม่พบ/.test(r.e), 'ค้นจากเลขที่ AI เห็นบางตัว / ชื่อในรูป / ไม่พบ: ' + JSON.stringify([r.c, r.d, r.e]));
   }
+  // 🔀 หลายเครื่องใช้โฟลเดอร์เดียวกัน: รวมข้อมูลก่อนบันทึก · บอกว่าใครกำลังอ่าน · เลขซ้ำ · รหัส AI ของแต่ละคน
+  {
+    const m = await pg.evaluate(async () => {
+      const keep = { r: PC.root, meta: PC.meta, mb: PC.metaBase, it: PD.items, b: PD.base }; const files = new Map();
+      PC.root = { name: 'งานปลด ธ.ค.69', removeEntry: async n => { files.delete(n); }, getFileHandle: async (n, o) => { let f = files.get(n); if (!f) { if (!(o && o.create)) throw new DOMException('no', 'NotFoundError'); f = { t: '' }; files.set(n, f); }
+        return { getFile: async () => new File([f.t], n), createWritable: async () => { let buf = ''; return { write: async x => { buf += x; }, close: async () => { f.t = buf; } }; } }; } };
+      // เครื่อง A โหลดตอนมี a,b · เครื่อง B เพิ่ม c และลบ b ลงไฟล์ · เครื่อง A แก้ a และเพิ่ม d → ต้องได้ a(ของA) c d ไม่มี b
+      files.set(METAN, { t: JSON.stringify({ a: { part: '1' }, b: { part: '2' } }) });
+      PC.meta = await readJson(METAN); PC.metaBase = clone(PC.meta);
+      files.get(METAN).t = JSON.stringify({ a: { part: '1' }, c: { part: '3' } });
+      PC.meta.a = { part: '1A' }; PC.meta.d = { part: '4' }; PC.metaDirty = 1; await metaSave();
+      const meta = JSON.parse(files.get(METAN).t);
+      // รายการค้าง: เครื่องอื่นเพิ่มเลข 2 · เครื่องนี้เพิ่มเลข 3 และลบเลข 1
+      files.set(PDN, { t: JSON.stringify({ root: 'งานปลด ธ.ค.69', items: { '11111111': { since: '' } } }) });
+      PD.items = { '11111111': { since: '' } }; PD.base = clone(PD.items);
+      files.get(PDN).t = JSON.stringify({ root: 'งานปลด ธ.ค.69', items: { '11111111': { since: '' }, '22222222': { since: '' } } });
+      delete PD.items['11111111']; PD.items['33333333'] = { since: '' }; await pdSave();
+      const pd = Object.keys(JSON.parse(files.get(PDN).t).items).sort().join();
+      // ใครกำลังอ่าน: ไฟล์ของเครื่องอื่น (สด) = แจ้ง · เก่าเกิน 3 นาที = ไม่แจ้ง · ของเครื่องนี้ = ไม่แจ้ง · เลิกอ่าน = ลบเฉพาะของตัวเอง
+      files.set(LOCKN, { t: JSON.stringify({ dev: 'other', who: 'บาส', at: Date.now(), whos: ['บาส'] }) });
+      const l1 = !!(await lockRead()) && /บาส กำลังสั่ง AI อ่าน/.test(lockTxt(PC.lock));
+      files.get(LOCKN).t = JSON.stringify({ dev: 'other', who: 'บาส', at: Date.now() - 400000 }); const l2 = !(await lockRead());
+      await lockWrite(true, ['ก๊อต']); const l3 = !(await lockRead()); await lockWrite(false); const l4 = !files.has(LOCKN);
+      files.set(LOCKN, { t: JSON.stringify({ dev: 'other', who: 'บาส', at: Date.now() }) }); await lockWrite(false); const l5 = files.has(LOCKN);
+      PC.root = keep.r; PC.meta = keep.meta; PC.metaBase = keep.mb; PD.items = keep.it; PD.base = keep.b; PC.lock = null;
+      // เลขซ้ำ: เลขเดียวกันประเภทเดียวกัน 2 รูป = ซ้ำ · ปลด1 + งานเตือน = ไม่ซ้ำ
+      const oldF = PC.files; PC.files = [{ st: 'ok', meter: '55190084', type: 'ปลด1' }, { st: 'ok', meter: '55190084', type: 'ปลด1' }, { st: 'ok', meter: '42060452', type: 'ปลด1' }, { st: 'ok', meter: '42060452', type: 'งานเตือน' }];
+      const dup = dupMeters().join(); PC.files = oldF;
+      return { meta: Object.keys(meta).sort().join() + '|' + meta.a.part, pd, l1, l2, l3, l4, l5, dup };
+    });
+    ok(m.meta === 'a,c,d|1A', 'บันทึกข้อมูลรูป = รวมกับของเครื่องอื่น ไม่เขียนทับ: ' + m.meta);
+    ok(m.pd === '22222222,33333333', 'บันทึกรายการค้าง = รวมกับของเครื่องอื่น: ' + m.pd);
+    ok(m.l1 && m.l2 && m.l3 && m.l4 && m.l5, 'บอกว่าใครกำลังอ่านในโฟลเดอร์: ' + JSON.stringify(m));
+    ok(m.dup === '55190084', 'เลขซ้ำ (ประเภทเดียวกัน): ' + m.dup);
+    // รหัส AI ของคนนั้น: ส่งไปเฉพาะตอนอ่านรูป · ไม่ส่งไปกับคำสั่งอื่น
+    const n0 = calls.length;
+    await pg.evaluate(async () => { localStorage.setItem('sp_gkey', 'AIzaTEST_aaaaaaaaaaaaaaaaaaaaaaaa'); try { await call('readPhoto', { b64: 'x' }); } catch (e) {} try { await call('info'); } catch (e) {} });
+    const cs = calls.slice(n0), rp = cs.find(c => c.fn === 'readPhoto'), inf = cs.find(c => c.fn === 'info');
+    const lsk = await pg.evaluate(() => Object.keys(localStorage).filter(k => /gkey/.test(k)).join());
+    ok(rp && rp.args.gkey === 'AIzaTEST_aaaaaaaaaaaaaaaaaaaaaaaa' && inf && !('gkey' in inf.args), 'รหัส AI ของฉันส่งไปเฉพาะตอนอ่านรูป: ' + lsk);
+    ok(await pg.evaluate(() => /ใช้รหัส AI ของ/.test(gkTxt())), 'บอกว่าใช้รหัส AI ของใคร');
+    await pg.evaluate(() => { for (const k of Object.keys(localStorage)) if (/gkey/.test(k)) localStorage.removeItem(k); });
+    ok(await pg.evaluate(() => /กลาง/.test(gkTxt())), 'ไม่ใส่รหัส = ใช้รหัสกลาง');
+  }
   ok(!errs.length, 'ไม่มี error ในหน้า: ' + errs.join(' | '));
   await br.close();
   console.log((fail ? '❌' : '✅') + ' page: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
