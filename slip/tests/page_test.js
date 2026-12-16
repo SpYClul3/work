@@ -553,7 +553,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     await pg.waitForFunction(() => PC.root && PC.root.name === 'ใบปลด รอบ 3' && !PC.scanning && PC.files.length === 2, null, { timeout: 10000 });
     const G3 = await pg.evaluate(() => PC.groups.map(g => [g.key, g.type, g.trip, g.who].join('|')).sort());
     ok(G3.join(';') === '12-12-2569/บาส ต่อกลับ ทริป 500|ต่อกลับ|500|บาส;12-12-2569/เดียร์ ปลด1 ทริป 600|ปลด1|600|เดียร์', 'โฟลเดอร์งานต่อกลับ: ' + G3.join(' ; '));
-    await pg.evaluate(() => { PC.groups.forEach(g => g.on = true); return pcGo(); });
+    await pg.evaluate(() => { tab('pc'); PC.groups.forEach(g => g.on = true); return pcGo(); });
     await pg.waitForFunction(() => !S.busy && PC.files.every(f => f.st !== 'new'), null, { timeout: 20000 });
     const nm3 = await pg.evaluate(() => { const o = []; const w = (d, p) => d.kids.forEach((h, n) => h.kind === 'file' ? (/^_/.test(n) || o.push(p + n)) : w(h, p + n + '/')); w(window.__root3, ''); return o.sort(); });
     ok(nm3.join(';') === '12-12-2569/บาส ต่อกลับ ทริป 500/55190032 12-12-2569 ต่อกลับ ทริป 500 บาส.jpg;12-12-2569/เดียร์ ปลด1 ทริป 600/55190032 12-12-2569 ปลด1 ทริป 600 เดียร์.jpg', 'ตั้งชื่อไฟล์งานต่อกลับ: ' + nm3.join(' ; '));
