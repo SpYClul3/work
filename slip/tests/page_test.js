@@ -533,7 +533,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   {
     await pg.evaluate(async () => {
       S.waitScale = 0.01;
-      const jpg = window.__jpg, T = Date.UTC(2026, 11, 12, 5);
+      const jpg = async w => { const c = document.createElement('canvas'); c.width = w; c.height = 30; c.getContext('2d').fillRect(0, 0, 9, 9); return await new Promise(r => c.toBlob(r, 'image/jpeg')); }, T = Date.UTC(2026, 11, 12, 5);
       const mkDir = (name) => { const d = { kind: 'directory', name, kids: new Map() };
         d.entries = async function* () { for (const [n, h] of Array.from(d.kids)) yield [n, h]; };
         d.getFileHandle = async (n, o) => { const h = d.kids.get(n); if (h && h.kind === 'file') return h; if (o && o.create) return mkF(d, n, new Blob([]), Date.now()); throw new DOMException('no', 'NotFoundError'); };
