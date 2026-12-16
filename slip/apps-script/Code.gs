@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 24;
+var VER = 25;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -155,7 +155,7 @@ function setupState_() {
 }
 
 // คำสั่งที่หน้าเว็บเรียกได้ (ต้องผ่านรหัสทีมทุกครั้ง)
-var API_ = { info: info_, list: list_, check: check_, set: set_, del: del_, add: add_, photo: photo_, readList: readList_, readPhoto: readPhoto_, testKey: testKey_, run: runApi_, addWorker: addWorker_, setKey: setKey_ };
+var API_ = { info: info_, list: list_, check: check_, set: set_, del: del_, add: add_, photo: photo_, readList: readList_, readPhoto: readPhoto_, testKey: testKey_, poolList: poolList_, poolAdd: poolAdd_, poolDel: poolDel_, run: runApi_, addWorker: addWorker_, setKey: setKey_ };
 var CUR_USER = '';
 
 function doPost(e) {
@@ -491,8 +491,79 @@ function testKey_(a) {
   Object.keys(st).forEach(function (m) { if (st[m].until > now && st[m].why !== 'ไม่มีรุ่น') out.push(m + ' (' + st[m].why + ')'); });
   return { ok: true, out: out };
 }
+// ===== รหัส AI ของทีม: ใส่ครั้งเดียวที่เซิร์ฟเวอร์ ใช้ได้ทุกเครื่อง =====
+// เก็บใน Script Properties ชื่อ GEMINI_KEYS (JSON [{n:ชื่อ,k:รหัส,at:วันที่}]) · ใส่/ลบจากหน้า ⚙️ ตั้งค่า (ต้องมีรหัสทีม) · ไม่ส่งค่ารหัสกลับไปหน้าเว็บ
+// ใส่ได้เฉพาะรหัสที่เจ้าของสร้างจากบัญชี Google ของตัวเองและยินยอมให้ทีมใช้ (หน้าเว็บต้องติ๊กยืนยัน)
+// โควตาฟรีวันนี้ของคนหนึ่งหมด → ใช้รหัสคนถัดไป · ติดเพดานต่อนาที = รอตามปกติ (ไม่สลับคน)
+var POOLKEY_ = '', NOOTHERS_ = false, POOL_MAX = 20;
+function poolRaw_() {
+  try { var L = JSON.parse(PropertiesService.getScriptProperties().getProperty('GEMINI_KEYS') || '[]'); return Array.isArray(L) ? L.filter(function (e) { return e && e.n && e.k; }) : []; } catch (e) { return []; }
+}
+function poolKeys_() {   // คนในทีมก่อน · รหัสกลาง GEMINI_KEY ไว้ท้ายสุด
+  var L = poolRaw_().map(function (e) { return { n: String(e.n), k: String(e.k) }; }), g = prop_('GEMINI_KEY');
+  if (g && !L.some(function (e) { return e.k === g; })) L.push({ n: 'รหัสกลาง', k: g });
+  return L;
+}
+function poolOut_(k) { return CacheService.getScriptCache().get('POOLOUT' + kid_(k)) || ''; }
+function poolMark_(k, secs, why) { try { CacheService.getScriptCache().put('POOLOUT' + kid_(k), why || 'วัน', Math.max(60, Math.min(21600, secs))); } catch (e) { /* ไม่เป็นไร */ } }
+function poolName_(n) {
+  n = String(n || '').replace(/[\r\n\t<>"'`\\]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
+  if (!n) throw new Error('ใส่ชื่อเจ้าของรหัสก่อน');
+  return n;
+}
+function poolList_() {
+  var g = prop_('GEMINI_KEY');
+  return { list: poolRaw_().map(function (e) { var o = poolOut_(e.k); return { n: e.n, tail: String(e.k).slice(-4), at: e.at || '', out: o ? (o === 'รหัส' ? 'รหัสใช้ไม่ได้' : 'โควตาวันนี้หมด') : '' }; }),
+    central: !!g, max: POOL_MAX };
+}
+function poolAdd_(a) {
+  if (!a || a.consent !== true) throw new Error('ต้องติ๊กยืนยันก่อนว่าเจ้าของรหัสสร้างจากบัญชีของตัวเองและยินยอมให้ทีมใช้');
+  var n = poolName_(a.n), k = userKey_({ gkey: a.gkey });
+  if (!k) throw new Error('ยังไม่ได้ใส่รหัส AI');
+  var t = testKey_({ gkey: k });
+  if (!t.ok) throw new Error('รหัสของ ' + n + ': ' + t.why);
+  return withLock_(function () {
+    var L = poolRaw_().filter(function (e) { return e.n !== n && e.k !== k; });
+    if (L.length >= POOL_MAX) throw new Error('เก็บได้สูงสุด ' + POOL_MAX + ' คน');
+    L.push({ n: n, k: k, at: today_() });
+    PropertiesService.getScriptProperties().setProperty('GEMINI_KEYS', JSON.stringify(L));
+    log_('เพิ่มรหัส AI ของทีม', '', '', n);
+    return poolList_();
+  });
+}
+function poolDel_(a) {
+  var n = String(a && a.n || '');
+  return withLock_(function () {
+    var L = poolRaw_(), M = L.filter(function (e) { return e.n !== n; });
+    if (M.length === L.length) throw new Error('ไม่พบรหัสของ ' + n);
+    PropertiesService.getScriptProperties().setProperty('GEMINI_KEYS', JSON.stringify(M));
+    log_('ลบรหัส AI ของทีม', '', '', n);
+    return poolList_();
+  });
+}
 function readPhoto_(a) {
-  USERKEY_ = userKey_(a);
+  USERKEY_ = userKey_(a); POOLKEY_ = ''; NOOTHERS_ = false;
+  if (USERKEY_) return readPhoto0_(a);   // เครื่องที่ใส่รหัสของตัวเองไว้ = แบบเดิม
+  var L = poolKeys_();
+  if (L.length < 2) return readPhoto0_(a);   // มีรหัสเดียว = แบบเดิม
+  var live = L.filter(function (e) { return !poolOut_(e.k); });
+  if (!live.length) live = [L[L.length - 1]];   // หมดทุกคน → ลองคนสุดท้าย (ไปตัวสำรองฟรีได้)
+  var last = null;
+  try {
+    for (var i = 0; i < live.length; i++) {
+      POOLKEY_ = live[i].k; NOOTHERS_ = i < live.length - 1;   // ยังมีคนถัดไป = ยังไม่ไปเจ้าอื่น
+      try { var r = readPhoto0_(a); r.kn = live[i].n; return r; }
+      catch (e) {
+        var m = String((e && e.message) || e);
+        if (/ครบโควตาฟรีวันนี้/.test(m)) { poolMark_(live[i].k, untilReset_(), 'วัน'); last = e; continue; }
+        if (/ไม่ถูกต้อง|รหัส.*ใช้ไม่ได้/.test(m)) { poolMark_(live[i].k, 3600, 'รหัส'); last = e; continue; }
+        throw e;
+      }
+    }
+  } finally { POOLKEY_ = ''; NOOTHERS_ = false; }
+  throw last || new Error('AI อ่านไม่ได้ตอนนี้');
+}
+function readPhoto0_(a) {
   var b = String(a.b64 || '').replace(/^data:[^,]*,/, '');
   if (!b) throw new Error('ไม่มีรูป');
   if (b.length > 4800000) throw new Error('รูปใหญ่เกิน');
@@ -504,7 +575,18 @@ function readPhoto_(a) {
   var pick = ids[r.pick] ? r.pick : '';
   return { meter: ok ? r.meter : '', mru: r.mru || '', more: r.more || [], note: ok ? '' : (r.note || 'อ่านเลขไม่ได้'),
     name: r.name || '', addr: r.addr || '', part: r.part || '', pick: pick, why: pick ? r.why || '' : '',
-    sure: ok && r.sure === true && r.part.indexOf('?') < 0, model: r.model || '' };
+    sure: ok && r.sure === true && r.part.indexOf('?') < 0, model: r.model || '', stamp: r.stamp || '' };
+}
+// วันที่บนลายน้ำรูป → ปปปป-ดด-วว (ค.ศ.) · รับ ปี-เดือน-วัน หรือ วัน/เดือน/ปี · ปี พ.ศ. แปลงเป็น ค.ศ. · อ่านไม่ได้/ไม่สมเหตุผล = ว่าง
+function stampDay_(v) {
+  var t = thDigits_(String(v == null ? '' : v)), y, mo, d, m = /(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/.exec(t);
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else { m = /(\d{1,2})[-.\/](\d{1,2})[-.\/](\d{2,4})/.exec(t); if (!m) return ''; d = +m[1]; mo = +m[2]; y = +m[3]; if (y < 100) y += y >= 50 ? 2500 : 2000; }
+  if (y > 2400) y -= 543;
+  if (y < 2020 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+  var dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCMonth() !== mo - 1) return '';
+  return y + '-' + pad2_(mo) + '-' + pad2_(d);
 }
 // อ่านซ้ำเพื่อยืนยัน (ชั้นที่ 2): ใช้ AI คนละรุ่นกับครั้งแรก · อ่านเฉพาะเลขเครื่องวัดทีละตัว · คิดก่อนตอบ
 var VERIFY_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
@@ -529,16 +611,17 @@ function ai_(b64, opt) {
     + 'meter = "เครื่องวัดเลขที่" (มี 8 หลักเสมอ ตัวใหญ่ อยู่ติดคำว่า เครื่องวัดเลขที่) · ห้ามใช้เลขใต้บาร์โค้ด เลขใบสั่งงาน (ขึ้นต้น 4400 ยาว 12 หลัก) เลขบัญชีแสดงสัญญา CA เลข MRU หรือจำนวนเงิน · ได้ไม่ครบ 8 ตัวหรือเกิน 8 ตัว = อ่านผิด · ไม่ชัดทุกตัวให้ meter ว่าง ห้ามเดา\n'
     + 'part = เลขเครื่องวัดเท่าที่เห็น ตัวที่ไม่ชัดใส่ ? (เช่น 5519??99) · name = ชื่อผู้ใช้ไฟ · addr = ที่อยู่สั้น ๆ (บ้านเลขที่ ซอย ถนน)\n'
     + 'mru = ค่าในช่อง MRU (8 ตัว เช่น 77420016) · doc = ชื่อหัวเอกสาร · ถ้ามีหลายใบในรูปเดียว ใส่เลขอื่นใน more\n'
+    + 'stamp = วันที่ที่แอปกล้องพิมพ์ทับลงบนรูป (ลายน้ำวันเวลา มักอยู่มุมรูป) ตอบแบบ ปี-เดือน-วัน เช่น 2026-12-16 · ห้ามใช้วันที่ที่พิมพ์อยู่ในเนื้อเอกสาร · ไม่มีลายน้ำหรือไม่ชัดให้ว่าง\n'
     + (opt.cands && opt.cands.length ? 'รายการใบปลด 2 ที่ยังหารูปไม่เจอ (เลขเครื่องวัด ชื่อ ที่อยู่):\n' + opt.cands.join('\n')
       + '\nถ้าเลข/ชื่อ/ที่อยู่ในรูปตรงกับรายการใดชัดเจน ใส่เลขนั้นใน pick และเหตุผลสั้น ๆ ใน why (เช่น "เลขตรง 6 ใน 8 ตัว + ชื่อตรง") · ไม่ตรงชัดเจนให้ pick ว่าง ห้ามเดา\n' : '')
     + 'sure = true เฉพาะเมื่อเห็นเลขเครื่องวัดชัดทุกตัว ไม่มีตัวไหนที่อาจเป็นเลขอื่นได้ (เช่น 3/8 1/7 5/6 0/8) · ไม่แน่ใจแม้ตัวเดียว sure = false\n'
-    + '{"meter":"","sure":false,"part":"","name":"","addr":"","mru":"","doc":"","more":[],"pick":"","why":"","note":"ถ้าอ่านไม่ได้ บอกเหตุผลสั้น ๆ"}';
+    + '{"meter":"","sure":false,"part":"","name":"","addr":"","mru":"","doc":"","stamp":"","more":[],"pick":"","why":"","note":"ถ้าอ่านไม่ได้ บอกเหตุผลสั้น ๆ"}';
   var parts = [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt }];
   var tx = function (v) { return String(v == null ? '' : v).replace(/[\r\n\t<>]+/g, ' ').replace(/\s+/g, ' ').trim(); };
   var pick = function (o) {
     return { meter: meter_(o.meter), mru: String(o.mru || '').replace(/[\s-]/g, '').toUpperCase().slice(0, 12),
       more: (Array.isArray(o.more) ? o.more : []).map(function (x) { return meter_(x); }).filter(goodMeter_).slice(0, 5), note: clean_(o.note).slice(0, 120),
-      part: thDigits_(o.part).replace(/[^0-9?]/g, '').slice(0, 10), name: tx(o.name).slice(0, 60), addr: tx(o.addr).slice(0, 80), pick: meter_(o.pick), why: tx(o.why).slice(0, 100), sure: o.sure === true };
+      part: thDigits_(o.part).replace(/[^0-9?]/g, '').slice(0, 10), name: tx(o.name).slice(0, 60), addr: tx(o.addr).slice(0, 80), pick: meter_(o.pick), why: tx(o.why).slice(0, 100), sure: o.sure === true, stamp: stampDay_(o.stamp) };
   };
   var pm = function (r) { var x = pick(r.out || {}); x.model = r.model; return x; };
   // ประหยัดโควตาฟรี: รุ่น Lite อ่านก่อน · ได้เลขแล้วจบ · ไม่ได้เลข → ลองรุ่นอ่านรูปแม่น (20 รูป/วัน) ครั้งเดียว ไม่วนกลับไปใช้ Lite ซ้ำ
@@ -637,7 +720,7 @@ function grabJson_(t) {
 var isGemma_ = function (m) { return /^gemma-/.test(m); };
 function gem_(parts, opt) {
   opt = opt || {};
-  var own = !!USERKEY_, key = USERKEY_ || prop_('GEMINI_KEY');
+  var own = !!USERKEY_, key = USERKEY_ || POOLKEY_ || prop_('GEMINI_KEY');
   if (!key) throw new Error('ยังไม่ได้ตั้ง GEMINI_KEY ในหน้า Apps Script (⚙️ การตั้งค่าโปรเจกต์ → พร็อพเพอร์ตี้ของสคริปต์)');
   var img = parts.some(function (p) { return p && p.inline_data; });
   var models = opt.only ? opt.only.slice() : opt.lite ? GEMINI_MODELS.slice() : img ? IMG_MODELS.concat(GEMINI_MODELS) : GEMINI_MODELS.slice();
@@ -677,7 +760,7 @@ function gem_(parts, opt) {
     if (img && opt.spare !== false) {   // Gemini โควตาหมดทุกรุ่น → Gemma สำรอง (รุ่นใหญ่ก่อน)
       var sp = []; try { sp = spare_(key).filter(function (m) { return m !== opt.avoid; }); } catch (e) { /* หาไม่ได้ = ไม่มีสำรอง */ }
       if (sp.length) { try { return gem_(parts, { only: sp, spare: false, max: opt.max, avoid: opt.avoid }); } catch (e) { fails.push(String(e && e.message || e).slice(0, 120)); } }   // Gemma ไม่ว่าง/ขัดข้อง → ไปเจ้าอื่นต่อ
-      var ot = others_(parts, opt);   // Google หมด → เจ้าอื่น (ถ้าใส่รหัสไว้)
+      var ot = NOOTHERS_ ? { fails: [] } : others_(parts, opt);   // Google หมด → เจ้าอื่น (ถ้าใส่รหัสไว้) · ยังมีรหัสคนถัดไปในทีม = ใช้คนถัดไปก่อน
       if (ot.model) return ot;
       if (ot.fails.length) fails = fails.concat(ot.fails);
       try { CacheService.getScriptCache().put('GEMLAST' + kid_(key), new Date().toISOString().slice(11, 16) + ' UTC · ' + fails.join(' · ').slice(0, 400), 21600); } catch (e) { /* ไม่เป็นไร */ }
@@ -772,7 +855,7 @@ function testAI() {
 function info_() {
   var trips = {};
   rows_().rows.forEach(function (r) { if (r['ทริปงาน']) trips[r['ทริปงาน']] = 1; });
-  return { ver: VER, workers: workers_(), trips: Object.keys(trips).sort(), ai: !!prop_('GEMINI_KEY'), line: !!prop_('LINE_TOKEN') };
+  return { ver: VER, workers: workers_(), trips: Object.keys(trips).sort(), ai: !!(prop_('GEMINI_KEY') || poolRaw_().length), pool: poolRaw_().length, line: !!prop_('LINE_TOKEN') };
 }
 function list_(a) {
   var from = String(a.from || ''), to = String(a.to || '9999'), rows = rows_().rows;
