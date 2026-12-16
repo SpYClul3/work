@@ -474,5 +474,22 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   ok(f.ok && f.data.ok && g.ok && !g.data.ok && /ใช้ไม่ได้/.test(g.data.why), 'ทดสอบรหัส: ' + JSON.stringify([f, g]));
 }
 
+// ---- 25) เลขเครื่องวัดขึ้นต้นด้วย 0 ได้ (ไม่ตัด 0 ทิ้ง) · เลขที่ระบบเติม 0 จนยาว → 8 ตัวท้าย ----
+{
+  const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g';
+  const R = t => ({ getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] } }] }) }), N = { getResponseCode: () => 404, getContentText: () => '{}' };
+  T.G._net = (u, o) => !/generativelanguage/.test(u) ? N : R(/digits/.test(o.payload) ? '{"digits":["0","1","2","3","4","5","6","7"],"meter":"01234567","sure":true}'
+    : '{"meter":"01234567","sure":true,"part":"01234567","more":["000000000055190084","1234567"],"pick":"09876543","why":"ชื่อตรง"}');
+  const a = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', cands: ['09876543 นายเอ'] } }).data;
+  ok(a.meter === '01234567' && a.sure === true, 'เลขขึ้นต้นด้วย 0 ไม่ถูกตัดทิ้ง: ' + JSON.stringify(a));
+  ok(a.more.join(',') === '55190084', 'เลขที่เติม 0 ข้างหน้าจนยาว → 8 ตัวท้าย · 7 หลักไม่รับ: ' + JSON.stringify(a.more));
+  ok(a.pick === '09876543', 'จับคู่กับใบปลด 2 เลขขึ้นต้นด้วย 0 ได้: ' + a.pick);
+  const v = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', verify: 1 } }).data;
+  ok(v.meter === '01234567' && v.sure === true, 'อ่านยืนยันเลขขึ้นต้นด้วย 0: ' + JSON.stringify(v));
+  T.G._net = (u, o) => !/generativelanguage/.test(u) ? N : R('{"rows":[["01234567","นายเอ","1/2 ซ.หนึ่ง",""],["0055190084","นายบี","",""]],"note":""}');
+  const l = post(T.G, { key: K, fn: 'readList', args: { b64: 'AAAA', mime: 'image/jpeg' } });
+  ok(l.ok && l.data.meters.join(',') === '01234567,55190084' && l.data.info['01234567'] === 'นายเอ · 1/2 ซ.หนึ่ง', 'ใบปลด 2 เป็นรูป: เลขขึ้นต้นด้วย 0 ได้: ' + JSON.stringify(l.data));
+}
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);
