@@ -35,7 +35,7 @@ function fakeIDB() {
 function makeClient(server, opts) {
   opts = opts || {};
   const html = fs.readFileSync(process.env.IDX || path.join(DIR, 'index.html'), 'utf8');
-  const main = html.match(/<script>([\s\S]*?)<\/script>/g)[1].replace(/^<script>|<\/script>$/g, '');
+  const main = html.match(/<script>([\s\S]*?)<\/script>/g).map(b => b.replace(/^<script>|<\/script>$/g, '')).reduce((a, b) => b.length > a.length ? b : a, '');   // สคริปต์หลัก = ก้อนที่ยาวที่สุด
   const els = {};
   const ls = new Map(Object.entries(opts.ls || {})), ss = new Map();
   const net = { online: true, calls: [] };   // hang = ไม่ตอบเลย (ไม่ถึงเซิร์ฟเวอร์) · hangAfter = ถึงเซิร์ฟเวอร์แล้วแต่คำตอบไม่กลับมา (เน็ตช้า)

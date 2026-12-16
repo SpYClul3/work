@@ -442,8 +442,8 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
       const t = document.getElementById('pcW').innerText, n1 = document.querySelectorAll('#grps .grp').length;
       S.pcWho = 'ก๊อต'; pcWho(); grpDraw(); const n2 = document.querySelectorAll('#grps .grp').length, badge = document.getElementById('grps').innerText;
       PC.groups.forEach(g => g.on = true); g2.files.push(mk('e.jpg', 'new', '', ''));
-      const r0 = PC.root; PC.root = { name: 'ทดสอบ' }; whoOnly('บาส'); const only = [g1.on, g2.on], sel = document.getElementById('whoPick') && document.getElementById('whoPick').value;
-      whoSel('ก๊อต', true); const both = [g1.on, g2.on]; whoSel('บาส', false); const off = [g1.on, g2.on]; PC.root = r0;
+      const r0 = PC.root, rd0 = PC.ready; PC.root = { name: 'ทดสอบ' }; PC.ready = true; whoOnly('บาส'); const only = [g1.on, g2.on], sel = document.getElementById('whoPick') && document.getElementById('whoPick').value;
+      whoSel('ก๊อต', true); const both = [g1.on, g2.on]; whoSel('บาส', false); const off = [g1.on, g2.on]; PC.root = r0; PC.ready = rd0;
       S.pcWho = ''; PC.groups = old.g; PC.files = old.f; return { t, n1, n2, badge, only, sel, both, off }; });
     ok(JSON.stringify([w.only, w.sel, w.both, w.off]) === '[[false,true],"บาส",[true,true],[true,false]]', 'เลือกอ่านเฉพาะพนักงาน (ดรอปดาวน์ + ติ๊กหลายคน): ' + JSON.stringify(w));
     ok(/ก๊อต\s+900\s+3\s+1\s+1\s+-\s+1/.test(w.t) && /บาส\s+700\s+1/.test(w.t), 'ตารางสรุปแยกพนักงาน (ทริป · รูป · ตั้งชื่อแล้ว · ไม่มั่นใจ · ยังไม่อ่าน): ' + JSON.stringify(w.t));
@@ -524,6 +524,80 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
       gkSave([]); LSset('gkey', ''); LSset('me', me0); return o; });
     ok(mk.two === 'บาส,เดียร์' && mk.cur && mk.basOut && mk.back && mk.pick && mk.list && mk.central && mk.del === 'เดียร์' && mk.blank && mk.fill, 'จำรหัส AI ได้หลายคน + สลับคน + บอกโควตาหมด: ' + JSON.stringify(mk));
   }
+  // ---- รอบตรวจ 16c ----
+  const q = await pg.evaluate(async () => {
+    const o = {}, K1 = 'AIzaBAS_aaaaaaaaaaaaaaaaaaaaaaaaaaaa', K2 = 'AIzaDEAR_bbbbbbbbbbbbbbbbbbbbbbbbbbb', me0 = LS('me');
+    const save = (n, k) => { openSet(); $('meIn').value = n; $('gkIn').value = k; saveSet(); };
+    // เลือกใช้รหัสกลาง แล้วเปิดตั้งค่ากดบันทึก → รหัสของบาสที่จำไว้ต้องไม่หาย
+    save('บาส', K1); gkUse('*'); openSet(); saveSet(); o.keep = gkL().length === 1 && gkL()[0].n === 'บาส' && !LS('gkey');
+    gkUse('บาส'); openSet(); $('gkIn').value = ''; saveSet(); o.clear = gkL().length === 1 && !LS('gkey');
+    // รหัสเดิม ใส่ชื่อใหม่ = เปลี่ยนชื่อ ไม่ขึ้นซ้ำ 2 แถว (โควตาหมดติดไปด้วย)
+    gkUse('บาส'); gkMarkOut(); save('บาส ช่างไฟ', K1); o.rename = gkL().map(e => e.n).join() === 'บาส ช่างไฟ' && !!gkOut(gkL()[0]) && LS('gkey') === K1;
+    // กำลังอ่านรูป: เปลี่ยน/ลบรหัส AI ไม่ได้ · ปิดหน้า = เบราว์เซอร์ถามก่อน
+    S.busy = true; openSet(); $('meIn').value = 'เดียร์'; $('gkIn').value = K2; saveSet();
+    o.busySave = /กำลังอ่านรูปอยู่/.test($('setMsg').textContent) && LS('gkey') === K1 && gkL().length === 1; closeSet();
+    gkUse('*'); o.busyUse = LS('gkey') === K1; window.confirm = () => true; gkDel('บาส ช่างไฟ'); o.busyDel = gkL().length === 1;
+    const ev = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(ev); o.unload = ev.defaultPrevented;
+    S.busy = false; const ev2 = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(ev2); o.unload2 = !ev2.defaultPrevented;
+    gkSave([]); LSset('gkey', ''); LSset('me', me0);
+    const keep = { root: PC.root, files: PC.files, groups: PC.groups, tab: S.tab, ready: PC.ready, res: S.res, inTxt: S.inTxt };
+    // โฟลเดอร์ย่อยเปิดไม่ได้ = ข้ามแล้วบอก · เลขขึ้นต้นด้วย 0 · ปรับชื่อไม่ทิ้งเลขที่ AI เห็น · คนยืนยัน = ยืนยันแล้ว
+    const jpg = async w => { const c = document.createElement('canvas'); c.width = w; c.height = 30; c.getContext('2d').fillRect(0, 0, 9, 9); return await new Promise(r => c.toBlob(r, 'image/jpeg')); };
+    const mkDir = (name) => { const d = { kind: 'directory', name, kids: new Map() };
+      d.entries = async function* () { for (const [n, h] of Array.from(d.kids)) yield [n, h]; };
+      d.getFileHandle = async (n, op) => { const h = d.kids.get(n); if (h && h.kind === 'file') return h; if (op && op.create) return mkFile(d, n, new Blob([]), Date.now()); throw new DOMException('no', 'NotFoundError'); };
+      d.removeEntry = async n => { if (!d.kids.delete(n)) throw new DOMException('no', 'NotFoundError'); };
+      d.queryPermission = async () => 'granted'; d.requestPermission = async () => 'granted';
+      d.sub = n => { const x = mkDir(n); d.kids.set(n, x); return x; }; return d; };
+    const mkFile = (dir, name, blob, lm) => { const f = { kind: 'file', name, blob, lm };
+      f.getFile = async () => new File([f.blob], f.name, { lastModified: f.lm, type: 'image/jpeg' });
+      f.move = async nn => { if (dir.kids.has(nn)) throw new Error('มีชื่อนี้แล้ว'); dir.kids.delete(f.name); f.name = nn; dir.kids.set(nn, f); };
+      f.createWritable = async op => { let parts = op && op.keepExistingData ? [await f.blob.text()] : []; return { seek: async () => {}, write: async t => { parts.push(typeof t === 'string' ? t : await t.text()); }, close: async () => { f.blob = new Blob(parts); } }; };
+      dir.kids.set(name, f); return f; };
+    const root = mkDir('ใบปลด มกราคม 70'), dA = root.sub('ทริป 500').sub('บาส'), dB = root.sub('ทริป 600');
+    dB.entries = async function* () { throw new DOMException('denied', 'NotAllowedError'); };
+    mkFile(dA, '01234567 12-01-2570 ปลด1 ทริป 500 บาส.jpg', await jpg(20), 1);
+    mkFile(dA, 'ไม่มั่นใจ 55190084 12-01-2570 ปลด1 ทริป 400 บาส.jpg', await jpg(21), 1);   // ย้ายมาจากทริป 400
+    mkFile(dA, 'อ่านไม่ออก 12-01-2570 ปลด1 ทริป 500 บาส.jpg', await jpg(22), 1);
+    PC.root = root; PC.groups = []; await pcScan(); tab('pc');
+    o.skip = (PC.skip || []).join() === 'ทริป 600' && /เปิดโฟลเดอร์ย่อยไม่ได้ 1 โฟลเดอร์/.test($('body').textContent);
+    // กำลังอ่านรูป: อ่านโฟลเดอร์ใหม่/เปลี่ยนโฟลเดอร์ไม่ได้
+    S.busy = true; pcDraw(); const bs = Array.from(document.querySelectorAll('#body button')).filter(b => /อ่านโฟลเดอร์ใหม่|เปลี่ยนโฟลเดอร์/.test(b.textContent)); o.btnOff = bs.length === 2 && bs.every(b => b.disabled);
+    const F1 = PC.files, G1 = PC.groups; let picked = 0; const sdp = window.showDirectoryPicker; window.showDirectoryPicker = async () => { picked++; return PC.root; };
+    await pcScan(); await pcPick(); o.noScan = PC.files === F1 && !PC.scanning && picked === 0; window.showDirectoryPicker = sdp; S.busy = false;
+    // โฟลเดอร์หลักเปิดไม่ได้ (ไดรฟ์แชร์หลุด) = ของเดิมยังอยู่ครบ · เปิดไม่ได้ตั้งแต่แรก = บอก + ปุ่มลองใหม่
+    PC.root = { name: 'หลุด', entries: async function* () { throw new DOMException('gone', 'NotFoundError'); }, getFileHandle: async () => { throw new DOMException('no', 'NotFoundError'); } };
+    await pcScan(); o.keepOld = PC.files === F1 && PC.groups === G1 && !PC.scanning && PC.ready;
+    PC.ready = false; pcDraw(); o.notReady = /เปิดโฟลเดอร์ "หลุด" ไม่ได้/.test($('body').textContent) && /ลองอีกครั้ง/.test($('body').textContent);
+    PC.root = root; PC.ready = true; pcDraw();
+    o.zero = PC.files.some(f => f.meter === '01234567' && f.st === 'ok');
+    o.nums = nums('01234567 000000000055190084 1234567 0812345678 440012345678 ๐๙๘๗๖๕๔๓').join();
+    LENBAD = []; o.ft = fromTable([['ลำดับ', 'เครื่องวัดเลขที่'], ['1', '1234567'], ['2', '01234567'], ['3', '5519 0084'], ['4', '000000000042060452']]).join() + '|' + LENBAD.join(); LENBAD = [];
+    // AI ไม่ว่างตลอด → "ให้ AI ดูใหม่" หยุดเองหลังรอ 8 ครั้ง (ไม่วนไม่รู้จบ)
+    const d0 = deepOne, ws0 = S.waitScale; let tries = 0; deepOne = async () => { tries++; throw new Error('AI ไม่ว่าง (ต่อนาที)'); }; S.waitScale = 0;
+    await deepAll(); o.deepCap = tries === 9 && !S.busy && /หยุด/.test(S.dpMsg); deepOne = d0; S.waitScale = ws0;
+    // ปรับชื่อให้ตรงโฟลเดอร์: รูปไม่มั่นใจยังเป็น "ไม่มั่นใจ <เลข>"
+    const fu = PC.files.find(f => f.unsure); o.fixPre = !!fu && fu.fix === 1;
+    await pcFixNames(); o.fixName = Array.from(dA.kids.keys()).some(n => /^ไม่มั่นใจ 55190084 12-01-2570 ปลด1 ทริป 500 บาส\.jpg$/.test(n)) || Array.from(dA.kids.keys()).join(' | ');
+    // คนดูแล้วยืนยัน/พิมพ์เลขเอง = ยืนยันแล้ว (ปุ่มให้ AI อ่านซ้ำจะไม่เปลี่ยนกลับเป็นไม่มั่นใจ) · พิมพ์เลขขึ้นต้นด้วย 0 ได้
+    const fz = PC.files.find(f => f.meter === '01234567'); rvOpen([fz]); o.rvPre = $('rvIn').value; await rvSave();
+    o.vok = !!(fz.x && fz.x.vok) && !!(PC.meta[mkey(fz)] || {}).vok;
+    rvOpen([fu]); $('rvIn').value = '09876543'; await rvSave(); await new Promise(z => setTimeout(z, 200));
+    o.typed0 = Array.from(dA.kids.keys()).some(n => /^09876543 12-01-2570 ปลด1 ทริป 500 บาส\.jpg$/.test(n)) && fu.x && fu.x.vok === 1;
+    const fb = PC.files.find(f => /^อ่านไม่ออก/.test(f.name)); tab('chk'); S.inTxt = '01112222'; await fixTo(PC.files.indexOf(fb), '01112222');
+    o.fixTo = /^01112222 12-01-2570 ปลด1 ทริป 500 บาส\.jpg$/.test(fb.name) && !!fb.x && fb.x.vok === 1;
+    o.noReverify = PC.files.filter(f => f.st === 'ok' && !(f.x && (f.x.ok2 || f.x.vok))).length === 0;
+    await logFlush(); const mt = JSON.parse(await (await (await root.getFileHandle(METAN)).getFile()).text()); o.metaVok = Object.values(mt).filter(x => x.vok).length === 3;
+    PC.root = keep.root; PC.files = keep.files; PC.groups = keep.groups; PC.ready = keep.ready; PC.skip = []; S.res = keep.res; S.inTxt = keep.inTxt; tab(keep.tab);
+    return o;
+  });
+  ok(q.keep && q.clear && q.rename, 'รหัส AI ที่จำไว้ไม่หายเมื่อกดบันทึกตอนใช้รหัสกลาง · รหัสเดิมชื่อใหม่ = ไม่ซ้ำ 2 แถว: ' + JSON.stringify(q));
+  ok(q.busySave && q.busyUse && q.busyDel && q.unload && q.unload2, 'กำลังอ่าน: เปลี่ยน/ลบรหัส AI ไม่ได้ · ปิดหน้าต้องถามก่อน: ' + JSON.stringify(q));
+  ok(q.btnOff && q.noScan && q.keepOld && q.notReady && q.skip, 'กำลังอ่านห้ามอ่านโฟลเดอร์ใหม่ · ไดรฟ์หลุดไม่ล้างของเดิม · โฟลเดอร์ย่อยเปิดไม่ได้ = บอก: ' + JSON.stringify(q));
+  ok(q.zero && q.nums === '01234567,55190084,09876543' && q.ft === '01234567,55190084,42060452|1234567' && q.typed0, 'เลขเครื่องวัดขึ้นต้นด้วย 0 ได้ · เลขเติม 0 จนยาว = 8 ตัวท้าย: ' + JSON.stringify([q.nums, q.ft, q.typed0]));
+  ok(q.deepCap, 'AI ไม่ว่างตลอด = ดูใหม่หยุดเอง (ไม่วนไม่รู้จบ): ' + JSON.stringify(q));
+  ok(q.fixPre && q.fixName === true, 'ปรับชื่อให้ตรงโฟลเดอร์ ไม่ทิ้ง "ไม่มั่นใจ <เลข>": ' + q.fixName);
+  ok(q.rvPre === '01234567' && q.vok && q.fixTo && q.noReverify && q.metaVok, 'คนยืนยัน/พิมพ์เลขเอง = ยืนยันแล้ว (AI อ่านซ้ำไม่เปลี่ยนกลับ): ' + JSON.stringify(q));
   ok(!errs.length, 'ไม่มี error ในหน้า: ' + errs.join(' | '));
   await br.close();
   console.log((fail ? '❌' : '✅') + ' page: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
