@@ -64,7 +64,7 @@ function mask_(v) {
   return (v.length > 10 ? v.slice(0, 4) + '…' + v.slice(-3) : v.slice(0, 2) + '…') + ' (' + v.length + ' ตัว)';
 }
 
-var VER = 5;
+var VER = 6;
 var TZ = 'Asia/Bangkok';
 var SHEET = 'งานเปลี่ยนมิเตอร์', LOG_SHEET = 'ประวัติการแก้ไข', TEAM_SHEET = 'ผู้ปฏิบัติงาน';
 var TYPES = ['งานเปลี่ยนมิเตอร์', 'งานติดตั้งไฟใหม่'];
@@ -398,7 +398,8 @@ function save_(d, who) {
     cur2 = rowOf_(sh, hm, id);   // หาแถวใหม่ตอนถือล็อก (ระหว่างอัปโหลด อาจมีคนลบ/เพิ่มแถวทำให้แถวเลื่อน)
     var have2 = cur2.old && cur.old && cur2.old.photos === cur.old.photos ? have : photoMd5_(cur2.old, adds.length), h = {};
     Object.keys(have2).forEach(function (m) { h[m] = have2[m]; });
-    Object.keys(up).forEach(function (m) { h[m] = up[m]; });
+    // รูปที่มีในแถวแล้วใช้ไฟล์เดิมก่อน (คำขอเดิมที่หมดเวลาฝั่งเครื่องแต่ทำสำเร็จที่นี่ แล้วเครื่องส่งซ้ำพร้อมกัน → ไม่ทับรูป ไม่ฟ้องว่ามีคนแก้)
+    Object.keys(up).forEach(function (m) { if (!h[m]) h[m] = up[m]; });
     p = plan_(d, f, cur2.old, adds, h, who);
     if (!p.same) {
       writeRow_(sh, hm, cur2.row || sh.getLastRow() + 1, p.o);
@@ -509,10 +510,17 @@ function photoMd5_(old, n) {
   return m;
 }
 
+// d = {id, base? (= v ของรายการที่เครื่องนี้เห็นตอนกดลบ)} · มีคนแก้หลังจากนั้น (base ไม่ตรง) → ไม่ลบ แจ้งว่าชนกัน
+// แอปรุ่นเก่าไม่ส่ง base → ลบได้เหมือนเดิม
 function remove_(d, who) {
-  var sh = sheet_(), hm = cols_(sh), row = findRow_(sh, hm, clean_(d.id, 40));
+  var sh = sheet_(), hm = cols_(sh), row = findRow_(sh, hm, clean_(d.id, 40)), base = String(d.base || '');
   if (!row) return { gone: true };
   var old = obj_(hm, sh.getRange(row, 1, 1, hm.n).getValues()[0]);
+  if (base && base !== ver_(old)) {
+    var e = new Error('มีคนแก้ไขรายการนี้หลังจากที่เครื่องนี้โหลดข้อมูล (' + (old.edited || old.at) + ') — ยังไม่ได้ลบ · โหลดข้อมูลล่าสุดแล้วตรวจก่อนลบอีกครั้ง');
+    e.conflict = true;
+    throw e;
+  }
   sh.deleteRow(row);
   (old.photos || '').split(',').filter(String).forEach(photoTrash_);
   log_(who, 'ลบ', old.id, desc_(old));
