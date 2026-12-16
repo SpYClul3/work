@@ -474,5 +474,69 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   ok(f.ok && f.data.ok && g.ok && !g.data.ok && /ใช้ไม่ได้/.test(g.data.why), 'ทดสอบรหัส: ' + JSON.stringify([f, g]));
 }
 
+// ---- 25) รหัส AI ของทีม (เก็บที่เซิร์ฟเวอร์ครั้งเดียว) · สลับคนเมื่อโควตาวันนี้หมด · ไม่ส่งค่ารหัสกลับ ----
+{
+  const T = world(), K = T.G.setup(); const R = (c, t) => ({ getResponseCode: () => c, getContentText: () => t });
+  const A = 'AIzaAAAA_aaaaaaaaaaaaaaaaaaaaaaaaaaaa', B = 'AIzaBBBB_bbbbbbbbbbbbbbbbbbbbbbbbbbbb', C = 'AIzaCCCC_cccccccccccccccccccccccccccc';
+  T.props.GEMINI_KEY = C;
+  const out = {}, used = [];
+  const okRead = '{"meter":"55190084","sure":true,"part":"55190084","stamp":"16/12/2569"}';
+  T.G._net = (u, o) => { const k = (o && o.headers || {})['x-goog-api-key'];
+    if (/\/models\?/.test(u)) return k === 'AIzaBAD_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx' ? R(400, '{}') : R(200, '{"models":[]}');
+    if (/openrouter|groq/.test(u)) { used.push('OTHER'); return R(429, '{"error":{"message":"PerDay"}}'); }
+    if (/generativelanguage/.test(u)) { used.push(k); return out[k] ? R(429, '{"error":{"message":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}}') : R(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: okRead }] } }] })); }
+    return R(404, '{}'); };
+  // เพิ่ม: ต้องติ๊กยินยอม · รหัสต้องใช้ได้ · ไม่ส่งค่ารหัสกลับ
+  ok(!post(T.G, { key: K, fn: 'poolAdd', args: { n: 'บาส', gkey: A } }).ok, 'เพิ่มรหัสทีม ไม่ติ๊กยินยอม = ไม่รับ');
+  const bad = post(T.G, { key: K, fn: 'poolAdd', args: { n: 'ผิด', gkey: 'AIzaBAD_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx', consent: true } });
+  ok(!bad.ok && /ใช้ไม่ได้/.test(bad.error), 'รหัสที่ใช้ไม่ได้ = ไม่รับ: ' + JSON.stringify(bad));
+  ok(!post(T.G, { key: '', fn: 'poolAdd', args: { n: 'บาส', gkey: A, consent: true } }).ok, 'เพิ่มรหัสทีม ต้องมีรหัสทีม');
+  const a1 = post(T.G, { key: K, fn: 'poolAdd', args: { n: 'บาส', gkey: A, consent: true } });
+  const a2 = post(T.G, { key: K, fn: 'poolAdd', args: { n: '<เดียร์>', gkey: B, consent: true } });
+  ok(a1.ok && a2.ok && a2.data.list.length === 2 && a2.data.list[1].n === 'เดียร์' && a2.data.list[1].tail === 'bbbb', 'เพิ่มรหัสทีม 2 คน: ' + JSON.stringify(a2));
+  ok(!JSON.stringify(a2).includes(A) && !JSON.stringify(post(T.G, { key: K, fn: 'poolList' })).includes(B), 'รายการรหัสทีมไม่ส่งค่ารหัสกลับ');
+  ok(post(T.G, { key: K, fn: 'info' }).data.pool === 2 && post(T.G, { key: K, fn: 'info' }).data.ai === true, 'info บอกจำนวนคนในทีมที่มีรหัส');
+  const a3 = post(T.G, { key: K, fn: 'poolAdd', args: { n: 'บาส', gkey: A, consent: true } });
+  ok(a3.ok && a3.data.list.length === 2, 'เพิ่มคนเดิมซ้ำ = แทนของเดิม ไม่ซ้ำ');
+  // อ่าน: ใช้คนแรกที่โควตายังเหลือ
+  used.length = 0; let r = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
+  ok(r.ok && r.data.meter === '55190084' && used.every(k => k === B) && r.data.kn === 'เดียร์', 'ใช้รหัสทีมคนแรก: ' + JSON.stringify(r) + ' ' + used);
+  ok(r.data.stamp === '2026-12-16', 'วันที่บนรูป (พ.ศ.) แปลงเป็น ค.ศ.: ' + r.data.stamp);
+  // คนแรกโควตาวันนี้หมด → คนถัดไปเอง (ไม่ไปเจ้าอื่นก่อน)
+  T.props.OPENROUTER_KEY = 'or';
+  out[B] = 1; used.length = 0; r = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
+  ok(r.ok && r.data.kn === 'บาส' && used.includes(B) && used.includes(A) && !used.includes('OTHER') && !used.includes(C), 'คนแรกหมด → คนถัดไปเอง ไม่ไปเจ้าอื่น: ' + JSON.stringify(r.data) + ' ' + used);
+  used.length = 0; r = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
+  ok(r.ok && !used.includes(B), 'จำว่าคนที่หมดแล้ว ไม่ลองซ้ำจนถึงรอบใหม่: ' + used);
+  ok(post(T.G, { key: K, fn: 'poolList' }).data.list.find(e => e.n === 'เดียร์').out === 'โควตาวันนี้หมด', 'รายการบอกคนที่โควตาหมด');
+  // ทุกคนหมด → รหัสกลาง → เจ้าอื่น → บอกว่าหมดวันนี้
+  out[A] = 1; out[C] = 1; used.length = 0; r = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
+  ok(!r.ok && /ครบโควตาฟรีวันนี้/.test(r.error) && used.includes(C) && used.includes('OTHER') && used.indexOf('OTHER') > used.lastIndexOf(A), 'ทุกคนหมด → รหัสกลาง → เจ้าอื่น → แจ้งหมดวันนี้: ' + r.error + ' ' + used);
+  // ติดเพดานต่อนาที = ไม่สลับคน
+  for (const k in T.cache) if (/^POOLOUT|^GEM_ST/.test(k)) delete T.cache[k];
+  for (const k in out) delete out[k];
+  T.G._net = (u, o) => { const k = (o && o.headers || {})['x-goog-api-key']; if (/\/models\?/.test(u)) return R(200, '{"models":[]}');
+    if (/generativelanguage/.test(u)) { used.push(k); return R(429, '{"error":{"message":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}}'); } return R(404, '{}'); };
+  used.length = 0; r = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
+  ok(!r.ok && /ต่อนาที/.test(r.error) && used.every(k => k === B), 'ติดเพดานต่อนาที = รอ ไม่สลับคน: ' + r.error + ' ' + used);
+  // เครื่องที่ใส่รหัสของตัวเอง = ใช้รหัสนั้นเท่านั้น (แบบเดิม)
+  const MINE = 'AIzaMINE_mmmmmmmmmmmmmmmmmmmmmmmmmmmm';
+  T.G._net = (u, o) => { const k = (o && o.headers || {})['x-goog-api-key']; if (/generativelanguage/.test(u)) { used.push(k); return R(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: okRead }] } }] })); } return R(404, '{}'); };
+  used.length = 0; r = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', gkey: MINE } });
+  ok(r.ok && used.every(k => k === MINE) && !r.data.kn, 'ใส่รหัสของตัวเอง = ไม่ใช้รหัสทีม');
+  // ลบ
+  const d1 = post(T.G, { key: K, fn: 'poolDel', args: { n: 'บาส' } });
+  ok(d1.ok && d1.data.list.length === 1 && !T.props.GEMINI_KEYS.includes(A), 'ลบรหัสทีม: ' + JSON.stringify(d1));
+  ok(!post(T.G, { key: K, fn: 'poolDel', args: { n: 'ไม่มีคนนี้' } }).ok, 'ลบชื่อที่ไม่มี = แจ้ง');
+  ok(!JSON.stringify(T.sheets).includes(B), 'ไม่จดรหัสลงชีต');
+}
+// ---- 26) วันที่บนลายน้ำรูป ----
+{
+  const T = world(), S = T.G.stampDay_;
+  ok(S('2026-12-16') === '2026-12-16' && S('16/12/2569') === '2026-12-16' && S('16/12/69') === '2026-12-16' && S('16-12-26 10:31') === '2026-12-16', 'วันที่หลายแบบ: ' + [S('16/12/2569'), S('16/12/69'), S('16-12-26 10:31')]);
+  ok(S('๑๖/๑๒/๒๕๖๙') === '2026-12-16' && S('2569-12-16') === '2026-12-16', 'เลขไทย / ปี พ.ศ. ขึ้นก่อน');
+  ok(S('') === '' && S(null) === '' && S('31/02/2026') === '' && S('16/13/2026') === '' && S('1999-01-01') === '' && S('ไม่มี') === '', 'วันที่ไม่สมเหตุผล = ว่าง');
+}
+
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

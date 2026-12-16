@@ -87,6 +87,13 @@ h4{margin:14px 0 2px;color:#cfe0ff}
  <div id="gkList"></div>
  <label>🔑 รหัส AI ของคนที่ชื่อข้างบน (ไม่บังคับ · ใช้โควตาฟรีของเมลตัวเอง · เครื่องนี้จำไว้ได้หลายคน)</label><div class="row" style="margin:0"><input id="gkIn" type="password" autocomplete="off" placeholder="เว้นว่าง = ใช้รหัสกลางของทีม"><button type="button" class="btn sm" onclick="gkTest()">ทดสอบ</button></div>
  <div class="dpl">สร้างรหัสเอง 2 นาที: เข้า <b>aistudio.google.com/apikey</b> ด้วยเมลของตัวเอง → กด "Create API key" (สร้างรหัส) → คัดลอกมาวางช่องนี้ · รหัสเก็บไว้ในคอมเครื่องนี้เท่านั้น <b>ห้ามส่งรหัสทางไลน์/แชท</b></div>
+ <details id="plBox" style="margin-top:10px" ontoggle="if(this.open)plLoad()"><summary class="dpl" style="cursor:pointer">👥 <b>รหัส AI ของทีม</b> — ใส่ครั้งเดียวที่เซิร์ฟเวอร์ ใช้ได้ทุกเครื่อง · โควตาวันนี้ของใครหมด ระบบใช้คนถัดไปเอง</summary>
+ <div id="plList" class="dpl"></div>
+ <label>ชื่อเจ้าของรหัส</label><input id="plN" placeholder="เช่น บาส" maxlength="30">
+ <label>รหัส AI ของคนนั้น</label><input id="plK" type="password" autocomplete="off">
+ <label class="dpl" style="display:flex;gap:6px;align-items:flex-start;font-weight:normal"><input type="checkbox" id="plC" style="width:auto;min-width:0;flex:0 0 auto;margin-top:3px"> เจ้าของรหัสสร้างรหัสนี้จากบัญชี Google ของตัวเอง และยินยอมให้ทีมใช้โควตาฟรีของเขา</label>
+ <div class="row" style="justify-content:flex-end"><button type="button" class="btn sm" id="plMv" style="display:none" onclick="plMove()">ย้ายรหัสที่เครื่องนี้จำไว้ขึ้นเซิร์ฟเวอร์</button><button type="button" class="btn f" onclick="plAdd()">เพิ่มเข้าทีม</button></div>
+ <div class="dpl">รหัสเก็บที่ Apps Script ของทีม หน้าเว็บเห็นแค่ชื่อกับ 4 ตัวท้าย · ใส่เฉพาะรหัสของคนที่ยินยอม · เครื่องที่ยังเลือกรหัสของตัวเองไว้ (ช่อง 🔑 ข้างบน) จะใช้รหัสนั้นก่อน</div></details>
  <details id="nkBox" style="margin-top:10px"><summary class="dpl" style="cursor:pointer">🔒 เปลี่ยนรหัสทีม (ทุกเครื่องจะต้องใส่รหัสใหม่)</summary>
  <label>รหัสทีมใหม่ (ตัวเลข/อังกฤษ 4-20 ตัว)</label><input id="nk1" type="password" autocomplete="new-password" inputmode="numeric">
  <label>พิมพ์รหัสใหม่อีกครั้ง</label><input id="nk2" type="password" autocomplete="new-password" inputmode="numeric">
@@ -127,7 +134,7 @@ async function call(fn,args){const u=api();if(!u){openSet('ใส่ลิงก
  if(!j.ok){if(j.badKey||j.noKey)openSet(j.error);throw new Error(j.error||'ผิดพลาด')}
  return j.data}
 const callT=(fn,args)=>call(fn,args).catch(e=>{toast(String(e&&e.message||e),false);throw e});
-function openSet(msg){$('gkList').innerHTML=gkListHtml();$('gkIn').value=LS('gkey');$('meIn').value=LS('me');$('keyIn').value=LS('key');$('apiIn').value=LS('api')||window.API_URL||'';$('setMsg').textContent=msg||'';$('setM').classList.add('show')}
+function openSet(msg){$('gkList').innerHTML=gkListHtml();if($('plBox').open)plLoad();else plShow(null);$('gkIn').value=LS('gkey');$('meIn').value=LS('me');$('keyIn').value=LS('key');$('apiIn').value=LS('api')||window.API_URL||'';$('setMsg').textContent=msg||'';$('setM').classList.add('show')}
 function closeSet(){$('setM').classList.remove('show')}
 function saveSet(){const u=$('apiIn').value.trim();if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){$('setMsg').textContent='❌ ลิงก์ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec';return}
  const gk=$('gkIn').value.trim(),nm=$('meIn').value.trim();if(gk&&!/^[A-Za-z0-9_\-]{20,100}$/.test(gk)){$('setMsg').textContent='❌ รหัส AI ไม่ถูกรูปแบบ (คัดลอกมาไม่ครบ หรือมีช่องว่าง)';return}
@@ -152,10 +159,28 @@ function gkUse(n){if(S.busy)return;if(n==='*'){LSset('gkey','')}else{const e=gkL
 function gkDel(n){if(!confirm('ลบรหัส AI ของ '+n+' ออกจากเครื่องนี้?'))return;const e=gkL().find(x=>x.n===n);gkSave(gkL().filter(x=>x.n!==n));if(e&&LS('gkey')===e.k)LSset('gkey','');openSet()}
 function gkListHtml(){const L=gkL(),cur=LS('gkey');if(!L.length)return'';
  return '<label>👥 รหัส AI ที่เครื่องนี้จำไว้ ('+L.length+' คน) — กดเลือกคนที่ใช้งานตอนนี้</label>'+L.map(e=>`<div class="row" style="margin:4px 0"><b style="flex:1">${e.k===cur?'✅':'👤'} ${esc(e.n)} <span class="dpl">รหัสลงท้าย …${esc(e.k.slice(-4))}${esc(gkOut(e))}</span></b>${e.k===cur?'<span class="dpl">กำลังใช้</span>':`<button type="button" class="btn sm" onclick="gkUse(${jq(e.n)})">ใช้คนนี้</button>`}<button type="button" class="btn sm" onclick="gkDel(${jq(e.n)})">ลบ</button></div>`).join('')+(cur?`<div class="row" style="margin:4px 0"><button type="button" class="btn sm" onclick="gkUse('*')">ใช้รหัสกลางของทีมแทน</button></div>`:'')}
+// รหัส AI ของทีม (เก็บที่เซิร์ฟเวอร์): ใส่ครั้งเดียว ทุกเครื่องใช้ได้ · เซิร์ฟเวอร์สลับคนเองเมื่อโควตาวันนี้ของใครหมด · หน้าเว็บไม่เห็นค่ารหัส
+async function plLoad(){const el=$('plList');if(!el)return;el.textContent='⏳ กำลังโหลด…';try{plShow(await call('poolList'))}catch(e){el.textContent='❌ '+(e&&e.message||e)}}
+function plShow(r){const el=$('plList');if(el&&r){const L=r.list||[];el.innerHTML=(L.length?L.map(e=>`<div class="row" style="margin:4px 0"><b style="flex:1">👤 ${esc(e.n)} <span class="dpl">รหัสลงท้าย …${esc(e.tail)}${e.out?' · ⛔ '+esc(e.out):''}</span></b><button type="button" class="btn sm" onclick="plDel(${jq(e.n)})">ลบ</button></div>`).join(''):'ยังไม่มีรหัสของทีม')+(r.central?'<div class="dpl">+ รหัสกลาง (GEMINI_KEY) ใช้เป็นคนสุดท้าย</div>':'')}
+ const b=$('plMv');if(b){const n=gkL().length;b.style.display=n?'':'none';b.textContent='ย้ายรหัสที่เครื่องนี้จำไว้ขึ้นเซิร์ฟเวอร์ ('+n+' คน)'}}
+async function plAdd(){const m=$('setMsg'),n=$('plN').value.trim(),k=$('plK').value.trim();
+ if(!n){m.textContent='❌ ใส่ชื่อเจ้าของรหัสก่อน';return}
+ if(!/^[A-Za-z0-9_\-]{20,100}$/.test(k)){m.textContent='❌ รหัส AI ไม่ถูกรูปแบบ (คัดลอกมาไม่ครบ หรือมีช่องว่าง)';return}
+ if(!$('plC').checked){m.textContent='❌ ติ๊กยืนยันก่อนว่าเจ้าของรหัสยินยอม';return}
+ m.textContent='⏳ กำลังทดสอบและเพิ่มรหัสของ '+n+'…';try{const r=await call('poolAdd',{n,gkey:k,consent:true});$('plK').value='';$('plN').value='';plShow(r);m.textContent='✅ เพิ่มรหัสของ '+n+' เข้าทีมแล้ว ทุกเครื่องใช้ได้เลย';INFO=null;loadInfo()}catch(e){m.textContent='❌ '+(e&&e.message||e)}}
+async function plDel(n){if(!confirm('ลบรหัส AI ของ '+n+' ออกจากทีม?'))return;const m=$('setMsg');try{plShow(await call('poolDel',{n}));m.textContent='ลบรหัสของ '+n+' ออกจากทีมแล้ว';INFO=null;loadInfo()}catch(e){m.textContent='❌ '+(e&&e.message||e)}}
+async function plMove(){const m=$('setMsg'),L=gkL();if(!L.length)return;
+ if(!$('plC').checked){m.textContent='❌ ติ๊กยืนยันก่อนว่าเจ้าของรหัสทุกคนยินยอม';return}
+ if(!confirm('ย้ายรหัส AI '+L.length+' คน ('+L.map(e=>e.n).join(', ')+') ขึ้นเซิร์ฟเวอร์ของทีม แล้วลบออกจากเครื่องนี้?'))return;
+ let ok=0,r=null;const bad=[];for(const e of L){m.textContent='⏳ กำลังย้ายรหัสของ '+e.n+'…';try{r=await call('poolAdd',{n:e.n,gkey:e.k,consent:true});ok++}catch(x){bad.push({e,why:String(x&&x.message||x)})}}
+ const left=bad.map(b=>b.e);gkSave(left);if(!left.some(e=>e.k===LS('gkey')))LSset('gkey','');
+ if(r)plShow(r);else plShow(null);$('gkList').innerHTML=gkListHtml();$('gkIn').value=LS('gkey');meShow();INFO=null;loadInfo().then(()=>{if(S.tab==='pc')pcDraw()});
+ m.textContent=(ok?'✅ ย้ายแล้ว '+ok+' คน ทุกเครื่องใช้ได้เลย':'')+(bad.length?' · ❌ ย้ายไม่ได้: '+bad.map(b=>b.e.n+' ('+b.why+')').join(' · '):'')}
+const teamTxt=()=>INFO&&INFO.pool?'รหัส AI ของทีม ('+INFO.pool+' คน · สลับเองเมื่อโควตาหมด)':'รหัส AI กลางของทีม';
 // ปุ่มเลือกคนใช้รหัส AI (ข้างปุ่มอ่านเลข)
-function gkPick(){const L=gkL(),cur=LS('gkey');if(!L.length)return `<span class="wb" title="ใส่รหัส AI ของตัวเองได้ที่ ⚙️ ตั้งค่า" style="cursor:pointer" onclick="openSet()">🔑 ใช้รหัส AI กลางของทีม</span>`;
- return `<label class="dpl" style="margin:0">🔑 ใช้รหัส AI ของ</label><select style="flex:0 1 auto;min-width:160px" onchange="gkUse(this.value)" ${S.busy?'disabled':''}>${L.map(e=>`<option value="${esc(e.n)}" ${e.k===cur?'selected':''}>${esc(e.n)}${esc(gkOut(e))}</option>`).join('')}<option value="*" ${cur?'':'selected'}>รหัสกลางของทีม</option></select>`}
-const gkTxt=()=>LS('gkey')?'🔑 ใช้รหัส AI ของ '+(LS('me')||'เครื่องนี้'):'🔑 ใช้รหัส AI กลางของทีม';
+function gkPick(){const L=gkL(),cur=LS('gkey');if(!L.length)return `<span class="wb" title="ใส่รหัส AI ของตัวเองได้ที่ ⚙️ ตั้งค่า" style="cursor:pointer" onclick="openSet()">🔑 ใช้${esc(teamTxt())}</span>`;
+ return `<label class="dpl" style="margin:0">🔑 ใช้รหัส AI ของ</label><select style="flex:0 1 auto;min-width:160px" onchange="gkUse(this.value)" ${S.busy?'disabled':''}>${L.map(e=>`<option value="${esc(e.n)}" ${e.k===cur?'selected':''}>${esc(e.n)}${esc(gkOut(e))}</option>`).join('')}<option value="*" ${cur?'':'selected'}>${INFO&&INFO.pool?'รหัสของทีม ('+INFO.pool+' คน)':'รหัสกลางของทีม'}</option></select>`}
+const gkTxt=()=>LS('gkey')?'🔑 ใช้รหัส AI ของ '+(LS('me')||'เครื่องนี้'):'🔑 ใช้'+teamTxt();
 function meShow(){$('meChip').textContent=LS('me')||'ตั้งค่า'}
 let INFO=null;
 function loadInfo(){if(!api()||!LS('key'))return Promise.resolve(null);return call('info').then(r=>{INFO=r;return r}).catch(()=>null)}
@@ -292,7 +317,7 @@ async function hSet(h){try{const d=await idb();d.transaction('h','readwrite').ob
 const dTh=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d.slice(8,10)+'-'+d.slice(5,7)+'-'+(+d.slice(0,4)+543):'';
 const fnClean=s=>String(s||'').replace(/[\\/:*?"<>|\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();
 // ชื่อที่แอปตั้งให้แล้ว: "55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg" · "อ่านไม่ออก 12-12-2569 ปลด1 …"
-const DONE_RE=/^(\d{7,10}|อ่านไม่ออก|ไม่มั่นใจ(?: \d{7,10})?) (\d{2})-(\d{2})-(\d{4}) (ปลด1|งานเตือน)(?: ทริป (\d{1,4}))?(?: (.+?))?(?: \(\d+\))?\.[A-Za-z]+$/;
+const DONE_RE=/^(\d{7,10}|อ่านไม่ออก|ไม่มั่นใจ(?: \d{7,10})?) (\d{2})-(\d{2})-(\d{4}) (ปลด1|งานเตือน|ต่อกลับ)(?: ทริป (\d{1,4}))?(?: (.+?))?(?: \(\d+\))?\.[A-Za-z]+$/;
 function doneOf(name){const m=DONE_RE.exec(name);if(!m)return null;const y=+m[4]-543;
  const dg=/^\d/.test(m[1]),odd=dg&&m[1].length!==8,un=odd||/^ไม่มั่นใจ/.test(m[1]);   // เลขเครื่องวัดมี 8 หลักเสมอ · ชื่อเก่าที่ไม่ใช่ 8 หลัก = ไม่มั่นใจ ให้คนตรวจ
  return {meter:dg&&!odd?m[1]:'',st:dg&&!odd?'ok':'bad',unsure:un?1:0,guess:un?m[1].replace(/\D/g,''):'',day:y+'-'+m[3]+'-'+m[2],type:m[5],trip:m[6]||'',who:m[7]||''}}
@@ -302,15 +327,16 @@ function albumOf(name){const m=/^LINE_ALBUM_(.+?)(?:_(\d{6}))?_\d+\.[A-Za-z]+$/i
  return {album:m[1].replace(/_/g,' ').trim(),day}}
 // เดาประเภท/ทริป/คน/วันที่ จากชื่อโฟลเดอร์ เช่น "บาส/ปลด1 ทริป 500" · "12-12-2569/บาส ปลด1 ทริป 500" · "งานเตือน/300/เดียร์"
 // มีชื่อคนจากรายชื่อทีมในชื่อโฟลเดอร์จริงไหม (ไม่ใช่เดาจากคำท้าย)
-const hasWho=(dirs,ws)=>{const t=thDig(dirs.join(' / '));return ws.some(w=>w.length>=2&&t.indexOf(w)>=0)};
+const noTyW=t=>t.replace(/(งาน\s*)?ต่อ\s*(กลับ|ไฟ|สาย)/g,' ');   // คำว่า ต่อกลับ ไม่ใช่ชื่อคน (เช่น พนักงานชื่อ ต่อ)
+const hasWho=(dirs,ws)=>{const t=noTyW(thDig(dirs.join(' / ')));return ws.some(w=>w.length>=2&&t.indexOf(w)>=0)};
 function guess(dirs,ws){const txt=thDig(dirs.join(' / '));let day='',rest=txt;
  const dm=rest.match(/(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/);if(dm){let y=+dm[3];if(y<100)y+=2500;if(y>2400)y-=543;const d=+dm[1],m=+dm[2];if(m>=1&&m<=12&&d>=1&&d<=31)day=y+'-'+P(m)+'-'+P(d);rest=rest.replace(dm[0],' ')}
- const type=/เตือน/.test(rest)?'งานเตือน':'ปลด1';
+ const type=/เตือน/.test(rest)?'งานเตือน':/ต่อ\s*(กลับ|ไฟ|สาย)/.test(rest)?'ต่อกลับ':'ปลด1';
  let trip='';const tm=rest.match(/(?:ทริป|ทริบ|ทิป|trip)\s*(\d{2,4})/i);if(tm)trip=tm[1];else{const all=rest.replace(/ปลด\s*(สาย)?\s*1/g,' ').match(/(^|[^\d])(\d{2,4})(?!\d)/g);if(all){const ns=all.map(x=>x.replace(/\D/g,'')),inL=ns.filter(x=>TRIPS.indexOf(x)>=0);trip=(inL.length?inL:ns).pop()}}
  // ชื่อคนจากโฟลเดอร์ · โฟลเดอร์เดียวมีหลายชื่อ (ออกงานคู่ เช่น "ทริป 700 บาส เดียร์") = รวมชื่อ "บาส + เดียร์"
- const hits=ws.filter(w=>w.length>=2&&txt.indexOf(w)>=0).sort((a,b)=>b.length-a.length).filter((w,i,A)=>!A.slice(0,i).some(o=>o.indexOf(w)>=0)).sort((a,b)=>txt.indexOf(a)-txt.indexOf(b));
+ const tw=noTyW(txt),hits=ws.filter(w=>w.length>=2&&tw.indexOf(w)>=0).sort((a,b)=>b.length-a.length).filter((w,i,A)=>!A.slice(0,i).some(o=>o.indexOf(w)>=0)).sort((a,b)=>tw.indexOf(a)-tw.indexOf(b));
  let who=hits.join(' + ');
- if(!who){const last=dirs.map(d=>thDig(d).replace(/(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/g,' ').replace(/ปลด\s*(สาย)?\s*1|งาน\s*เตือน|เตือน|ใบปลด\s*(สาย)?|รูป|(ทริป|ทริบ|ทิป|trip)\s*\d*|\d+/gi,' ').replace(/[_\-.()]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);who=last.length?last[last.length-1].slice(0,30):''}
+ if(!who){const last=dirs.map(d=>thDig(d).replace(/(\d{1,2})[-./](\d{1,2})[-./](\d{2,4})/g,' ').replace(/ปลด\s*(สาย)?\s*1|งาน\s*เตือน|เตือน|(งาน\s*)?ต่อ\s*(กลับ|ไฟ|สาย)|ใบปลด\s*(สาย)?|รูป|(ทริป|ทริบ|ทิป|trip)\s*\d*|\d+/gi,' ').replace(/[_\-.()]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);who=last.length?last[last.length-1].slice(0,30):''}
  return {type,trip,who,day}}
 const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate())};
 const nameFor=(meter,g,ext,guess)=>fnClean([meter||(guess!=null?'ไม่มั่นใจ'+(guess?' '+guess:''):'อ่านไม่ออก'),dTh(g.day),g.type,g.trip?'ทริป '+g.trip:'',g.who].filter(Boolean).join(' '))+ext;
@@ -342,7 +368,7 @@ async function pcScan(){if(!PC.root||PC.scanning)return;PC.scanning=true;if(S.ta
  const gc={};for(const f of files){if(f.st==='new')continue;const dk=f.dirs.join('/');const g0=gc[dk]||(gc[dk]=guess(f.dirs,ws));f.fix=0;
   if(g0.trip&&tIx(g0.trip)>=0&&norm(g0.trip)!==norm(f.trip)){f.trip=norm(g0.trip);f.fix=1}
   if(g0.who&&hasWho(f.dirs,ws)&&g0.who!==f.who){f.who=g0.who;f.fix=1}
-  if(g0.type==='งานเตือน'&&f.type!=='งานเตือน'){f.type='งานเตือน';f.fix=1}}
+  if(g0.type!=='ปลด1'&&f.type!==g0.type){f.type=g0.type;f.fix=1}}   // โฟลเดอร์งานเตือน/ต่อกลับ = ยึดตามโฟลเดอร์
  const old={};PC.groups.forEach(g=>old[g.key]=g);
  PC.groups=Object.keys(by).sort().map(k=>{const g=by[k],o=old[k];if(o){['type','trip','who','day','on'].forEach(x=>g[x]=o[x]);return g}
   const dn=g.files.find(f=>f.st!=='new');
@@ -368,6 +394,9 @@ function pcDraw(){const el=$('body');
  ${nOld&&!nNew?`<div class="qbar">🔍 <b>${nOld}</b> รูปตั้งชื่อก่อนมีระบบอ่านสองชั้น (หรือยังไม่ได้ยืนยัน) <button type="button" class="btn sm" id="vfB" onclick="pcVerify()" ${S.busy?'disabled':''}>ให้ AI อีกตัวอ่านซ้ำเพื่อยืนยัน</button><span class="dpl">อ่านไม่ตรง/ไม่มั่นใจ = เปลี่ยนเป็น "ไม่มั่นใจ" ให้ตรวจ</span></div>`:''}
  ${F.some(f=>f.fix)?`<div class="qbar">📝 <b>${F.filter(f=>f.fix).length}</b> รูปชื่อไฟล์ไม่ตรงกับโฟลเดอร์ที่อยู่ (ถูกย้ายมาจากทริป/คนอื่น) — ตอนตรวจแอปยึดตามโฟลเดอร์แล้ว <button type="button" class="btn sm" id="fixB" onclick="pcFixNames()" ${S.busy?'disabled':''}>ปรับชื่อไฟล์ให้ตรงโฟลเดอร์</button></div>`:''}
  ${(()=>{const D=dupMeters();return D.length?`<div class="qbar">🔁 เลขซ้ำ <b>${D.length}</b> เลข (มีรูปใบเดียวกันมากกว่า 1 รูป — อาจถ่ายซ้ำ หรือ AI อ่านผิด 1 รูป) ${D.slice(0,8).map(m=>`<button type="button" class="btn sm" onclick="S.pcQ='${m}';pcDraw()">${m}</button>`).join('')}${D.length>8?' …':''}</div>`:''})()}
+ ${(()=>{const D=dupPhotos();return D.length?`<div class="qbar">🖼️ รูปหน้าตาเหมือนกัน <b>${D.length}</b> ชุด (อาจส่งรูปเดิมซ้ำ หรือใช้รูปเดียวกันกับหลายงาน — กดดูรูปเพื่อตรวจ) ${D.slice(0,6).map((g,n)=>`<span class="dpl">ชุด ${n+1}:</span>`+g.slice(0,4).map(f=>`<button type="button" class="btn sm" title="${esc(f.name)}" onclick="fView(${PC.files.indexOf(f)})">${esc(f.meter||f.guess||'อ่านไม่ออก')}</button>`).join('')).join(' ')}${D.length>6?' …':''}</div>`:''})()}
+ ${(()=>{const D=stampOff();return D.length?`<div class="qbar">📅 วันที่บนรูปไม่ตรงวันที่ของโฟลเดอร์ <b>${D.length}</b> รูป (อาจเป็นรูปเก่า — กดดูรูปเพื่อตรวจ) ${D.slice(0,8).map(o=>`<button type="button" class="btn sm" title="${esc(o.f.name)} · วันที่บนรูป ${esc(thD(o.s))} · โฟลเดอร์ ${esc(thD(o.d))}" onclick="fView(${PC.files.indexOf(o.f)})">${esc(o.f.meter||o.f.guess||'อ่านไม่ออก')} · 📅 ${esc(thD(o.s))}</button>`).join('')}${D.length>8?' …':''}</div>`:''})()}
+ ${(()=>{const n=PC.files.filter(f=>f.st!=='new'&&!(f.x&&f.x.ph)).length;return n?`<div class="qbar">🖼️ <b>${n}</b> รูปที่อ่านไว้ก่อน ยังไม่ได้เทียบหารูปซ้ำ <button type="button" class="btn sm" id="phB" onclick="phAll()" ${S.busy?'disabled':''}>หารูปซ้ำ (ไม่ใช้โควตา AI)</button></div>`:''})()}
  ${nBad?`<div class="row"><button type="button" class="btn f" id="rvB" onclick="rvBad()">✏️ ตรวจ/พิมพ์เลข ${nUn?'รูปไม่มั่นใจ '+nUn+' ':''}${nBad-nUn?'อ่านไม่ออก '+(nBad-nUn)+' ':''}รูป</button><span class="dpl">เปิดรูปใหญ่ทีละรูป พิมพ์เลขแล้วกด Enter</span></div>`:''}
  ${F.length?'':'<div class="empty">ไม่พบรูป (.jpg .png) ในโฟลเดอร์นี้</div>'}
  ${nNew&&PC.groups.length>1?(()=>{const {M,ks}=whoMap(),L=ks.filter(k=>M[k].nw);if(L.length<2)return'';const all=PC.groups.every(g=>g.on||!g.files.some(f=>f.st==='new')),one=L.filter(k=>whoOn(M[k]));
@@ -378,9 +407,36 @@ function pcDraw(){const el=$('body');
 // 👥 สรุปแยกตามพนักงาน (ชื่อจากไฟล์ที่ตั้งแล้ว หรือจากโฟลเดอร์) · กดชื่อ = ดูเฉพาะของคนนั้น
 // เลขเดียวกัน ประเภทเดียวกัน มีหลายรูป (ปลด1 กับ งานเตือน เลขเดียวกันได้ ไม่นับ)
 function dupMeters(){const c={};PC.files.forEach(f=>{if(f.st==='ok'&&f.meter){const k=f.meter+'|'+(f.type||'');c[k]=(c[k]||0)+1}});return Object.keys(c).filter(k=>c[k]>1).map(k=>k.split('|')[0]).filter((m,i,a)=>a.indexOf(m)===i).sort()}
+// รูปซ้ำจากตัวรูป: ลายนิ้วมือรูป (ย่อเหลือ 17×16 สีเทา เทียบความสว่างช่องติดกัน = 256 บิต) · รูปเดิมที่ถูกบีบอัด/ย่อใหม่ยังได้ค่าใกล้กัน
+// ต่างกันไม่เกิน PH_MAX บิต = หน้าตาเหมือนกัน · AI อ่านได้เลขคนละเลขทั้งคู่ = คนละใบ ไม่นับ
+const PH_MAX=8;
+function pHash(file){return new Promise(ok=>{let u='';try{u=URL.createObjectURL(file)}catch(e){ok('');return}const im=new Image();
+ im.onload=()=>{try{const c1=document.createElement('canvas');c1.width=136;c1.height=128;const x1=c1.getContext('2d');x1.imageSmoothingEnabled=true;x1.imageSmoothingQuality='high';x1.drawImage(im,0,0,136,128);
+  const c=document.createElement('canvas');c.width=17;c.height=16;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c1,0,0,17,16);
+  const d=x.getImageData(0,0,17,16).data,g=[];for(let i=0;i<d.length;i+=4)g.push(d[i]*299+d[i+1]*587+d[i+2]*114);
+  let h='',b=0,n=0;for(let r=0;r<16;r++)for(let k=0;k<16;k++){b=b<<1|(g[r*17+k]>g[r*17+k+1]?1:0);if(++n%4===0){h+=b.toString(16);b=0}}ok(h)}catch(e){ok('')}finally{URL.revokeObjectURL(u)}};
+ im.onerror=()=>{URL.revokeObjectURL(u);ok('')};im.src=u})}
+const pc32=x=>{x-=x>>>1&0x55555555;x=(x&0x33333333)+(x>>>2&0x33333333);return Math.imul(x+(x>>>4)&0x0F0F0F0F,0x01010101)>>>24};
+function phDist(a,b){if(!/^[0-9a-f]{64}$/.test(a||'')||!/^[0-9a-f]{64}$/.test(b||''))return 999;let n=0;for(let q=0;q<8;q++)n+=pc32((parseInt(a.slice(q*8,q*8+8),16)^parseInt(b.slice(q*8,q*8+8),16))>>>0);return n}
+let DPM={k:null,v:[]};
+function dupPhotos(){const L=PC.files.filter(f=>f.st!=='new'&&f.x&&/^[0-9a-f]{64}$/.test(f.x.ph||''));const k=L.map(f=>f.x.ph+(f.st==='ok'?f.meter:'')).join(',');if(k===DPM.k)return DPM.v;
+ const W=L.map(f=>{const w=new Uint32Array(8);for(let q=0;q<8;q++)w[q]=parseInt(f.x.ph.slice(q*8,q*8+8),16);return w}),par=L.map((_,i)=>i),fd=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i]}return i};
+ // หาคู่ที่น่าจะใกล้กันก่อน: แบ่งลายนิ้วมือ 9 ท่อน · ต่างกันไม่เกิน 8 บิต = ต้องมีอย่างน้อย 1 ท่อนตรงกันเป๊ะ (เร็วกว่าเทียบทุกคู่มาก)
+ const B={},seen=new Set();L.forEach((f,i)=>{for(let q=0;q<9;q++){const k=q+':'+f.x.ph.substr(q*7,7);(B[k]=B[k]||[]).push(i)}});
+ Object.values(B).forEach(ix=>{if(ix.length<2||ix.length>1500)return;for(let u=0;u<ix.length;u++)for(let v=u+1;v<ix.length;v++){const i=ix[u],j=ix[v],pk=i*1e6+j;if(seen.has(pk))continue;seen.add(pk);
+  let n=0;for(let q=0;q<8&&n<=PH_MAX;q++)n+=pc32((W[i][q]^W[j][q])>>>0);if(n>PH_MAX)continue;
+  const a=L[i],b=L[j];if(a.st==='ok'&&b.st==='ok'&&a.meter&&b.meter&&a.meter!==b.meter)continue;par[fd(i)]=fd(j)}});
+ const G={};L.forEach((f,i)=>{const r=fd(i);(G[r]=G[r]||[]).push(f)});DPM={k,v:Object.values(G).filter(g=>g.length>1)};return DPM.v}
+// รูปที่อ่านไว้ก่อนมีระบบนี้: ทำลายนิ้วมือรูปในเครื่อง (ไม่ส่งรูปออก ไม่ใช้โควตา AI)
+async function phAll(){if(S.busy)return;const L=PC.files.filter(f=>f.st!=='new'&&!(f.x&&f.x.ph));if(!L.length)return;S.busy=true;pcDraw();let n=0,er=0;
+ for(const f of L){let ph='';try{ph=await pHash(await f.h.getFile())}catch(e){}if(!ph)er++;metaPut(f,Object.assign({},f.x||{},{ph:ph||'-'}));n++;if(n%10===0){const b=$('phB');if(b)b.textContent='⏳ '+n+'/'+L.length}}
+ await metaSave();S.busy=false;const D=dupPhotos();toast('เทียบรูปแล้ว '+(n-er)+' รูป'+(er?' · เปิดไม่ได้ '+er+' รูป':'')+' · '+(D.length?'เจอรูปหน้าตาเหมือนกัน '+D.length+' ชุด':'ไม่เจอรูปซ้ำ'));pcDraw()}
+// วันที่บนลายน้ำรูป (แอปกล้องพิมพ์ไว้) ห่างจากวันที่ของโฟลเดอร์/ชื่อไฟล์เกิน 1 วัน = อาจเป็นรูปเก่า
+function stampOff(){const out=[];PC.groups.forEach(g=>g.files.forEach(f=>{const s=f.x&&f.x.stamp,d=f.day||g.day;if(f.st==='new'||!/^\d{4}-\d{2}-\d{2}$/.test(s||'')||!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return;
+ const df=Math.abs(Date.parse(s+'T00:00:00Z')-Date.parse(d+'T00:00:00Z'))/864e5;if(df>1)out.push({f,s,d})}));return out}
 const fWho=(f,g)=>fnClean(f.who||g.who||'')||'(ไม่รู้ชื่อ)';
 function whoMap(){const M={};
- PC.groups.forEach((g,gi)=>g.files.forEach(f=>{const w=fWho(f,g),o=M[w]||(M[w]={n:0,ok:0,un:0,bad:0,nw:0,tr:{},gs:{}});o.n++;
+ PC.groups.forEach((g,gi)=>g.files.forEach(f=>{const w=fWho(f,g),o=M[w]||(M[w]={n:0,ok:0,un:0,bad:0,nw:0,rc:0,tr:{},gs:{}});o.n++;if((f.type||g.type)==='ต่อกลับ')o.rc++;
   if(f.st==='new'){o.nw++;o.gs[gi]=1}else if(f.unsure)o.un++;else if(f.st==='bad')o.bad++;else o.ok++;const t=f.trip||g.trip;if(t)o.tr[t]=1}));
  const ks=Object.keys(M).sort((a,b)=>(a==='(ไม่รู้ชื่อ)')-(b==='(ไม่รู้ชื่อ)')||a.localeCompare(b,'th'));return {M,ks}}
 // เลือกอ่านทีละพนักงาน: ติ๊ก = อ่านทุกโฟลเดอร์ที่มีรูปยังไม่อ่านของคนนั้น
@@ -407,15 +463,15 @@ const x2=f=>{const x=f.x||{};return (x.name?' · ชื่อในรูป: '+
 function pcWho(){const el=$('pcW');if(!el)return;const {M,ks}=whoMap();
  if(!ks.length){el.innerHTML='';return}
  if(S.pcWho&&!M[S.pcWho])S.pcWho='';
- const tr=o=>Object.keys(o.tr).sort((a,b)=>tIx(a)-tIx(b)).join(', ');
+ const tr=o=>Object.keys(o.tr).sort((a,b)=>tIx(a)-tIx(b)).join(', '),rcOn=ks.some(k=>M[k].rc);
  el.innerHTML=`<div class="grp"><div class="row" style="margin:0"><b style="flex:1">👥 สรุปแยกตามพนักงาน (${ks.length} คน)</b>${S.pcWho?`<button type="button" class="btn sm" onclick="S.pcWho='';pcWho();grpDraw()">✖ ดูทุกคน</button>`:''}</div>
- <table class="gt wt"><tr><th title="ติ๊ก = เลือกอ่านรูปของคนนี้">อ่าน</th><th>พนักงาน</th><th>ทริป</th><th>รูปทั้งหมด</th><th>✅ ตั้งชื่อแล้ว</th><th>❓ ไม่มั่นใจ</th><th>⚠️ อ่านไม่ออก</th><th>ยังไม่อ่าน</th></tr>
- ${ks.map(k=>{const o=M[k];return `<tr class="${S.pcWho===k?'on':''}" style="cursor:pointer" onclick="S.pcWho=S.pcWho===${jq(k)}?'':${jq(k)};pcWho();grpDraw()" title="กดเพื่อดูเฉพาะของ ${esc(k)}"><td onclick="event.stopPropagation()">${o.nw?`<input type="checkbox" ${whoOn(o)?'checked':''} ${S.busy?'disabled':''} onchange="whoSel(${jq(k)},this.checked)" title="เลือกอ่านรูปของ ${esc(k)} (${o.nw} รูป)">`:''}</td><td><b>👤 ${esc(k)}</b></td><td>${esc(tr(o))}</td><td>${o.n}</td><td>${o.ok||'-'}</td><td>${o.un||'-'}</td><td>${o.bad||'-'}</td><td>${o.nw||'-'}</td></tr>`}).join('')}</table>
+ <table class="gt wt"><tr><th title="ติ๊ก = เลือกอ่านรูปของคนนี้">อ่าน</th><th>พนักงาน</th><th>ทริป</th><th>รูปทั้งหมด</th><th>✅ ตั้งชื่อแล้ว</th><th>❓ ไม่มั่นใจ</th><th>⚠️ อ่านไม่ออก</th><th>ยังไม่อ่าน</th>${rcOn?'<th title="รวมอยู่ในรูปทั้งหมดแล้ว">🔌 ต่อกลับ</th>':''}</tr>
+ ${ks.map(k=>{const o=M[k];return `<tr class="${S.pcWho===k?'on':''}" style="cursor:pointer" onclick="S.pcWho=S.pcWho===${jq(k)}?'':${jq(k)};pcWho();grpDraw()" title="กดเพื่อดูเฉพาะของ ${esc(k)}"><td onclick="event.stopPropagation()">${o.nw?`<input type="checkbox" ${whoOn(o)?'checked':''} ${S.busy?'disabled':''} onchange="whoSel(${jq(k)},this.checked)" title="เลือกอ่านรูปของ ${esc(k)} (${o.nw} รูป)">`:''}</td><td><b>👤 ${esc(k)}</b></td><td>${esc(tr(o))}</td><td>${o.n}</td><td>${o.ok||'-'}</td><td>${o.un||'-'}</td><td>${o.bad||'-'}</td><td>${o.nw||'-'}</td>${rcOn?`<td>${o.rc||'-'}</td>`:''}</tr>`}).join('')}</table>
  <div class="dpl">ติ๊กช่อง "อ่าน" = เลือกว่าจะให้ AI อ่านรูปของใคร · กดชื่อ = ดูเฉพาะรูปของคนนั้น · ชื่อมาจากชื่อไฟล์หรือชื่อโฟลเดอร์ (เช่น 900 / ก๊อต)</div></div>`}
 function grpDraw(){const el=$('grps');if(!el)return;
  el.innerHTML=PC.groups.map((g,i)=>{if(S.pcWho&&!g.files.some(f=>fWho(f,g)===S.pcWho))return'';const nw=g.files.filter(f=>f.st==='new').length,bd=g.files.filter(f=>f.st==='bad').length,un=g.files.filter(f=>f.st==='bad'&&f.unsure).length,ok=g.files.length-nw-bd,op=S.open[g.key]!=null?S.open[g.key]:bd>0&&!nw;
-  return `<div class="grp${g.on||!nw?'':' off'}"><div class="row" style="margin:0">${nw?`<input type="checkbox" style="flex:0 0 auto;min-width:0;width:18px;height:18px" ${g.on?'checked':''} onchange="PC.groups[${i}].on=this.checked;pcDraw()" title="อ่านโฟลเดอร์นี้">`:''}<b style="flex:1;cursor:pointer" onclick="gTog(${i})">📁 ${esc(g.key||'(โฟลเดอร์หลัก)')} ${op?'▲':'▼'}${g.who?` <span class="wb">👤 ${esc(g.who)}${g.trip?' · ทริป '+esc(g.trip):''}</span>`:''}</b><span class="dpl">${g.files.length} รูป${ok?' · ✅ '+ok:''}${un?' · ❓ ไม่มั่นใจ '+un:''}${bd-un?' · ⚠️ อ่านไม่ออก '+(bd-un):''}${nw?' · ยังไม่อ่าน '+nw:''}</span>${ok+bd?`<button type="button" class="btn sm" onclick="rvGroup(${i})">👁️ ตรวจทีละรูป</button>`:''}<button type="button" class="btn sm" onclick="copyG(${i})">📋 คัดลอกเลข</button></div>
-  ${nw?`<div class="row"><select onchange="PC.groups[${i}].type=this.value"><option${g.type==='ปลด1'?' selected':''}>ปลด1</option><option${g.type==='งานเตือน'?' selected':''}>งานเตือน</option></select><input value="${esc(g.trip)}" placeholder="ทริป เช่น 500" inputmode="numeric" list="trL" title="${TRIPS.join(' → ')}" oninput="PC.groups[${i}].trip=this.value;const w=this.parentNode.parentNode.querySelector('.tw');if(w)w.style.display=this.value&&tIx(this.value)<0?'':'none'"><input value="${esc(g.who)}" placeholder="ชื่อพนักงาน" list="wkL" oninput="PC.groups[${i}].who=this.value"><input type="date" value="${esc(g.day)}" title="${g.dayGuess?'วันที่บันทึกรูปลงคอม — แก้ได้':''}" onchange="PC.groups[${i}].day=this.value;PC.groups[${i}].dayGuess=0"></div><div class="tw dpl" style="color:#ffb980;${g.trip&&tIx(g.trip)<0?'':'display:none'}">⚠️ ทริปนี้ไม่อยู่ในลำดับ ${TRIPS.join(' → ')} — ตรวจว่าพิมพ์ถูกไหม</div>`:''}
+  return `<div class="grp${g.on||!nw?'':' off'}"><div class="row" style="margin:0">${nw?`<input type="checkbox" style="flex:0 0 auto;min-width:0;width:18px;height:18px" ${g.on?'checked':''} onchange="PC.groups[${i}].on=this.checked;pcDraw()" title="อ่านโฟลเดอร์นี้">`:''}<b style="flex:1;cursor:pointer" onclick="gTog(${i})">📁 ${esc(g.key||'(โฟลเดอร์หลัก)')} ${op?'▲':'▼'}${g.who?` <span class="wb">👤 ${esc(g.who)}${g.trip?' · ทริป '+esc(g.trip):''}</span>`:''}${g.type&&g.type!=='ปลด1'?` <span class="wb">${g.type==='ต่อกลับ'?'🔌':'📎'} ${esc(g.type)}</span>`:''}</b><span class="dpl">${g.files.length} รูป${ok?' · ✅ '+ok:''}${un?' · ❓ ไม่มั่นใจ '+un:''}${bd-un?' · ⚠️ อ่านไม่ออก '+(bd-un):''}${nw?' · ยังไม่อ่าน '+nw:''}</span>${ok+bd?`<button type="button" class="btn sm" onclick="rvGroup(${i})">👁️ ตรวจทีละรูป</button>`:''}<button type="button" class="btn sm" onclick="copyG(${i})">📋 คัดลอกเลข</button></div>
+  ${nw?`<div class="row"><select onchange="PC.groups[${i}].type=this.value"><option${g.type==='ปลด1'?' selected':''}>ปลด1</option><option${g.type==='งานเตือน'?' selected':''}>งานเตือน</option><option${g.type==='ต่อกลับ'?' selected':''}>ต่อกลับ</option></select><input value="${esc(g.trip)}" placeholder="ทริป เช่น 500" inputmode="numeric" list="trL" title="${TRIPS.join(' → ')}" oninput="PC.groups[${i}].trip=this.value;const w=this.parentNode.parentNode.querySelector('.tw');if(w)w.style.display=this.value&&tIx(this.value)<0?'':'none'"><input value="${esc(g.who)}" placeholder="ชื่อพนักงาน" list="wkL" oninput="PC.groups[${i}].who=this.value"><input type="date" value="${esc(g.day)}" title="${g.dayGuess?'วันที่บันทึกรูปลงคอม — แก้ได้':''}" onchange="PC.groups[${i}].day=this.value;PC.groups[${i}].dayGuess=0"></div><div class="tw dpl" style="color:#ffb980;${g.trip&&tIx(g.trip)<0?'':'display:none'}">⚠️ ทริปนี้ไม่อยู่ในลำดับ ${TRIPS.join(' → ')} — ตรวจว่าพิมพ์ถูกไหม</div>`:''}
   ${op?g.files.slice().sort((a,b)=>(a.st==='bad'?0:1)-(b.st==='bad'?0:1)||(a.name<b.name?-1:1)).map(f=>fRow(f)).join(''):''}</div>`}).join('')}
 function fRow(f){const j=PC.files.indexOf(f);
  return `<div class="slr${f.st==='bad'?' bad':''}"><span class="m">${f.st==='ok'?esc(f.meter):f.unsure?'❓ ไม่มั่นใจ'+(f.guess?' <span style="font-weight:400">('+esc(f.guess)+'?)</span>':''):f.st==='bad'?'⚠️ อ่านไม่ออก':'ยังไม่อ่าน'}</span><span class="s">${esc(f.name)}${(f.note||f.x&&f.x.note)?' · '+esc(f.note||f.x.note):''}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button>${f.st!=='new'?`<button type="button" class="btn sm" onclick="fEdit(${j})">✏️ แก้เลข</button>`:''}</div>`}
@@ -474,7 +530,7 @@ function imgEnh(file){return new Promise(ok=>{const u=URL.createObjectURL(file),
   let lo=0,hi=255,n=0,t=w*h*.01;while(lo<255&&(n+=hist[lo])<t)lo++;n=0;while(hi>0&&(n+=hist[hi])<t)hi--;const k=255/Math.max(1,hi-lo);
   for(let i=0;i<p.length;i+=4){const g=Math.max(0,Math.min(255,(p[i]-lo)*k));p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0)}catch(e){}
  ok(c.toDataURL('image/jpeg',.9))};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
-const GUIDE='📸 วิธีถ่ายรูปใบปลดให้ระบบอ่านเลขได้\n1) ถ่ายตรง ๆ เห็นทั้งใบ โดยเฉพาะช่อง "เครื่องวัดเลขที่" ต้องชัด\n2) ไม่ย้อนแสง ไม่มีเงา นิ้วไม่บังเลข\n3) แตะจอให้โฟกัสก่อนกดถ่าย ถือนิ่ง ๆ ไม่สั่น\n4) 1 รูป = 1 ใบ (หลายใบถ่ายแยก)\n5) ใบเปียก/ยับ/ตัวเลขจาง ถ่ายใกล้ ๆ ช่องเลขเพิ่มอีก 1 รูป';
+const GUIDE='📸 วิธีถ่ายรูปใบปลดให้ระบบอ่านเลขได้\n1) ถ่ายตรง ๆ เห็นทั้งใบ โดยเฉพาะช่อง "เครื่องวัดเลขที่" ต้องชัด\n2) ไม่ย้อนแสง ไม่มีเงา นิ้วไม่บังเลข\n3) แตะจอให้โฟกัสก่อนกดถ่าย ถือนิ่ง ๆ ไม่สั่น\n4) 1 รูป = 1 ใบ (หลายใบถ่ายแยก)\n5) ใบเปียก/ยับ/ตัวเลขจาง ถ่ายใกล้ ๆ ช่องเลขเพิ่มอีก 1 รูป\n6) ถ้าแอปกล้องตั้งให้พิมพ์วันเวลาลงบนรูปได้ ให้เปิดไว้ (ช่วยเช็กว่าเป็นรูปของวันนั้นจริง)';
 const candArg=()=>missList().slice(0,300).map(m=>m+(S.info[m]?' '+S.info[m]:''));
 // ให้ AI ดูรูปที่อ่านไม่ออกใหม่ (ภาพปรับชัด + รุ่นอ่านแม่น + รายการใบปลด 2 ที่ยังไม่มีรูป) · อ่านเลขได้ชัด = เปลี่ยนชื่อเลย · เทียบเจอ = รอคนกดยืนยัน
 async function deepOne(f){const d=await imgEnh(await f.h.getFile());if(!d)throw new Error('เปิดรูปไม่ได้');
@@ -601,7 +657,7 @@ const lockTxt=o=>'👤 '+(o.who||'อีกเครื่อง')+' กำล�
 async function readJson(n){try{const h=await PC.root.getFileHandle(n);return JSON.parse(await (await h.getFile()).text())}catch(e){return null}}
 // สิ่งที่ AI เห็นในรูป (เลขบางส่วน · ชื่อ · ที่อยู่) เก็บเป็นไฟล์ในโฟลเดอร์ ใช้จับคู่รูปที่อ่านไม่ออกกับใบปลด 2 (เปิดแอปครั้งหน้ายังอยู่)
 const mkey=f=>f.dirs.concat(f.name).join('/');
-function metaPut(f,x){const o={};['part','name','addr','mru','note','more','pick','why','v2','s1','s2','ok2','vok'].forEach(k=>{const v=x[k];if(v&&(!Array.isArray(v)||v.length))o[k]=v});f.x=Object.keys(o).length?o:null;if(f.x)PC.meta[mkey(f)]=f.x;else delete PC.meta[mkey(f)];PC.metaDirty=1}
+function metaPut(f,x){const o={};['part','name','addr','mru','note','more','pick','why','v2','s1','s2','ok2','vok','stamp','ph'].forEach(k=>{const v=x[k];if(v&&(!Array.isArray(v)||v.length))o[k]=v});f.x=Object.keys(o).length?o:null;if(f.x)PC.meta[mkey(f)]=f.x;else delete PC.meta[mkey(f)];PC.metaDirty=1}
 let MTQ=Promise.resolve();function metaSave(){const p=MTQ.then(metaSave0);MTQ=p.catch(()=>{});return p}
 async function metaSave0(){if(!PC.metaDirty||!PC.root)return;PC.metaDirty=0;try{const disk=await readJson(METAN),all=mergeInto(PC.meta,PC.metaBase,disk);
  const txt=JSON.stringify(all),h=await PC.root.getFileHandle(METAN,{create:true}),w=await h.createWritable();await w.write(txt);await w.close();PC.metaBase=JSON.parse(txt)}catch(e){PC.metaDirty=1}}
@@ -627,22 +683,22 @@ async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;con
  const whos=[...new Set(jobs.map(j=>fWho(j.f,j.g)).filter(Boolean))];
  if(!auto&&await lockRead()){const o=PC.lock,both=(o.whos||[]).filter(w=>whos.indexOf(w)>=0);
   if(!confirm(lockTxt(o)+'\n\n'+(both.length?'⚠️ ซ้ำกับที่คุณจะอ่าน: '+both.join(', ')+' — อ่านซ้ำกันจะเปลืองโควตา\nแนะนำ: เลือกอ่านคนละพนักงาน (👤 เลือกอ่านของ)\n\n':'')+'จะอ่านต่อพร้อมกันไหม?'))return}
- S.busy=true;S.stop=false;S.goMsg='';pcDraw();wake(true);let i=0,ok=0,bad=0,unsure=0,stopWhy='',waitN=0,goneN=0;
+ S.busy=true;S.stop=false;S.goMsg='';pcDraw();wake(true);let i=0,ok=0,bad=0,unsure=0,stopWhy='',waitN=0,goneN=0;const kns=new Set();
  await lockWrite(true,whos);const hb=setInterval(()=>lockWrite(true,whos),60000);const err=[],t0=Date.now(),total=jobs.length;
  const P0=w=>{const n=ok+bad+unsure+err.length,e=$('goP');let eta='';if(n>=6){const left=(Date.now()-t0)/n*(total-n)/60000;eta=' · เหลืออีกประมาณ '+(left<1?'ไม่ถึง 1':Math.round(left))+' นาที'}
   const t=w||('⏳ '+n+'/'+total+' รูป · ✅ มั่นใจ '+ok+(unsure?' · ❓ ไม่มั่นใจ '+unsure:'')+(bad?' · ⚠️ อ่านไม่ออก '+bad:'')+eta);if(e)e.textContent=t;document.title='⏳ '+n+'/'+total+' · '+T0};
  let pause='';
  const one=async()=>{while(i<jobs.length&&!S.stop&&!stopWhy&&!pause){const j=jobs[i++];P0();
-  try{const d=await imgSmall(await j.f.h.getFile(),1600,.85);if(!d)throw new Error('เปิดรูปไม่ได้');
+  try{const fl=await j.f.h.getFile(),d=await imgSmall(fl,1600,.85);if(!d)throw new Error('เปิดรูปไม่ได้');if(!j.f._ph)j.f._ph=await pHash(fl)||'-';
    // ชั้นที่ 1: อ่านทั้งใบ · ชั้นที่ 2: AI อีกรุ่นอ่านเฉพาะเลขทีละตัว → ตรงกันทุกตัว + มั่นใจทั้งคู่ = ตั้งชื่อ · ไม่งั้น = "ไม่มั่นใจ" ให้คนตรวจ
    let r=j.f._r1,v=null;const ek=e=>{const m=String(e&&e.message||e),k=errKind(m);if(k){if(k==='wait')pause=pause||m;else stopWhy=m;return true}return false};
-   if(!r){try{await gap();r=await call('readPhoto',{b64:d})}catch(e){if(ek(e))return;throw e}j.f._r1=r}
+   if(!r){try{await gap();r=await call('readPhoto',{b64:d})}catch(e){if(ek(e))return;throw e}j.f._r1=r;if(r.kn)kns.add(r.kn)}
    if(r.meter){try{await gap();v=await call('readPhoto',{b64:d,verify:1,avoid:r.model||''})}catch(e){if(ek(e))return;throw e}}
-   j.f.more=r.more||[];const x=Object.assign({},r,{v2:v?v.meter:'',s1:r.sure?1:0,s2:v&&v.sure?1:0});
+   j.f.more=r.more||[];const x=Object.assign({},r,{v2:v?v.meter:'',s1:r.sure?1:0,s2:v&&v.sure?1:0,ph:j.f._ph});
    if(r.meter&&v&&v.meter===r.meter&&r.sure&&v.sure){await fSet(j.f,r.meter,j.g);x.ok2=1;ok++}
    else if(r.meter){await fSetU(j.f,r.meter,j.g);if(v&&v.meter&&v.meter!==r.meter)x.more=[v.meter].concat(x.more||[]);unsure++}
    else{await fSet(j.f,'',j.g);bad++;j.f.note=r.note||''}
-   delete j.f._r1;metaPut(j.f,x);waitN=0}
+   delete j.f._r1;delete j.f._ph;metaPut(j.f,x);waitN=0}
   catch(e){if(e&&e.name==='NotFoundError'){goneN++;j.f.gone=1}else err.push(j.f.name+': '+(e&&e.message||e))}}};
  while(true){pause='';i=0;const todo=jobs.filter(x=>x.f.st==='new'&&!x.f.gone&&!err.some(t=>t.indexOf(x.f.name+':')===0));jobs.length=0;jobs.push(...todo);if(!jobs.length)break;
   await Promise.all([one(),one()]);   // อ่านพร้อมกัน 2 รูป (เดิม 3 ชนเพดานต่อนาทีของโควตาฟรีบ่อย)
@@ -657,11 +713,12 @@ async function pcGo(auto){if(S.busy)return;clearTimeout(S.again);S.againAt=0;con
  if(day&&left){S.againAt=Date.now()+30*60000;S.again=setTimeout(()=>{if(!S.busy&&PC.root)pcGo(true)},30*60000)}
  S.goMsg=(auto?'🔁 ':'')+'✅ อ่านสองชั้นตรงกัน (มั่นใจ) '+ok+' รูป'+(unsure?' · ❓ ไม่มั่นใจ '+unsure+' รูป':'')+(bad?' · ⚠️ อ่านไม่ออก '+bad+' รูป':'')+(unsure||bad?' (กด ✏️ ตรวจ/พิมพ์เลข)':'')+(goneN?' · ข้าม '+goneN+' รูปที่เครื่องอื่นอ่าน/ย้ายไปแล้ว (กด 🔄 อ่านโฟลเดอร์ใหม่)':'')+(err.length?' · ไม่สำเร็จ '+err.length+' รูป: '+err.slice(0,3).join(' · '):'')
   +(stopWhy?' · ⏸ หยุดไว้: '+stopWhy.slice(0,120)+' — เหลือ '+left+' รูป'+(S.againAt?' · เปิดหน้านี้ทิ้งไว้ แอปจะลองอ่านต่อเองเวลา '+hm(S.againAt)+' น. (หรือกดปุ่มอ่านต่อเองภายหลัง)':' กดอ่านต่อได้ภายหลัง'):S.stop&&left?' · ⏸ หยุดแล้ว เหลือ '+left+' รูป':'');
+ if(kns.size)S.goMsg+=' · 🔑 ใช้โควตาของ '+[...kns].join(', ');
  if(day&&LS('gkey'))S.goMsg+=' · 🔑 โควตาฟรีของ '+(LS('me')||'เครื่องนี้')+' หมดแล้ววันนี้'+(others.length?' — ถ้า '+others.join(' / ')+' จะอ่านต่อ ให้เลือกชื่อที่ช่อง 🔑 แล้วกดอ่านต่อ':' — ให้คนอื่นใส่รหัสของตัวเองที่ ⚙️ ตั้งค่า แล้วอ่านต่อได้');
  if(bad)gs.forEach(g=>{if(g.files.some(f=>f.st==='bad'))S.open[g.key]=true});if(S.tab==='pc')pcDraw()}
 
 // ===== ตรวจใบปลด 2 (เทียบกับชื่อไฟล์ในโฟลเดอร์คอม) =====
-function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเครื่องวัดจาก<b>ใบปลดสาย 2</b> แล้วกด <b>ตรวจ</b> — เทียบกับรูปใบปลด 1 ในโฟลเดอร์คอม บอกว่าเหลือกี่รายที่<b>ไม่มีรูป</b> (งานเตือนไม่นับ)<br>วาง/พิมพ์เลข หรือถ่ายรูปใบ / เลือกไฟล์ Excel (.xlsx และ .xls แบบเก่า), CSV, PDF</div>
+function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเครื่องวัดจาก<b>ใบปลดสาย 2</b> แล้วกด <b>ตรวจ</b> — เทียบกับรูปใบปลด 1 ในโฟลเดอร์คอม บอกว่าเหลือกี่รายที่<b>ไม่มีรูป</b> (งานเตือน/ต่อกลับไม่นับ)<br>วาง/พิมพ์เลข หรือถ่ายรูปใบ / เลือกไฟล์ Excel (.xlsx และ .xls แบบเก่า), CSV, PDF</div>
  ${PC.ready?`<div class="dpl">📂 เทียบกับโฟลเดอร์ "${esc(PC.root.name)}" · รูปใบปลด 1 ที่ตั้งชื่อแล้ว ${PC.files.filter(f=>f.st==='ok'&&f.type==='ปลด1').length} รูป</div>${cySel()}`:`<div class="qbar">📁 ยังไม่ได้เปิดโฟลเดอร์รูปใบปลด 1 <button type="button" class="btn sm" onclick="pcOpenGo()">${PC.saved?'📂 เปิดโฟลเดอร์ "'+esc(PC.saved)+'"':'ไปเลือกโฟลเดอร์'}</button></div>`}<div id="pdW">${pdBox()}</div>
  <textarea id="inT" placeholder="55190084&#10;55190085&#10;…" oninput="cnt()"></textarea><div class="dpl" id="cntT"></div>
  <div class="row"><button type="button" class="btn" onclick="$('cam').click()">🖼️ รูปใบปลด 2</button><button type="button" class="btn" onclick="$('fl').click()">📄 เลือกไฟล์</button><button type="button" class="btn f" onclick="check('')">🔎 ตรวจ</button><button type="button" class="btn" onclick="$('inT').value='';cnt();S.res=null;S.info={};S.own={};S.mru={};S.tripOf={};if(S.cyc==='pend')S.cyc='last';$('res').innerHTML='';msg('')">ล้าง</button></div>
@@ -770,14 +827,14 @@ function ownMap(r,mOf){const mw={};PC.files.forEach(f=>{const mr=f.x&&f.x.mru;if
    else if(mOf[x.m])o=Object.assign(fromF(mOf[x.m].f),{how:'เดาจากรูปที่อ่านไม่ออกที่อาจเป็นเลขนี้'});
    else if(x.near&&x.near.length)o=Object.assign(fromF(x.near[0]),{how:'เดาจากรูปเลขใกล้เคียง'});
    else if(x.old)o=Object.assign({who:x.old.who||'',trip:tr},{how:'เดาจากคนที่ส่งรูปรอบก่อน'});
-   else if(x.warn)o=Object.assign({who:x.warn.who||'',trip:tr},{how:'เดาจากคนที่ส่งรูปงานเตือน'});
+   else if(x.warn)o=Object.assign({who:x.warn.who||'',trip:tr},{how:'เดาจากคนที่ส่งรูป'+(x.warn.type||'งานเตือน')});
    else if(pi&&pi.who)o={who:pi.who,trip:tr||pi.trip||'',how:'ตามที่เดาไว้ครั้งก่อน'};
    else o={who:'',trip:tr,how:''}}
   x.own=o;const k=o.who+'|'+o.trip;(G[k]=G[k]||{who:o.who,trip:o.trip,no:[],yes:[],bad:0})[x.hit.length?'yes':'no'].push(x)});
  PC.files.forEach(f=>{if(f.st!=='bad'||f.type!=='ปลด1'||(r.inC&&!r.inC(f)))return;const k=(f.who||'')+'|'+norm(f.trip),k2=(f.who||'')+'|'+(r.trip||'');(G[k]||G[k2]||(G[k]={who:f.who||'',trip:norm(f.trip),no:[],yes:[],bad:0})).bad++});
  const tk=t=>{const i=tIx(t);return i<0?99:i};
  return {groups:Object.values(G).sort((a,b)=>(!a.who)-(!b.who)||(b.no.length>0)-(a.no.length>0)||a.who.localeCompare(b.who,'th')||tk(a.trip)-tk(b.trip))}}
-const gTxt=(g,short)=>(short?'':'ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1 · ')+(g.who?'👤 '+g.who:'❓ ยังไม่รู้ผู้ปฏิบัติงาน')+(g.trip?' ทริป '+g.trip:'')+' — '+g.no.length+' ราย\n'+g.no.map((x,i)=>(i+1)+'. '+x.m+(S.info[x.m]?' '+S.info[x.m]:'')+(x.warn?' (มีแค่รูปงานเตือน)':'')).join('\n')+(g.bad?'\n⚠️ รูปใบปลด 1 ที่อ่านเลขไม่ออก '+g.bad+' รูป (ช่วยถ่ายใหม่ให้เห็นเลขชัด)':'');
+const gTxt=(g,short)=>(short?'':'ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1 · ')+(g.who?'👤 '+g.who:'❓ ยังไม่รู้ผู้ปฏิบัติงาน')+(g.trip?' ทริป '+g.trip:'')+' — '+g.no.length+' ราย\n'+g.no.map((x,i)=>(i+1)+'. '+x.m+(S.info[x.m]?' '+S.info[x.m]:'')+(x.warn?' (มีแค่รูป'+(x.warn.type||'งานเตือน')+')':'')).join('\n')+(g.bad?'\n⚠️ รูปใบปลด 1 ที่อ่านเลขไม่ออก '+g.bad+' รูป (ช่วยถ่ายใหม่ให้เห็นเลขชัด)':'');
 const grpSum=()=>'สรุปใบปลด 2 แยกตามผู้ปฏิบัติงาน ('+(S.res&&S.res.scope||'')+')\n'+(S.grp||[]).map(g=>(g.who||'ยังไม่รู้ผู้ปฏิบัติงาน')+(g.trip?' ทริป '+g.trip:'')+': ใบปลด 2 '+(g.no.length+g.yes.length)+' · มีรูป '+g.yes.length+' · ไม่มีรูป '+g.no.length+(g.bad?' · รูปอ่านไม่ออก '+g.bad:'')).join('\n');
 function setOwn(m,w){if(!w)return;S.own[m]=w;const it=PD.items[m];if(it){it.who=w;it.whoSet=1;pdSave()}resDraw();toast('ตั้งผู้ปฏิบัติงานของ '+m+' เป็น '+w+' แล้ว')}
 function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no=L.filter(x=>!x.hit.length),yes=L.filter(x=>x.hit.length),nn=no.filter(x=>x.near&&x.near.length),ix=f=>PC.files.indexOf(f),ot=yes.filter(x=>x.other).length;
@@ -799,7 +856,7 @@ function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no
   <table class="gt"><tr><th>ผู้ปฏิบัติงาน</th><th>ทริป</th><th>ใบปลด 2</th><th>✅ มีรูป</th><th>❌ ไม่มีรูป</th><th>⚠️ รูปอ่านไม่ออก</th></tr>${ow.groups.map((g,i)=>`<tr${g.no.length?' class="bad"':''} onclick="document.getElementById('g${i}').scrollIntoView({behavior:'smooth'})"><td>${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้ผู้ปฏิบัติงาน'}</td><td>${esc(g.trip||'-')}</td><td>${g.no.length+g.yes.length}</td><td>${g.yes.length}</td><td><b>${g.no.length}</b></td><td>${g.bad||'-'}</td></tr>`).join('')}</table>`}
  S.noTxt='ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: '+no.length+' ราย (จาก '+L.length+')\n'+ow.groups.filter(g=>g.no.length).map(g=>gTxt(g,1)).join('\n');
  if(no.length)h+=`<div class="row"><button type="button" class="btn sm" onclick="copyTxt(S.noTxt,'คัดลอกรายการที่ไม่มีรูปแล้ว')">📋 คัดลอกทั้งหมด</button><button type="button" class="btn sm" onclick="lineShare(S.noTxt)">💬 ส่ง LINE ทั้งหมด</button><button type="button" class="btn sm" onclick="xls()">📊 Excel</button></div>`;
- const noRow=(x,i)=>`<div class="slr bad"><span class="dpl" style="min-width:26px">${i+1}.</span><span class="m">${esc(x.m)}</span><span class="s">${inf(x.m)?'🏠 '+esc(inf(x.m))+'<br>':''}${x.own.how?'<span class="dpl">👤 '+esc(x.own.how)+'</span><br>':''}${x.old?'📅 มีรูปแค่<b>รอบก่อน</b> ('+hitTxt(x.old)+') รอบนี้ยังไม่มีรูป <button type="button" class="btn sm" onclick="fView('+ix(x.old)+')">🖼️ ดูรูป</button><br>':''}${x.warn?'📎 มีแค่รูป<b>งานเตือน</b> ('+hitTxt(x.warn)+') ยังไม่มีรูปใบปลด 1 <button type="button" class="btn sm" onclick="fView('+ix(x.warn)+')">🖼️ ดูรูป</button><br>':''}${mOf[x.m]?'🔗 อาจเป็นรูปที่อ่านไม่ออก ('+esc(mOf[x.m].k.why)+') <button type="button" class="btn sm" onclick="fView('+ix(mOf[x.m].f)+')">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo('+ix(mOf[x.m].f)+',\''+x.m+'\')">✔ ใช่ ใช้เลข '+esc(x.m)+'</button><br>':''}${x.near&&x.near.length?x.near.map(f=>`อาจเป็นรูป <b>${esc(f.meter)}</b> (${hitTxt(f)}) — AI อาจอ่านเลขเพี้ยน <button type="button" class="btn sm" onclick="fView(${ix(f)})">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo(${ix(f)},'${esc(x.m)}')">✔ ใช่ ใช้เลข ${esc(x.m)}</button>`).join('<br>'):x.warn||x.old||mOf[x.m]?'':'ไม่มีรูป'}</span><select class="own" title="ผู้ปฏิบัติงาน" onchange="setOwn('${x.m}',this.value)"><option value="">${x.own.who?'เปลี่ยนผู้ปฏิบัติงาน…':'เลือกผู้ปฏิบัติงาน…'}</option>${whoList().map(w=>`<option${w===x.own.who?' selected':''}>${esc(w)}</option>`).join('')}</select></div>`;
+ const noRow=(x,i)=>`<div class="slr bad"><span class="dpl" style="min-width:26px">${i+1}.</span><span class="m">${esc(x.m)}</span><span class="s">${inf(x.m)?'🏠 '+esc(inf(x.m))+'<br>':''}${x.own.how?'<span class="dpl">👤 '+esc(x.own.how)+'</span><br>':''}${x.old?'📅 มีรูปแค่<b>รอบก่อน</b> ('+hitTxt(x.old)+') รอบนี้ยังไม่มีรูป <button type="button" class="btn sm" onclick="fView('+ix(x.old)+')">🖼️ ดูรูป</button><br>':''}${x.warn?'📎 มีแค่รูป<b>'+esc(x.warn.type||'งานเตือน')+'</b> ('+hitTxt(x.warn)+') ยังไม่มีรูปใบปลด 1 <button type="button" class="btn sm" onclick="fView('+ix(x.warn)+')">🖼️ ดูรูป</button><br>':''}${mOf[x.m]?'🔗 อาจเป็นรูปที่อ่านไม่ออก ('+esc(mOf[x.m].k.why)+') <button type="button" class="btn sm" onclick="fView('+ix(mOf[x.m].f)+')">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo('+ix(mOf[x.m].f)+',\''+x.m+'\')">✔ ใช่ ใช้เลข '+esc(x.m)+'</button><br>':''}${x.near&&x.near.length?x.near.map(f=>`อาจเป็นรูป <b>${esc(f.meter)}</b> (${hitTxt(f)}) — AI อาจอ่านเลขเพี้ยน <button type="button" class="btn sm" onclick="fView(${ix(f)})">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo(${ix(f)},'${esc(x.m)}')">✔ ใช่ ใช้เลข ${esc(x.m)}</button>`).join('<br>'):x.warn||x.old||mOf[x.m]?'':'ไม่มีรูป'}</span><select class="own" title="ผู้ปฏิบัติงาน" onchange="setOwn('${x.m}',this.value)"><option value="">${x.own.who?'เปลี่ยนผู้ปฏิบัติงาน…':'เลือกผู้ปฏิบัติงาน…'}</option>${whoList().map(w=>`<option${w===x.own.who?' selected':''}>${esc(w)}</option>`).join('')}</select></div>`;
  const yesRow=x=>`<div class="slr"><span class="m">${esc(x.m)}</span><span class="s">${x.other?'📂 <b>อยู่คนละทริป</b>: ':''}${x.hit.map(hitTxt).join(' · ')}${inf(x.m)?' · 🏠 '+esc(inf(x.m)):''}</span><button type="button" class="btn sm" onclick="fView(${ix(x.hit[0])})">🖼️ ดูรูป</button></div>`;
  h+=ow.groups.map((g,gi)=>`<div class="grp" id="g${gi}"><div class="row" style="margin:0"><b style="flex:1">${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้ผู้ปฏิบัติงาน'}${g.trip?' · ทริป '+esc(g.trip):''}</b><span class="dpl">${g.no.length?'<b style="color:var(--bad)">❌ ไม่มีรูป '+g.no.length+'</b> · ':''}✅ มีรูป ${g.yes.length}</span>${g.no.length?`<button type="button" class="btn sm" onclick="copyTxt(gTxt(S.grp[${gi}]),'คัดลอกของ ${esc(g.who||'ที่ยังไม่รู้')} แล้ว')">📋 คัดลอก</button><button type="button" class="btn sm" onclick="lineShare(gTxt(S.grp[${gi}]))">💬 ส่ง LINE</button>`:''}</div>
   ${!g.who&&g.no.length?'<div class="dpl">เลือกคนที่ช่องด้านขวาของแต่ละราย แอปจำไว้ (ครั้งหน้าไม่ต้องเลือกซ้ำ)</div>':''}${g.no.map(noRow).join('')}
@@ -808,7 +865,7 @@ function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no
 async function fixTo(j,m){const f=PC.files[j];if(!f)return;try{await fSet(f,m,f);await logFlush();toast('ตั้งชื่อรูปเป็นเลข '+m+' แล้ว');check()}catch(e){toast('เปลี่ยนชื่อไม่ได้: '+(e&&e.message||e),false)}}
 // ส่งออกรายการที่ไม่มีรูป (เปิดด้วย Excel ได้)
 function xls(){const r=S.res;if(!r)return;const rows=[['ลำดับ','ผู้ปฏิบัติงาน','ทริป','เครื่องวัดเลขที่','ชื่อ / ที่อยู่ (จากใบปลด 2)','ผลตรวจ','เลขใกล้เคียงในรูป']];let n=0;
- (S.grp||[]).forEach(g=>g.no.forEach(x=>rows.push([++n,g.who||'ยังไม่รู้',g.trip||'',x.m,S.info[x.m]||'',x.warn?'มีแค่รูปงานเตือน ไม่มีรูปใบปลด 1':'ไม่มีรูปใบปลด 1',(x.near||[]).map(f=>f.meter+' ('+(f.who||'-')+' ทริป '+(f.trip||'-')+')').join(', ')])));
+ (S.grp||[]).forEach(g=>g.no.forEach(x=>rows.push([++n,g.who||'ยังไม่รู้',g.trip||'',x.m,S.info[x.m]||'',x.warn?'มีแค่รูป'+(x.warn.type||'งานเตือน')+' ไม่มีรูปใบปลด 1':'ไม่มีรูปใบปลด 1',(x.near||[]).map(f=>f.meter+' ('+(f.who||'-')+' ทริป '+(f.trip||'-')+')').join(', ')])));
  const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ใบปลด2 ไม่มีรูป '+dTh(day0(0))+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
@@ -816,7 +873,7 @@ function xls(){const r=S.res;if(!r)return;const rows=[['ลำดับ','ผู
 function helpDraw(){$('body').innerHTML=`<div class="slh">
  <b>1) บันทึกรูปจาก LINE ลงคอม</b><br>
  · ใช้ LINE บนคอม: เปิดอัลบั้ม/รูปในกลุ่ม → เลือกทั้งหมด → <b>บันทึก</b> → เลือกโฟลเดอร์<br>
- · ตั้งโฟลเดอร์แบบนี้: <code>ใบปลด / 12-12-2569 / บาส ปลด1 ทริป 500</code> (งานเตือนใส่คำว่า <code>เตือน</code>) — แอปอ่านวันที่ ทริป และชื่อคนจากชื่อโฟลเดอร์<br>
+ · ตั้งโฟลเดอร์แบบนี้: <code>ใบปลด / 12-12-2569 / บาส ปลด1 ทริป 500</code> (งานเตือนใส่คำว่า <code>เตือน</code> · งานต่อกลับใส่คำว่า <code>ต่อกลับ</code>) — แอปอ่านวันที่ ทริป และชื่อคนจากชื่อโฟลเดอร์<br>
  · ส่งมาเป็นอัลบั้มหรือรูปเดี่ยวก็ได้ · ลืมแยกโฟลเดอร์ก็ได้ แอปแยกตามชื่ออัลบั้มของ LINE ให้ (ไฟล์ที่ขึ้นต้น <code>LINE_ALBUM_</code>)<br><br>
  <b>2) ให้แอปเปลี่ยนชื่อรูป</b> (Chrome/Edge บนคอม)<br>
  · แท็บ 📁 จัดรูปในคอม → <b>📁 เลือกโฟลเดอร์ใบปลด</b> (ครั้งแรกครั้งเดียว · กด "แก้ไขไฟล์" / "Allow" ให้แอป)<br>
@@ -836,7 +893,7 @@ function helpDraw(){$('body').innerHTML=`<div class="slh">
  · รายที่ตรวจแล้ว<b>ยังไม่มีรูป</b> แอปเก็บเข้า <b>📌 ค้างตรวจ</b> ให้เอง (พร้อมชื่อ/ที่อยู่) · ได้รูปเพิ่มทีหลัง กด <b>🔄 ตรวจรายการค้างอีกครั้ง</b> ไม่ต้องใส่รูป/ไฟล์/เลขใหม่ · มีรูปแล้วแอปเอาออกจากรายการเอง · ลูกค้าจ่ายแล้ว/ยกเลิก กด ✖ เอาออก<br>
  · ทริปวนทุกเดือน: <b>${TRIPS.join(' → ')}</b> จบแล้วเริ่ม 400 ใหม่ · แอปเทียบกับ<b>ทุกรูปในโฟลเดอร์ที่เปิด</b> (ไม่แบ่งรอบ) — แนะนำจัดโฟลเดอร์: <b>โฟลเดอร์ใหญ่ของแต่ละเดือน → ทริป 700 → บาส / เดียร์</b> แล้วเปิดโฟลเดอร์ของเดือนนั้น · ทริปเลือกอัตโนมัติ หรือเลือกเองได้ · รูปที่อยู่คนละทริปนับว่ามีรูป แต่บอกให้รู้<br>
  · แท็บ 🔎 ตรวจใบปลด 2 → วางเลข / รูปใบ / ไฟล์ Excel·PDF → กด <b>🔎 ตรวจ</b><br>
- · บอกทันทีว่าเหลือกี่รายที่<b>ไม่มีรูปใบปลด 1</b> (งานเตือนไม่นับ) · เลขที่ต่าง 1 ตัว แอปถามว่าใช่รูปเดียวกันไหม · คัดลอก / ส่ง LINE / Excel ได้<br>
+ · บอกทันทีว่าเหลือกี่รายที่<b>ไม่มีรูปใบปลด 1</b> (งานเตือน/ต่อกลับไม่นับ) · เลขที่ต่าง 1 ตัว แอปถามว่าใช่รูปเดียวกันไหม · คัดลอก / ส่ง LINE / Excel ได้<br>
  · <b>รูปที่อ่านไม่ออก</b> ตรวจใบปลด 2 แล้วจะมีส่วน 🔗 จับคู่ให้: แอปเทียบ <b>เลขบางส่วน</b> (เช่น 5519??99) · <b>ชื่อ</b> · <b>บ้านเลขที่</b> ที่ AI เห็นในรูป กับใบปลด 2 ที่ยังไม่มีรูป → 🎯 น่าจะเป็น… กด ✔ ใช่<br>
  · ยังไม่เจอ → กด <b>🤖 ให้ AI ดูใหม่แบบละเอียด</b> (ปรับภาพให้ชัด + รุ่นอ่านแม่น + ส่งรายการใบปลด 2 ให้เทียบ) · ในหน้าพิมพ์เลขกด <b>E</b> = ปรับภาพให้ชัดช่วยดูด้วยตา<br>
  · กันปัญหาตั้งแต่ต้น: กด <button type="button" class="btn sm" onclick="copyTxt(GUIDE,'คัดลอกวิธีถ่ายรูปแล้ว')">📋 วิธีถ่ายรูปให้พนักงาน</button> แล้ววางในกลุ่ม LINE<br>
@@ -847,7 +904,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-16b';
+const BUILD='2026-12-16c';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});

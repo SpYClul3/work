@@ -6,7 +6,7 @@ const URL0 = 'file://' + path.join(__dirname, '..', 'index.html');
 const API = 'https://script.google.com/macros/s/TEST/exec';
 let pass = 0, fail = 0;
 const jpgW = b64 => { const u = Buffer.from(String(b64).split(',')[1] || '', 'base64'); for (let i = 0; i < u.length - 9; i++) if (u[i] === 0xFF && (u[i + 1] === 0xC0 || u[i + 1] === 0xC2)) return u.readUInt16BE(i + 7); return 0; };
-const DLG = [], MIN = { n: 0 }, VER = [];
+const DLG = [], MIN = { n: 0 }, VER = [], POOL = [];
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } };
 
 (async () => {
@@ -25,10 +25,15 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     else if (b.fn === 'check') res = { ok: true, data: { wait: 0, bad: 1, list: b.args.list.map(m => m === '55190084' ? { m, hit: [rows[0]] } : m === '55190048' ? { m, hit: [], near: [rows[0]] } : { m, hit: [], near: [] }) } };
     else if (b.fn === 'list') res = { ok: true, data: { rows, wait: 0, bad: 1 } };
     else if (b.fn === 'add') res = { ok: true, data: b.args.meta.key === 'dupkey' ? { dup: true } : { id: 'U' + b.args.meta.key } };
-    else if (b.fn === 'readPhoto' && b.args.verify) { const w = jpgW(b.args.b64); VER.push(b.args.avoid); res = { ok: true, data: w === 29 ? { meter: '55190064', sure: true, model: 'gemini-2.5-flash-lite' } : w === 30 ? { meter: '55190030', sure: false } : { meter: ({ 20: '55190084', 22: '55190084', 23: '42060452', 24: '97143939', 27: '31415926', 29: '', 30: '55190030' })[w] || '', sure: true, model: 'gemini-2.5-flash-lite' } }; }
-    else if (b.fn === 'readPhoto') { const w = jpgW(b.args.b64); if (w === 29 || w === 30) res = { ok: true, data: { meter: w === 29 ? '55190084' : '55190030', sure: true, model: 'gemini-3.5-flash-lite' } }; else res = w === 25 ? { ok: false, error: 'AI ใช้ครบโควตาฟรีวันนี้แล้ว (เริ่มนับใหม่ประมาณ 14:00-15:00 น.) ระบบจะลองใหม่เอง' } : w === 28 ? { ok: true, data: b.args.deep ? { meter: '', pick: /12345678/.test((b.args.cands || []).join()) ? '12345678' : '', why: 'ชื่อตรง', part: '1234??78' } : { meter: '', note: 'นิ้วบัง', part: '1234?6?8', name: 'นายสมชาย ใจดี', addr: '12/3 ซ.สุขุมวิท 5' } } : (w === 27 && !MIN.n++) ? { ok: false, error: 'AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ' } : { ok: true, data: { sure: true, model: 'gemini-3.5-flash-lite', meter: ({ 20: '55190084', 22: '55190084', 23: '42060452', 24: '97143939', 27: '31415926' })[w] || '', note: w === 21 ? 'รูปเบลอ' : '', more: w === 21 ? ['55190099'] : [] } }; }
+    else if (b.fn === 'readPhoto' && b.args.verify) { const w = jpgW(b.args.b64); VER.push(b.args.avoid); res = { ok: true, data: w === 29 ? { meter: '55190064', sure: true, model: 'gemini-2.5-flash-lite' } : w === 30 ? { meter: '55190030', sure: false } : { meter: ({ 20: '55190084', 22: '55190084', 23: '42060452', 24: '97143939', 27: '31415926', 29: '', 30: '55190030', 32: '55190032' })[w] || '', sure: true, model: 'gemini-2.5-flash-lite' } }; }
+    else if (b.fn === 'readPhoto') { const w = jpgW(b.args.b64); if (w === 29 || w === 30) res = { ok: true, data: { meter: w === 29 ? '55190084' : '55190030', sure: true, model: 'gemini-3.5-flash-lite' } }; else res = w === 25 ? { ok: false, error: 'AI ใช้ครบโควตาฟรีวันนี้แล้ว (เริ่มนับใหม่ประมาณ 14:00-15:00 น.) ระบบจะลองใหม่เอง' } : w === 28 ? { ok: true, data: b.args.deep ? { meter: '', pick: /12345678/.test((b.args.cands || []).join()) ? '12345678' : '', why: 'ชื่อตรง', part: '1234??78' } : { meter: '', note: 'นิ้วบัง', part: '1234?6?8', name: 'นายสมชาย ใจดี', addr: '12/3 ซ.สุขุมวิท 5' } } : (w === 27 && !MIN.n++) ? { ok: false, error: 'AI ไม่ว่าง (โควตาฟรีจำกัดต่อนาที) รอ 1 นาทีแล้วอ่านต่อ' } : { ok: true, data: { sure: true, model: 'gemini-3.5-flash-lite', meter: ({ 20: '55190084', 22: '55190084', 23: '42060452', 24: '97143939', 27: '31415926', 32: '55190032' })[w] || '', note: w === 21 ? 'รูปเบลอ' : '', more: w === 21 ? ['55190099'] : [], stamp: w === 32 ? '2026-12-01' : '', kn: w === 32 ? 'เดียร์' : undefined } }; }
     else if (b.fn === 'setKey') res = b.args.key === '24682468' ? { ok: true, data: { ok: true } } : { ok: false, error: 'x' };
     else if (b.fn === 'set') res = { ok: true, data: rows[0] };
+    else if (/^pool/.test(b.fn)) { const L = () => ({ list: POOL.map(e => ({ n: e.n, tail: e.k.slice(-4), out: '' })), central: true });
+      if (b.fn === 'poolAdd' && b.args.consent !== true) res = { ok: false, error: 'ต้องติ๊กยืนยัน' };
+      else { if (b.fn === 'poolAdd') { const i = POOL.findIndex(e => e.n === b.args.n); if (i >= 0) POOL.splice(i, 1); POOL.push({ n: b.args.n, k: b.args.gkey }); }
+        if (b.fn === 'poolDel') { const i = POOL.findIndex(e => e.n === b.args.n); if (i >= 0) POOL.splice(i, 1); }
+        res = { ok: true, data: L() }; } }
     else res = { ok: false, error: 'ไม่รู้จักคำสั่ง' };
     await rt.fulfill({ contentType: 'application/json', body: JSON.stringify(res) });
   });
@@ -523,6 +528,64 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
       window.confirm = () => true; gkDel('บาส'); closeSet(); o.del = gkL().map(e => e.n).join();
       gkSave([]); LSset('gkey', ''); LSset('me', me0); return o; });
     ok(mk.two === 'บาส,เดียร์' && mk.cur && mk.basOut && mk.back && mk.pick && mk.list && mk.central && mk.del === 'เดียร์' && mk.blank && mk.fill, 'จำรหัส AI ได้หลายคน + สลับคน + บอกโควตาหมด: ' + JSON.stringify(mk));
+  }
+  // ---- รอบ 16 ธ.ค.: งานต่อกลับ · รูปหน้าตาเหมือนกัน · วันที่บนรูป · รหัส AI ของทีม ----
+  {
+    await pg.evaluate(async () => {
+      S.waitScale = 0.01;
+      const jpg = window.__jpg, T = Date.UTC(2026, 11, 12, 5);
+      const mkDir = (name) => { const d = { kind: 'directory', name, kids: new Map() };
+        d.entries = async function* () { for (const [n, h] of Array.from(d.kids)) yield [n, h]; };
+        d.getFileHandle = async (n, o) => { const h = d.kids.get(n); if (h && h.kind === 'file') return h; if (o && o.create) return mkF(d, n, new Blob([]), Date.now()); throw new DOMException('no', 'NotFoundError'); };
+        d.removeEntry = async n => { if (!d.kids.delete(n)) throw new DOMException('no', 'NotFoundError'); };
+        d.queryPermission = async () => 'granted'; d.requestPermission = async () => 'granted';
+        d.sub = n => { const x = mkDir(n); d.kids.set(n, x); return x; }; return d; };
+      const mkF = (dir, name, blob, lm) => { const f = { kind: 'file', name, blob, lm };
+        f.getFile = async () => new File([f.blob], f.name, { lastModified: f.lm, type: 'image/jpeg' });
+        f.move = async nn => { if (dir.kids.has(nn)) throw new Error('มีชื่อนี้แล้ว'); dir.kids.delete(f.name); f.name = nn; dir.kids.set(nn, f); };
+        f.createWritable = async o => { let parts = o && o.keepExistingData ? [await f.blob.text()] : [], pos = 0; return { seek: async p => { pos = p; }, write: async t => { parts.push(typeof t === 'string' ? t : await t.text()); }, close: async () => { f.blob = new Blob(parts); } }; };
+        dir.kids.set(name, f); return f; };
+      const root = mkDir('ใบปลด รอบ 3'), d = root.sub('12-12-2569'), rc = d.sub('บาส ต่อกลับ ทริป 500'), p1 = d.sub('เดียร์ ปลด1 ทริป 600');
+      const im = await jpg(32); mkF(rc, 'r1.jpg', im, T); mkF(p1, 'p1.jpg', im, T);
+      window.__root3 = root; window.showDirectoryPicker = async () => root;
+    });
+    await pg.evaluate(() => pcPick());
+    await pg.waitForFunction(() => PC.root && PC.root.name === 'ใบปลด รอบ 3' && !PC.scanning && PC.files.length === 2, null, { timeout: 10000 });
+    const G3 = await pg.evaluate(() => PC.groups.map(g => [g.key, g.type, g.trip, g.who].join('|')).sort());
+    ok(G3.join(';') === '12-12-2569/บาส ต่อกลับ ทริป 500|ต่อกลับ|500|บาส;12-12-2569/เดียร์ ปลด1 ทริป 600|ปลด1|600|เดียร์', 'โฟลเดอร์งานต่อกลับ: ' + G3.join(' ; '));
+    await pg.evaluate(() => { PC.groups.forEach(g => g.on = true); return pcGo(); });
+    await pg.waitForFunction(() => !S.busy && PC.files.every(f => f.st !== 'new'), null, { timeout: 20000 });
+    const nm3 = await pg.evaluate(() => { const o = []; const w = (d, p) => d.kids.forEach((h, n) => h.kind === 'file' ? (/^_/.test(n) || o.push(p + n)) : w(h, p + n + '/')); w(window.__root3, ''); return o.sort(); });
+    ok(nm3.join(';') === '12-12-2569/บาส ต่อกลับ ทริป 500/55190032 12-12-2569 ต่อกลับ ทริป 500 บาส.jpg;12-12-2569/เดียร์ ปลด1 ทริป 600/55190032 12-12-2569 ปลด1 ทริป 600 เดียร์.jpg', 'ตั้งชื่อไฟล์งานต่อกลับ: ' + nm3.join(' ; '));
+    const body3 = await pg.textContent('#body');
+    ok(/🔌 ต่อกลับ/.test(body3), 'สรุปแยกพนักงานมีช่องต่อกลับ');
+    ok(/รูปหน้าตาเหมือนกัน\s*1\s*ชุด/.test(body3), 'เจอรูปเดียวกันที่ใช้กับ 2 งาน: ' + (body3.match(/รูปหน้าตา[^(]*/) || [''])[0]);
+    ok(/วันที่บนรูปไม่ตรงวันที่ของโฟลเดอร์\s*2\s*รูป/.test(body3) && /01\/12\/2569/.test(body3), 'เตือนวันที่บนรูปไม่ตรงวันที่ของโฟลเดอร์');
+    ok(/ใช้โควตาของ เดียร์/.test(body3), 'บอกว่าใช้โควตาของใคร');
+    const meta3 = await pg.evaluate(async () => { const h = await window.__root3.getFileHandle(METAN); return JSON.parse(await (await h.getFile()).text()); });
+    const mv = Object.values(meta3);
+    ok(mv.length === 2 && mv.every(x => /^[0-9a-f]{64}$/.test(x.ph) && x.stamp === '2026-12-01'), 'บันทึกลายนิ้วมือรูป + วันที่บนรูปลงไฟล์ข้อมูลรูป: ' + JSON.stringify(mv).slice(0, 200));
+    // ใบปลด 2: รูปงานต่อกลับไม่นับเป็นรูปใบปลด 1
+    const w3 = await pg.evaluate(() => { const f = PC.files.find(x => x.type === 'ต่อกลับ'); return !!f && f.type === 'ต่อกลับ'; });
+    ok(w3, 'รูปในโฟลเดอร์ต่อกลับเป็นงานต่อกลับ');
+    // หารูปซ้ำในรูปที่อ่านไว้ก่อน (ยังไม่มีลายนิ้วมือ)
+    const ph = await pg.evaluate(async () => { PC.files.forEach(f => { if (f.x) { delete f.x.ph; PC.meta[mkey(f)] = f.x; } }); DPM = { k: null, v: [] }; pcDraw();
+      const before = /ยังไม่ได้เทียบหารูปซ้ำ/.test($('body').textContent); await phAll(); return { before, after: PC.files.every(f => /^[0-9a-f]{64}$/.test(f.x.ph)), dup: dupPhotos().length }; });
+    ok(ph.before && ph.after && ph.dup === 1, 'ปุ่มหารูปซ้ำในรูปเก่า: ' + JSON.stringify(ph));
+    // รหัส AI ของทีม: ต้องติ๊กยินยอม · เพิ่ม · ย้ายรหัสในเครื่องขึ้นเซิร์ฟเวอร์ · ลบ · หน้าเว็บไม่เก็บรหัสต่อ
+    const pl = await pg.evaluate(async () => { const o = {}; window.confirm = () => true;
+      openSet(); $('plBox').open = true; await plLoad(); o.empty = /ยังไม่มีรหัสของทีม/.test($('plList').textContent);
+      $('plN').value = 'ก๊อต'; $('plK').value = 'AIzaGOT_gggggggggggggggggggggggggggg'; $('plC').checked = false; await plAdd(); o.needC = /ติ๊กยืนยัน/.test($('setMsg').textContent);
+      $('plC').checked = true; await plAdd(); o.added = /ก๊อต/.test($('plList').textContent) && /…gggg/.test($('plList').textContent) && $('plK').value === '';
+      gkSave([{ n: 'บาส', k: 'AIzaBAS_aaaaaaaaaaaaaaaaaaaaaaaaaaaa', out: 0 }, { n: 'เดียร์', k: 'AIzaDEAR_bbbbbbbbbbbbbbbbbbbbbbbbbbb', out: 0 }]); LSset('gkey', 'AIzaBAS_aaaaaaaaaaaaaaaaaaaaaaaaaaaa');
+      plShow(null); o.mvBtn = $('plMv').style.display !== 'none' && /2 คน/.test($('plMv').textContent);
+      await plMove(); o.moved = /ย้ายแล้ว 2 คน/.test($('setMsg').textContent) && !LS('gkeys') && !LS('gkey') && /บาส/.test($('plList').textContent) && /เดียร์/.test($('plList').textContent);
+      await plDel('ก๊อต'); o.del = !/ก๊อต/.test($('plList').textContent);
+      o.noKeyInPage = !$('plList').innerHTML.includes('AIzaBAS') && !document.body.innerHTML.includes('AIzaDEAR');
+      closeSet(); INFO = Object.assign({}, INFO || {}, { pool: 2 }); o.txt = /รหัส AI ของทีม \(2 คน/.test(gkTxt()) && /ของทีม/.test(gkPick());
+      return o; });
+    ok(Object.values(pl).every(Boolean) && POOL.map(e => e.n).join() === 'บาส,เดียร์', 'รหัส AI ของทีม (เพิ่ม/ย้าย/ลบ): ' + JSON.stringify(pl) + ' ' + POOL.map(e => e.n));
+    ok(calls.filter(c => c.fn === 'poolAdd').every(c => c.args.consent === true), 'ส่งการยินยอมไปทุกครั้ง');
   }
   ok(!errs.length, 'ไม่มี error ในหน้า: ' + errs.join(' | '));
   await br.close();
