@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 24;
+var VER = 25;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -225,6 +225,8 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 function clean_(s) { return String(s == null ? '' : s).replace(/[\\/:*?"<>|\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim(); }
 function thDigits_(s) { return String(s == null ? '' : s).replace(/[๐-๙]/g, function (c) { return String('๐๑๒๓๔๕๖๗๘๙'.indexOf(c)); }); }
 function num_(s) { return thDigits_(s).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); }
+// เลขเครื่องวัด 8 หลัก: เก็บเลข 0 ข้างหน้าไว้ (อาจขึ้นต้นด้วย 0) · เลขที่ระบบเติม 0 ข้างหน้าจนยาว → ใช้ 8 ตัวท้าย
+function meter_(s) { var d = thDigits_(s).replace(/\D/g, ''); return d.length > 8 && /^0+$/.test(d.slice(0, -8)) ? d.slice(-8) : d; }
 function pad2_(n) { return (n < 10 ? '0' : '') + n; }
 function dayTh_(d) { return d.slice(8, 10) + '-' + d.slice(5, 7) + '-' + (+d.slice(0, 4) + 543); }
 function today_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
@@ -569,7 +571,7 @@ function readPhoto0_(a) {
   var cands = (Array.isArray(a.cands) ? a.cands : []).slice(0, 300).map(function (x) { return String(x || '').replace(/[\r\n\t<>]+/g, ' ').slice(0, 120).trim(); }).filter(Boolean);
   var r = ai_(b, { deep: !!a.deep, cands: cands });
   var ok = goodMeter_(r.meter), ids = {};
-  cands.forEach(function (c) { var m = num_(c.split(' ')[0]); if (goodMeter_(m)) ids[m] = 1; });
+  cands.forEach(function (c) { var m = meter_(c.split(' ')[0]); if (goodMeter_(m)) ids[m] = 1; });
   var pick = ids[r.pick] ? r.pick : '';
   return { meter: ok ? r.meter : '', mru: r.mru || '', more: r.more || [], note: ok ? '' : (r.note || 'อ่านเลขไม่ได้'),
     name: r.name || '', addr: r.addr || '', part: r.part || '', pick: pick, why: pick ? r.why || '' : '',
@@ -597,7 +599,7 @@ function verify_(b64, avoid) {
     + 'sure = true เฉพาะเมื่อเห็นทุกตัวชัดเจน ไม่มีตัวไหนที่อาจเป็นเลขอื่นได้ (เช่น 3/8 1/7 5/6 0/8 0/6 2/7 4/9) · ถ้าไม่ชัดแม้ตัวเดียว sure = false · ห้ามเดา\n'
     + '{"digits":[],"meter":"","sure":false,"note":""}';
   var r = gem_([{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt }], { only: order, think: true, max: 1500, avoid: avoid }), o = r.out || {};
-  var meter = num_(o.meter), dg = (Array.isArray(o.digits) ? o.digits : []).map(function (d) { return thDigits_(String(d)).replace(/\D/g, ''); }).join('');
+  var meter = meter_(o.meter), dg = (Array.isArray(o.digits) ? o.digits : []).map(function (d) { return thDigits_(String(d)).replace(/\D/g, ''); }).join('');
   var ok = goodMeter_(meter);
   return { meter: ok ? meter : '', sure: ok && o.sure === true && (!dg || dg === meter), model: r.model, note: clean_(o.note).slice(0, 120) };
 }
@@ -617,9 +619,9 @@ function ai_(b64, opt) {
   var parts = [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt }];
   var tx = function (v) { return String(v == null ? '' : v).replace(/[\r\n\t<>]+/g, ' ').replace(/\s+/g, ' ').trim(); };
   var pick = function (o) {
-    return { meter: num_(o.meter), mru: String(o.mru || '').replace(/[\s-]/g, '').toUpperCase().slice(0, 12),
-      more: (Array.isArray(o.more) ? o.more : []).map(num_).filter(goodMeter_).slice(0, 5), note: clean_(o.note).slice(0, 120),
-      part: thDigits_(o.part).replace(/[^0-9?]/g, '').slice(0, 10), name: tx(o.name).slice(0, 60), addr: tx(o.addr).slice(0, 80), pick: num_(o.pick), why: tx(o.why).slice(0, 100), sure: o.sure === true, stamp: stampDay_(o.stamp) };
+    return { meter: meter_(o.meter), mru: String(o.mru || '').replace(/[\s-]/g, '').toUpperCase().slice(0, 12),
+      more: (Array.isArray(o.more) ? o.more : []).map(function (x) { return meter_(x); }).filter(goodMeter_).slice(0, 5), note: clean_(o.note).slice(0, 120),
+      part: thDigits_(o.part).replace(/[^0-9?]/g, '').slice(0, 10), name: tx(o.name).slice(0, 60), addr: tx(o.addr).slice(0, 80), pick: meter_(o.pick), why: tx(o.why).slice(0, 100), sure: o.sure === true, stamp: stampDay_(o.stamp) };
   };
   var pm = function (r) { var x = pick(r.out || {}); x.model = r.model; return x; };
   // ประหยัดโควตาฟรี: รุ่น Lite อ่านก่อน · ได้เลขแล้วจบ · ไม่ได้เลข → ลองรุ่นอ่านรูปแม่น (20 รูป/วัน) ครั้งเดียว ไม่วนกลับไปใช้ Lite ซ้ำ
@@ -942,7 +944,7 @@ function readList_(a) {
     r = gem_([part, { text: head + 'แต่ละแถว = [เครื่องวัดเลขที่, ชื่อผู้ใช้ไฟ, ที่อยู่สั้น ๆ, MRU] (ไม่มีใส่ "") {"rows":[["55190084","นายสมชาย ใจดี","12/3 ซ.สุขุมวิท 5","77420016"]],"note":""}' }], { max: 16000 });
     (Array.isArray((r.out || {}).rows) ? r.out.rows : []).forEach(function (x) {
       x = Array.isArray(x) ? x : [x && x.meter, x && x.name, x && x.addr, x && x.mru];
-      var m = num_(x[0]); if (!goodMeter_(m) || seen[m]) return; seen[m] = 1; out.push(m);
+      var m = meter_(x[0]); if (!goodMeter_(m) || seen[m]) return; seen[m] = 1; out.push(m);
       var tx = function (v) { return String(v == null ? '' : v).replace(/[\r\n\t<>]+/g, ' ').replace(/\s+/g, ' ').trim(); };
       var t = [tx(x[1]).slice(0, 60), tx(x[2]).slice(0, 80)].filter(String).join(' · '); if (t) info[m] = t;
       var mr = String(x[3] == null ? '' : x[3]).replace(/[\s-]/g, '').toUpperCase(); if (/^[0-9A-Z]{6,12}$/.test(mr)) mru[m] = mr;
@@ -950,7 +952,7 @@ function readList_(a) {
   } catch (e) { if (!/ตอบไม่ครบ/.test(String(e && e.message))) throw e; r = null; }
   if (!out.length) {
     r = gem_([part, { text: head + '{"meters":["55190084"],"note":""}' }], { max: 8000 });
-    (Array.isArray((r.out || {}).meters) ? r.out.meters : []).map(num_).forEach(function (m) { if (goodMeter_(m) && !seen[m]) { seen[m] = 1; out.push(m); } });
+    (Array.isArray((r.out || {}).meters) ? r.out.meters : []).map(function (x) { return meter_(x); }).forEach(function (m) { if (goodMeter_(m) && !seen[m]) { seen[m] = 1; out.push(m); } });
   }
   return { meters: out, info: info, mru: mru, note: clean_((r && r.out || {}).note).slice(0, 200), model: r && r.model };
 }
