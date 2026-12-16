@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='4c9c4c6ebc7c';
+window.APP_BUILD='4deb4a8cc174';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180-apple.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -69,9 +69,10 @@ tr:hover td{background:#10246e55}td.hl,th.hl{background:#143a9a66}
 .bar{display:flex;align-items:center;gap:10px;margin:9px 0}.bar>span:first-child{width:90px}
 .bar .tr{flex:1;height:14px;background:#10205f;border-radius:7px;overflow:hidden}.bar .tr i{display:block;height:100%;border-radius:7px}
 .cols{display:flex;align-items:flex-end;gap:14px;height:140px;border-left:1px solid #2a4aaa;border-bottom:1px solid #2a4aaa;padding:0 8px}
-.cols div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px}
+.cols div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px}
 .cols i{display:block;width:70%;max-width:34px;border-radius:5px 5px 0 0;margin-top:3px}
-.labs{display:flex;gap:14px;padding:4px 8px;font-size:12px}.labs span{flex:1;text-align:center}
+.labs{display:flex;gap:14px;padding:4px 8px 4px 9px;font-size:12px}.labs span{flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){.cols,.labs{gap:4px}.cols{padding:0 4px}.labs{padding:4px 4px 4px 5px;font-size:11px}}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .tab{border:1px solid #2a4aaa;background:#0b1a5a;border-radius:7px;padding:5px 14px;cursor:pointer;color:#cfe0ff}.tab.on{background:#1e6bff;border-color:#2b8cff;color:#fff}
 .pg{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--m);flex-wrap:wrap;gap:8px}
@@ -729,7 +730,7 @@ function ring(){const w=wc();WL=w.map(x=>x[0]);const tot=w.reduce((a,b)=>a+b[1],
 function sum(){const j=jm(),m=[...tp().map((t,i)=>[t,j.filter(r=>g(r,'ประเภทงาน')===t).length,GR[i%5]]),['ผ่อนผันค่าไฟ',deferV().filter(inM).length,'linear-gradient(90deg,#6a3bff,#8aa0ff)'],['เบอร์โทรศัพท์',phonesV().filter(inM).length,'linear-gradient(90deg,#1e6bff,#22b8ff)']];const mx=Math.max(1,...m.map(x=>x[1]));
  SL=m.map(x=>x[0]);
  sum_.innerHTML=m.map(([l,v,gr],i)=>`<div class="bar clk" onclick="showT(${i})"><span>${l}</span><span class="tr"><i style="width:${v/mx*100}%;background:${gr}"></i></span><b>${v}</b></div>`).join('')}
-function cols(){const w=wc().slice(0,10);WL=w.map(x=>x[0]);const mx=Math.max(1,...w.map(x=>x[1]));cols_.innerHTML=w.map(([n,c],i)=>`<div class="clk" onclick="showW(${i})">${c}<i style="height:${c/mx*100}px;background:linear-gradient(${COL[i%10]},${COL[i%10]}88)"></i></div>`).join('');labs_.innerHTML=w.map((x,i)=>`<span class="clk" onclick="showW(${i})">${esc(wkName(x[0]))}</span>`).join('')}
+function cols(){const w=wc().slice(0,10);WL=w.map(x=>x[0]);const mx=Math.max(1,...w.map(x=>x[1]));cols_.innerHTML=w.map(([n,c],i)=>`<div class="clk" onclick="showW(${i})">${c}<i style="height:${c/mx*100}px;background:linear-gradient(${COL[i%10]},${COL[i%10]}88)"></i></div>`).join('');labs_.innerHTML=w.map((x,i)=>`<span class="clk" title="${esc(wkName(x[0]))}" onclick="showW(${i})">${esc(wkName(x[0]))}</span>`).join('')}
 </script>
 
 <script>
@@ -1483,7 +1484,9 @@ const VMON=[['มกราคม','มกรา','ม.ค.','มค'],['กุ�
  ['กรกฎาคม','กรกฎา','ก.ค.','กค'],['สิงหาคม','สิงหา','ส.ค.','สค'],['กันยายน','กันยา','ก.ย.','กย'],['ตุลาคม','ตุลา','ต.ค.','ตค'],['พฤศจิกายน','พฤศจิกา','พ.ย.','พย'],['ธันวาคม','ธันวา','ธ.ค.','ธค']];
 const VREL=[['เมื่อวานซืน',-2],['เมื่อวาน',-1],['วันนี้',0],['พรุ่งนี้',1],['มะรืนนี้',2],['มะรืน',2]];
 const isoD=d=>d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate());
-function vYear(y){if(!y)return new Date().getFullYear();y=+y;if(y<100)y=y+2500;if(y>2400)y-=543;return y}
+// (v68) ไม่บอกปี → ปีที่ใกล้วันนี้ที่สุด: เกินวันนี้ไป 60 วัน = ปีที่แล้ว (มกราคมพูด "30 ธันวาคม" = ธันวาคมที่ผ่านมา) · ผ่านมาเกิน 300 วัน = ปีหน้า (ธันวาคมพูดนัด "5 มกราคม" = มกราคมที่จะถึง)
+function vYear(y,mo,day){if(!y){const n=new Date(),Y=n.getFullYear();if(mo==null)return Y;const t=new Date(Y,n.getMonth(),n.getDate()).getTime(),x=new Date(Y,mo,day||1).getTime();return x>t+60*864e5?Y-1:x<t-300*864e5?Y+1:Y}y=+y;if(y<100)y=y+2500;if(y>2400)y-=543;return y}
+const VBMRE=new RegExp('('+VMON.map(x=>x[0]).concat(VMON.map(x=>x[1])).sort((a,b)=>b.length-a.length).join('|')+')(?:\\s*(?:ปี\\s*|พ\\.?\\s?ศ\\.?\\s*)?(\\d{4}))?');
 const VMONRE=VMON.flat().map(x=>x.replace(/\./g,'\\.')).sort((a,b)=>b.length-a.length).join('|');
 const VDATEX='(?:วันที่\\s*)?\\d{1,2}(?:\\s*\\/\\s*\\d{1,2}(?:\\s*\\/\\s*\\d{2,4})?)?(?:\\s*(?:เดือน\\s*)?(?:'+VMONRE+'))?(?:\\s*(?:ปี\\s*|พ\\.?\\s?ศ\\.?\\s*)?\\d{4})?';
 function vRange(t){const n=new Date(),Y=n.getFullYear(),M=n.getMonth(),dd=n.getDate(),D=(y,m,d)=>isoD(new Date(y,m,d)),today=isoD(n),wd=(n.getDay()+6)%7,cut=s=>t.replace(s,' ');let m;
@@ -1495,14 +1498,14 @@ function vRange(t){const n=new Date(),Y=n.getFullYear(),M=n.getMonth(),dd=n.getD
  m=t.match(new RegExp('(?:ตั้งแต่|จาก)?\\s*('+VDATEX+')\\s*(?:ถึง|จนถึง|ถึงวันที่)\\s*('+VDATEX+')'));
  if(m){const b=vDate(m[2]);let a=vDate(m[1]);if(!a&&b){const x=m[1].match(/(\d{1,2})/);if(x)a=b.slice(0,8)+P(+x[1])}if(a&&b)return {a:a<=b?a:b,b:a<=b?b:a,t:cut(m[0])}}
  m=t.match(new RegExp('เดือน\\s*('+VMONRE+')(?:\\s*(?:ปี\\s*)?(\\d{4}))?'));   // ทั้งเดือน เช่น "เดือนตุลาคม" (ถ้ามีวันที่นำหน้า = วันเดียว ไม่ใช่ทั้งเดือน)
- if(m&&!/\d\s*$/.test(t.slice(0,m.index))){const i=VMON.findIndex(ns=>ns.includes(m[1]));if(i>=0){const y=vYear(m[2]);return {a:D(y,i,1),b:D(y,i+1,0),t:cut(m[0])}}}
+ if(m&&!/\d\s*$/.test(t.slice(0,m.index))){const i=VMON.findIndex(ns=>ns.includes(m[1]));if(i>=0){const y=vYear(m[2],i,15);return {a:D(y,i,1),b:D(y,i+1,0),t:cut(m[0])}}}
  return null}
 function vDate(s){s=String(s||'');for(const [w,o] of VREL)if(s.includes(w)){const d=new Date();d.setDate(d.getDate()+o);return isoD(d)}
- let m=s.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);if(m){const d=new Date(vYear(m[3]),+m[2]-1,+m[1]);if(d.getDate()===+m[1])return isoD(d)}
+ let m=s.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);if(m){const d=new Date(vYear(m[3],+m[2]-1,+m[1]),+m[2]-1,+m[1]);if(d.getDate()===+m[1])return isoD(d)}
  for(let i=0;i<12;i++)for(const nm of VMON[i]){const k=s.indexOf(nm);if(k<0)continue;
   const before=s.slice(0,k).match(/(\d{1,2})\s*(?:เดือน\s*)?$/),after=s.slice(k+nm.length).match(/^\s*(?:ปี\s*|พ\.?\s?ศ\.?\s*)?(\d{4}|\d{2})?/);
-  if(before){const d=new Date(vYear(after&&after[1]),i,+before[1]);if(d.getDate()===+before[1])return isoD(d)}}
- m=s.match(/(\d{1,2})\s*เดือน\s*(\d{1,2})(?:\s*(?:ปี\s*)?(\d{2,4}))?/);if(m){const d=new Date(vYear(m[3]),+m[2]-1,+m[1]);if(d.getDate()===+m[1])return isoD(d)}
+  if(before){const d=new Date(vYear(after&&after[1],i,+before[1]),i,+before[1]);if(d.getDate()===+before[1])return isoD(d)}}
+ m=s.match(/(\d{1,2})\s*เดือน\s*(\d{1,2})(?:\s*(?:ปี\s*)?(\d{2,4}))?/);if(m){const d=new Date(vYear(m[3],+m[2]-1,+m[1]),+m[2]-1,+m[1]);if(d.getDate()===+m[1])return isoD(d)}
  return ''}
 
 // ---- 3) แยกคำสั่ง ----
@@ -1627,8 +1630,10 @@ function vParse(raw,names,ctx){names=(names||[]).slice().sort((a,b)=>b.length-a.
  if(isSearch){   // เรียงลำดับ / สรุปแยก / ค้นทุกหมวด
   if(/เก่า\s*(ไป|มา)\s*ใหม่|เรียง\s*(ลำดับ)?\s*(จาก)?\s*เก่า|เก่าก่อน/.test(t)){o.sort='old';t=t.replace(/(เรียง\s*(ลำดับ)?\s*(จาก)?\s*)?(เก่า\s*(ไป|มา)\s*ใหม่|เก่า(ก่อน|สุด)?)/g,' ')}
   else if(/ใหม่\s*(ไป|มา)\s*เก่า|เรียง\s*(ลำดับ)?\s*(จาก)?\s*(ใหม่|ล่าสุด)|ใหม่ก่อน/.test(t)){o.sort='new';t=t.replace(/(เรียง\s*(ลำดับ)?\s*(จาก)?\s*)?(ใหม่\s*(ไป|มา)\s*เก่า|ใหม่(ก่อน|สุด)?|ล่าสุด)/g,' ')}
-  if(!o.sort&&/วัน(ที่)?\s*(ทำงาน)?\s*ล่าสุด/.test(t)){o.sort='new';o.lastDay=1;t=t.replace(/วัน(ที่)?\s*(ทำงาน)?\s*ล่าสุด/g,' ')}
-  else if(!o.sort&&/ล่าสุด|ใหม่สุด/.test(t)){o.sort='new';t=t.replace(/(ที่\s*)?(ทำ\s*(มา)?\s*)?(ล่าสุด|ใหม่สุด)/g,' ')}
+  // (v68) "7 วันล่าสุด" = ช่วง 7 วัน (vRange ด้านล่าง) ไม่ใช่ "วันล่าสุด" — v67 กินคำ "วันล่าสุด" ก่อน เลยได้แค่วันเดียว
+  const nDays=/\d\s*วัน\s*(ที่ผ่านมา|ล่าสุด|หลังสุด|ย้อนหลัง)/.test(t);
+  if(!o.sort&&!nDays&&/วัน(ที่)?\s*(ทำงาน)?\s*ล่าสุด/.test(t)){o.sort='new';o.lastDay=1;t=t.replace(/วัน(ที่)?\s*(ทำงาน)?\s*ล่าสุด/g,' ')}
+  else if(!o.sort&&!nDays&&/ล่าสุด|ใหม่สุด/.test(t)){o.sort='new';t=t.replace(/(ที่\s*)?(ทำ\s*(มา)?\s*)?(ล่าสุด|ใหม่สุด)/g,' ')}
   const SB={'คน':'worker','รายคน':'worker','ช่าง':'worker','ผู้ปฏิบัติงาน':'worker','ประเภทงาน':'type','ประเภท':'type','รายวัน':'date','วัน':'date','วันที่':'date','ทริปงาน':'trip','ทริป':'trip','รายทริป':'trip','บริษัท':'comp'};
   let sm=t.match(/(?:สรุป(?:งาน|ยอด|ผล)?\s*)?แยก\s*(?:ตาม)?\s*(รายคน|คน|ช่าง|ผู้ปฏิบัติงาน|ประเภทงาน|ประเภท|รายวัน|วันที่|วัน|ทริปงาน|ทริป|บริษัท)|ราย(คน|วัน|ทริป)/);
   if(sm){o.summary={by:SB[sm[1]||('ราย'+sm[2])]||'worker'};t=t.replace(sm[0],' ')}
@@ -1643,6 +1648,8 @@ function vParse(raw,names,ctx){names=(names||[]).slice().sort((a,b)=>b.length-a.
  // สถานะ / ประเภทหัวข้อ / ประเภทงาน / บริษัท / วันแบบพูด (ตัดออกจากข้อความเมื่อเจอ)
  for(const [w,k,v] of VST)if(t.includes(w)){o.filters[k]=v;t=t.replace(w,' ')}
  {const rg=vRange(t);if(rg){if(isSearch){o.fields.date=rg.a;o.fields.dateTo=rg.b}t=rg.t}}   // ช่วงวันที่: สัปดาห์นี้ / เดือนที่แล้ว / 1 ถึง 15 พฤศจิกา
+ // (v68) ชื่อเดือนลอย ๆ ตอนค้นหา ("สรุปงานธันวาคม" "งานพฤศจิกา") = ทั้งเดือน — เดิมไม่สนชื่อเดือน แต่แปลว่าเข้าใจ เลยตอบรวมทุกเดือน · ใช้เฉพาะชื่อเต็ม/ย่อ 4 ตัวขึ้นไป (มค ชนคำ "ตามคน")
+ if(isSearch&&!o.fields.date){const bm=t.match(VBMRE);if(bm&&!/\d\s*$/.test(t.slice(0,bm.index))){const i=VMON.findIndex(ns=>ns[0]===bm[1]||ns[1]===bm[1]),y=vYear(bm[2],i,15);o.fields.date=isoD(new Date(y,i,1));o.fields.dateTo=isoD(new Date(y,i+1,0));t=t.replace(bm[0],' ')}}
  for(const [w,k] of VKIND)if(t.includes(w)){o.kind=o.kind||k;t=t.replace(w,' ')}
  for(const w of VTYPES)if(t.includes(w)){o.fields.type=w;o.kind=o.kind||'jobs';t=t.replace(w,' ');break}
  for(const c of comps.slice().sort((a,b)=>b.length-a.length)){const re=vCompRe(c);const cm=re&&t.match(re);if(cm){o.fields.comp=c;t=t.replace(cm[1],' ');break}}
@@ -2199,7 +2206,7 @@ function setDraw(st){const ok=(b,y,n)=>`<span class="${b?'ok':'no'}">${b?'✅ '+
  h+='<div class="sh">📍 หมุดเครื่องวัด / นำทาง</div>'+row('หมุดในแอป','<span id="pinCnt">'+pinMap_().size+'</span> เครื่องวัด'+(pinQGet().length?' · <span class="no">รอส่ง '+pinQGet().length+' หมุด (ส่งเองเมื่อมีเน็ต)</span>':'')+' · แตะ 🧭 นำทาง ข้างเลขเครื่องวัดในตาราง → Google Maps นำทางไปที่หมุด')
   +row('📍 ส่งหมุดจาก GIS MEA (ใช้บนคอมพิวเตอร์)','ค้นเลขเครื่องวัดใน GIS MEA → กดปุ่มบนแถบบุ๊กมาร์ก → คลิกที่ปลายหมุด → แอปบันทึกหมุดให้เอง (ไม่ต้องใส่รหัส MEA ในแอป)',' <button class="btn" onclick="pinShow()">ตั้งค่าปุ่ม / ลบหมุด</button>')+'<div id="pinBox"></div>';
  h+='<div class="sh">🛟 สำรองข้อมูล</div>'+row('สำรองอัตโนมัติทุกคืน 02:00',s?ok(s.backup,'ตั้งเวลาแล้ว','ยังไม่ได้กด setupAll ใน Apps Script'):W)
-  +row('สำรองล่าสุด',esc(s&&s.lastBackup||'-'),' <button class="btn" onclick="backupNow_()">สำรองตอนนี้</button>');
+  +row('สำรองล่าสุด',(()=>{const lb=s&&s.lastBackup||'',k=lb&&dkey(lb),n=k?Math.round((Date.parse(isoD(new Date()))-Date.parse(k))/864e5):0;return esc(lb||'-')+(n>=2?' <span class="no">⚠️ ไม่ได้สำรองอัตโนมัติมา '+n+' วัน — เจ้าของระบบเปิดหน้า Apps Script แล้วกด setupAll 1 ครั้ง</span>':'')})(),' <button class="btn" onclick="backupNow_()">สำรองตอนนี้</button>');   // (v68) ตั้งเวลาไว้แต่ไม่ได้สำรองจริง (13–16/12 หยุดไป 4 คืน) — เดิมขึ้น ✅ อย่างเดียว
  h+='<div class="sh">💬 สรุปงานเข้ากลุ่ม LINE</div>'+row('LINE',s?(s.line?(s.lineBound?ok(true,'ผูกกลุ่มแล้ว · ส่งทุกวัน '+s.hour+':00 น.'):ok(false,'','ยังไม่ได้ผูกกลุ่ม')):ok(false,'','ยังไม่ได้ใส่ LINE_TOKEN')):W,
   s&&s.line?(s.lineBound?' <button class="btn" onclick="lineTest_()">ส่งสรุปทดสอบ</button>':'')+' <button class="btn" onclick="lineCode()">ขอรหัสผูกกลุ่ม</button>':'')
   +(s&&s.line&&!s.summary?row('ตั้งเวลาส่งสรุป',ok(false,'','ยังไม่ได้กด setupAll')):'')+'<div id="lineMsg" class="dpl"></div>';
