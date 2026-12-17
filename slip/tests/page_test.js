@@ -270,6 +270,16 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.click('text=📊 Excel');
   const d = await dl; const csvT = require('fs').readFileSync(await d.path(), 'utf8');
   ok(/มีแค่รูปต่อกลับ ไม่มีรูปใบปลด 1/.test(csvT) && /70001234/.test(csvT) && !/12345678/.test(csvT) && !/42060452/.test(csvT), 'ส่งออก Excel: ' + csvT.slice(0, 300));
+  // เปิดโฟลเดอร์ "ทริป 100 บาส" ตรงๆ (อัลบั้ม LINE อยู่ข้างใน) = ทริป 100 · บาส · เปิดโฟลเดอร์เดือน = ไม่เดาจากชื่อเดือน
+  const rt = await pg.evaluate(async () => { const keep = { r: PC.root, f: PC.files, g: PC.groups, ready: PC.ready, meta: PC.meta };
+    const mkd = name => { const d = { kind: 'directory', name, kids: new Map() }; d.entries = async function* () { for (const x of Array.from(d.kids)) yield x; };
+      d.getFileHandle = async (n, o) => { const h = d.kids.get(n); if (h) return h; if (o && o.create) { const f = { kind: 'file', name: n, getFile: async () => new File([''], n), createWritable: async () => ({ write: async () => {}, close: async () => {} }) }; d.kids.set(n, f); return f; } throw new DOMException('no', 'NotFoundError'); };
+      d.queryPermission = async () => 'granted'; return d; };
+    const put = (d, n) => d.kids.set(n, { kind: 'file', name: n, getFile: async () => new File(['x'], n, { type: 'image/jpeg' }) });
+    const out = {};
+    for (const nm of ['ทริป 100 บาส', 'งานปลด ธ.ค.69']) { const d = mkd(nm); put(d, 'LINE_ALBUM_ต1 ปจ 171269_261217_1.jpg'); PC.root = d; PC.meta = {}; await pcScan(); const g = PC.groups[0]; out[nm] = [g.trip, g.who].join('/'); }
+    PC.root = keep.r; PC.files = keep.f; PC.groups = keep.g; PC.ready = keep.ready; PC.meta = keep.meta; return out; });
+  ok(rt['ทริป 100 บาส'] === '100/บาส' && rt['งานปลด ธ.ค.69'] === '/ต ปจ', 'ชื่อโฟลเดอร์ที่เปิดบอกทริป/คนได้: ' + JSON.stringify(rt));
   // ผลตรวจกระชับ: คนที่มีแต่รูปอ่านไม่ออก (ไม่มีเลขใบปลด 2) = ไม่ขึ้นการ์ด แต่ยังนับในตาราง · รูปอ่านไม่ออกที่จับคู่ไม่ได้ = พับไว้
   const tidy = await pg.evaluate(() => { const keep = { f: PC.files, res: S.res, inTxt: S.inTxt, trip: S.trip };
     const mk = (who, trip, meter, st) => ({ st, type: 'ปลด1', trip, who, meter, dirs: [], name: (meter || 'อ่านไม่ออก') + '.jpg', x: st === 'bad' ? { part: '9999????' } : null });

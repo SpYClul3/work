@@ -391,9 +391,11 @@ async function pcScan0(){const files=[],ws=wk(),skip=[];
   f.album=al?al.album:x.al||'';f.rt=f.old?norm(f.trip):norm(x.t||'');f.rw=f.old?fnClean(f.who):fnClean(x.w||'');   // ทริป/คนที่จดไว้ (ชื่อไฟล์แบบเก่า หรือจดไว้ตอนย่อชื่อ)
   const k=f.dirs.join('/')+(f.album?' · อัลบั้ม '+f.album:'');(by[k]=by[k]||{key:k,dirs:f.dirs,album:f.album,files:[]}).files.push(f)}
  // ทริป/คน ยึดตามโฟลเดอร์ (ทริปที่อยู่ในลำดับ · ชื่อที่อยู่ในรายชื่อทีม) · โฟลเดอร์ไม่บอก = ใช้ที่จดไว้ · มีคำว่า ต่อกลับ = ไม่นับเป็นรูปใบปลด 1
+ // ชื่อโฟลเดอร์ที่เปิดเองก็บอกทริป/คนได้ (เช่น เปิด "ทริป 100 บาส" ตรงๆ) — ใช้เมื่อโฟลเดอร์ย่อย/อัลบั้มไม่บอก · ใช้เฉพาะทริปที่อยู่ในลำดับ + ชื่อที่อยู่ในรายชื่อทีม
+ const rn=[PC.root&&PC.root.name||''],r0=guess(rn,ws),rT=tIx(r0.trip)>=0?norm(r0.trip):'',rW=hasWho(rn,ws)?r0.who:'',rC=r0.type==='ต่อกลับ';
  const groups=Object.keys(by).sort().map(k=>{const g=by[k],ds=g.dirs.concat(g.album?[g.album]:[]),g0=guess(ds,ws),hw=hasWho(ds,ws),ft=tIx(g0.trip)>=0;
-  g.files.forEach(f=>{f.trip=ft?norm(g0.trip):f.rt||norm(g0.trip);f.who=hw?g0.who:f.rw||fnClean(g0.who);f.type=g0.type==='ต่อกลับ'||f.type==='ต่อกลับ'?'ต่อกลับ':'ปลด1'});
-  return Object.assign(g,{type:g0.type,trip:mode(g.files.map(f=>f.trip))||norm(g0.trip),who:mode(g.files.map(f=>f.who))||fnClean(g0.who)})});
+  g.files.forEach(f=>{f.trip=ft?norm(g0.trip):rT||f.rt||norm(g0.trip);f.who=hw?g0.who:rW||f.rw||fnClean(g0.who);f.type=rC||g0.type==='ต่อกลับ'||f.type==='ต่อกลับ'?'ต่อกลับ':'ปลด1'});
+  return Object.assign(g,{type:rC?'ต่อกลับ':g0.type,trip:mode(g.files.map(f=>f.trip))||norm(g0.trip),who:mode(g.files.map(f=>f.who))||fnClean(g0.who)})});
  PC.groups=groups;PC.files=files;PC.skip=skip;PC.ready=true}   // กลุ่มกับรูปเปลี่ยนพร้อมกัน (อ่านไม่สำเร็จกลางทาง = ของเดิมยังครบ)
 
 function pcDraw(){try{pcDraw0()}catch(e){showErr(e)}}
@@ -866,7 +868,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-17i';
+const BUILD='2026-12-17j';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
