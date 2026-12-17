@@ -522,7 +522,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
       o.basOut = /โควตาหมด/.test(gkOut(gkL().find(e => e.n === 'บาส'))) && !gkOut(gkL().find(e => e.n === 'เดียร์'));
       openSet(); const mi = $('meIn'); mi.value = 'แจ็ค'; mi.dispatchEvent(new Event('input')); o.blank = $('gkIn').value === ''; mi.value = 'บาส'; mi.dispatchEvent(new Event('input')); o.fill = $('gkIn').value === K1; closeSet();
       gkUse('บาส'); o.back = LS('gkey') === K1 && LS('me') === 'บาส';
-      o.pick = /เดียร์/.test(gkPick()) && /รหัสกลางของทีม/.test(gkPick());
+      o.pick = /เดียร์/.test(gkPick()) && /แจ็ค \(รหัสกลาง\)/.test(gkPick());
       openSet(); o.list = /2 คน/.test($('gkList').textContent) && !$('gkList').innerHTML.includes(K1); closeSet();
       gkUse('*'); o.central = !LS('gkey') && gkL().length === 2;
       window.confirm = () => true; gkDel('บาส'); closeSet(); o.del = gkL().map(e => e.n).join();

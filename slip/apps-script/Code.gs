@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 26;
+var VER = 27;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -499,9 +499,11 @@ var POOLKEY_ = '', NOOTHERS_ = false, POOL_MAX = 20;
 function poolRaw_() {
   try { var L = JSON.parse(PropertiesService.getScriptProperties().getProperty('GEMINI_KEYS') || '[]'); return Array.isArray(L) ? L.filter(function (e) { return e && e.n && e.k; }) : []; } catch (e) { return []; }
 }
+// ชื่อเจ้าของรหัสกลาง GEMINI_KEY (เปลี่ยนได้ที่ Script Property CENTRAL_NAME)
+function centralName_() { return String(prop_('CENTRAL_NAME') || 'แจ็ค').replace(/[\r\n\t<>"'`\\]+/g, ' ').trim().slice(0, 30) || 'แจ็ค'; }
 function poolKeys_() {   // คนในทีมก่อน · รหัสกลาง GEMINI_KEY ไว้ท้ายสุด
   var L = poolRaw_().map(function (e) { return { n: String(e.n), k: String(e.k) }; }), g = prop_('GEMINI_KEY');
-  if (g && !L.some(function (e) { return e.k === g; })) L.push({ n: 'รหัสกลาง', k: g });
+  if (g && !L.some(function (e) { return e.k === g; })) L.push({ n: centralName_(), k: g });
   return L;
 }
 function poolOut_(k) { return CacheService.getScriptCache().get('POOLOUT' + kid_(k)) || ''; }
@@ -514,7 +516,7 @@ function poolName_(n) {
 function poolList_() {
   var g = prop_('GEMINI_KEY');
   return { list: poolRaw_().map(function (e) { var o = poolOut_(e.k); return { n: e.n, tail: String(e.k).slice(-4), at: e.at || '', out: o ? (o === 'รหัส' ? 'รหัสใช้ไม่ได้' : 'โควตาวันนี้หมด') : '' }; }),
-    central: !!g, max: POOL_MAX };
+    central: !!g, cname: centralName_(), max: POOL_MAX };
 }
 function poolAdd_(a) {
   if (!a || a.consent !== true) throw new Error('ต้องติ๊กยืนยันก่อนว่าเจ้าของรหัสสร้างจากบัญชีของตัวเองและยินยอมให้ทีมใช้');
@@ -855,7 +857,7 @@ function testAI() {
 function info_() {
   var trips = {};
   rows_().rows.forEach(function (r) { if (r['ทริปงาน']) trips[r['ทริปงาน']] = 1; });
-  return { ver: VER, workers: workers_(), trips: Object.keys(trips).sort(), ai: !!(prop_('GEMINI_KEY') || poolRaw_().length), pool: poolRaw_().length, line: !!prop_('LINE_TOKEN') };
+  return { ver: VER, workers: workers_(), trips: Object.keys(trips).sort(), ai: !!(prop_('GEMINI_KEY') || poolRaw_().length), pool: poolRaw_().length, central: centralName_(), line: !!prop_('LINE_TOKEN') };
 }
 function list_(a) {
   var from = String(a.from || ''), to = String(a.to || '9999'), rows = rows_().rows;

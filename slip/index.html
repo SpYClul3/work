@@ -164,10 +164,10 @@ const BUSYT='กำลังอ่าน/เปลี่ยนชื่อรู
 function gkUse(n){if(S.busy){toast(BUSYT,false);return}if(n==='*'){LSset('gkey','')}else{const e=gkL().find(x=>x.n===n);if(!e)return;LSset('gkey',e.k);LSset('me',e.n)}meShow();toast(gkTxt());if(S.tab==='pc')pcDraw();if($('setM').classList.contains('show'))openSet()}
 function gkDel(n){if(S.busy){toast(BUSYT,false);return}if(!confirm('ลบรหัส AI ของ '+n+' ออกจากเครื่องนี้?'))return;const e=gkL().find(x=>x.n===n);gkSave(gkL().filter(x=>x.n!==n));if(e&&LS('gkey')===e.k)LSset('gkey','');openSet()}
 function gkListHtml(){const L=gkL(),cur=LS('gkey');if(!L.length)return'';
- return '<label>👥 รหัส AI ที่เครื่องนี้จำไว้ ('+L.length+' คน) — กดเลือกคนที่ใช้งานตอนนี้</label>'+L.map(e=>`<div class="row" style="margin:4px 0"><b style="flex:1">${e.k===cur?'✅':'👤'} ${esc(e.n)} <span class="dpl">รหัสลงท้าย …${esc(e.k.slice(-4))}${esc(gkOut(e))}</span></b>${e.k===cur?'<span class="dpl">กำลังใช้</span>':`<button type="button" class="btn sm" onclick="gkUse(${jq(e.n)})">ใช้คนนี้</button>`}<button type="button" class="btn sm" onclick="gkDel(${jq(e.n)})">ลบ</button></div>`).join('')+(cur?`<div class="row" style="margin:4px 0"><button type="button" class="btn sm" onclick="gkUse('*')">ใช้รหัสกลางของทีมแทน</button></div>`:'')}
+ return '<label>👥 รหัส AI ที่เครื่องนี้จำไว้ ('+L.length+' คน) — กดเลือกคนที่ใช้งานตอนนี้</label>'+L.map(e=>`<div class="row" style="margin:4px 0"><b style="flex:1">${e.k===cur?'✅':'👤'} ${esc(e.n)} <span class="dpl">รหัสลงท้าย …${esc(e.k.slice(-4))}${esc(gkOut(e))}</span></b>${e.k===cur?'<span class="dpl">กำลังใช้</span>':`<button type="button" class="btn sm" onclick="gkUse(${jq(e.n)})">ใช้คนนี้</button>`}<button type="button" class="btn sm" onclick="gkDel(${jq(e.n)})">ลบ</button></div>`).join('')+(cur?`<div class="row" style="margin:4px 0"><button type="button" class="btn sm" onclick="gkUse('*')">ใช้รหัสกลาง (${esc(CN())}) แทน</button></div>`:'')}
 // รหัส AI ของทีม (เก็บที่เซิร์ฟเวอร์): ใส่ครั้งเดียว ทุกเครื่องใช้ได้ · เซิร์ฟเวอร์สลับคนเองเมื่อโควตาวันนี้ของใครหมด · หน้าเว็บไม่เห็นค่ารหัส
 async function plLoad(){const el=$('plList');if(!el)return;el.textContent='⏳ กำลังโหลด…';try{plShow(await call('poolList'))}catch(e){el.textContent='❌ '+(e&&e.message||e)}}
-function plShow(r){const el=$('plList');if(el&&r){const L=r.list||[];el.innerHTML=(L.length?L.map(e=>`<div class="row" style="margin:4px 0"><b style="flex:1">👤 ${esc(e.n)} <span class="dpl">รหัสลงท้าย …${esc(e.tail)}${e.out?' · ⛔ '+esc(e.out):''}</span></b><button type="button" class="btn sm" onclick="plDel(${jq(e.n)})">ลบ</button></div>`).join(''):'ยังไม่มีรหัสของทีม')+(r.central?'<div class="dpl">+ รหัสกลาง (GEMINI_KEY) ใช้เป็นคนสุดท้าย</div>':'')}
+function plShow(r){const el=$('plList');if(el&&r){const L=r.list||[];el.innerHTML=(L.length?L.map(e=>`<div class="row" style="margin:4px 0"><b style="flex:1">👤 ${esc(e.n)} <span class="dpl">รหัสลงท้าย …${esc(e.tail)}${e.out?' · ⛔ '+esc(e.out):''}</span></b><button type="button" class="btn sm" onclick="plDel(${jq(e.n)})">ลบ</button></div>`).join(''):'ยังไม่มีรหัสของทีม')+(r.central?'<div class="dpl">+ รหัสกลางของ'+esc(r.cname||CN())+' ใช้เป็นคนสุดท้าย</div>':'')}
  const b=$('plMv');if(b){const n=gkL().length;b.style.display=n?'':'none';b.textContent='ย้ายรหัสที่เครื่องนี้จำไว้ขึ้นเซิร์ฟเวอร์ ('+n+' คน)'}}
 async function plAdd(){const m=$('setMsg'),n=$('plN').value.trim(),k=gkClean($('plK').value);$('plK').value=k;
  if(!n){m.textContent='❌ ใส่ชื่อเจ้าของรหัสก่อน';return}
@@ -182,10 +182,11 @@ async function plMove(){const m=$('setMsg'),L=gkL();if(!L.length)return;
  const left=bad.map(b=>b.e);gkSave(left);if(!left.some(e=>e.k===LS('gkey')))LSset('gkey','');
  if(r)plShow(r);else plShow(null);$('gkList').innerHTML=gkListHtml();$('gkIn').value=LS('gkey');meShow();INFO=null;loadInfo().then(()=>{if(S.tab==='pc')pcDraw()});
  m.textContent=(ok?'✅ ย้ายแล้ว '+ok+' คน ทุกเครื่องใช้ได้เลย':'')+(bad.length?' · ❌ ย้ายไม่ได้: '+bad.map(b=>b.e.n+' ('+b.why+')').join(' · '):'')}
-const teamTxt=()=>INFO&&INFO.pool?'รหัส AI ของทีม ('+INFO.pool+' คน · สลับเองเมื่อโควตาหมด)':'รหัส AI กลางของทีม';
+const CN=()=>(INFO&&INFO.central)||'แจ็ค';   // ชื่อเจ้าของรหัสกลาง (ตั้งที่เซิร์ฟเวอร์ CENTRAL_NAME)
+const teamTxt=()=>INFO&&INFO.pool?'รหัส AI ของทีม ('+INFO.pool+' คน · สลับเองเมื่อโควตาหมด)':'รหัส AI ของ'+CN()+' (รหัสกลาง)';
 // ปุ่มเลือกคนใช้รหัส AI (ข้างปุ่มอ่านเลข)
 function gkPick(){const L=gkL(),cur=LS('gkey');if(!L.length)return `<span class="wb" title="ใส่รหัส AI ของตัวเองได้ที่ ⚙️ ตั้งค่า" style="cursor:pointer" onclick="openSet()">🔑 ใช้${esc(teamTxt())}</span>`;
- return `<label class="dpl" style="margin:0">🔑 ใช้รหัส AI ของ</label><select style="flex:0 1 auto;min-width:160px" onchange="gkUse(this.value)" ${S.busy?'disabled':''}>${L.map(e=>`<option value="${esc(e.n)}" ${e.k===cur?'selected':''}>${esc(e.n)}${esc(gkOut(e))}</option>`).join('')}<option value="*" ${cur?'':'selected'}>${INFO&&INFO.pool?'รหัสของทีม ('+INFO.pool+' คน)':'รหัสกลางของทีม'}</option></select>`}
+ return `<label class="dpl" style="margin:0">🔑 ใช้รหัส AI ของ</label><select style="flex:0 1 auto;min-width:160px" onchange="gkUse(this.value)" ${S.busy?'disabled':''}>${L.map(e=>`<option value="${esc(e.n)}" ${e.k===cur?'selected':''}>${esc(e.n)}${esc(gkOut(e))}</option>`).join('')}<option value="*" ${cur?'':'selected'}>${INFO&&INFO.pool?'รหัสของทีม ('+INFO.pool+' คน)':esc(CN())+' (รหัสกลาง)'}</option></select>`}
 const gkTxt=()=>LS('gkey')?'🔑 ใช้รหัส AI ของ '+(LS('me')||'เครื่องนี้'):'🔑 ใช้'+teamTxt();
 function meShow(){$('meChip').textContent=LS('me')||'ตั้งค่า'}
 let INFO=null;
@@ -921,7 +922,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-17b';
+const BUILD='2026-12-17c';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});

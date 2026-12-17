@@ -554,5 +554,7 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   ok(l.ok && l.data.meters.join(',') === '01234567,55190084' && l.data.info['01234567'] === 'นายเอ · 1/2 ซ.หนึ่ง', 'ใบปลด 2 เป็นรูป: เลขขึ้นต้นด้วย 0 ได้: ' + JSON.stringify(l.data));
 }
 
+{ const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g'; const i1 = post(T.G, { key: K, fn: 'info' }).data; T.props.CENTRAL_NAME = 'บอส'; const i2 = post(T.G, { key: K, fn: 'info' }).data;
+  ok(i1.central === 'แจ็ค' && i2.central === 'บอส', 'ชื่อเจ้าของรหัสกลาง: ' + [i1.central, i2.central]); }
 console.log((fail ? '❌' : '✅') + ' server: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);
