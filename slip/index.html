@@ -414,7 +414,7 @@ function pcDraw0(){const el=$('body');
  ${A.length?vSel():'<div class="empty">ไม่พบรูป (.jpg .png) ในโฟลเดอร์นี้</div>'}
  <div class="sl2"><div><b>${nNew}</b>ยังไม่ได้อ่าน</div><div class="g"><b>${nOk}</b>✅ ได้เลขแล้ว</div><div class="r"><b>${nUn}</b>❓ ไม่มั่นใจ</div><div class="r"><b>${nBad-nUn}</b>⚠️ อ่านไม่ออก</div></div>
  <div class="steps"><div class="stp${nNew||S.busy?'':' done'}"><div class="t"><span class="n">1</span>ให้ AI อ่านเลขเครื่องวัด</div>
-  ${nNew||S.busy?`<div class="row" style="margin:0"><button type="button" class="btn f big" id="goB" onclick="pcGo()" ${S.busy||!nNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลข '+nNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="stopNow(this)"'+(S.stop?' disabled>⏳ กำลังหยุด…':'>⏹ หยุด')+'</button>':''}</div>`:`<div class="dpl">${F.length?'✅ อ่านครบทุกรูปแล้ว'+(vw?' (ที่เลือกดู)':''):'ยังไม่มีรูป'}</div>`}
+  ${nNew||S.busy?`<div class="row" style="margin:0"><button type="button" class="btn f big" id="goB" onclick="pcGo()" ${S.busy||!nNew?'disabled':''}>${S.busy?'⏳ กำลังอ่าน…':'🤖 อ่านเลข '+nNew+' รูป'}</button>${S.busy?'<button type="button" class="btn" onclick="stopNow(this)"'+(S.stop?' disabled>⏳ กำลังหยุด…':'>⏹ หยุด')+'</button>':batTg()}</div>`:`<div class="dpl">${F.length?'✅ อ่านครบทุกรูปแล้ว'+(vw?' (ที่เลือกดู)':''):'ยังไม่มีรูป'}</div>`}
   <div class="row" style="margin:0">${gkPick()}</div><span class="dpl" id="goP">${esc(S.goMsg||'')}</span>${S.againAt&&!S.busy?`<button type="button" class="btn sm" onclick="clearTimeout(S.again);S.againAt=0;S.goMsg='';pcDraw()">✖ ไม่ต้องลองต่อเอง</button>`:''}</div>
  <div class="stp${nBad?'':' done'}"><div class="t"><span class="n">2</span>ตรวจรูปที่ไม่แน่ใจ</div>
   ${nBad?`<button type="button" class="btn f big" id="rvB" onclick="rvBad()">✏️ ตรวจ ${nBad} รูป</button><div class="dpl">${[nUn?'❓ ไม่มั่นใจ '+nUn:'',nBad-nUn?'⚠️ อ่านไม่ออก '+(nBad-nUn):''].filter(Boolean).join(' · ')} — รูปใหญ่ทีละรูป พิมพ์เลขแล้วกด Enter</div>`:`<div class="dpl">${nOk?'✅ ไม่มีรูปที่ต้องตรวจ':'รออ่านเลขก่อน'}</div>`}</div>
@@ -700,6 +700,7 @@ async function logFlush0(){await metaSave();if(!PC.log.length||!PC.root)return;c
 //  · โควตาวันนี้หมด → หยุด · เปิดหน้านี้ทิ้งไว้ = ลองต่อเองทุก 30 นาที (รูปที่ทำแล้วไม่อ่านซ้ำ)
 const errKind=m=>/วันนี้|ครบโควตา/.test(m)?'day':/รหัส|GEMINI_KEY|ลิงก์/.test(m)?'stop':/ต่อนาที|ไม่ว่าง|อ่านไม่ได้ตอนนี้|ต่อเซิร์ฟเวอร์/.test(m)?'wait':'';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const batTg=()=>'<label class="dpl" style="cursor:pointer" title="ส่งรูปให้ AI ครั้งละ 4 รูป เร็วขึ้นราว 2-4 เท่า · ยังอ่านสองชั้นเหมือนเดิม (ชั้นที่ 2 สลับลำดับรูป) · ไม่ตรงกัน = ไม่มั่นใจ"><input type="checkbox" id="batC" '+(LS('nobatch')?'':'checked')+' onchange="LSset(\'nobatch\',this.checked?\'\':\'1\')"> ⚡ ส่งให้ AI ทีละ 4 รูป (เร็วกว่า)</label>';
 // ⏹ หยุด: หยุดทันที ไม่ต้องรอ AI ตอบรูปที่ค้างอยู่ (รูปนั้นยังเป็น "ยังไม่อ่าน" กดอ่านต่อได้ภายหลัง)
 const STOPE='หยุดแล้ว (กดหยุด)',isStop=e=>!!e&&e.message===STOPE;
 const untilStop=p=>new Promise((res,rej)=>{let t=0;const k=()=>{if(S.stop)rej(new Error(STOPE));else t=setTimeout(k,150)};p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)});k()});
@@ -721,21 +722,41 @@ async function pcGo(auto){if(S.busy||PC.scanning)return;clearTimeout(S.again);S.
  const P0=w=>{const n=ok+bad+unsure+err.length,e=$('goP');let eta='';if(n>=6){const left=(Date.now()-t0)/n*(total-n)/60000;eta=' · เหลืออีกประมาณ '+(left<1?'ไม่ถึง 1':Math.round(left))+' นาที'}
   const t=w||('⏳ '+n+'/'+total+' รูป · ✅ มั่นใจ '+ok+(fast?' (⚡ ตรงใบปลด 2 ทันที '+fast+')':'')+(unsure?' · ❓ ไม่มั่นใจ '+unsure:'')+(bad?' · ⚠️ อ่านไม่ออก '+bad:'')+eta);if(e)e.textContent=t;document.title='⏳ '+n+'/'+total+' · '+T0};
  let pause='';
- const one=async()=>{while(i<jobs.length&&!S.stop&&!stopWhy&&!pause){const j=jobs[i++];P0();
-  try{const fl=await j.f.h.getFile(),d=await imgSmall(fl,1600,.85);if(!d)throw new Error('เปิดรูปไม่ได้');if(!j.f._ph)j.f._ph=await pHash(fl)||'-';
+ const ek=e=>{if(isStop(e))return true;const m=String(e&&e.message||e),k=errKind(m);if(k){if(k==='wait')pause=pause||m;else stopWhy=m;return true}return false};
+ let noB=!!LS('nobatch');const BN=4;   // ⚡ ส่งให้ AI ทีละ 4 รูปในครั้งเดียว (ปิดได้ที่ช่องติ๊กข้างปุ่มอ่าน)
+ // อ่าน 1 รูป · ถ้าได้ผลจากชุดหลายรูปแล้ว (_r1 ชั้นที่ 1 / _v1 ชั้นที่ 2) ใช้เลย ไม่ถาม AI ซ้ำ
+ const doOne=async(j,d0)=>{
+  try{let d=d0;if(!d){const fl=await j.f.h.getFile();d=await imgSmall(fl,1600,.85);if(!d)throw new Error('เปิดรูปไม่ได้');if(!j.f._ph)j.f._ph=await pHash(fl)||'-'}
    // ชั้นที่ 1: อ่านทั้งใบ · ชั้นที่ 2: AI อีกรุ่นอ่านเฉพาะเลขทีละตัว → ตรงกันทุกตัว + มั่นใจทั้งคู่ = ตั้งชื่อ · ไม่งั้น = "ไม่มั่นใจ" ให้คนตรวจ
-   let r=j.f._r1,v=null;const ek=e=>{if(isStop(e))return true;const m=String(e&&e.message||e),k=errKind(m);if(k){if(k==='wait')pause=pause||m;else stopWhy=m;return true}return false};
-   if(!r){try{await gap();if(S.stop)return;r=await sCall('readPhoto',{b64:d})}catch(e){if(ek(e))return;throw e}j.f._r1=r;if(r.kn)kns.add(r.kn)}
-   const lo=r.meter&&r.sure?listOk(r):'';if(lo)v={meter:r.meter,sure:true,lst:lo};   // ทางลัด: เลขตรงใบปลด 2 + ชื่อ/บ้านเลขที่ตรง = ไม่ต้องให้ AI ตัวที่สองอ่านซ้ำ (เร็วขึ้นเกือบเท่าตัว)
+   let r=j.f._r1,v=j.f._v1||null;
+   if(!r){try{await gap();if(S.stop)return;r=await sCall('readPhoto',j.f._esc?{b64:d,deep:true}:{b64:d})}catch(e){if(ek(e))return;throw e}j.f._r1=r;if(r.kn)kns.add(r.kn)}
+   // ทางลัด: เลขตรงใบปลด 2 + ชื่อ/บ้านเลขที่ตรง = ไม่ต้องอ่านซ้ำ · ผลจากชุดหลายรูปไม่ใช้ทางลัด (กันเลขสลับรูป) ต้องผ่านชั้นที่ 2 เสมอ
+   const lo=r.meter&&r.sure&&!v&&!j.f._rb?listOk(r):'';if(lo)v={meter:r.meter,sure:true,lst:lo};
    if(r.meter&&!v){if(S.stop)return;try{await gap();if(S.stop)return;v=await sCall('readPhoto',{b64:d,verify:1,avoid:r.model||''})}catch(e){if(ek(e))return;throw e}}
    j.f.more=r.more||[];const x=Object.assign({},r,{v2:v?v.meter:'',s1:r.sure?1:0,s2:v&&v.sure?1:0,ph:j.f._ph});
    if(r.meter&&v&&v.meter===r.meter&&r.sure&&v.sure){await fSet(j.f,r.meter);x.ok2=1;if(v.lst){x.lst=v.lst;x.v2='';fast++}ok++}
    else if(r.meter){await fSetU(j.f,r.meter);if(v&&v.meter&&v.meter!==r.meter)x.more=[v.meter].concat(x.more||[]);unsure++}
    else{await fSet(j.f,'');bad++;j.f.note=r.note||''}
-   delete j.f._r1;delete j.f._ph;metaPut(j.f,x);waitN=0}
-  catch(e){if(e&&e.name==='NotFoundError'){goneN++;j.f.gone=1}else err.push(j.f.name+': '+(e&&e.message||e))}}};
+   ['_r1','_v1','_rb','_esc','_ph'].forEach(k=>delete j.f[k]);metaPut(j.f,x);waitN=0}
+  catch(e){if(e&&e.name==='NotFoundError'){goneN++;j.f.gone=1}else err.push(j.f.name+': '+(e&&e.message||e))}};
+ // ส่งหลายรูปในครั้งเดียว · AI ตอบไม่ครบ/ผิดรูปแบบ = อ่านทีละรูปแทน · AI หลักไม่ว่าง (BATCHOFF) = ทีละรูปจนจบรอบนี้ (ตัวสำรองรับทีละรูป)
+ const bt=async(L,a)=>{if(L.length<2||noB||S.stop)return null;
+  try{await gap();if(S.stop)return null;const res=await sCall('readPhoto',Object.assign({b64s:L.map(x=>x[1])},a));if(res&&res.kn)kns.add(res.kn);const it=res&&res.items;return Array.isArray(it)&&it.length===L.length?it:null}
+  catch(e){if(isStop(e))return 'x';const m=String(e&&e.message||e);if(/BATCHOFF|ไม่มีรูป|ครั้งละ/.test(m)){noB=true;return null}return ek(e)?'x':null}};
+ const many=async js=>{const ds=[];
+  for(const j of js){try{const fl=await j.f.h.getFile(),d=await imgSmall(fl,1600,.85);if(!d)throw new Error('เปิดรูปไม่ได้');if(!j.f._ph)j.f._ph=await pHash(fl)||'-';ds.push([j,d])}
+   catch(e){if(e&&e.name==='NotFoundError'){goneN++;j.f.gone=1}else err.push(j.f.name+': '+(e&&e.message||e))}}
+  const need=ds.filter(([j])=>!j.f._r1);let it=await bt(need,{});if(it==='x')return;
+  if(it)need.forEach(([j],k)=>{const r=it[k];if(r&&r.meter){j.f._r1=r;j.f._rb=1}else if(r)j.f._esc=1});   // อ่านไม่ออก = ให้รุ่นอ่านรูปแม่นดูทีละรูป
+  // ชั้นที่ 2 แบบหลายรูป: สลับลำดับรูป (กลับหลัง) + AI คนละรุ่นกับชั้นที่ 1
+  const vq=ds.filter(([j])=>j.f._r1&&j.f._r1.meter&&!j.f._v1),av=vq.length?vq[0][0].f._r1.model||'':'',vs=vq.filter(([j])=>(j.f._r1.model||'')===av).reverse();
+  it=await bt(vs,{verify:1,avoid:av});if(it==='x')return;
+  if(it)vs.forEach(([j],k)=>{if(it[k])j.f._v1=it[k]});
+  for(const [j,d] of ds){if(S.stop||stopWhy||pause)return;await doOne(j,d)}};
+ const one=async()=>{while(i<jobs.length&&!S.stop&&!stopWhy&&!pause){
+  if(!noB){const js=jobs.slice(i,i+BN);i+=js.length;P0();await many(js)}else{const j=jobs[i++];P0();await doOne(j)}}};
  while(true){pause='';i=0;const todo=jobs.filter(x=>x.f.st==='new'&&!x.f.gone&&!err.some(t=>t.indexOf(x.f.name+':')===0));jobs.length=0;jobs.push(...todo);if(!jobs.length)break;
-  await Promise.all([one(),one()]);   // อ่านพร้อมกัน 2 รูป (เดิม 3 ชนเพดานต่อนาทีของโควตาฟรีบ่อย)
+  await Promise.all([one(),one()]);   // อ่านพร้อมกัน 2 ชุด (ชุดละ 4 รูป หรือ 2 รูปถ้าปิด ⚡)
   if(S.stop||stopWhy||!pause)break;
   waitN++;if(waitN>8){stopWhy=pause;break}
   const sec=/ต่อนาที/.test(pause)?65:Math.min(120,20*waitN);
@@ -873,7 +894,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-17k';
+const BUILD='2026-12-17l';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});

@@ -538,7 +538,7 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   const r = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
   ok(r.ok && r.data.meter === '55190084' && !('stamp' in r.data), 'อ่านได้เลขตามเดิม: ' + JSON.stringify(r));
   ok(bodies.length && bodies.every(b => !/stamp|ลายน้ำ|doc =|หัวเอกสาร/.test(b)) && /เครื่องวัดเลขที่/.test(bodies[0]), 'คำสั่ง AI ไม่ถามวันที่/หัวเอกสาร (ตอบสั้นลง เร็วขึ้น)');
-  ok(typeof T.G.stampDay_ === 'undefined' && T.G.VER === 28, 'ลบตัวแปลงวันที่บนรูปแล้ว · VER 28');
+  ok(typeof T.G.stampDay_ === 'undefined' && T.G.VER >= 28, 'ลบตัวแปลงวันที่บนรูปแล้ว · VER 28+');
 }
 // ---- 27) เลขเครื่องวัดขึ้นต้นด้วย 0 ได้ (ไม่ตัด 0 ทิ้ง) · เลขที่ระบบเติม 0 จนยาว → 8 ตัวท้าย ----
 {
@@ -555,6 +555,32 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   T.G._net = (u, o) => !/generativelanguage/.test(u) ? N : R('{"rows":[["01234567","นายเอ","1/2 ซ.หนึ่ง",""],["0055190084","นายบี","",""]],"note":""}');
   const l = post(T.G, { key: K, fn: 'readList', args: { b64: 'AAAA', mime: 'image/jpeg' } });
   ok(l.ok && l.data.meters.join(',') === '01234567,55190084' && l.data.info['01234567'] === 'นายเอ · 1/2 ซ.หนึ่ง', 'ใบปลด 2 เป็นรูป: เลขขึ้นต้นด้วย 0 ได้: ' + JSON.stringify(l.data));
+}
+
+// ---- 28) อ่านทีละหลายรูป (ส่ง AI ครั้งเดียว) · ผิดรูปแบบ = ไม่ใช้ผลทั้งชุด · AI หลักไม่ว่าง = BATCHOFF ให้อ่านทีละรูป ----
+{
+  const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g'; const seen = [];
+  const R = t => ({ getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] } }] }) }), N = { getResponseCode: () => 404, getContentText: () => '{}' };
+  let out = '';
+  T.G._net = (u, o) => { if (!/generativelanguage/.test(u)) return N; const b = JSON.parse(o.payload); seen.push({ m: u.split('/models/')[1].split(':')[0], b }); return R(out); };
+  out = JSON.stringify({ photos: [{ no: 2, meter: '22222222', sure: true, part: '22222222', name: 'บี' }, { no: 1, meter: '11111111', sure: true, part: '1111?111' }, { no: 3, meter: '4400123', note: 'เบลอ' }] });
+  const a = post(T.G, { key: K, fn: 'readPhoto', args: { b64s: ['data:image/jpeg;base64,AAAA', 'BBBB', 'CCCC'] } });
+  const p0 = seen[0].b.contents[0].parts;
+  ok(a.ok && a.data.items.length === 3 && a.data.items[0].meter === '11111111' && a.data.items[0].sure === false && a.data.items[1].meter === '22222222' && a.data.items[1].sure === true && a.data.items[1].name === 'บี'
+    && a.data.items[2].meter === '' && a.data.items[2].note === 'เบลอ' && a.data.model === 'gemini-3.5-flash-lite', 'หลายรูป: เรียงผลตามเลขรูป · ? = ไม่มั่นใจ · ไม่ใช่ 8 หลัก = ว่าง: ' + JSON.stringify(a.data));
+  ok(seen.length === 1 && p0.filter(x => x.inline_data).length === 3 && p0[0].text === 'รูปที่ 1:' && p0[1].inline_data.data === 'AAAA' && /ห้ามเอาเลข/.test(p0[p0.length - 1].text) && /ครบ 3 รายการ/.test(p0[p0.length - 1].text), 'ส่ง 3 รูปในครั้งเดียว มีป้ายเลขรูป + สั่งห้ามสลับ');
+  seen.length = 0; out = JSON.stringify({ photos: [{ no: 1, digits: [1, 1, 1, 1, 1, 1, 1, 1], meter: '11111111', sure: true }, { no: 2, meter: '22222222', sure: false }] });
+  const v = post(T.G, { key: K, fn: 'readPhoto', args: { b64s: ['AAAA', 'BBBB'], verify: 1, avoid: 'gemini-3.5-flash-lite' } }).data;
+  ok(v.items.length === 2 && v.items[0].sure === true && v.items[1].sure === false && seen[0].m === 'gemini-3.1-flash-lite' && seen[0].b.generationConfig.thinkingConfig.thinkingLevel === 'low', 'อ่านซ้ำหลายรูป: AI คนละรุ่น + คิดก่อนตอบ: ' + JSON.stringify(v));
+  for (const bad of [{ photos: [{ no: 1, meter: '11111111' }] }, { photos: [{ no: 1 }, { no: 1 }] }, { photos: [{ no: 1 }, { no: 3 }] }, { meter: '11111111' }]) {
+    out = JSON.stringify(bad); const r = post(T.G, { key: K, fn: 'readPhoto', args: { b64s: ['AAAA', 'BBBB'] } });
+    ok(r.ok && r.data.items.length === 0, 'ตอบไม่ครบ/เลขรูปซ้ำ/ผิด = ไม่ใช้ผลทั้งชุด: ' + JSON.stringify(bad));
+  }
+  ok(!post(T.G, { key: K, fn: 'readPhoto', args: { b64s: ['A', 'B', 'C', 'D', 'E'] } }).ok && !post(T.G, { key: K, fn: 'readPhoto', args: { b64s: ['A', ''] } }).ok, 'เกิน 4 รูป / รูปว่าง = ไม่รับ');
+  T.G._net = (u) => /generativelanguage/.test(u) ? { getResponseCode: () => 429, getContentText: () => '{"error":{"message":"PerDay"}}' } : N;
+  const q = post(T.G, { key: K, fn: 'readPhoto', args: { b64s: ['AAAA', 'BBBB'] } });
+  ok(!q.ok && /^BATCHOFF/.test(q.error), 'AI หลักหมด = BATCHOFF ให้หน้าแอปอ่านทีละรูป (ตัวสำรองรับทีละรูป): ' + q.error);
+  ok(T.G.VER === 29, 'VER 29');
 }
 
 { const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g'; const i1 = post(T.G, { key: K, fn: 'info' }).data; T.props.CENTRAL_NAME = 'บอส'; const i2 = post(T.G, { key: K, fn: 'info' }).data;
