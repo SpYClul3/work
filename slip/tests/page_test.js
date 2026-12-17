@@ -91,6 +91,9 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   ok(g[7].type === 'ต่อกลับ' && g[7].trip === '500' && g[7].who === 'บาส' && g[8].trip === '' && g[8].who === 'ก๊อต', 'โฟลเดอร์ต่อกลับ · "มกราคม 2570" ไม่ใช่เลขทริป: ' + JSON.stringify([g[7], g[8]]));
 
   ok(JSON.stringify(await pg.evaluate(() => [albumOf('LINE_ALBUM_ปลด1 ทริป 42 แจ็ค_261211_3.jpg'), albumOf('IMG_1.jpg')])) === JSON.stringify([{ album: 'ปลด1 ทริป 42 แจ็ค' }, null]), 'อ่านชื่ออัลบั้ม LINE');
+  const at = await pg.evaluate(() => ['ต1 ปจ 171269', 'เตือน 17-12-2569 บาส', '7 12 69 ก๊อต', 'งาน 17122569', '171226 เดียร์', '691217', 'ทริป 500 55190084', 'ปลด1 ทริป 42 แจ็ค', '321269', 'ปลด1 2 12'].map(albTxt).join(' | '));
+  ok(at === 'ต1 ปจ 17 ธ.ค. 69 | เตือน 17 ธ.ค. 69 บาส | 7 ธ.ค. 69 ก๊อต | งาน 17 ธ.ค. 69 | 17 ธ.ค. 69 เดียร์ | 17 ธ.ค. 69 | ทริป 500 55190084 | ปลด1 ทริป 42 แจ็ค | 321269 | ปลด1 2 12', 'วันที่ในชื่ออัลบั้มแสดงเป็นวันที่ (เลขเครื่องวัด/ทริป/เลขที่ไม่ใช่วันที่ไม่แปลง): ' + at);
+  ok(await pg.evaluate(() => [locTxt([], 'ต1 ปจ 171269'), locTxt(['500', 'บาส'], 'ต1 ปจ 171269', ' / '), locTxt([], ''), locTxt(['900', 'ก๊อต'], '')].join(' | ')) === 'อัลบั้ม ต1 ปจ 17 ธ.ค. 69 | 500 / บาส · อัลบั้ม ต1 ปจ 17 ธ.ค. 69 | (โฟลเดอร์หลัก) | 900/ก๊อต', 'ชื่อโฟลเดอร์/อัลบั้มที่แสดง (อัลบั้มในโฟลเดอร์หลักไม่มี · นำหน้า)');
   ok(JSON.stringify(await pg.evaluate(() => doneOf('55190084 12-12-2569 ปลด1 ทริป 500 บาส (2).jpg'))) === JSON.stringify({ meter: '55190084', st: 'ok', unsure: 0, guess: '', type: 'ปลด1', trip: '500', who: 'บาส', old: 1 }), 'ชื่อไฟล์แบบเก่า (มีวันที่/ทริป/ชื่อ) ยังอ่านได้');
   const dn = await pg.evaluate(() => ['55190084.jpg', '01234567 (2).JPG', 'ไม่มั่นใจ 55190084 (2).jpg', 'ไม่มั่นใจ.jpg', 'อ่านไม่ออก (3).jpg', '5519008.jpg', 'IMG_1234.jpg', '42060452 12-12-2569 งานเตือน ทริป 300 เดียร์.jpg']
     .map(n => { const d = doneOf(n); return d ? [d.meter, d.st, d.unsure, d.guess, d.type, d.old].join('|') : '-'; }).join(' ; ') + ' / ' + [nameFor('55190084', '.jpg'), nameFor('', '.jpg'), nameFor('', '.jpg', '55190084'), nameFor('', '.png', '')].join(' ; '));
@@ -136,6 +139,11 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   ok(G.indexOf('12-12-2569/บาส ปลด1 ทริป 500|ปลด1|500|บาส|3') >= 0, 'กลุ่มโฟลเดอร์ ทริป+คน (ไม่สนใจวันที่): ' + G.join(' ; '));
   ok(G.indexOf('งานเตือน ทริป 300 เดียร์|ปลด1|300|เดียร์|1') >= 0 && G.indexOf('ต่อกลับ ทริป 300 เดียร์|ต่อกลับ|300|เดียร์|1') >= 0, 'โฟลเดอร์เตือน = ปลด1 · โฟลเดอร์ต่อกลับแยกไว้: ' + G.join(' ; '));
   ok(G.indexOf(' · อัลบั้ม ปลด1 ทริป 42 แจ็ค|ปลด1|42|แจ็ค|1') >= 0 && G.indexOf('|ปลด1|37|บาส|1') >= 0, 'แยกตามอัลบั้ม LINE · ชื่อไฟล์แบบเก่าในโฟลเดอร์หลัก = ทริป/คนจากชื่อไฟล์');
+  ok(await pg.evaluate(() => { const t = document.getElementById('grps').textContent; return /📁 อัลบั้ม ปลด1 ทริป 42 แจ็ค/.test(t) && !/📁\s*·/.test(t); }), 'ตารางโฟลเดอร์: อัลบั้มในโฟลเดอร์หลักขึ้น "📁 อัลบั้ม …" (ไม่มี · นำหน้า)');
+  const ad = await pg.evaluate(() => { const keep = PC.groups, ks = S.open; const f = { st: 'ok', meter: '11223344', type: 'ปลด1', trip: '', who: '', dirs: [], name: '11223344.jpg', album: 'ต1 ปจ 171269' };
+    PC.groups = [{ key: ' · อัลบั้ม ต1 ปจ 171269', dirs: [], album: 'ต1 ปจ 171269', type: 'ปลด1', trip: '', who: '', files: [f] }]; grpDraw(); const t = document.getElementById('grps').textContent;
+    PC.groups = keep; S.open = ks; grpDraw(); return t; });
+  ok(/📁 อัลบั้ม ต1 ปจ 17 ธ\.ค\. 69/.test(ad) && !/171269/.test(ad), 'อัลบั้ม "ต1 ปจ 171269" ขึ้นเป็น "ต1 ปจ 17 ธ.ค. 69": ' + ad.slice(0, 160));
   ok(/อ่านเลข 5 รูป/.test(await pg.textContent('#goB')) && (await pg.$$('.stp')).length === 3 && await pg.evaluate(() => PC.groups.every(g => !('day' in g)) && PC.files.every(f => !('day' in f))), 'หน้าจอ 3 ขั้นตอน + ปุ่มอ่าน 5 รูป (ไม่มีวันที่)');
   await pg.click('#goB');
   await pg.waitForFunction(() => !S.busy && /อ่านสองชั้นตรงกัน/.test(S.goMsg || ''), null, { timeout: 20000 });
