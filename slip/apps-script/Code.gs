@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 25;
+var VER = 26;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -475,9 +475,9 @@ function readNow() { Logger.log(JSON.stringify(run_(300000))); }   // เจ้�
 // โควตาของคนนั้นหมด → ไม่ไปใช้รหัสกลาง/รหัสคนอื่น (ไปตัวสำรองฟรีกลาง OpenRouter/Groq แทน)
 var USERKEY_ = '';
 function userKey_(a) {
-  var k = String(a && a.gkey || '').trim();
+  var k = String(a && a.gkey || '').replace(/[\s\u200b-\u200d\u2060\ufeff"'`]/g, '');
   if (!k) return '';
-  if (!/^[A-Za-z0-9_\-]{20,100}$/.test(k)) throw new Error('รหัส AI ของคุณไม่ถูกรูปแบบ (ไปแก้ที่ ⚙️ ตั้งค่า)');
+  if (!/^[A-Za-z0-9._\-~+\/=]{20,200}$/.test(k)) throw new Error('รหัส AI ของคุณไม่ถูกรูปแบบ (ไปแก้ที่ ⚙️ ตั้งค่า)');
   return k;
 }
 function kid_(k) { var h = 5381; for (var i = 0; i < k.length; i++) h = ((h * 33) ^ k.charCodeAt(i)) >>> 0; return h.toString(36) + k.length; }   // ชื่อแทนรหัส (ไม่เก็บตัวรหัส)

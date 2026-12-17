@@ -661,6 +661,8 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     ok(Object.values(pl).every(Boolean) && POOL.map(e => e.n).join() === 'บาส,เดียร์', 'รหัส AI ของทีม (เพิ่ม/ย้าย/ลบ): ' + JSON.stringify(pl) + ' ' + POOL.map(e => e.n));
     ok(calls.filter(c => c.fn === 'poolAdd').every(c => c.args.consent === true), 'ส่งการยินยอมไปทุกครั้ง');
   }
+  const kc = await pg.evaluate(() => [gkClean(' "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q"\n'), gkClean('API key: AIza\u200bSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q'), gkBad('AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q'), gkBad('AIzaSy'), gkBad('AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5ก')]);
+  ok(kc[0] === 'AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q' && kc[1] === kc[0] && kc[2] === '' && /สั้นเกินไป/.test(kc[3]) && /ไทยปน/.test(kc[4]), 'วางรหัส AI ที่มีช่องว่าง/คำพูด/ตัวมองไม่เห็นปน = ตัดให้เอง · ผิดบอกสาเหตุ: ' + JSON.stringify(kc));
   ok(!errs.length, 'ไม่มี error ในหน้า: ' + errs.join(' | '));
   await br.close();
   console.log((fail ? '❌' : '✅') + ' page: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
