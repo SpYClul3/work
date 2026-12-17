@@ -225,8 +225,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   ok(/มีแค่รูปต่อกลับ/.test(await pg.textContent('#res')) && await pg.evaluate(() => S.res.list.find(x => x.m === '42060452').hit.length === 1 && !S.res.list.find(x => x.m === '42060460').hit.length), 'รูปในโฟลเดอร์เตือน = มีรูปใบปลด 1 · มีแค่รูปต่อกลับ = ยังไม่นับ + บอกให้รู้');
   ok(await pg.evaluate(() => /^ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: 4 ราย \(จาก 7\)\n👤 เดียร์ ทริป 300 — 1 ราย\n1\. 42060460 \(มีแค่รูปต่อกลับ\)\n👤 บาส ทริป 500 — 1 ราย\n1\. 55190091\n❓ ยังไม่รู้ผู้ปฏิบัติงาน — 2 ราย\n1\. 12345678 นายสมชาย[^\n]*\n2\. 70001234/.test(S.noTxt)), 'ข้อความคัดลอก/ส่ง LINE แยกตามคน + ชื่อ: ' + await pg.evaluate(() => S.noTxt));
   ok(/👥 สรุปแยกตามผู้ปฏิบัติงาน\/ทริป/.test(await pg.textContent('#res')) && (await pg.$$('.gt tr')).length === 5, 'ตารางสรุปตามคน (เดียร์ 300 · บาส 500 · บาส 37 · ยังไม่รู้)');
-  await pg.selectOption('.grp:has-text("ยังไม่รู้ผู้ปฏิบัติงาน") select.own', 'แจ็ค');
-  ok(/👤 แจ็ค/.test(await pg.textContent('#res')) && await pg.evaluate(() => S.own['12345678'] === 'แจ็ค' && PD.items['12345678'].who === 'แจ็ค'), 'เลือกคนให้รายที่ยังไม่รู้ = ย้ายไปกลุ่มคนนั้น + จำไว้ในค้างตรวจ');
+  ok(!(await pg.$('select.own')) && !(await pg.$('#pdW')) && !/ค้างตรวจ|📌/.test(await pg.textContent('#body')) && /ไม่เก็บรายการไว้/.test(await pg.textContent('#body')), 'ตรวจใบปลด 2 = ดูผลอย่างเดียว (ไม่มีช่องเลือกคน · ไม่มีรายการค้างตรวจ)');
   ok((await pg.$$eval('.sl2 b', e => e.map(x => x.textContent))).join(',') === '7,3,4', 'ตรวจ: 7 / มีรูป 3 (รูปเตือนนับ) / ไม่มีรูป 4 (ต่อกลับไม่นับ)');
   ok(/อาจเป็นรูป 55190099/.test(await pg.textContent('#res')) && /ยังไม่ได้อ่านเลข 1 รูป/.test(await pg.textContent('#res')), 'เลขใกล้เคียง + เตือนรูปที่ยังไม่อ่าน');
   await pg.click('text=✔ ใช่ ใช้เลข 55190091');
@@ -263,24 +262,23 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.click('text=📊 Excel');
   const d = await dl; const csvT = require('fs').readFileSync(await d.path(), 'utf8');
   ok(/มีแค่รูปต่อกลับ ไม่มีรูปใบปลด 1/.test(csvT) && /70001234/.test(csvT) && !/12345678/.test(csvT) && !/42060452/.test(csvT), 'ส่งออก Excel: ' + csvT.slice(0, 300));
-  // ---- ใบปลด 2 ค้างตรวจ ----
-  const pk = await pg.evaluate(() => Object.keys(PD.items));
-  ok(pk.length >= 2 && pk.indexOf('42060460') >= 0 && pk.indexOf('70001234') >= 0 && await pg.evaluate(async () => !!window.__root.kids.get('_ใบปลด2 ค้างรูป (แอปตรวจใบปลด).json')), 'รายที่ไม่มีรูป เก็บเข้าค้างตรวจ (ไฟล์ในโฟลเดอร์): ' + pk.join(','));
+  // ---- ตรวจใบปลด 2 ไม่เก็บรายการ: ไม่มีไฟล์ค้างตรวจ · ไม่จำในเครื่อง · ได้รูปเพิ่ม = ใส่เลขแล้วตรวจใหม่ ----
+  ok(await pg.evaluate(() => !window.__root.kids.has('_ใบปลด2 ค้างรูป (แอปตรวจใบปลด).json') && !localStorage.getItem('sp_pend') && typeof PD === 'undefined'), 'ตรวจแล้วไม่เก็บรายการที่ไม่มีรูป (ไม่มีไฟล์ในโฟลเดอร์ · ไม่จำในเครื่อง)');
   await pg.click('button:text-is("ล้าง")');
-  ok((await pg.inputValue('#inT')) === '' && /ค้างตรวจ \d+ ราย/.test(await pg.textContent('#pdW')), 'ล้างช่องแล้ว รายการค้างยังอยู่');
-  const pm = pk.filter(m => m !== '42060460')[0] || pk[0];
-  await pg.evaluate(async (m) => window.__mk(window.__d1, m + '.jpg', await window.__jpg(30), Date.now()), pm);
+  ok((await pg.inputValue('#inT')) === '' && (await pg.textContent('#res')) === '', 'ล้าง = ช่องว่าง ผลหาย');
+  await pg.evaluate(async () => window.__mk(window.__d1, '70001234.jpg', await window.__jpg(30), Date.now()));
   await pg.evaluate(() => pcScan());
   await pg.waitForFunction(() => PC.ready && !PC.scanning);
-  await pg.click('#pdB');
+  await pg.fill('#inT', '70001234\n42060460');
+  await pg.click('text=🔎 ตรวจ >> nth=1');
   await pg.waitForSelector('#sumB');
-  ok((await pg.inputValue('#inT')).split('\n').length === pk.length && /รายการค้างตรวจ/.test(await pg.textContent('#res')), 'กดตรวจรายการค้าง = ใส่เลขให้เอง ไม่ต้องใส่ใหม่');
-  ok(/ค้างตรวจที่มีรูปแล้ว 1 ราย/.test(await pg.textContent('#res')) && await pg.evaluate(m => !PD.items[m], pm), 'ได้รูปแล้ว = เอาออกจากค้างตรวจเอง');
+  const again = (await pg.$$eval('.sl2 b', e => e.map(x => x.textContent))).join(',');
+  ok(again === '2,1,1' && await pg.evaluate(() => S.res.list.find(x => x.m === '70001234').hit.length === 1), 'ได้รูปเพิ่มทีหลัง → ใส่เลขแล้วตรวจใหม่ = มีรูปแล้ว: ' + again);
+  await pg.evaluate(() => localStorage.setItem('sp_pend', JSON.stringify({ root: 'x', items: { '11111111': {} } })));
   await pg.reload(); await pg.waitForTimeout(400);
-  const left = await pg.evaluate(() => Object.keys((JSON.parse(localStorage.getItem('sp_pend') || '{}').items) || {}));
-  ok(JSON.stringify(left) === JSON.stringify(pk.filter(m => m !== pm)), 'เปิดแอปใหม่ รายการค้างยังอยู่: ' + left.join(','));
+  ok(await pg.evaluate(() => !localStorage.getItem('sp_pend')), 'เปิดแอปใหม่ = ล้างรายการค้างเก่าในเครื่องทิ้ง');
   await pg.click('text=❔ วิธีใช้');
-  ok(/บันทึกรูปจาก LINE ลงคอม/.test(await pg.textContent('#body')), 'หน้าวิธีใช้');
+  ok(/บันทึกรูปจาก LINE ลงคอม/.test(await pg.textContent('#body')) && /แอปไม่เก็บรายการที่ไม่มีรูปไว้/.test(await pg.textContent('#body')) && !/ค้างตรวจ/.test(await pg.textContent('#body')), 'หน้าวิธีใช้ (บอกว่าไม่เก็บรายการ)');
   // ---- เปลี่ยนรหัสทีม ----
   await pg.click('#meChip');
   await pg.click('#nkBox summary');
@@ -291,20 +289,19 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.click('#nkB');
   await pg.waitForFunction(() => /เปลี่ยนรหัสทีมแล้ว/.test(document.getElementById('setMsg').textContent));
   ok(await pg.evaluate(() => localStorage.getItem('sp_key')) === '24682468', 'เครื่องนี้ใช้รหัสใหม่ต่อเลย');
-  // ลำดับการเดาเจ้าของ: MRU ใหม่ชนะการเดาครั้งก่อน · ที่เลือกเองชนะทุกอย่าง · นับรูปอ่านไม่ออกแยกคน · ทริป/คนเดียวกันช่วยจับคู่
-  const ow = await pg.evaluate(() => { const keep = { f: PC.files, pd: PD.items, mru: S.mru, own: S.own, to: S.tripOf };
+  // ลำดับการเดาเจ้าของ: คอลัมน์ผู้ปฏิบัติงานในไฟล์ใบปลด 2 ชนะ · MRU เดียวกันกับรูปของคนนั้น · นับรูปอ่านไม่ออกแยกคน · ทริป/คนเดียวกันช่วยจับคู่
+  const ow = await pg.evaluate(() => { const keep = { f: PC.files, mru: S.mru, own: S.own, to: S.tripOf };
     const mk = (who, trip, meter, st, mru) => ({ st, type: 'ปลด1', trip, who, meter, dirs: [], name: (meter || 'x') + '.jpg', x: mru ? { mru } : { part: '7777????' } });
     PC.files = [mk('บาส', '500', '70000001', 'ok', 'MRU1'), mk('เดียร์', '500', '', 'bad'), mk('เดียร์', '500', '', 'bad')];
-    PD.items = { '70000002': { who: 'แจ็ค', trip: '500', added: '2026-12-01', since: '2026-12-01' }, '70000003': { who: 'แจ็ค', whoSet: 1, trip: '500', added: '2026-12-01', since: '2026-12-01' } };
-    S.mru = { '70000002': 'MRU1', '70000003': 'MRU1' }; S.own = {}; S.tripOf = {};
+    S.mru = { '70000002': 'MRU1', '70000003': 'MRU1' }; S.own = { '70000003': 'แจ็ค' }; S.tripOf = {};
     const r = { list: [{ m: '70000001', hit: [PC.files[0]] }, { m: '70000002', hit: [] }, { m: '70000003', hit: [] }, { m: '77770000', hit: [] }], trip: '500', inC: () => true };
     const G = ownMap(r, {}).groups, w = m => r.list.find(x => x.m === m).own.who, bad = G.filter(g => g.who === 'เดียร์').concat(G.filter(g => !g.who)).map(g => g.bad);
     const ml = S.res; S.res = { list: [{ m: '77770000', hit: [] }, { m: '77779999', hit: [] }] }; const c1 = cands(PC.files[1]).length; S.own['77770000'] = 'เดียร์'; S.tripOf['77770000'] = '500';
     const c2 = (cands(PC.files[1])[0] || {}).why || ''; S.res = ml;
-    PC.files = keep.f; PD.items = keep.pd; S.mru = keep.mru; S.own = keep.own; S.tripOf = keep.to;
-    return { a: w('70000002'), b: w('70000003'), bad, txt: gTxt(G.find(g => !g.who) || G[0]), c1, c2 }; });
-  ok(ow.a === 'บาส', 'MRU ใหม่ชนะการเดาครั้งก่อน: ' + ow.a);
-  ok(ow.b === 'แจ็ค', 'ที่เลือกเองชนะ MRU: ' + ow.b);
+    PC.files = keep.f; S.mru = keep.mru; S.own = keep.own; S.tripOf = keep.to;
+    return { a: w('70000002'), b: w('70000003'), how: r.list.find(x => x.m === '70000003').own.how, bad, txt: gTxt(G.find(g => !g.who) || G[0]), c1, c2 }; });
+  ok(ow.a === 'บาส', 'เดาจาก MRU เดียวกับรูปของคนนั้น: ' + ow.a);
+  ok(ow.b === 'แจ็ค' && ow.how === 'ตามไฟล์ใบปลด 2', 'ผู้ปฏิบัติงานในไฟล์ใบปลด 2 ชนะ MRU: ' + ow.b + ' / ' + ow.how);
   ok(ow.bad.indexOf(2) >= 0, 'นับรูปอ่านไม่ออก 2 รูปในกลุ่ม: ' + JSON.stringify(ow.bad));
   ok(/ทริปเดียวกัน/.test(ow.c2) && /งานของคนเดียวกัน/.test(ow.c2), 'ทริป/คนเดียวกันช่วยจับคู่: ' + ow.c2);
   // ดูรูปเต็มจอ: ซูมด้วยลูกกลิ้ง · ลากเลื่อน · ดับเบิลคลิก · ปุ่ม · Esc ปิด
@@ -357,14 +354,6 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   ok(mv.t === '700' && mv.w === 'เดียร์' && mv.old === 1 && mv.t3 === 'ต่อกลับ' && mv.sh, 'รูปชื่อแบบเก่าถูกย้ายโฟลเดอร์ = ยึดทริป/คนตามโฟลเดอร์ · มีปุ่มย่อชื่อ: ' + JSON.stringify(mv));
   ok(mv.names === '55190084.jpg | 42060452.jpg | 42060460 12-12-2569 ต่อกลับ ทริป 300 เดียร์.jpg' && mv.after === 1, 'ย่อชื่อไฟล์แบบเก่าเหลือแค่เลข (ข้ามรูปต่อกลับที่อยู่นอกโฟลเดอร์ต่อกลับ): ' + mv.names);
   ok(mv.meta === JSON.stringify({ t: '700', w: 'เดียร์' }) && mv.mv1 === '700/เดียร์' && mv.mv2 === '700/บาส', 'ย่อชื่อ = จดทริป/คนไว้ · ย้ายไปโฟลเดอร์ที่ไม่บอก = ใช้ที่จดไว้ · โฟลเดอร์บอก = ตามโฟลเดอร์: ' + JSON.stringify([mv.meta, mv.mv1, mv.mv2]));
-  // รายการค้างเป็นของโฟลเดอร์นั้น: เปิดโฟลเดอร์เดือนอื่น (ไม่มีไฟล์ค้าง) = ไม่ยกรายการเดิมมา · เปิดโฟลเดอร์เดิม = กลับมา
-  const pmo = await pg.evaluate(async () => { const keep = { r: PC.root, it: PD.items };
-    const mk = name => ({ name, getFileHandle: async () => { throw new DOMException('no', 'NotFoundError'); } });
-    PC.root = mk('ใบปลด พฤศจิกายน 69'); PD.items = { '77778888': { who: 'บาส', trip: '300', added: '2026-11-28' } }; await pdSave();
-    PC.root = mk('ใบปลด ธันวาคม 69'); await pdLoad(); const dec = Object.keys(PD.items).length;
-    PC.root = mk('ใบปลด พฤศจิกายน 69'); await pdLoad(); const nov = Object.keys(PD.items).join();
-    PC.root = keep.r; PD.items = keep.it; await pdSave(); return { dec, nov }; });
-  ok(pmo.dec === 0 && pmo.nov === "77778888", "รายการค้างไม่ข้ามเดือน: " + JSON.stringify(pmo));
   // อ่านสองชั้น: AI สองรุ่นอ่านไม่ตรงกัน / ไม่มั่นใจ = ตั้งชื่อ "ไม่มั่นใจ <เลข>" · ไม่นับว่ามีรูป · ตรวจแล้วกด Enter = ยืนยัน · ยืนยันรูปเก่า
   const un = await pg.evaluate(async () => {
     const jpg = async w => { const c = document.createElement('canvas'); c.width = w; c.height = 30; c.getContext('2d').fillRect(0, 0, 9, 9); return await new Promise(r => c.toBlob(r, 'image/jpeg')); };
@@ -406,13 +395,6 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     const r = await pg.evaluate(m => ({ n: nums(document.getElementById('inT').value).length, has: nums(document.getElementById('inT').value).indexOf(m) >= 0, who: S.own[m] || '', info: S.info[m] || '' }), m0);
     ok(r.n === want && r.has && r.who === who, 'เลือกไฟล์ ' + fn + ': ' + JSON.stringify(r));
   }
-  // รายการค้าง: เลือกดูตามคน/ทริป · ค้นหา · แก้คน/ทริปเอง (แอปไม่เดาทับ)
-  const pf = await pg.evaluate(() => { const keep = PD.items; PD.items = { '11112222': { who: 'บาส', trip: '500', added: '2026-12-01' }, '33334444': { who: '', trip: '600', added: '2026-12-01', info: 'นางสมศรี' } };
-    PF.who = 'บาส'; const a = pdKeys().join(); PF.who = '*'; PF.trip = '600'; const b = pdKeys().join(); PF.trip = '*'; PF.q = 'สมศรี'; const c = pdKeys().join(); PF.q = '';
-    pdSet('33334444', 'who', 'แจ็ค'); pdSet('33334444', 'trip', '700'); const d = PD.items['33334444'], txt = pdTxt();
-    PD.items = keep; pdSave(); return { a, b, c, who: d.who, trip: d.trip, set: !!(d.whoSet && d.tripSet), txt }; });
-  ok(pf.a === '11112222' && pf.b === '33334444' && pf.c === '33334444', 'กรองรายการค้าง คน/ทริป/ค้นหา: ' + JSON.stringify(pf));
-  ok(pf.who === 'แจ็ค' && pf.trip === '700' && pf.set && /แจ็ค ทริป 700/.test(pf.txt), 'แก้คน/ทริปในรายการค้าง');
   // รูปเลขเดียวกัน 2 รูปเปลี่ยนชื่อพร้อมกัน (ไม่มี move = ทางสำรอง copy+ลบ · ทุกคำสั่งช้า) → ต้องได้ 2 ไฟล์ ไม่ทับกัน
   const rq = await pg.evaluate(async () => {
     const slow = () => new Promise(r => setTimeout(r, Math.random() * 15));
@@ -494,7 +476,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   // 🔀 หลายเครื่องใช้โฟลเดอร์เดียวกัน: รวมข้อมูลก่อนบันทึก · บอกว่าใครกำลังอ่าน · เลขซ้ำ · รหัส AI ของแต่ละคน
   {
     const m = await pg.evaluate(async () => {
-      const keep = { r: PC.root, meta: PC.meta, mb: PC.metaBase, it: PD.items, b: PD.base }; const files = new Map();
+      const keep = { r: PC.root, meta: PC.meta, mb: PC.metaBase }; const files = new Map();
       PC.root = { name: 'งานปลด ธ.ค.69', removeEntry: async n => { files.delete(n); }, getFileHandle: async (n, o) => { let f = files.get(n); if (!f) { if (!(o && o.create)) throw new DOMException('no', 'NotFoundError'); f = { t: '' }; files.set(n, f); }
         return { getFile: async () => new File([f.t], n), createWritable: async () => { let buf = ''; return { write: async x => { buf += x; }, close: async () => { f.t = buf; } }; } }; } };
       // เครื่อง A โหลดตอนมี a,b · เครื่อง B เพิ่ม c และลบ b ลงไฟล์ · เครื่อง A แก้ a และเพิ่ม d → ต้องได้ a(ของA) c d ไม่มี b
@@ -503,26 +485,19 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
       files.get(METAN).t = JSON.stringify({ a: { part: '1' }, c: { part: '3' } });
       PC.meta.a = { part: '1A' }; PC.meta.d = { part: '4' }; PC.metaDirty = 1; await metaSave();
       const meta = JSON.parse(files.get(METAN).t);
-      // รายการค้าง: เครื่องอื่นเพิ่มเลข 2 · เครื่องนี้เพิ่มเลข 3 และลบเลข 1
-      files.set(PDN, { t: JSON.stringify({ root: 'งานปลด ธ.ค.69', items: { '11111111': { since: '' } } }) });
-      PD.items = { '11111111': { since: '' } }; PD.base = clone(PD.items);
-      files.get(PDN).t = JSON.stringify({ root: 'งานปลด ธ.ค.69', items: { '11111111': { since: '' }, '22222222': { since: '' } } });
-      delete PD.items['11111111']; PD.items['33333333'] = { since: '' }; await pdSave();
-      const pd = Object.keys(JSON.parse(files.get(PDN).t).items).sort().join();
       // ใครกำลังอ่าน: ไฟล์ของเครื่องอื่น (สด) = แจ้ง · เก่าเกิน 3 นาที = ไม่แจ้ง · ของเครื่องนี้ = ไม่แจ้ง · เลิกอ่าน = ลบเฉพาะของตัวเอง
       files.set(LOCKN, { t: JSON.stringify({ dev: 'other', who: 'บาส', at: Date.now(), whos: ['บาส'] }) });
       const l1 = !!(await lockRead()) && /บาส กำลังสั่ง AI อ่าน/.test(lockTxt(PC.lock));
       files.get(LOCKN).t = JSON.stringify({ dev: 'other', who: 'บาส', at: Date.now() - 400000 }); const l2 = !(await lockRead());
       await lockWrite(true, ['ก๊อต']); const l3 = !(await lockRead()); await lockWrite(false); const l4 = !files.has(LOCKN);
       files.set(LOCKN, { t: JSON.stringify({ dev: 'other', who: 'บาส', at: Date.now() }) }); await lockWrite(false); const l5 = files.has(LOCKN);
-      PC.root = keep.r; PC.meta = keep.meta; PC.metaBase = keep.mb; PD.items = keep.it; PD.base = keep.b; PC.lock = null;
+      PC.root = keep.r; PC.meta = keep.meta; PC.metaBase = keep.mb; PC.lock = null;
       // เลขซ้ำ: เลขเดียวกันประเภทเดียวกัน 2 รูป = ซ้ำ · ปลด1 + ต่อกลับ = ไม่ซ้ำ
       const oldF = PC.files; PC.files = [{ st: 'ok', meter: '55190084', type: 'ปลด1' }, { st: 'ok', meter: '55190084', type: 'ปลด1' }, { st: 'ok', meter: '42060452', type: 'ปลด1' }, { st: 'ok', meter: '42060452', type: 'ต่อกลับ' }];
       const dup = dupMeters().join(); PC.files = oldF;
-      return { meta: Object.keys(meta).sort().join() + '|' + meta.a.part, pd, l1, l2, l3, l4, l5, dup };
+      return { meta: Object.keys(meta).sort().join() + '|' + meta.a.part, l1, l2, l3, l4, l5, dup };
     });
     ok(m.meta === 'a,c,d|1A', 'บันทึกข้อมูลรูป = รวมกับของเครื่องอื่น ไม่เขียนทับ: ' + m.meta);
-    ok(m.pd === '22222222,33333333', 'บันทึกรายการค้าง = รวมกับของเครื่องอื่น: ' + m.pd);
     ok(m.l1 && m.l2 && m.l3 && m.l4 && m.l5, 'บอกว่าใครกำลังอ่านในโฟลเดอร์: ' + JSON.stringify(m));
     ok(m.dup === '55190084', 'เลขซ้ำ (ประเภทเดียวกัน): ' + m.dup);
     // รหัส AI ของคนนั้น: ส่งไปเฉพาะตอนอ่านรูป · ไม่ส่งไปกับคำสั่งอื่น

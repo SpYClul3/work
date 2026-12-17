@@ -44,7 +44,6 @@ header h1{flex:1;font-size:19px;font-weight:600;color:#cfe0ff;line-height:1.3}he
 .sum{border-radius:12px;padding:12px 14px;margin:8px 0;font-size:18px;line-height:1.5}.sum b{font-size:22px}.sum small{display:block;font-size:14px;margin-top:4px;color:#ffe3a0}.sum.bad{background:#3a0c18;border:1px solid #a03040}.sum.good{background:#0b3a22;border:1px solid #2a9a5a}
 .gt{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.gt th,.gt td{border-bottom:1px solid #1b2a6a;padding:5px 6px;text-align:center}.gt th{color:var(--m);font-weight:500}.gt td:first-child,.gt th:first-child{text-align:left}.gt tr{cursor:pointer}.gt tr.bad td:last-child b{color:var(--bad)}
 .wt tr.on td{background:#1b2a6a}.wb{font-weight:400;font-size:13px;margin-left:6px;padding:1px 8px;border-radius:10px;background:#1b2a6a;color:#cfe0ff}
-select.own{max-width:130px;font-size:13px;padding:3px 6px}
 .empty{color:var(--m);text-align:center;padding:24px}
 .modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}.modal.show{display:flex}
 .modal .box{background:#0a1646;border:1px solid var(--b);border-radius:14px;padding:16px;width:min(460px,100%);max-height:92vh;overflow:auto}
@@ -66,10 +65,8 @@ h4{margin:14px 0 2px;color:#cfe0ff}
 .rvS .hint{font-size:13px;color:var(--m)}.rvS .nt{font-size:14px;background:#3a2a05;border:1px solid #8a6a10;border-radius:8px;padding:5px 8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{background:#102470;border:1px solid #2a4aaa;border-radius:99px;padding:3px 11px;cursor:pointer;font-size:15px}.chips button:first-child.k{border-color:var(--cy)}
 .kb{font-size:12.5px;color:var(--m);line-height:1.7}.kb kbd{background:#102470;border:1px solid #2a4aaa;border-radius:5px;padding:0 5px;font:inherit;color:var(--t)}
-#pdW select{width:auto;min-width:130px;padding:5px 8px;font-size:14px}#pdW .row>select{min-width:170px}
 .cys select{width:auto;min-width:200px;max-width:420px;padding:6px 10px;font-size:14px}
-.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{background:#0d1a45;border:1px solid #2a4a9a;color:inherit;border-radius:999px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}.chip.on{background:#2a6aca;border-color:#5a9aff}
-.pgh{display:flex;gap:8px;align-items:center;margin:12px 0 4px}.pgh b{flex:1}.pdt{width:100%;border-collapse:collapse;font-size:14px}.pdt th{color:var(--m);font-weight:500;text-align:left;padding:4px 6px;border-bottom:1px solid #2a4a9a}.pdt td{padding:4px 6px;border-bottom:1px solid #1b2a6a;vertical-align:middle}.pdt td.m{font-weight:600;white-space:nowrap}.pdt select{max-width:150px}.pdi{width:100%;min-width:260px;background:#0a1438;border:1px solid #2a4a9a;color:inherit;border-radius:6px;padding:4px 6px;font:inherit;font-size:13px}
+.chip{background:#0d1a45;border:1px solid #2a4a9a;color:inherit;border-radius:999px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}.chip.on{background:#2a6aca;border-color:#5a9aff}
 .upb{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99;background:#1f7a3a;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 4px 18px #0008;cursor:pointer;font-size:15px;max-width:92vw;text-align:center}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.stp{border:1px solid #2a4aaa;border-radius:12px;padding:10px 12px;background:#0b1a5a;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.stp .t{font-weight:600;display:flex;gap:8px;align-items:center}.stp .n{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--blue),var(--cy));color:#fff;font-size:14px;flex:none}.stp.done{border-color:#2a9a5a}.stp.done .n{background:#2a9a5a}
 .btn.big{font-size:17px;padding:9px 16px}.vsel select{flex:0 1 auto;min-width:180px;max-width:360px}
@@ -386,7 +383,7 @@ async function pcScan0(){const files=[],ws=wk(),skip=[];
  const groups=Object.keys(by).sort().map(k=>{const g=by[k],ds=g.dirs.concat(g.album?[g.album]:[]),g0=guess(ds,ws),hw=hasWho(ds,ws),ft=tIx(g0.trip)>=0;
   g.files.forEach(f=>{f.trip=ft?norm(g0.trip):f.rt||norm(g0.trip);f.who=hw?g0.who:f.rw||fnClean(g0.who);f.type=g0.type==='ต่อกลับ'||f.type==='ต่อกลับ'?'ต่อกลับ':'ปลด1'});
   return Object.assign(g,{type:g0.type,trip:mode(g.files.map(f=>f.trip))||norm(g0.trip),who:mode(g.files.map(f=>f.who))||fnClean(g0.who)})});
- await pdLoad();PC.groups=groups;PC.files=files;PC.skip=skip;PC.ready=true}   // กลุ่มกับรูปเปลี่ยนพร้อมกัน (อ่านไม่สำเร็จกลางทาง = ของเดิมยังครบ)
+ PC.groups=groups;PC.files=files;PC.skip=skip;PC.ready=true}   // กลุ่มกับรูปเปลี่ยนพร้อมกัน (อ่านไม่สำเร็จกลางทาง = ของเดิมยังครบ)
 
 function pcDraw(){try{pcDraw0()}catch(e){showErr(e)}}
 function pcDraw0(){const el=$('body');
@@ -465,7 +462,7 @@ function pcFind(){const el=$('pcQR');if(!el)return;const q=String(S.pcQ||'').tri
   if(sc)hit.push({f,g,sc,why})}));
  hit.sort((a,b)=>b.sc-a.sc);
  const inf=m=>m&&S.info&&S.info[m]?'<div class="dpl">📄 ใบปลด 2: '+esc(S.info[m])+'</div>':'';
- el.innerHTML=!hit.length?`<div class="dpl">ไม่พบรูปที่ตรงกับ "${esc(q)}"${dg.length>=3&&dg.length<8?' · ลองพิมพ์ให้ยาวขึ้น':''}${S.info&&S.info[dg]?'<br>📄 แต่มีในใบปลด 2: '+esc(S.info[dg])+' → ยังไม่มีรูป':''}${PD.items&&PD.items[dg]?'<br>📌 อยู่ในรายการค้างรูป: '+esc([PD.items[dg].who?'👤 '+PD.items[dg].who:'',PD.items[dg].trip?'ทริป '+PD.items[dg].trip:'',PD.items[dg].info||''].filter(Boolean).join(' · ')):''}</div>`
+ el.innerHTML=!hit.length?`<div class="dpl">ไม่พบรูปที่ตรงกับ "${esc(q)}"${dg.length>=3&&dg.length<8?' · ลองพิมพ์ให้ยาวขึ้น':''}${S.info&&S.info[dg]?'<br>📄 แต่มีในใบปลด 2: '+esc(S.info[dg])+' → ยังไม่มีรูป':''}</div>`
   :`<div class="dpl">พบ ${hit.length} รูป${hit.length>30?' (แสดง 30 รูปแรก)':''}</div>`+hit.slice(0,30).map(({f,g,why})=>{const j=PC.files.indexOf(f),who=fWho(f),tr=f.trip||g.trip;
    return `<div class="slr${f.st==='bad'?' bad':''}"><span class="m">${f.st==='ok'?esc(f.meter):f.unsure?'❓ '+esc(f.guess||'ไม่มั่นใจ'):f.st==='bad'?'⚠️ อ่านไม่ออก':'ยังไม่อ่าน'}</span><span class="s"><b>👤 ${esc(who)}</b>${tr?' · ทริป '+esc(tr):''}${f.type==='ต่อกลับ'?' · 🔌 ต่อกลับ':''}<br>📁 ${esc(f.dirs.join(' / ')||'(โฟลเดอร์หลัก)')} / ${esc(f.name)}<br><span class="dpl">${esc(why)}${x2(f)}</span>${inf(f.meter||f.guess)}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button>${f.st!=='new'?`<button type="button" class="btn sm" onclick="fEdit(${j})">✏️ แก้เลข</button>`:''}</div>`}).join('')}
 const x2=f=>{const x=f.x||{};return (x.name?' · ชื่อในรูป: '+x.name:'')+(x.addr?' · '+x.addr:'')};
@@ -509,7 +506,7 @@ function fEdit(j){const f=PC.files[j];if(!f)return;const g=PC.groups.find(x=>x.f
 
 // ===== จับคู่รูปที่อ่านไม่ออกกับใบปลด 2 ที่ยังไม่มีรูป: เลขบางส่วน (5519??99) · ชื่อ · บ้านเลขที่ · เลขอื่นในรูป · AI เทียบให้ =====
 // เลขที่ AI อ่านได้ (มั่นใจ) อยู่ในใบปลด 2 และชื่อหรือบ้านเลขที่ในรูปตรงกับแถวนั้น → ยืนยันแล้ว 2 ชั้นโดยไม่ต้องเรียก AI ซ้ำ
-function listOk(r){const m=r&&r.meter;if(!/^\d{8}$/.test(m||''))return '';const inf=(S.info&&S.info[m])||(PD.items[m]&&PD.items[m].info)||'';if(!inf)return '';
+function listOk(r){const m=r&&r.meter;if(!/^\d{8}$/.test(m||''))return '';const inf=(S.info&&S.info[m])||'';if(!inf)return '';
  const ps=inf.split(' · '),nt=nmTok(r.name),it=nmTok(ps[0]);if(nt.length&&nt.some(w=>it.indexOf(w)>=0))return 'ชื่อตรงใบปลด 2';
  const hn=houseNo(r.addr);if(hn&&hn===houseNo(ps.slice(1).join(' ')))return 'บ้านเลขที่ตรงใบปลด 2';return ''}
 const missList=()=>S.res?S.res.list.filter(x=>!x.hit.length).map(x=>x.m):[];
@@ -737,72 +734,12 @@ async function pcGo(auto){if(S.busy||PC.scanning)return;clearTimeout(S.again);S.
  if(bad){const js=new Set(all.map(j=>j.f));PC.groups.forEach(g=>{if(g.files.some(f=>f.st==='bad'&&js.has(f)))S.open[g.key]=true})}if(S.tab==='pc')pcDraw()}
 
 // ===== ตรวจใบปลด 2 (เทียบกับชื่อไฟล์ในโฟลเดอร์คอม) =====
-function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเครื่องวัดจาก<b>ใบปลดสาย 2</b> แล้วกด <b>ตรวจ</b> — เทียบกับรูปใบปลด 1 ในโฟลเดอร์คอม บอกว่าเหลือกี่รายที่<b>ไม่มีรูป</b> (รูปปลด 1 กับรูปเตือนนับเหมือนกัน · รูปในโฟลเดอร์ต่อกลับไม่นับ)<br>วาง/พิมพ์เลข หรือถ่ายรูปใบ / เลือกไฟล์ Excel (.xlsx และ .xls แบบเก่า), CSV, PDF</div>
- ${PC.ready?`<div class="dpl">📂 เทียบกับโฟลเดอร์ "${esc(PC.root.name)}" · รูปใบปลด 1 ที่ตั้งชื่อแล้ว ${PC.files.filter(f=>f.st==='ok'&&f.type!=='ต่อกลับ').length} รูป${PC.skip&&PC.skip.length?' · <b style="color:var(--bad)">⚠️ เปิดโฟลเดอร์ย่อยไม่ได้ '+PC.skip.length+' โฟลเดอร์ ผลตรวจอาจไม่ครบ</b>':''}</div>${cySel()}`:`<div class="qbar">📁 ยังไม่ได้เปิดโฟลเดอร์รูปใบปลด 1 <button type="button" class="btn sm" onclick="pcOpenGo()">${PC.saved?'📂 เปิดโฟลเดอร์ "'+esc(PC.saved)+'"':'ไปเลือกโฟลเดอร์'}</button></div>`}<div id="pdW">${pdBox()}</div>
+function chkDraw(){$('body').innerHTML=`<div class="slh">ใส่เลขเครื่องวัดจาก<b>ใบปลดสาย 2</b> แล้วกด <b>ตรวจ</b> — เทียบกับรูปใบปลด 1 ในโฟลเดอร์คอม บอกว่าเหลือกี่รายที่<b>ไม่มีรูป</b> (รูปปลด 1 กับรูปเตือนนับเหมือนกัน · รูปในโฟลเดอร์ต่อกลับไม่นับ) · <b>ไม่เก็บรายการไว้</b> ได้รูปเพิ่มก็ใส่เลขแล้วตรวจใหม่<br>วาง/พิมพ์เลข หรือถ่ายรูปใบ / เลือกไฟล์ Excel (.xlsx และ .xls แบบเก่า), CSV, PDF</div>
+ ${PC.ready?`<div class="dpl">📂 เทียบกับโฟลเดอร์ "${esc(PC.root.name)}" · รูปใบปลด 1 ที่ตั้งชื่อแล้ว ${PC.files.filter(f=>f.st==='ok'&&f.type!=='ต่อกลับ').length} รูป${PC.skip&&PC.skip.length?' · <b style="color:var(--bad)">⚠️ เปิดโฟลเดอร์ย่อยไม่ได้ '+PC.skip.length+' โฟลเดอร์ ผลตรวจอาจไม่ครบ</b>':''}</div>${cySel()}`:`<div class="qbar">📁 ยังไม่ได้เปิดโฟลเดอร์รูปใบปลด 1 <button type="button" class="btn sm" onclick="pcOpenGo()">${PC.saved?'📂 เปิดโฟลเดอร์ "'+esc(PC.saved)+'"':'ไปเลือกโฟลเดอร์'}</button></div>`}
  <textarea id="inT" placeholder="55190084&#10;55190085&#10;…" oninput="cnt()"></textarea><div class="dpl" id="cntT"></div>
- <div class="row"><button type="button" class="btn" onclick="$('cam').click()">🖼️ รูปใบปลด 2</button><button type="button" class="btn" onclick="$('fl').click()">📄 เลือกไฟล์</button><button type="button" class="btn f" onclick="check('')">🔎 ตรวจ</button><button type="button" class="btn" onclick="$('inT').value='';cnt();S.res=null;S.info={};S.own={};S.mru={};S.tripOf={};if(S.cyc==='pend')S.cyc='last';$('res').innerHTML='';msg('')">ล้าง</button></div>
+ <div class="row"><button type="button" class="btn" onclick="$('cam').click()">🖼️ รูปใบปลด 2</button><button type="button" class="btn" onclick="$('fl').click()">📄 เลือกไฟล์</button><button type="button" class="btn f" onclick="check('')">🔎 ตรวจ</button><button type="button" class="btn" onclick="$('inT').value='';cnt();S.res=null;S.info={};S.own={};S.mru={};S.tripOf={};$('res').innerHTML='';msg('')">ล้าง</button></div>
  <input type="file" id="cam" accept="image/*" multiple style="display:none" onchange="loadFiles(this)"><input type="file" id="fl" accept=".xlsx,.xls,.csv,.txt,.pdf,image/*" multiple style="display:none" onchange="loadFiles(this)">
  <div id="msg" class="dpl"></div><div id="res"></div>`;$('inT').value=S.inTxt;cnt();if(S.res)resDraw()}
-// ===== ใบปลด 2 ค้างตรวจ: รายที่ยังไม่มีรูป เก็บไว้เอง (ไฟล์ในโฟลเดอร์ + เครื่องนี้) · ครั้งหน้ากดตรวจซ้ำได้เลย · มีรูปแล้ว = เอาออกเอง =====
-const PDN='_ใบปลด2 ค้างรูป (แอปตรวจใบปลด).json';
-const PD={items:{},msg:'',root:''};
-const pdMin=()=>Object.values(PD.items).map(x=>x.since||'').sort()[0]||'';
-async function pdLoad(){let o=null;try{const h=await PC.root.getFileHandle(PDN);o=JSON.parse(await (await h.getFile()).text())}catch(e){}
- // รายการค้างเป็นของโฟลเดอร์ (เดือน) นั้นเท่านั้น — เปิดโฟลเดอร์เดือนอื่นไม่ยกมา
- if(!o)try{const b=JSON.parse(LS('pend')||'null');if(b&&b.root&&PC.root&&b.root===PC.root.name)o=b}catch(e){}PD.items=(o&&o.items)||{};PD.base=clone(PD.items);PD.root=PC.root?PC.root.name:''}
-let PDQ=Promise.resolve();function pdSave(){const p=PDQ.then(pdSave0);PDQ=p.catch(()=>{});return p}   // บันทึกทีละครั้ง (กันอ่าน-เขียนสลับกัน)
-async function pdSave0(){if(PC.root){const d=await readJson(PDN);if(d&&d.items&&(!d.root||d.root===PC.root.name))mergeInto(PD.items,PD.base,d.items)}
- const t=JSON.stringify({root:PC.root?PC.root.name:(PD.root||''),items:PD.items});LSset('pend',Object.keys(PD.items).length?t:'');
- if(PC.root)try{const h=await PC.root.getFileHandle(PDN,{create:true}),w=await h.createWritable();await w.write(t);await w.close();PD.base=JSON.parse(t).items}catch(e){}}
-// หลังตรวจทุกครั้ง: รายที่ไม่มีรูป → เพิ่มเข้าค้างตรวจ · รายที่ค้างอยู่แล้วมีรูปแล้ว → เอาออก
-function pdUpdate(r,meta){const today=day0(0);let add=0,done=0;
- r.list.forEach(x=>{const it=PD.items[x.m];
-  if(x.hit.length){if(it){delete PD.items[x.m];done++}}
-  else if(meta){if(!it){PD.items[x.m]={since:meta.since||'',trip:meta.trip||'',added:today,info:S.info[x.m]||''};add++}else{if(S.info[x.m])it.info=S.info[x.m]}PD.items[x.m].last=today}
-  else if(it)it.last=today});
- PD.msg=(add?'📌 เก็บเข้ารายการค้างตรวจ '+add+' ราย':'')+(done?(add?' · ':'')+'✅ ค้างตรวจที่มีรูปแล้ว '+done+' ราย (เอาออกให้แล้ว)':'');
- if(add||done||!meta)pdSave()}
-// ตัวกรองรายการค้าง: เลือกคน / ทริป / พิมพ์ค้นหา (เลข ชื่อ ที่อยู่)
-const PF={who:'*',trip:'*',q:'',open:false};
-const pdKeys=()=>Object.keys(PD.items).filter(m=>{const x=PD.items[m],q=thDig(PF.q.trim()).toLowerCase();
- if(PF.who!=='*'&&(x.who||'')!==PF.who)return false;if(PF.trip!=='*'&&(x.trip||'')!==PF.trip)return false;
- return !q||(m+' '+(x.info||'')+' '+(x.who||'')).toLowerCase().indexOf(q)>=0}).sort((a,b)=>tIx(PD.items[a].trip)-tIx(PD.items[b].trip)||(PD.items[a].added||'').localeCompare(PD.items[b].added||'')||a.localeCompare(b));
-const pdFil=()=>PF.who!=='*'||PF.trip!=='*'||PF.q.trim();
-function pdRecheck(only){const ks=only?pdKeys():Object.keys(PD.items);if(!ks.length)return;S.inTxt=ks.join('\n');ks.forEach(m=>{if(PD.items[m].info&&!S.info[m])S.info[m]=PD.items[m].info;if(PD.items[m].who&&PD.items[m].whoSet)S.own[m]=PD.items[m].who;if(PD.items[m].trip&&PD.items[m].tripSet)S.tripOf[m]=PD.items[m].trip});S.cyc='pend';chkDraw();check('🔄 ตรวจรายการค้าง '+ks.length+' ราย'+(only&&pdFil()?' (เฉพาะที่เลือกดู)':''))}
-function pdDel(m){if(!confirm('เอาเลข '+m+' ออกจากรายการค้างตรวจ? (เช่น ลูกค้าจ่ายแล้ว/ยกเลิก)'))return;delete PD.items[m];pdSave();pdRedraw()}
-function pdClear(){const ks=pdFil()?pdKeys():Object.keys(PD.items);if(!confirm('ล้างรายการค้างตรวจ'+(pdFil()?'เฉพาะที่เลือกดูอยู่ ':'ทั้งหมด ')+ks.length+' ราย?'))return;ks.forEach(m=>delete PD.items[m]);pdSave();pdRedraw()}
-function pdSet(m,k,v){const x=PD.items[m];if(!x)return;v=String(v||'').trim();
- if(k==='who'){x.who=v;x.whoSet=v?1:0;if(v)S.own[m]=v;else delete S.own[m]}
- else if(k==='trip'){x.trip=v;x.tripSet=v?1:0;if(v)S.tripOf[m]=v;else delete S.tripOf[m]}
- else if(k==='info'){x.info=v;if(v)S.info[m]=v}
- pdSave();pdRedraw();toast('บันทึก '+m+' แล้ว')}
-function pdF(k,v){PF[k]=v;PF.open=true;const l=$('pdL');if(l)l.outerHTML=pdList();else pdRedraw()}
-function pdRedraw(){const w=$('pdW');if(w)w.innerHTML=pdBox();else chkDraw()}
-function pdGroups(ks){const G={};(ks||Object.keys(PD.items)).forEach(m=>{const x=PD.items[m],k=(x.who||'')+'|'+(x.trip||'');(G[k]=G[k]||{k,who:x.who||'',trip:x.trip||'',ms:[]}).ms.push(m)});
- return Object.values(G).sort((a,b)=>(!a.who)-(!b.who)||a.who.localeCompare(b.who,'th')||(tIx(a.trip)-tIx(b.trip)))}
-const pdTxt=k=>{const gs=pdGroups(k==null?pdKeys():null).filter(g=>k==null||g.k===k),n=gs.reduce((a,g)=>a+g.ms.length,0);
- return 'ใบปลดสาย 2 ค้างตรวจ (ยังไม่มีรูปใบปลด 1): '+n+' ราย\n'+gs.map(g=>(g.who?'👤 '+g.who:'❓ ยังไม่รู้ผู้ปฏิบัติงาน')+(g.trip?' ทริป '+g.trip:'')+' — '+g.ms.length+' ราย\n'+g.ms.map((m,i)=>{const x=PD.items[m];return (i+1)+'. '+m+(x.info?' '+x.info:'')+' · ค้างตั้งแต่ '+thD(x.added)}).join('\n')).join('\n')};
-function pdList(){const ks=pdKeys(),tot=Object.keys(PD.items).length,ws=whoList(),ar=m=>"'"+m+"'";
- const opt=(cur,list,none)=>`<option value="">${none}</option>`+list.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')+(cur&&list.indexOf(cur)<0?`<option selected>${esc(cur)}</option>`:'');
- return `<div id="pdL"><div class="dpl" style="margin:6px 0">แสดง <b>${ks.length}</b> จาก ${tot} ราย${pdFil()?' · <a href="#" onclick="PF.who=\'*\';PF.trip=\'*\';PF.q=\'\';pdRedraw();return false">ดูทั้งหมด</a>':''}</div>
- ${pdGroups(ks).map(g=>`<div class="pgh"><b>${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้ผู้ปฏิบัติงาน'}${g.trip?' · ทริป '+esc(g.trip):' · ไม่รู้ทริป'} — ${g.ms.length} ราย</b><button type="button" class="btn sm" onclick="copyTxt(pdTxt(${jq(g.k)}),'คัดลอกแล้ว')">📋 คัดลอก</button><button type="button" class="btn sm" onclick="lineShare(pdTxt(${jq(g.k)}))">💬 ส่ง LINE</button></div>
- <table class="pdt"><tr><th>#</th><th>เลขเครื่องวัด</th><th>ชื่อ / ที่อยู่</th><th>ผู้ปฏิบัติงาน</th><th>ทริป</th><th>ค้างตั้งแต่</th><th></th></tr>${g.ms.map((m,i)=>{const x=PD.items[m];return `<tr><td>${i+1}</td><td class="m">${esc(m)}</td>
- <td><input class="pdi" value="${esc(x.info||'')}" placeholder="พิมพ์ชื่อ/ที่อยู่" onchange="pdSet(${ar(m)},'info',this.value)"></td>
- <td><select onchange="pdSet(${ar(m)},'who',this.value)">${opt(x.who||'',ws,'— ยังไม่รู้ —')}</select>${x.who&&!x.whoSet?'<div class="dpl">(แอปเดา)</div>':''}</td>
- <td><select onchange="pdSet(${ar(m)},'trip',this.value)">${opt(x.trip||'',TRIPS,'— ไม่รู้ —')}</select></td>
- <td>${thD(x.added)}${x.added<day0(30)?' <span style="color:#ff8a8a">(เกิน 30 วัน)</span>':''}${x.last&&x.last!==x.added?'<div class="dpl">ตรวจล่าสุด '+thD(x.last)+'</div>':''}</td>
- <td><button type="button" class="btn sm" onclick="pdDel(${ar(m)})" title="เอาออก (ลูกค้าจ่ายแล้ว/ยกเลิก)">✖</button></td></tr>`}).join('')}</table>`).join('')||'<div class="dpl" style="padding:10px">ไม่มีรายการที่ตรงกับที่เลือก</div>'}</div>`}
-function pdBox(){const ks=Object.keys(PD.items);if(!ks.length)return '';const old=ks.filter(m=>PD.items[m].added<day0(30)).length,G=pdGroups(),ws={},ts={};
- ks.forEach(m=>{ws[PD.items[m].who||'']=1;ts[PD.items[m].trip||'']=1});
- const wo=Object.keys(ws).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,'th')),to=Object.keys(ts).sort((a,b)=>tIx(a)-tIx(b));
- return `<div class="qbar" style="background:#102a5a;border-color:#2a6aca;display:block"><div class="row" style="margin:0"><b style="flex:1">📌 ใบปลด 2 ค้างตรวจ ${ks.length} ราย${PD.root?' <span class="dpl" style="font-weight:400">· โฟลเดอร์ "'+esc(PD.root)+'"</span>':''}${old?' (ค้างเกิน 30 วัน '+old+')':''}</b><button type="button" class="btn f sm" id="pdB" onclick="pdRecheck(1)">🔄 ตรวจรายการค้างอีกครั้ง${pdFil()?' (เฉพาะที่เลือกดู)':''}</button></div>
- <div class="pchips">${G.map(g=>`<button type="button" class="chip${PF.who===g.who&&PF.trip===g.trip?' on':''}" onclick="PF.who=${esc(JSON.stringify(g.who))};PF.trip=${esc(JSON.stringify(g.trip))};PF.open=true;pdRedraw()">${esc((g.who||'ยังไม่รู้ผู้ปฏิบัติงาน')+(g.trip?' · ทริป '+g.trip:''))} <b>${g.ms.length}</b></button>`).join('')}</div>
- <details${PF.open?' open':''} ontoggle="PF.open=this.open"><summary class="dpl" style="cursor:pointer">ดูรายการ / เลือกดูตามผู้ปฏิบัติงาน-ทริป / แก้ชื่อ-ผู้ปฏิบัติงาน-ทริป / เอาออก</summary>
- <div class="row" style="margin-top:6px"><span class="dpl">ผู้ปฏิบัติงาน</span><select onchange="pdF('who',this.value)"><option value="*">ทุกผู้ปฏิบัติงาน</option>${wo.map(w=>`<option value="${esc(w)}"${PF.who===w?' selected':''}>${w?esc(w):'ยังไม่รู้ผู้ปฏิบัติงาน'}</option>`).join('')}</select>
- <span class="dpl">ทริป</span><select onchange="pdF('trip',this.value)"><option value="*">ทุกทริป</option>${to.map(t=>`<option value="${esc(t)}"${PF.trip===t?' selected':''}>${t?esc(t):'ไม่รู้ทริป'}</option>`).join('')}</select>
- <input type="search" placeholder="🔍 ค้นหา เลข / ชื่อ / ที่อยู่" value="${esc(PF.q)}" oninput="pdF('q',this.value)" style="flex:1;min-width:220px">
- <button type="button" class="btn sm" onclick="copyTxt(pdTxt(),'คัดลอกรายการค้างแล้ว')">📋 คัดลอกที่เลือกดู</button><button type="button" class="btn sm" onclick="lineShare(pdTxt())">💬 ส่ง LINE</button><button type="button" class="btn sm" onclick="pdClear()">🗑️ ล้าง${pdFil()?'ที่เลือกดู':'ทั้งหมด'}</button></div>
- ${pdList()}</details></div>`}
 function cySel(){const tv=S.trip||'auto',tc={};PC.files.forEach(f=>{if(f.st==='ok'&&f.type!=='ต่อกลับ'&&f.meter){const t=norm(f.trip)||'?';tc[t]=(tc[t]||0)+1}});
  const ex=Object.keys(tc).filter(t=>t!=='?'&&TRIPS.indexOf(t)<0),tl=TRIPS.concat(ex),go="chkDraw();if(nums(S.inTxt).length&&PC.ready)check()";
  return `<div class="row cys"><span class="dpl">ทริป</span><select onchange="S.trip=this.value;${go}"><option value="auto"${tv==='auto'?' selected':''}>อัตโนมัติ — ทริปที่ตรงมากที่สุด</option>${tl.map(t=>`<option value="${t}"${tv===t?' selected':''}${tc[t]?'':' style="color:#8893b8"'}>ทริป ${t} · ${tc[t]||0} รูป</option>`).join('')}<option value="all"${tv==='all'?' selected':''}>ทุกทริป</option></select>
@@ -814,9 +751,9 @@ function check(note){const e=$('inT'),a=nums(e?e.value:S.inTxt);if(!a.length){to
  if(!PC.ready){msg(`<div class="qbar" style="display:block;font-size:15px">✅ ได้เลขใบปลด 2 แล้ว <b>${a.length}</b> เลข — ต้อง<b>เปิดโฟลเดอร์รูปใบปลด 1</b> ก่อนถึงจะตรวจได้<br><button type="button" class="btn f" style="margin-top:6px" onclick="pcOpenGo()">📂 ${PC.saved?'เปิดโฟลเดอร์ "'+esc(PC.saved)+'" แล้วตรวจเลย':'เลือกโฟลเดอร์รูปใบปลด 1'}</button></div>`);return}
  // เทียบรูปใบปลด 1 ของทริปที่เลือก (อัตโนมัติ = ทริปที่ตรงมากที่สุด)
  // ไม่แบ่งรอบ: เทียบกับรูปทุกรูปในโฟลเดอร์ที่เปิด (เจ้าของแยกโฟลเดอร์ใหญ่ตามเดือนเอง → โฟลเดอร์ย่อยทริป → ชื่อคน)
- const pm=S.cyc==='pend',inC=()=>true;
+ const inC=()=>true;
  const P1=PC.files.filter(f=>f.st==='ok'&&f.type!=='ต่อกลับ'&&f.meter),pool=P1.filter(inC);
- let tr=pm?'all':S.trip||'auto',auto='';
+ let tr=S.trip||'auto',auto='';
  if(tr==='auto'){const c={};a.forEach(m=>pool.forEach(f=>{if(f.meter===m)c[norm(f.trip)]=(c[norm(f.trip)]||0)+1}));const best=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
   const tot=Object.values(c).reduce((x,y)=>x+y,0);tr=best&&c[best]>=tot*.6?best:'all';auto=tr}
  const inT=f=>tr==='all'||norm(f.trip)===tr,by={},oth={},wn={};
@@ -825,24 +762,20 @@ function check(note){const e=$('inT'),a=nums(e?e.value:S.inTxt);if(!a.length){to
  const ks=Object.keys(by);
  S.res={list:a.map(m=>by[m]?{m,hit:by[m]}:oth[m]?{m,hit:oth[m],other:1}:{m,hit:[],warn:wn[m]||null,near:ks.filter(k=>near(m,k)).slice(0,3).map(k=>by[k][0])}),
   wait:PC.files.filter(f=>f.st==='new').length,bad:PC.files.filter(f=>f.st==='bad'&&f.type!=='ต่อกลับ'&&inC(f)).length,
-  trip:tr==='all'?'':tr,scope:(pm?'รายการค้างตรวจ — ':'')+'ทุกรูปในโฟลเดอร์ "'+(PC.root&&PC.root.name||'')+'"'+' · '+(tr==='all'?'ทุกทริป':'ทริป '+tr)+(auto?' (เลือกให้อัตโนมัติ)':''),inC};
- pdUpdate(S.res,pm?null:{since:'',trip:tr==='all'?'':tr});
+  trip:tr==='all'?'':tr,scope:'ทุกรูปในโฟลเดอร์ "'+(PC.root&&PC.root.name||'')+'"'+' · '+(tr==='all'?'ทุกทริป':'ทริป '+tr)+(auto?' (เลือกให้อัตโนมัติ)':''),inC};
  if(typeof note==='string')msg(note);resDraw();const sb=$('sumB');if(sb&&note&&sb.scrollIntoView)sb.scrollIntoView({behavior:'smooth',block:'center'})}
 const hitTxt=f=>esc([f.who||'-',f.trip?'ทริป '+f.trip:'',f.type==='ต่อกลับ'?'🔌 ต่อกลับ':''].filter(Boolean).join(' · '));
-// ใบปลด 2 แต่ละเลขเป็นของใคร/ทริปไหน: มีรูป = ตามรูป · ไม่มีรูป = คอลัมน์ในไฟล์ / เลือกเอง > MRU เดียวกันกับรูปรอบนี้ > คนที่ส่งรูปที่อาจเป็นเลขนี้ > คนที่ส่งรูปต่อกลับ (ทริปตามรูปนั้น)
-function whoList(){const w={};wk().forEach(x=>w[x]=1);PC.files.forEach(f=>{if(f.who)w[f.who]=1});Object.values(S.own).forEach(x=>{if(x)w[x]=1});Object.values(PD.items).forEach(x=>{if(x.who)w[x.who]=1});return Object.keys(w).sort()}
+// ใบปลด 2 แต่ละเลขเป็นของใคร/ทริปไหน: มีรูป = ตามรูป · ไม่มีรูป = คอลัมน์ผู้ปฏิบัติงานในไฟล์ใบปลด 2 > MRU เดียวกันกับรูปรอบนี้ > คนที่ส่งรูปที่อาจเป็นเลขนี้ > คนที่ส่งรูปต่อกลับ (ทริปตามรูปนั้น)
 function ownMap(r,mOf){const mw={};PC.files.forEach(f=>{const mr=f.x&&f.x.mru;if(!mr||f.type==='ต่อกลับ'||f.st==='new'||(r.inC&&!r.inC(f)))return;const k=(f.who||'')+'|'+norm(f.trip);(mw[mr]=mw[mr]||{})[k]=(mw[mr][k]||0)+1});
  const G={};r.list.forEach(x=>{let o;
   if(x.hit.length){const f=x.hit[0];o={who:f.who||'',trip:norm(f.trip),how:''}}
-  else{const p0=PD.items[x.m],tr=S.tripOf[x.m]||(p0&&p0.tripSet&&p0.trip)||r.trip||(p0&&p0.trip)||'',pi=PD.items[x.m],mr=S.mru[x.m];
+  else{const tr=S.tripOf[x.m]||r.trip||'',mr=S.mru[x.m];
    const fromF=f=>({who:f.who||'',trip:tr||norm(f.trip)});
-   if(S.own[x.m])o={who:S.own[x.m],trip:tr,how:'ตามที่กำหนด'};
-   else if(pi&&pi.who&&pi.whoSet)o={who:pi.who,trip:tr||pi.trip||'',how:'ตามที่เลือกไว้'};
+   if(S.own[x.m])o={who:S.own[x.m],trip:tr,how:'ตามไฟล์ใบปลด 2'};
    else if(mr&&mw[mr]){const k=Object.keys(mw[mr]).sort((a,b)=>mw[mr][b]-mw[mr][a])[0].split('|');o={who:k[0],trip:tr||k[1],how:'เดาจาก MRU '+mr+' (สายเดียวกับรูปของคนนี้)'}}
    else if(mOf[x.m])o=Object.assign(fromF(mOf[x.m].f),{how:'เดาจากรูปที่อ่านไม่ออกที่อาจเป็นเลขนี้'});
    else if(x.near&&x.near.length)o=Object.assign(fromF(x.near[0]),{how:'เดาจากรูปเลขใกล้เคียง'});
    else if(x.warn)o=Object.assign(fromF(x.warn),{how:'เดาจากคนที่ส่งรูปต่อกลับ'});
-   else if(pi&&pi.who)o={who:pi.who,trip:tr||pi.trip||'',how:'ตามที่เดาไว้ครั้งก่อน'};
    else o={who:'',trip:tr,how:''}}
   x.own=o;const k=o.who+'|'+o.trip;(G[k]=G[k]||{who:o.who,trip:o.trip,no:[],yes:[],bad:0})[x.hit.length?'yes':'no'].push(x)});
  PC.files.forEach(f=>{if(f.st!=='bad'||f.type==='ต่อกลับ'||(r.inC&&!r.inC(f)))return;const k=(f.who||'')+'|'+norm(f.trip),k2=(f.who||'')+'|'+(r.trip||'');(G[k]||G[k2]||(G[k]={who:f.who||'',trip:norm(f.trip),no:[],yes:[],bad:0})).bad++});
@@ -850,11 +783,10 @@ function ownMap(r,mOf){const mw={};PC.files.forEach(f=>{const mr=f.x&&f.x.mru;if
  return {groups:Object.values(G).sort((a,b)=>(!a.who)-(!b.who)||(b.no.length>0)-(a.no.length>0)||a.who.localeCompare(b.who,'th')||tk(a.trip)-tk(b.trip))}}
 const gTxt=(g,short)=>(short?'':'ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1 · ')+(g.who?'👤 '+g.who:'❓ ยังไม่รู้ผู้ปฏิบัติงาน')+(g.trip?' ทริป '+g.trip:'')+' — '+g.no.length+' ราย\n'+g.no.map((x,i)=>(i+1)+'. '+x.m+(S.info[x.m]?' '+S.info[x.m]:'')+(x.warn?' (มีแค่รูปต่อกลับ)':'')).join('\n')+(g.bad?'\n⚠️ รูปใบปลด 1 ที่อ่านเลขไม่ออก '+g.bad+' รูป (ช่วยถ่ายใหม่ให้เห็นเลขชัด)':'');
 const grpSum=()=>'สรุปใบปลด 2 แยกตามผู้ปฏิบัติงาน ('+(S.res&&S.res.scope||'')+')\n'+(S.grp||[]).map(g=>(g.who||'ยังไม่รู้ผู้ปฏิบัติงาน')+(g.trip?' ทริป '+g.trip:'')+': ใบปลด 2 '+(g.no.length+g.yes.length)+' · มีรูป '+g.yes.length+' · ไม่มีรูป '+g.no.length+(g.bad?' · รูปอ่านไม่ออก '+g.bad:'')).join('\n');
-function setOwn(m,w){if(!w)return;S.own[m]=w;const it=PD.items[m];if(it){it.who=w;it.whoSet=1;pdSave()}resDraw();toast('ตั้งผู้ปฏิบัติงานของ '+m+' เป็น '+w+' แล้ว')}
 function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no=L.filter(x=>!x.hit.length),yes=L.filter(x=>x.hit.length),nn=no.filter(x=>x.near&&x.near.length),ix=f=>PC.files.indexOf(f),ot=yes.filter(x=>x.other).length;
  const inf=m=>S.info[m]||'',unk=r.wait+r.bad;
  let h=`<div class="sl2"><div><b>${L.length}</b>ใบปลด 2 ทั้งหมด</div><div class="g"><b>${yes.length}</b>✅ มีรูปใบปลด 1</div><div class="r"><b>${no.length}</b>❌ ไม่มีรูป</div></div>`;
- if(r.scope)h+=`<div class="dpl">🔎 เทียบกับรูปใบปลด 1: <b>${esc(r.scope)}</b></div>`;if(PD.msg)h+=`<div class="dpl">${esc(PD.msg)} — ครั้งหน้ากด 🔄 ตรวจรายการค้างอีกครั้ง ไม่ต้องใส่เลขใหม่</div>`;if($('pdW'))$('pdW').innerHTML=pdBox();
+ if(r.scope)h+=`<div class="dpl">🔎 เทียบกับรูปใบปลด 1: <b>${esc(r.scope)}</b></div>`;
  h+=no.length?`<div class="sum bad" id="sumB">❌ เหลือ <b>${no.length}</b> ราย ที่<b>ไม่มีรูปใบปลด 1</b> (จากใบปลด 2 ทั้งหมด ${L.length} ราย)${ot?`<small>📂 มีรูปแต่อยู่คนละทริป ${ot} ราย (นับว่ามีรูป — ดูรายการ ✅ ด้านล่าง)</small>`:''}${unk?`<small>⚠️ ยังมีรูปที่ไม่รู้เลข ${unk} รูป — บางรายในนี้อาจมีรูปอยู่แล้ว ให้พิมพ์เลขรูปเหล่านั้นก่อน แล้วตรวจอีกครั้ง</small>`:'<small>รูปในโฟลเดอร์อ่านเลขครบแล้ว — รายการนี้คือไม่มีรูปจริง</small>'}</div>`
   :`<div class="sum good" id="sumB">✅ ครบทุกราย — ใบปลด 2 ทั้ง ${L.length} ราย มีรูปใบปลด 1 แล้ว${ot?`<small>📂 มีรูปแต่อยู่คนละทริป ${ot} ราย</small>`:''}</div>`;
  if(r.wait||r.bad)h+=`<div class="qbar">⚠️ ${r.wait?'ยังไม่ได้อ่านเลข '+r.wait+' รูป ':''}${r.bad?'มีรูปใบปลด 1 ที่อ่านไม่ออก '+r.bad+' รูป ':''}— ผลอาจยังไม่ครบ ${r.bad?`<button type="button" class="btn sm" onclick="rvOpen(rvSort(PC.files.filter(f=>f.st==='bad'&&f.type!=='ต่อกลับ')))">✏️ พิมพ์เลขรูปที่อ่านไม่ออก</button>`:''}<button type="button" class="btn sm" onclick="tab('pc')">ไปจัดรูป</button></div>`;
@@ -865,15 +797,15 @@ function resDraw(){const r=S.res,el=$('res');if(!r||!el)return;const L=r.list,no
   h+=cs.map(({f,c})=>{const x=f.x||{},kn=[x.part?'เลขที่เห็น '+x.part:'',x.name?'ชื่อ '+x.name:'',x.addr?'ที่อยู่ '+x.addr:''].filter(Boolean).join(' · '),j=ix(f);
    return `<div class="slr bad"><span class="m">⚠️ อ่านไม่ออก</span><span class="s">${esc(f.who||'-')} · ทริป ${esc(f.trip||'-')} · ${esc(f.name)}${kn?'<br>👀 AI เห็น: '+esc(kn):''}${(x.note||f.note)?'<br>📝 '+esc(x.note||f.note):''}${c.length?c.map((k,i)=>`<br>${i?'หรือ':'🎯 น่าจะเป็น'} <b>${esc(k.m)}</b>${S.info[k.m]?' ('+esc(S.info[k.m])+')':''} — ${esc(k.why)} <button type="button" class="btn sm" onclick="fixTo(${j},'${k.m}')">✔ ใช่ ใช้เลข ${esc(k.m)}</button>`).join(''):'<br>ยังจับคู่ไม่ได้'}</span><button type="button" class="btn sm" onclick="fView(${j})">🖼️ ดูรูป</button><button type="button" class="btn sm" onclick="fEdit(${j})">✏️ พิมพ์เลข</button></div>`}).join('')}
  // ---- แยกตามคน + ทริป ----
- const ow=ownMap(r,mOf);S.grp=ow.groups;let pdc=0;no.forEach(x=>{const it=PD.items[x.m];if(!it)return;if(!it.whoSet&&x.own.who&&it.who!==x.own.who){it.who=x.own.who;pdc++}if(!it.tripSet&&x.own.trip&&it.trip!==x.own.trip){it.trip=x.own.trip;pdc++}});if(pdc){pdSave();if($('pdW'))$('pdW').innerHTML=pdBox()}
+ const ow=ownMap(r,mOf);S.grp=ow.groups;
  if(ow.groups.length>1||ow.groups.some(g=>g.who)){h+=`<div class="slg" style="cursor:default"><b>👥 สรุปแยกตามผู้ปฏิบัติงาน/ทริป</b><button type="button" class="btn sm" onclick="copyTxt(grpSum(),'คัดลอกสรุปแล้ว')">📋 คัดลอกสรุป</button><button type="button" class="btn sm" onclick="lineShare(grpSum())">💬 ส่ง LINE</button></div>
   <table class="gt"><tr><th>ผู้ปฏิบัติงาน</th><th>ทริป</th><th>ใบปลด 2</th><th>✅ มีรูป</th><th>❌ ไม่มีรูป</th><th>⚠️ รูปอ่านไม่ออก</th></tr>${ow.groups.map((g,i)=>`<tr${g.no.length?' class="bad"':''} onclick="document.getElementById('g${i}').scrollIntoView({behavior:'smooth'})"><td>${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้ผู้ปฏิบัติงาน'}</td><td>${esc(g.trip||'-')}</td><td>${g.no.length+g.yes.length}</td><td>${g.yes.length}</td><td><b>${g.no.length}</b></td><td>${g.bad||'-'}</td></tr>`).join('')}</table>`}
  S.noTxt='ใบปลดสาย 2 ที่ไม่มีรูปใบปลด 1: '+no.length+' ราย (จาก '+L.length+')\n'+ow.groups.filter(g=>g.no.length).map(g=>gTxt(g,1)).join('\n');
  if(no.length)h+=`<div class="row"><button type="button" class="btn sm" onclick="copyTxt(S.noTxt,'คัดลอกรายการที่ไม่มีรูปแล้ว')">📋 คัดลอกทั้งหมด</button><button type="button" class="btn sm" onclick="lineShare(S.noTxt)">💬 ส่ง LINE ทั้งหมด</button><button type="button" class="btn sm" onclick="xls()">📊 Excel</button></div>`;
- const noRow=(x,i)=>`<div class="slr bad"><span class="dpl" style="min-width:26px">${i+1}.</span><span class="m">${esc(x.m)}</span><span class="s">${inf(x.m)?'🏠 '+esc(inf(x.m))+'<br>':''}${x.own.how?'<span class="dpl">👤 '+esc(x.own.how)+'</span><br>':''}${x.warn?'🔌 มีแค่รูป<b>ต่อกลับ</b> ('+hitTxt(x.warn)+') ยังไม่มีรูปใบปลด 1 <button type="button" class="btn sm" onclick="fView('+ix(x.warn)+')">🖼️ ดูรูป</button><br>':''}${mOf[x.m]?'🔗 อาจเป็นรูปที่อ่านไม่ออก ('+esc(mOf[x.m].k.why)+') <button type="button" class="btn sm" onclick="fView('+ix(mOf[x.m].f)+')">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo('+ix(mOf[x.m].f)+',\''+x.m+'\')">✔ ใช่ ใช้เลข '+esc(x.m)+'</button><br>':''}${x.near&&x.near.length?x.near.map(f=>`อาจเป็นรูป <b>${esc(f.meter)}</b> (${hitTxt(f)}) — AI อาจอ่านเลขเพี้ยน <button type="button" class="btn sm" onclick="fView(${ix(f)})">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo(${ix(f)},'${esc(x.m)}')">✔ ใช่ ใช้เลข ${esc(x.m)}</button>`).join('<br>'):x.warn||mOf[x.m]?'':'ไม่มีรูป'}</span><select class="own" title="ผู้ปฏิบัติงาน" onchange="setOwn('${x.m}',this.value)"><option value="">${x.own.who?'เปลี่ยนผู้ปฏิบัติงาน…':'เลือกผู้ปฏิบัติงาน…'}</option>${whoList().map(w=>`<option${w===x.own.who?' selected':''}>${esc(w)}</option>`).join('')}</select></div>`;
+ const noRow=(x,i)=>`<div class="slr bad"><span class="dpl" style="min-width:26px">${i+1}.</span><span class="m">${esc(x.m)}</span><span class="s">${inf(x.m)?'🏠 '+esc(inf(x.m))+'<br>':''}${x.own.how?'<span class="dpl">👤 '+esc(x.own.how)+'</span><br>':''}${x.warn?'🔌 มีแค่รูป<b>ต่อกลับ</b> ('+hitTxt(x.warn)+') ยังไม่มีรูปใบปลด 1 <button type="button" class="btn sm" onclick="fView('+ix(x.warn)+')">🖼️ ดูรูป</button><br>':''}${mOf[x.m]?'🔗 อาจเป็นรูปที่อ่านไม่ออก ('+esc(mOf[x.m].k.why)+') <button type="button" class="btn sm" onclick="fView('+ix(mOf[x.m].f)+')">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo('+ix(mOf[x.m].f)+',\''+x.m+'\')">✔ ใช่ ใช้เลข '+esc(x.m)+'</button><br>':''}${x.near&&x.near.length?x.near.map(f=>`อาจเป็นรูป <b>${esc(f.meter)}</b> (${hitTxt(f)}) — AI อาจอ่านเลขเพี้ยน <button type="button" class="btn sm" onclick="fView(${ix(f)})">🖼️ ดูรูป</button> <button type="button" class="btn sm" onclick="fixTo(${ix(f)},'${esc(x.m)}')">✔ ใช่ ใช้เลข ${esc(x.m)}</button>`).join('<br>'):x.warn||mOf[x.m]?'':'ไม่มีรูป'}</span></div>`;
  const yesRow=x=>`<div class="slr"><span class="m">${esc(x.m)}</span><span class="s">${x.other?'📂 <b>อยู่คนละทริป</b>: ':''}${x.hit.map(hitTxt).join(' · ')}${inf(x.m)?' · 🏠 '+esc(inf(x.m)):''}</span><button type="button" class="btn sm" onclick="fView(${ix(x.hit[0])})">🖼️ ดูรูป</button></div>`;
  h+=ow.groups.map((g,gi)=>`<div class="grp" id="g${gi}"><div class="row" style="margin:0"><b style="flex:1">${g.who?'👤 '+esc(g.who):'❓ ยังไม่รู้ผู้ปฏิบัติงาน'}${g.trip?' · ทริป '+esc(g.trip):''}</b><span class="dpl">${g.no.length?'<b style="color:var(--bad)">❌ ไม่มีรูป '+g.no.length+'</b> · ':''}✅ มีรูป ${g.yes.length}</span>${g.no.length?`<button type="button" class="btn sm" onclick="copyTxt(gTxt(S.grp[${gi}]),'คัดลอกของ ${esc(g.who||'ที่ยังไม่รู้')} แล้ว')">📋 คัดลอก</button><button type="button" class="btn sm" onclick="lineShare(gTxt(S.grp[${gi}]))">💬 ส่ง LINE</button>`:''}</div>
-  ${!g.who&&g.no.length?'<div class="dpl">เลือกคนที่ช่องด้านขวาของแต่ละราย แอปจำไว้ (ครั้งหน้าไม่ต้องเลือกซ้ำ)</div>':''}${g.no.map(noRow).join('')}
+  ${g.no.map(noRow).join('')}
   ${g.yes.length?`<details><summary class="dpl" style="cursor:pointer">✅ มีรูปแล้ว ${g.yes.length} ราย${g.yes.some(x=>x.other)?' (คนละทริป '+g.yes.filter(x=>x.other).length+')':''}</summary>${g.yes.map(yesRow).join('')}</details>`:''}</div>`).join('');
  el.innerHTML=h}
 async function fixTo(j,m){const f=PC.files[j];if(!f)return;try{await fSet(f,m);humanOk(f);await logFlush();toast('ตั้งชื่อรูปเป็นเลข '+m+' แล้ว');check()}catch(e){toast('เปลี่ยนชื่อไม่ได้: '+(e&&e.message||e),false)}}
@@ -907,7 +839,7 @@ function helpDraw(){$('body').innerHTML=`<div class="slh">
  · <b>AI ฟรี</b> อ่านได้หลายร้อยรูป/วัน (อ่านสองชั้น = ใช้ AI 2 ครั้งต่อรูป · จำนวนแน่นอนขึ้นกับ Google) · ติดจำกัดต่อนาที แอปรอแล้วอ่านต่อเอง · โควตาวันนี้หมด แอปหยุดและ<b>ลองต่อเองทุก 30 นาที</b>ถ้าเปิดหน้านี้ทิ้งไว้ (โควตา Google เริ่มใหม่ประมาณ 15:00 น. · ตัวสำรอง OpenRouter/Groq เริ่มใหม่ 07:00 น.) · ระหว่างอ่าน จอจะไม่ดับเอง<br>
  · บันทึกรูปเพิ่มทีหลัง → กด <b>🔄 อ่านโฟลเดอร์ใหม่</b> · รูปที่ได้เลขแล้วไม่อ่านซ้ำ · ย้ายรูปไปโฟลเดอร์อื่น = ทริป/คนเปลี่ยนตามโฟลเดอร์ใหม่ · ชื่อเดิมจดไว้ในไฟล์ <code>${esc(LOGN)}</code><br><br>
  <b>3) เมื่อได้ใบปลดสาย 2</b><br>
- · รายที่ตรวจแล้ว<b>ยังไม่มีรูป</b> แอปเก็บเข้า <b>📌 ค้างตรวจ</b> ให้เอง (พร้อมชื่อ/ที่อยู่) · ได้รูปเพิ่มทีหลัง กด <b>🔄 ตรวจรายการค้างอีกครั้ง</b> ไม่ต้องใส่รูป/ไฟล์/เลขใหม่ · มีรูปแล้วแอปเอาออกจากรายการเอง · ลูกค้าจ่ายแล้ว/ยกเลิก กด ✖ เอาออก<br>
+ · ตรวจใบปลด 2 = ดู<b>ตอนนั้น</b>ว่าแต่ละเลข<b>มีรูปใบปลด 1</b> (เลขเครื่องวัดตรง) หรือ<b>ไม่มีรูป</b> · <b>แอปไม่เก็บรายการที่ไม่มีรูปไว้</b> · ได้รูปเพิ่มทีหลัง ใส่เลขแล้วกดตรวจใหม่ได้เลย<br>
  · ทริปวนทุกเดือน: <b>${TRIPS.join(' → ')}</b> จบแล้วเริ่ม 400 ใหม่ · แอปเทียบกับ<b>ทุกรูปในโฟลเดอร์ที่เปิด</b> — เปิด<b>โฟลเดอร์ของเดือนนั้น</b> (เช่น <code>Z:\\งานปลด ธ.ค.69</code>) · ทริปเลือกอัตโนมัติ หรือเลือกเองได้ · รูปที่อยู่คนละทริปนับว่ามีรูป แต่บอกให้รู้<br>
  · แท็บ 🔎 ตรวจใบปลด 2 → วางเลข / รูปใบ / ไฟล์ Excel·PDF → กด <b>🔎 ตรวจ</b><br>
  · บอกทันทีว่าเหลือกี่รายที่<b>ไม่มีรูปใบปลด 1</b> (รูปปลด 1 กับรูปเตือนนับเหมือนกัน · รูปในโฟลเดอร์ต่อกลับไม่นับ) · เลขที่ต่าง 1 ตัว แอปถามว่าใช่รูปเดียวกันไหม · คัดลอก / ส่ง LINE / Excel ได้<br>
@@ -916,12 +848,12 @@ function helpDraw(){$('body').innerHTML=`<div class="slh">
  · กันปัญหาตั้งแต่ต้น: กด <button type="button" class="btn sm" onclick="copyTxt(GUIDE,'คัดลอกวิธีถ่ายรูปแล้ว')">📋 วิธีถ่ายรูปให้พนักงาน</button> แล้ววางในกลุ่ม LINE<br>
  · ตรวจใบปลด 2 ก่อน แล้วค่อยพิมพ์เลขรูปที่อ่านไม่ออก → พิมพ์แค่ 3-4 ตัว แอปขึ้นเลขใบปลด 2 ที่ยังไม่มีรูปให้เลือก (🎯) กด Tab ได้เลย</div>`}
 
-try{const b=JSON.parse(LS('pend')||'null')||{};if(b.root){PD.items=b.items||{};PD.base=clone(PD.items);PD.root=b.root}}catch(e){}
+LSset('pend','');   // รายการค้างตรวจเลิกใช้แล้ว (ตรวจใบปลด 2 ไม่เก็บรายการ) — ล้างของเก่าในเครื่องนี้
 meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-17f';
+const BUILD='2026-12-17g';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
