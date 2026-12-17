@@ -19,7 +19,7 @@
 // ⚠️ ไฟล์ต้นฉบับอยู่บน GitHub แบบสาธารณะ: ใส่รหัสเฉพาะในหน้า Apps Script ของคุณเอง
 var NEW_KEYS = { TEAM_KEY: '', GEMINI_KEY: '', LINE_TOKEN: '' };
 
-var VER = 27;
+var VER = 28;
 var APP_MARK = 'แอปตรวจรูปใบปลดสาย';   // ระบบส่งโค้ดอัตโนมัติใช้คำนี้เช็กว่าเป็นโปรเจกต์ที่ถูกต้อง (ห้ามลบ)
 var TZ = 'Asia/Bangkok';
 var SLIP_TAB = 'รูปใบปลด', TEAM_TAB = 'พนักงาน', LOG_TAB = 'ประวัติการแก้ไข', SLIP_FOLDER = 'รูปใบปลดสาย', SLIP_LABEL_H = 16;
@@ -577,18 +577,7 @@ function readPhoto0_(a) {
   var pick = ids[r.pick] ? r.pick : '';
   return { meter: ok ? r.meter : '', mru: r.mru || '', more: r.more || [], note: ok ? '' : (r.note || 'อ่านเลขไม่ได้'),
     name: r.name || '', addr: r.addr || '', part: r.part || '', pick: pick, why: pick ? r.why || '' : '',
-    sure: ok && r.sure === true && r.part.indexOf('?') < 0, model: r.model || '', stamp: r.stamp || '' };
-}
-// วันที่บนลายน้ำรูป → ปปปป-ดด-วว (ค.ศ.) · รับ ปี-เดือน-วัน หรือ วัน/เดือน/ปี · ปี พ.ศ. แปลงเป็น ค.ศ. · อ่านไม่ได้/ไม่สมเหตุผล = ว่าง
-function stampDay_(v) {
-  var t = thDigits_(String(v == null ? '' : v)), y, mo, d, m = /(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/.exec(t);
-  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
-  else { m = /(\d{1,2})[-.\/](\d{1,2})[-.\/](\d{2,4})/.exec(t); if (!m) return ''; d = +m[1]; mo = +m[2]; y = +m[3]; if (y < 100) y += y >= 50 ? 2500 : 2000; }
-  if (y > 2400) y -= 543;
-  if (y < 2020 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return '';
-  var dt = new Date(Date.UTC(y, mo - 1, d));
-  if (dt.getUTCMonth() !== mo - 1) return '';
-  return y + '-' + pad2_(mo) + '-' + pad2_(d);
+    sure: ok && r.sure === true && r.part.indexOf('?') < 0, model: r.model || '' };
 }
 // อ่านซ้ำเพื่อยืนยัน (ชั้นที่ 2): ใช้ AI คนละรุ่นกับครั้งแรก · อ่านเฉพาะเลขเครื่องวัดทีละตัว · คิดก่อนตอบ
 var VERIFY_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
@@ -612,18 +601,17 @@ function ai_(b64, opt) {
   var prompt = 'รูปนี้เป็นรูปถ่ายเอกสารของการไฟฟ้านครหลวง (ใบแจ้ง/คำสั่งปลดสาย ใบแจ้งเตือน) ที่พนักงานนำไปส่งตามบ้าน · รูปอาจเอียง/หมุนข้าง/มีมือถือบัง ให้หมุนอ่านให้ถูก · ตอบ JSON เท่านั้น\n'
     + 'meter = "เครื่องวัดเลขที่" (มี 8 หลักเสมอ ตัวใหญ่ อยู่ติดคำว่า เครื่องวัดเลขที่) · ห้ามใช้เลขใต้บาร์โค้ด เลขใบสั่งงาน (ขึ้นต้น 4400 ยาว 12 หลัก) เลขบัญชีแสดงสัญญา CA เลข MRU หรือจำนวนเงิน · ได้ไม่ครบ 8 ตัวหรือเกิน 8 ตัว = อ่านผิด · ไม่ชัดทุกตัวให้ meter ว่าง ห้ามเดา\n'
     + 'part = เลขเครื่องวัดเท่าที่เห็น ตัวที่ไม่ชัดใส่ ? (เช่น 5519??99) · name = ชื่อผู้ใช้ไฟ · addr = ที่อยู่สั้น ๆ (บ้านเลขที่ ซอย ถนน)\n'
-    + 'mru = ค่าในช่อง MRU (8 ตัว เช่น 77420016) · doc = ชื่อหัวเอกสาร · ถ้ามีหลายใบในรูปเดียว ใส่เลขอื่นใน more\n'
-    + 'stamp = วันที่ที่แอปกล้องพิมพ์ทับลงบนรูป (ลายน้ำวันเวลา มักอยู่มุมรูป) ตอบแบบ ปี-เดือน-วัน เช่น 2026-12-16 · ห้ามใช้วันที่ที่พิมพ์อยู่ในเนื้อเอกสาร · ไม่มีลายน้ำหรือไม่ชัดให้ว่าง\n'
+    + 'mru = ค่าในช่อง MRU (8 ตัว เช่น 77420016) · ถ้ามีหลายใบในรูปเดียว ใส่เลขอื่นใน more\n'
     + (opt.cands && opt.cands.length ? 'รายการใบปลด 2 ที่ยังหารูปไม่เจอ (เลขเครื่องวัด ชื่อ ที่อยู่):\n' + opt.cands.join('\n')
       + '\nถ้าเลข/ชื่อ/ที่อยู่ในรูปตรงกับรายการใดชัดเจน ใส่เลขนั้นใน pick และเหตุผลสั้น ๆ ใน why (เช่น "เลขตรง 6 ใน 8 ตัว + ชื่อตรง") · ไม่ตรงชัดเจนให้ pick ว่าง ห้ามเดา\n' : '')
     + 'sure = true เฉพาะเมื่อเห็นเลขเครื่องวัดชัดทุกตัว ไม่มีตัวไหนที่อาจเป็นเลขอื่นได้ (เช่น 3/8 1/7 5/6 0/8) · ไม่แน่ใจแม้ตัวเดียว sure = false\n'
-    + '{"meter":"","sure":false,"part":"","name":"","addr":"","mru":"","doc":"","stamp":"","more":[],"pick":"","why":"","note":"ถ้าอ่านไม่ได้ บอกเหตุผลสั้น ๆ"}';
+    + '{"meter":"","sure":false,"part":"","name":"","addr":"","mru":"","more":[],"pick":"","why":"","note":"ถ้าอ่านไม่ได้ บอกเหตุผลสั้น ๆ"}';
   var parts = [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt }];
   var tx = function (v) { return String(v == null ? '' : v).replace(/[\r\n\t<>]+/g, ' ').replace(/\s+/g, ' ').trim(); };
   var pick = function (o) {
     return { meter: meter_(o.meter), mru: String(o.mru || '').replace(/[\s-]/g, '').toUpperCase().slice(0, 12),
       more: (Array.isArray(o.more) ? o.more : []).map(function (x) { return meter_(x); }).filter(goodMeter_).slice(0, 5), note: clean_(o.note).slice(0, 120),
-      part: thDigits_(o.part).replace(/[^0-9?]/g, '').slice(0, 10), name: tx(o.name).slice(0, 60), addr: tx(o.addr).slice(0, 80), pick: meter_(o.pick), why: tx(o.why).slice(0, 100), sure: o.sure === true, stamp: stampDay_(o.stamp) };
+      part: thDigits_(o.part).replace(/[^0-9?]/g, '').slice(0, 10), name: tx(o.name).slice(0, 60), addr: tx(o.addr).slice(0, 80), pick: meter_(o.pick), why: tx(o.why).slice(0, 100), sure: o.sure === true };
   };
   var pm = function (r) { var x = pick(r.out || {}); x.model = r.model; return x; };
   // ประหยัดโควตาฟรี: รุ่น Lite อ่านก่อน · ได้เลขแล้วจบ · ไม่ได้เลข → ลองรุ่นอ่านรูปแม่น (20 รูป/วัน) ครั้งเดียว ไม่วนกลับไปใช้ Lite ซ้ำ

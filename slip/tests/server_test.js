@@ -501,7 +501,7 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   // อ่าน: ใช้คนแรกที่โควตายังเหลือ
   used.length = 0; let r = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
   ok(r.ok && r.data.meter === '55190084' && used.every(k => k === B) && r.data.kn === 'เดียร์', 'ใช้รหัสทีมคนแรก: ' + JSON.stringify(r) + ' ' + used);
-  ok(r.data.stamp === '2026-12-16', 'วันที่บนรูป (พ.ศ.) แปลงเป็น ค.ศ.: ' + r.data.stamp);
+  ok(!('stamp' in r.data) && !('doc' in r.data), 'ไม่ใช้วันที่บนรูป/หัวเอกสาร (AI ตอบมาก็ไม่ส่งต่อ): ' + JSON.stringify(r.data));
   // คนแรกโควตาวันนี้หมด → คนถัดไปเอง (ไม่ไปเจ้าอื่นก่อน)
   T.props.OPENROUTER_KEY = 'or';
   out[B] = 1; used.length = 0; r = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
@@ -530,12 +530,15 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   ok(!post(T.G, { key: K, fn: 'poolDel', args: { n: 'ไม่มีคนนี้' } }).ok, 'ลบชื่อที่ไม่มี = แจ้ง');
   ok(!JSON.stringify(T.sheets).includes(B), 'ไม่จดรหัสลงชีต');
 }
-// ---- 26) วันที่บนลายน้ำรูป ----
+// ---- 26) ไม่ใช้วันที่: AI อ่านเฉพาะเลขเครื่องวัด (+ ข้อมูลช่วยจับคู่) ไม่ถามวันที่/หัวเอกสาร ----
 {
-  const T = world(), S = T.G.stampDay_;
-  ok(S('2026-12-16') === '2026-12-16' && S('16/12/2569') === '2026-12-16' && S('16/12/69') === '2026-12-16' && S('16-12-26 10:31') === '2026-12-16', 'วันที่หลายแบบ: ' + [S('16/12/2569'), S('16/12/69'), S('16-12-26 10:31')]);
-  ok(S('๑๖/๑๒/๒๕๖๙') === '2026-12-16' && S('2569-12-16') === '2026-12-16', 'เลขไทย / ปี พ.ศ. ขึ้นก่อน');
-  ok(S('') === '' && S(null) === '' && S('31/02/2026') === '' && S('16/13/2026') === '' && S('1999-01-01') === '' && S('ไม่มี') === '', 'วันที่ไม่สมเหตุผล = ว่าง');
+  const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g'; const bodies = [];
+  T.G._net = (u, o) => { if (!/generativelanguage/.test(u)) return { getResponseCode: () => 404, getContentText: () => '{}' }; bodies.push(String(o.payload || ''));
+    return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"meter":"55190084","sure":true,"part":"55190084","stamp":"2026-12-16","doc":"ใบแจ้ง"}' }] } }] }) }; };
+  const r = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } });
+  ok(r.ok && r.data.meter === '55190084' && !('stamp' in r.data), 'อ่านได้เลขตามเดิม: ' + JSON.stringify(r));
+  ok(bodies.length && bodies.every(b => !/stamp|ลายน้ำ|doc =|หัวเอกสาร/.test(b)) && /เครื่องวัดเลขที่/.test(bodies[0]), 'คำสั่ง AI ไม่ถามวันที่/หัวเอกสาร (ตอบสั้นลง เร็วขึ้น)');
+  ok(typeof T.G.stampDay_ === 'undefined' && T.G.VER === 28, 'ลบตัวแปลงวันที่บนรูปแล้ว · VER 28');
 }
 // ---- 27) เลขเครื่องวัดขึ้นต้นด้วย 0 ได้ (ไม่ตัด 0 ทิ้ง) · เลขที่ระบบเติม 0 จนยาว → 8 ตัวท้าย ----
 {
