@@ -270,6 +270,17 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.click('text=📊 Excel');
   const d = await dl; const csvT = require('fs').readFileSync(await d.path(), 'utf8');
   ok(/มีแค่รูปต่อกลับ ไม่มีรูปใบปลด 1/.test(csvT) && /70001234/.test(csvT) && !/12345678/.test(csvT) && !/42060452/.test(csvT), 'ส่งออก Excel: ' + csvT.slice(0, 300));
+  // ผลตรวจกระชับ: คนที่มีแต่รูปอ่านไม่ออก (ไม่มีเลขใบปลด 2) = ไม่ขึ้นการ์ด แต่ยังนับในตาราง · รูปอ่านไม่ออกที่จับคู่ไม่ได้ = พับไว้
+  const tidy = await pg.evaluate(() => { const keep = { f: PC.files, res: S.res, inTxt: S.inTxt, trip: S.trip };
+    const mk = (who, trip, meter, st) => ({ st, type: 'ปลด1', trip, who, meter, dirs: [], name: (meter || 'อ่านไม่ออก') + '.jpg', x: st === 'bad' ? { part: '9999????' } : null });
+    PC.files = [mk('บาส', '500', '11112222', 'ok'), mk('เดียร์', '300', '', 'bad')];
+    S.inTxt = '11112222\n33334444'; S.trip = 'all'; tab('chk'); check('');
+    const res = document.getElementById('res'), cards = [...res.querySelectorAll('.grp')].map(e => e.querySelector('b').textContent.trim()), fold = res.querySelector('.nomt');
+    const out = { cards: cards.join(' | '), rows: res.querySelectorAll('.gt tr').length, fold: fold ? fold.querySelector('summary').textContent : '', open: fold ? fold.open : null };
+    res.querySelector('.gt tr:last-child').click();
+    PC.files = keep.f; S.res = keep.res; S.inTxt = keep.inTxt; S.trip = keep.trip; return out; });
+  ok(tidy.cards === '👤 บาส · ทริป 500 | ❓ ยังไม่รู้ผู้ปฏิบัติงาน' && tidy.rows === 4 && /ยังจับคู่ไม่ได้ 1 รูป/.test(tidy.fold) && tidy.open === false, 'ผลตรวจกระชับ (ไม่ขึ้นการ์ดคนที่ไม่มีเลขใบปลด 2 · รูปที่จับคู่ไม่ได้พับไว้): ' + JSON.stringify(tidy));
+  ok(/🎯 น่าจะเป็น|ยังจับคู่ไม่ได้/.test(r1) && !/<details class="nomt"[^>]*>[^]*🎯/.test(await pg.evaluate(() => document.getElementById('res').innerHTML)), 'รูปที่จับคู่ได้ไม่อยู่ในส่วนที่พับ');
   // ---- ตรวจใบปลด 2 ไม่เก็บรายการ: ไม่มีไฟล์ค้างตรวจ · ไม่จำในเครื่อง · ได้รูปเพิ่ม = ใส่เลขแล้วตรวจใหม่ ----
   ok(await pg.evaluate(() => !window.__root.kids.has('_ใบปลด2 ค้างรูป (แอปตรวจใบปลด).json') && !localStorage.getItem('sp_pend') && typeof PD === 'undefined'), 'ตรวจแล้วไม่เก็บรายการที่ไม่มีรูป (ไม่มีไฟล์ในโฟลเดอร์ · ไม่จำในเครื่อง)');
   await pg.click('button:text-is("ล้าง")');
