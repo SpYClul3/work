@@ -301,7 +301,13 @@ async function loadFiles(inp){const fs=Array.from(inp.files||[]);inp.value='';if
 const S={tab:'pc',res:null,inTxt:'',busy:false,open:{},stop:false,info:{},own:{},mru:{},tripOf:{}};
 const TABS=[['pc','📁 จัดรูปในคอม'],['chk','🔎 ตรวจใบปลด 2'],['help','❔ วิธีใช้']];
 function tab(t){S.tab=t;$('tabs').innerHTML=TABS.map(x=>`<button type="button" class="tab${x[0]===t?' on':''}" onclick="tab('${x[0]}')">${x[1]}</button>`).join('');
- if(t==='chk')chkDraw();else if(t==='pc')pcDraw();else helpDraw()}
+ try{if(t==='chk')chkDraw();else if(t==='pc')pcDraw();else helpDraw()}catch(e){showErr(e)}}
+// แอปขัดข้อง: ขึ้นข้อความบนหน้าจอ (ไม่เงียบ) ให้ถ่ายรูปส่งมาดูได้ + ปุ่มแก้เบื้องต้น
+function showErr(e){const m=String(e&&(e.stack||e.message)||e).split('\n').slice(0,3).join(' · ').slice(0,300);try{console.error(e)}catch(x){}
+ const el=$('body');if(el)el.innerHTML=`<div class="empty">⚠️ แอปขัดข้อง — ถ่ายรูปหน้าจอนี้ส่งให้ผู้ดูแล<br><code style="font-size:12px;word-break:break-all">${esc(m)}</code><br>รุ่นแอป ${esc(typeof BUILD!=='undefined'?BUILD:'')}<br><br><button type="button" class="btn f" onclick="location.reload()">🔄 โหลดหน้าใหม่</button> <button type="button" class="btn" onclick="hClear()">📁 ลืมโฟลเดอร์เดิม แล้วเลือกใหม่</button></div>`}
+async function hClear(){try{const d=await idb();d.transaction('h','readwrite').objectStore('h').delete('root')}catch(e){}PC.root=null;PC.saved='';PC.files=[];PC.groups=[];PC.ready=false;PC.scanning=false;tab('pc')}
+window.addEventListener('error',e=>{if(S&&S.tab==='pc'&&!PC.scanning)toast('⚠️ ขัดข้อง: '+String(e.message||'').slice(0,120),false)});
+window.addEventListener('unhandledrejection',e=>{toast('⚠️ ขัดข้อง: '+String(e.reason&&e.reason.message||e.reason||'').slice(0,120),false)});
 
 // ===== โฟลเดอร์ในคอม (Chrome/Edge บนคอม: อ่าน + เปลี่ยนชื่อไฟล์ในโฟลเดอร์ที่เลือกเท่านั้น) =====
 const IMG_RE=/\.(jpe?g|png|webp)$/i;
@@ -393,7 +399,8 @@ async function pcScan0(){const files=[],ws=wk(),skip=[];
  for(const g of groups)if(!g.day){let t=Date.now();for(const f of g.lm.slice(0,40)){try{t=Math.min(t,(await f.h.getFile()).lastModified||t)}catch(e){}}g.day=ymd(t);g.dayGuess=1}
  await pdLoad();PC.groups=groups;PC.files=files;PC.skip=skip;PC.ready=true}   // กลุ่มกับรูปเปลี่ยนพร้อมกัน (อ่านไม่สำเร็จกลางทาง = ของเดิมยังครบ)
 
-function pcDraw(){const el=$('body');
+function pcDraw(){try{pcDraw0()}catch(e){showErr(e)}}
+function pcDraw0(){const el=$('body');
  if(!pcOk()){el.innerHTML=`<div class="empty">📁 การจัดรูปในโฟลเดอร์ ต้องเปิดแอปนี้ใน <b>Chrome</b> หรือ <b>Edge</b> บน<b>คอมพิวเตอร์</b><br>(มือถือ/Safari เปลี่ยนชื่อไฟล์ในเครื่องไม่ได้)</div>`;return}
  if(!PC.root){el.innerHTML=`<div class="slh"><b>จัดรูปใบปลดในโฟลเดอร์บนคอม</b> — AI อ่านเลขเครื่องวัดจากรูป แล้ว<b>เปลี่ยนชื่อไฟล์</b>ให้ เช่น <code>55190084 12-12-2569 ปลด1 ทริป 500 บาส.jpg</code><br>
   เลือก<b>โฟลเดอร์ใหญ่</b>ที่เก็บรูปใบปลด (ข้างในแยกโฟลเดอร์ย่อยตามคน/ทริปได้) — แอปแก้ได้เฉพาะในโฟลเดอร์ที่เลือก</div>
@@ -922,7 +929,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-17c';
+const BUILD='2026-12-17d';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
