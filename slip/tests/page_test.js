@@ -204,6 +204,22 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   await pg.click('#goB');
   await pg.waitForFunction(() => window.__d1.kids.has('31415926.jpg') && !S.busy, null, { timeout: 15000 });
   ok(MIN.n === 2 && /มั่นใจ\) 1 รูป/.test(await pg.textContent('#body')), 'จำกัดต่อนาที = รอแล้วอ่านต่อเอง');
+  // ⏹ หยุด: AI ตอบช้า (ค้างนาน) → กดหยุดแล้วต้องหยุดทันที ไม่รอ · รูปไม่ถูกเปลี่ยนชื่อ · กดอ่านใหม่ได้
+  await pg.evaluate(async () => { window.__c0 = call; call = (fn, a) => fn === 'readPhoto' ? new Promise(() => {}) : window.__c0(fn, a); window.__mk(window.__d1, 'slow.jpg', await window.__jpg(20), Date.now()); });
+  await pg.click('text=🔄 อ่านโฟลเดอร์ใหม่');
+  await pg.waitForSelector('#goB:not([disabled])');
+  await pg.click('#goB');
+  await pg.waitForSelector('text=⏹ หยุด');
+  await pg.waitForTimeout(300);
+  const t0 = Date.now(); await pg.click('text=⏹ หยุด');
+  const stp1 = await pg.evaluate(() => ({ busy: S.busy, lbl: [...document.querySelectorAll('button')].some(b => b.disabled && /กำลังหยุด/.test(b.textContent)) }));
+  await pg.waitForFunction(() => !S.busy, null, { timeout: 3000 });
+  const stp = await pg.evaluate(() => { call = window.__c0; return { kid: window.__d1.kids.has('slow.jpg'), st: PC.files.find(f => f.name === 'slow.jpg').st, go: !$('goB').disabled && /อ่านเลข 1 รูป/.test($('goB').textContent), msg: /หยุดแล้ว เหลือ 1 รูป/.test(S.goMsg) }; });
+  ok((stp1.lbl || !stp1.busy) && Date.now() - t0 < 2000 && stp.kid && stp.st === 'new' && stp.go && stp.msg, 'กด ⏹ หยุด ตอน AI ค้าง = หยุดทันที รูปไม่เปลี่ยนชื่อ ปุ่มอ่านกดต่อได้: ' + JSON.stringify(stp1) + JSON.stringify(stp) + ' ' + (Date.now() - t0) + 'ms');
+  await pg.evaluate(async () => { await window.__d1.removeEntry('slow.jpg'); });
+  await pg.click('text=🔄 อ่านโฟลเดอร์ใหม่');
+  await pg.waitForSelector('#goB, .dpl');
+  ok(await pg.evaluate(() => typeof untilStop === 'function' && !PC.files.some(f => f.name === 'slow.jpg')), 'ลบรูปทดสอบหยุดออกแล้ว');
   // AI เต็ม → หยุด ไฟล์ไม่เปลี่ยน
   await pg.evaluate(async () => window.__mk(window.__d1, 'z.jpg', await window.__jpg(25), Date.now()));
   await pg.click('text=🔄 อ่านโฟลเดอร์ใหม่');
