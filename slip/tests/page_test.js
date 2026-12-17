@@ -663,6 +663,10 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   }
   const kc = await pg.evaluate(() => [gkClean(' "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q"\n'), gkClean('API key: AIza\u200bSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q'), gkBad('AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q'), gkBad('AIzaSy'), gkBad('AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5ก')]);
   ok(kc[0] === 'AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q' && kc[1] === kc[0] && kc[2] === '' && /สั้นเกินไป/.test(kc[3]) && /ไทยปน/.test(kc[4]), 'วางรหัส AI ที่มีช่องว่าง/คำพูด/ตัวมองไม่เห็นปน = ตัดให้เอง · ผิดบอกสาเหตุ: ' + JSON.stringify(kc));
+  const lk = await pg.evaluate(() => { const o0 = S.info; S.info = Object.assign({}, S.info, { '77001122': 'นายสมชาย ใจดี · 12/3 ซ.สุขุมวิท 5' });
+    const r = [listOk({ meter: '77001122', name: 'สมชาย ใจดี' }), listOk({ meter: '77001122', name: 'สมศรี มีสุข', addr: '12/3 ถ.อื่น' }), listOk({ meter: '77001122', name: 'สมศรี มีสุข', addr: '99' }), listOk({ meter: '77001123', name: 'สมชาย ใจดี' })];
+    S.info = o0; return r; });
+  ok(/ชื่อตรง/.test(lk[0]) && /บ้านเลขที่ตรง/.test(lk[1]) && lk[2] === '' && lk[3] === '', 'ทางลัด: เลขตรงใบปลด 2 + ชื่อ/บ้านเลขที่ตรง = ไม่ต้องอ่านซ้ำ · ไม่ตรง = อ่านซ้ำตามเดิม: ' + JSON.stringify(lk));
   ok(!errs.length, 'ไม่มี error ในหน้า: ' + errs.join(' | '));
   await br.close();
   console.log((fail ? '❌' : '✅') + ' page: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);

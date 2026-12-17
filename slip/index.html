@@ -527,6 +527,10 @@ async function fView(j){const f=PC.files[j];if(!f)return;try{const b=await f.h.g
 function fEdit(j){const f=PC.files[j];if(!f)return;const g=PC.groups.find(x=>x.files.indexOf(f)>=0);rvOpen(g?rvSort(g.files.filter(x=>x.st!=='new')):[f],f)}
 
 // ===== จับคู่รูปที่อ่านไม่ออกกับใบปลด 2 ที่ยังไม่มีรูป: เลขบางส่วน (5519??99) · ชื่อ · บ้านเลขที่ · เลขอื่นในรูป · AI เทียบให้ =====
+// เลขที่ AI อ่านได้ (มั่นใจ) อยู่ในใบปลด 2 และชื่อหรือบ้านเลขที่ในรูปตรงกับแถวนั้น → ยืนยันแล้ว 2 ชั้นโดยไม่ต้องเรียก AI ซ้ำ
+function listOk(r){const m=r&&r.meter;if(!/^\d{8}$/.test(m||''))return '';const inf=(S.info&&S.info[m])||(PD.items[m]&&PD.items[m].info)||'';if(!inf)return '';
+ const ps=inf.split(' · '),nt=nmTok(r.name),it=nmTok(ps[0]);if(nt.length&&nt.some(w=>it.indexOf(w)>=0))return 'ชื่อตรงใบปลด 2';
+ const hn=houseNo(r.addr);if(hn&&hn===houseNo(ps.slice(1).join(' ')))return 'บ้านเลขที่ตรงใบปลด 2';return ''}
 const missList=()=>S.res?S.res.list.filter(x=>!x.hit.length).map(x=>x.m):[];
 const nmTok=t=>thDig(String(t||'')).replace(/นางสาว|น\.ส\.|นาย|นาง|คุณ|บริษัท|บจก\.?|หจก\.?|จำกัด|\(มหาชน\)/g,' ').split(/[\s·,]+/).filter(w=>w.length>=2&&!/^\d/.test(w));
 const houseNo=t=>(thDig(String(t||'')).match(/\d+(?:\/\d+)?/)||[''])[0];
@@ -681,7 +685,7 @@ const lockTxt=o=>'👤 '+(o.who||'อีกเครื่อง')+' กำล�
 async function readJson(n){try{const h=await PC.root.getFileHandle(n);return JSON.parse(await (await h.getFile()).text())}catch(e){return null}}
 // สิ่งที่ AI เห็นในรูป (เลขบางส่วน · ชื่อ · ที่อยู่) เก็บเป็นไฟล์ในโฟลเดอร์ ใช้จับคู่รูปที่อ่านไม่ออกกับใบปลด 2 (เปิดแอปครั้งหน้ายังอยู่)
 const mkey=f=>f.dirs.concat(f.name).join('/');
-function metaPut(f,x){const o={};['part','name','addr','mru','note','more','pick','why','v2','s1','s2','ok2','vok','stamp','ph'].forEach(k=>{const v=x[k];if(v&&(!Array.isArray(v)||v.length))o[k]=v});f.x=Object.keys(o).length?o:null;if(f.x)PC.meta[mkey(f)]=f.x;else delete PC.meta[mkey(f)];PC.metaDirty=1}
+function metaPut(f,x){const o={};['part','name','addr','mru','note','more','pick','why','v2','s1','s2','ok2','vok','lst','stamp','ph'].forEach(k=>{const v=x[k];if(v&&(!Array.isArray(v)||v.length))o[k]=v});f.x=Object.keys(o).length?o:null;if(f.x)PC.meta[mkey(f)]=f.x;else delete PC.meta[mkey(f)];PC.metaDirty=1}
 let MTQ=Promise.resolve();function metaSave(){const p=MTQ.then(metaSave0);MTQ=p.catch(()=>{});return p}
 async function metaSave0(){if(!PC.metaDirty||!PC.root)return;PC.metaDirty=0;try{const disk=await readJson(METAN),all=mergeInto(PC.meta,PC.metaBase,disk);
  const txt=JSON.stringify(all),h=await PC.root.getFileHandle(METAN,{create:true}),w=await h.createWritable();await w.write(txt);await w.close();PC.metaBase=JSON.parse(txt)}catch(e){PC.metaDirty=1}}
@@ -708,19 +712,20 @@ async function pcGo(auto){if(S.busy||PC.scanning)return;clearTimeout(S.again);S.
  const whos=[...new Set(jobs.map(j=>fWho(j.f,j.g)).filter(Boolean))];
  if(!auto&&await lockRead()){const o=PC.lock,both=(o.whos||[]).filter(w=>whos.indexOf(w)>=0);
   if(!confirm(lockTxt(o)+'\n\n'+(both.length?'⚠️ ซ้ำกับที่คุณจะอ่าน: '+both.join(', ')+' — อ่านซ้ำกันจะเปลืองโควตา\nแนะนำ: เลือกอ่านคนละพนักงาน (👤 เลือกอ่านของ)\n\n':'')+'จะอ่านต่อพร้อมกันไหม?'))return}
- S.busy=true;S.stop=false;S.goMsg='';pcDraw();wake(true);let i=0,ok=0,bad=0,unsure=0,stopWhy='',waitN=0,goneN=0;const kns=new Set();
+ S.busy=true;S.stop=false;S.goMsg='';pcDraw();wake(true);let i=0,ok=0,fast=0,bad=0,unsure=0,stopWhy='',waitN=0,goneN=0;const kns=new Set();
  await lockWrite(true,whos);const hb=setInterval(()=>lockWrite(true,whos),60000);const err=[],t0=Date.now(),total=jobs.length;
  const P0=w=>{const n=ok+bad+unsure+err.length,e=$('goP');let eta='';if(n>=6){const left=(Date.now()-t0)/n*(total-n)/60000;eta=' · เหลืออีกประมาณ '+(left<1?'ไม่ถึง 1':Math.round(left))+' นาที'}
-  const t=w||('⏳ '+n+'/'+total+' รูป · ✅ มั่นใจ '+ok+(unsure?' · ❓ ไม่มั่นใจ '+unsure:'')+(bad?' · ⚠️ อ่านไม่ออก '+bad:'')+eta);if(e)e.textContent=t;document.title='⏳ '+n+'/'+total+' · '+T0};
+  const t=w||('⏳ '+n+'/'+total+' รูป · ✅ มั่นใจ '+ok+(fast?' (⚡ ตรงใบปลด 2 ทันที '+fast+')':'')+(unsure?' · ❓ ไม่มั่นใจ '+unsure:'')+(bad?' · ⚠️ อ่านไม่ออก '+bad:'')+eta);if(e)e.textContent=t;document.title='⏳ '+n+'/'+total+' · '+T0};
  let pause='';
  const one=async()=>{while(i<jobs.length&&!S.stop&&!stopWhy&&!pause){const j=jobs[i++];P0();
   try{const fl=await j.f.h.getFile(),d=await imgSmall(fl,1600,.85);if(!d)throw new Error('เปิดรูปไม่ได้');if(!j.f._ph)j.f._ph=await pHash(fl)||'-';
    // ชั้นที่ 1: อ่านทั้งใบ · ชั้นที่ 2: AI อีกรุ่นอ่านเฉพาะเลขทีละตัว → ตรงกันทุกตัว + มั่นใจทั้งคู่ = ตั้งชื่อ · ไม่งั้น = "ไม่มั่นใจ" ให้คนตรวจ
    let r=j.f._r1,v=null;const ek=e=>{const m=String(e&&e.message||e),k=errKind(m);if(k){if(k==='wait')pause=pause||m;else stopWhy=m;return true}return false};
    if(!r){try{await gap();r=await call('readPhoto',{b64:d})}catch(e){if(ek(e))return;throw e}j.f._r1=r;if(r.kn)kns.add(r.kn)}
-   if(r.meter){try{await gap();v=await call('readPhoto',{b64:d,verify:1,avoid:r.model||''})}catch(e){if(ek(e))return;throw e}}
+   const lo=r.meter&&r.sure?listOk(r):'';if(lo)v={meter:r.meter,sure:true,lst:lo};   // ทางลัด: เลขตรงใบปลด 2 + ชื่อ/บ้านเลขที่ตรง = ไม่ต้องให้ AI ตัวที่สองอ่านซ้ำ (เร็วขึ้นเกือบเท่าตัว)
+   if(r.meter&&!v){try{await gap();v=await call('readPhoto',{b64:d,verify:1,avoid:r.model||''})}catch(e){if(ek(e))return;throw e}}
    j.f.more=r.more||[];const x=Object.assign({},r,{v2:v?v.meter:'',s1:r.sure?1:0,s2:v&&v.sure?1:0,ph:j.f._ph});
-   if(r.meter&&v&&v.meter===r.meter&&r.sure&&v.sure){await fSet(j.f,r.meter,j.g);x.ok2=1;ok++}
+   if(r.meter&&v&&v.meter===r.meter&&r.sure&&v.sure){await fSet(j.f,r.meter,j.g);x.ok2=1;if(v.lst){x.lst=v.lst;x.v2='';fast++}ok++}
    else if(r.meter){await fSetU(j.f,r.meter,j.g);if(v&&v.meter&&v.meter!==r.meter)x.more=[v.meter].concat(x.more||[]);unsure++}
    else{await fSet(j.f,'',j.g);bad++;j.f.note=r.note||''}
    delete j.f._r1;delete j.f._ph;metaPut(j.f,x);waitN=0}
@@ -929,7 +934,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-17d';
+const BUILD='2026-12-17e';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
