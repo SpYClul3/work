@@ -751,6 +751,41 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
   ok(b3.names === W5 && b3.bat.length === 1, 'AI หลักไม่ว่าง (BATCHOFF) = อ่านทีละรูปจนจบรอบ ไม่ส่งชุดซ้ำ: ' + b3.bat.length + ' ' + b3.names + ' ' + JSON.stringify(b3.single.map(c => jpgW(c.args.b64))) + ' ' + b3.msg);
   const b4 = await pg.evaluate(() => { const w = document.createElement('div'); w.innerHTML = batTg(); document.body.appendChild(w); $('batC').click(); const off = localStorage.getItem('sp_nobatch') === '1'; $('batC').click(); w.remove(); return off && !localStorage.getItem('sp_nobatch'); });
   ok(b4, 'ติ๊กปิด/เปิด ⚡ จำไว้ในเครื่อง');
+  // 🗑️ ลบรูปตอนดูรูป = ย้ายไปโฟลเดอร์ _รูปที่ลบ (ไม่ลบจริง) · ไม่นับแล้ว · ลบในหน้าพิมพ์เลข = ไปรูปถัดไป · กำลังอ่าน = ห้ามลบ
+  const dlt = await pg.evaluate(async () => {
+    const jpg = async w => { const c = document.createElement('canvas'); c.width = w; c.height = 30; c.getContext('2d').fillRect(0, 0, 9, 9); return await new Promise(r => c.toBlob(r, 'image/jpeg')); };
+    const mkDir = (name, noMove) => { const d = { kind: 'directory', name, kids: new Map() };
+      d.entries = async function* () { for (const [n, h] of Array.from(d.kids)) yield [n, h]; };
+      d.getFileHandle = async (n, o) => { const h = d.kids.get(n); if (h && h.kind === 'file') return h; if (o && o.create) return mkFile(d, n, new Blob([]), Date.now(), noMove); throw new DOMException('no', 'NotFoundError'); };
+      d.getDirectoryHandle = async (n, o) => { const h = d.kids.get(n); if (h && h.kind === 'directory') return h; if (o && o.create) return d.sub(n); throw new DOMException('no', 'NotFoundError'); };
+      d.removeEntry = async n => { if (!d.kids.delete(n)) throw new DOMException('no', 'NotFoundError'); };
+      d.queryPermission = async () => 'granted'; d.requestPermission = async () => 'granted';
+      d.sub = n => { const x = mkDir(n, noMove); d.kids.set(n, x); return x; }; return d; };
+    const mkFile = (dir, name, blob, lm, noMove) => { const f = { kind: 'file', name, blob, lm };
+      f.getFile = async () => new File([f.blob], f.name, { lastModified: f.lm, type: 'image/jpeg' });
+      if (!noMove) f.move = async (a, b) => { const to = typeof a === 'string' ? dir : a, nn = typeof a === 'string' ? a : b; if (to.kids.has(nn)) throw new Error('มีชื่อนี้แล้ว'); dir.kids.delete(f.name); f.name = nn; to.kids.set(nn, f); dir = to; };
+      f.createWritable = async o => { let parts = o && o.keepExistingData ? [await f.blob.text()] : []; return { seek: async () => {}, write: async t => { parts.push(typeof t === 'string' ? t : t instanceof Blob ? t : await t.text()); }, close: async () => { f.blob = new Blob(parts); } }; };
+      dir.kids.set(name, f); return f; };
+    const o = {}; window.confirm = () => true; S.busy = false;
+    for (const noMove of [false, true]) {
+      const root = mkDir('งานปลด ธ.ค.69', noMove), d = root.sub('ทริป 400').sub('ต้น');
+      for (const n of ['55190084.jpg', '42060452.jpg', 'อ่านไม่ออก.jpg', 'ไม่มั่นใจ 97143939.jpg']) mkFile(d, n, await jpg(20), Date.now(), noMove);
+      PC.root = root; PC.groups = []; S.res = null; await pcScan(); tab('pc');
+      const T = () => root.kids.get(TRASHN), tn = () => T() ? Array.from(T().kids.keys()).join(',') : '';
+      await fView(PC.files.findIndex(f => f.name === '55190084.jpg')); o['btn' + noMove] = !!$('zvD') && $('zv').classList.contains('show');
+      await zvDel(); o['zv' + noMove] = !$('zv').classList.contains('show') && !d.kids.has('55190084.jpg') && tn() === 'ทริป 400 - ต้น - 55190084.jpg' && !PC.files.some(f => f.name === '55190084.jpg') && (await T().kids.get('ทริป 400 - ต้น - 55190084.jpg').getFile()).size > 0;
+      const L = PC.files.filter(f => f.st === 'bad'); rvOpen(L, L[0]); await new Promise(r => setTimeout(r, 50)); const n1 = L[1].name;
+      await rvDel(); o['rv' + noMove] = RV.list.length === 1 && RV.list[0].name === n1 && $('rv').classList.contains('show') && T().kids.size === 2;
+      await rvDel(); o['rvEnd' + noMove] = !$('rv').classList.contains('show') && T().kids.size === 3;
+      mkFile(d, '55190084.jpg', await jpg(20), Date.now(), noMove); await pcScan(); const f2 = PC.files.find(f => f.name === '55190084.jpg');
+      S.busy = true; o['busy' + noMove] = !(await delPhoto(f2)) && d.kids.has('55190084.jpg'); S.busy = false;
+      window.confirm = () => false; o['cancel' + noMove] = !(await delPhoto(f2)) && d.kids.has('55190084.jpg'); window.confirm = () => true;
+      await delPhoto(f2); o['dup' + noMove] = T().kids.has('ทริป 400 - ต้น - 55190084 (2).jpg');
+      await pcScan(); o['scan' + noMove] = PC.files.length === 1 && PC.files[0].name === '42060452.jpg';
+      await logFlush(); const lg = await (await (await root.getFileHandle(LOGN)).getFile()).text(); o['log' + noMove] = /55190084\.jpg\t🗑️ _รูปที่ลบ/.test(lg);
+    }
+    return o; });
+  ok(Object.values(dlt).every(Boolean) && Object.keys(dlt).length === 18, '🗑️ ลบรูปตอนดูรูป (ย้ายไป _รูปที่ลบ · ไม่นับ · ถาม · ชื่อซ้ำ · กำลังอ่านห้ามลบ · จดบันทึก): ' + JSON.stringify(dlt));
   ok(!errs.length, 'ไม่มี error ในหน้า: ' + errs.join(' | '));
   await br.close();
   console.log((fail ? '❌' : '✅') + ' page: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);

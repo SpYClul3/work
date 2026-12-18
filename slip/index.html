@@ -101,7 +101,7 @@ h4{margin:14px 0 2px;color:#cfe0ff}
  <div class="dpl" id="setMsg" style="margin-top:8px"></div>
  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeSet()">ปิด</button><button class="btn f" id="saveB" onclick="saveSet()">บันทึก</button></div></div></div>
 <div id="zv"><div class="cap" id="zvCap"></div><img id="zvImg" alt="" draggable="false">
- <div class="zvt"><button type="button" class="btn sm" onclick="zvZoom(1.4)" title="ซูมเข้า (+ หรือหมุนลูกกลิ้งเมาส์)">➕ ซูมเข้า</button><button type="button" class="btn sm" onclick="zvZoom(1/1.4)" title="ซูมออก (-)">➖ ซูมออก</button><button type="button" class="btn sm" onclick="zvFit()" title="พอดีจอ (F)">🔲 พอดีจอ</button><button type="button" class="btn sm" onclick="zv100()" title="ขนาดจริงของรูป ทุกจุดชัดเท่าที่กล้องถ่ายได้ (1)">🔍 100% ขนาดจริง</button><button type="button" class="btn sm" onclick="zvRot()" title="หมุน (R)">🔄 หมุน</button><button type="button" class="btn sm" id="zvE" onclick="zvEnh()" title="ปรับให้ชัด (E)">✨ ปรับชัด</button><span class="dpl" id="zvP">100%</span><button type="button" class="btn sm" onclick="zvClose()" title="ปิด (Esc)">✖ ปิด</button></div>
+ <div class="zvt"><button type="button" class="btn sm" onclick="zvZoom(1.4)" title="ซูมเข้า (+ หรือหมุนลูกกลิ้งเมาส์)">➕ ซูมเข้า</button><button type="button" class="btn sm" onclick="zvZoom(1/1.4)" title="ซูมออก (-)">➖ ซูมออก</button><button type="button" class="btn sm" onclick="zvFit()" title="พอดีจอ (F)">🔲 พอดีจอ</button><button type="button" class="btn sm" onclick="zv100()" title="ขนาดจริงของรูป ทุกจุดชัดเท่าที่กล้องถ่ายได้ (1)">🔍 100% ขนาดจริง</button><button type="button" class="btn sm" onclick="zvRot()" title="หมุน (R)">🔄 หมุน</button><button type="button" class="btn sm" id="zvD" onclick="zvDel()" title="ลบรูปนี้ (ย้ายไปโฟลเดอร์ _รูปที่ลบ เอากลับได้)">🗑️ ลบรูปนี้</button><button type="button" class="btn sm" id="zvE" onclick="zvEnh()" title="ปรับให้ชัด (E)">✨ ปรับชัด</button><span class="dpl" id="zvP">100%</span><button type="button" class="btn sm" onclick="zvClose()" title="ปิด (Esc)">✖ ปิด</button></div>
  <div class="zvh">หมุนลูกกลิ้งเมาส์ = ซูมตรงจุดที่ชี้ · ดับเบิลคลิก = ซูม 3 เท่า/กลับ · ลากรูป = เลื่อนดู · Esc = ปิด</div></div>
 <div id="rv"><div id="rvSt"><img id="rvImg" alt=""><div class="ld" id="rvLd">⏳ กำลังเปิดรูป…</div>
  <div class="tools"><button type="button" class="btn sm" onclick="rvRot(-90)" title="หมุนซ้าย">⟲</button><button type="button" class="btn sm" onclick="rvRot(90)" title="หมุนขวา (R)">⟳ หมุน</button><button type="button" class="btn sm" onclick="rvZoom(1.4)">🔍+</button><button type="button" class="btn sm" onclick="rvZoom(1/1.4)">🔍−</button><button type="button" class="btn sm" onclick="rvFit()" title="F">⤢ พอดีจอ</button><button type="button" class="btn sm" onclick="rvEnh()" title="E">✨ ปรับภาพให้ชัด</button></div></div>
@@ -109,7 +109,7 @@ h4{margin:14px 0 2px;color:#cfe0ff}
  <div class="bar"><i id="rvBar"></i></div><div class="hint" id="rvF"></div><div id="rvNt"></div>
  <label class="hint" for="rvIn">เลขเครื่องวัด (ดูจากรูป · ตัวเลข 8 หลักเท่านั้น)</label><input id="rvIn" inputmode="numeric" autocomplete="off" spellcheck="false">
  <div class="hint" id="rvC"></div><div class="chips" id="rvCh"></div>
- <div class="row" style="margin:0"><button type="button" class="btn f" style="flex:1" onclick="rvSave()">✅ บันทึก + รูปถัดไป</button></div>
+ <div class="row" style="margin:0"><button type="button" class="btn f" style="flex:1" onclick="rvSave()">✅ บันทึก + รูปถัดไป</button><button type="button" class="btn sm" id="rvD" onclick="rvDel()" title="ลบรูปนี้ (ย้ายไปโฟลเดอร์ _รูปที่ลบ เอากลับได้)">🗑️ ลบรูปนี้</button></div>
  <button type="button" class="btn" id="rvDp" onclick="rvDeep()">🤖 ให้ AI ดูรูปนี้ใหม่แบบละเอียด</button>
  <div class="row" style="margin:0"><button type="button" class="btn" onclick="rvGo(-1)">◀ ก่อนหน้า</button><button type="button" class="btn" style="flex:1" onclick="rvGo(1)">ข้าม ▶</button><button type="button" class="btn" onclick="rvNo()" title="ตั้งเป็นอ่านไม่ออก">🚫 อ่านไม่ได้จริง</button></div>
  <div class="kb"><kbd>Enter</kbd> บันทึก+ถัดไป · <kbd>Tab</kbd> ใช้เลขที่แนะนำ · <kbd>PgDn</kbd>/<kbd>PgUp</kbd> ถัดไป/ก่อนหน้า · <kbd>R</kbd> หมุน · <kbd>F</kbd> พอดีจอ · <kbd>E</kbd> ปรับภาพให้ชัด · ล้อเมาส์ = ซูม · ลาก = เลื่อนรูป · ดับเบิลคลิก = ซูมตรงนั้น · <kbd>Esc</kbd> ปิด</div></div></div>
@@ -378,7 +378,7 @@ async function pcScan(){if(!PC.root||PC.scanning)return;if(S.busy){toast(BUSYT,f
  PC.scanning=false;if(S.tab==='pc')pcDraw();else if(S.tab==='chk'&&S.res)check()}
 async function pcScan0(){const files=[],ws=wk(),skip=[];
  // โฟลเดอร์ย่อยเปิดไม่ได้ (ไม่มีสิทธิ์/ไดรฟ์แชร์สะดุด) = ข้ามแล้วบอก · โฟลเดอร์หลักเปิดไม่ได้ = ไม่เปลี่ยนของเดิม
- const walk=async(dir,dirs,depth)=>{try{for await(const [name,h] of dir.entries()){if(name.charAt(0)==='.')continue;
+ const walk=async(dir,dirs,depth)=>{try{for await(const [name,h] of dir.entries()){if(name.charAt(0)==='.'||name===TRASHN)continue;
   if(h.kind==='directory'){if(depth<6)await walk(h,dirs.concat(name),depth+1)}
   else if(IMG_RE.test(name))files.push({h,dir,dirs,name})}}catch(e){if(!depth)throw e;skip.push(dirs.join('/'))}};
  await walk(PC.root,[],0);
@@ -514,7 +514,7 @@ function zvClose(){$('zv').classList.remove('show');$('zvImg').removeAttribute('
   if(k==='Escape'){e.preventDefault();zvClose()}else if(k==='+'||k==='='){e.preventDefault();zvZoom(1.4)}else if(k==='-'){e.preventDefault();zvZoom(1/1.4)}
   else if(k==='r'||k==='R'||k==='พ'){e.preventDefault();zvRot()}else if(k==='f'||k==='F'||k==='ด'||k==='0'){e.preventDefault();zvFit()}else if(k==='e'||k==='E'||k==='ำ'){e.preventDefault();zvEnh()}else if(k==='1'||k==='ๅ'){e.preventDefault();zv100()}});
  window.addEventListener('resize',()=>{if(v.classList.contains('show'))zvApply()})})();
-async function fView(j){const f=PC.files[j];if(!f)return;try{const b=await f.h.getFile();const u=URL.createObjectURL(b);$('zvImg').onload=()=>URL.revokeObjectURL(u);$('zvImg').src=u;$('zvCap').textContent=(f.meter||f.name)+(f.who?' · '+f.who:'')+(f.trip?' · ทริป '+f.trip:'');ZV.z=1;ZV.x=ZV.y=0;ZV.rot=0;ZV.enh=false;zvApply();$('zv').classList.add('show');$('zvImg').onload=()=>{URL.revokeObjectURL(u);zvApply();const im=$('zvImg');$('zvCap').textContent+=' · รูป '+im.naturalWidth+'×'+im.naturalHeight+' จุด'}}catch(e){toast('เปิดรูปไม่ได้ (ไฟล์ถูกย้าย/ลบ?) — กด 🔄 อ่านโฟลเดอร์ใหม่',false)}}
+async function fView(j){const f=PC.files[j];if(!f)return;ZV.f=f;try{const b=await f.h.getFile();const u=URL.createObjectURL(b);$('zvImg').onload=()=>URL.revokeObjectURL(u);$('zvImg').src=u;$('zvCap').textContent=(f.meter||f.name)+(f.who?' · '+f.who:'')+(f.trip?' · ทริป '+f.trip:'');ZV.z=1;ZV.x=ZV.y=0;ZV.rot=0;ZV.enh=false;zvApply();$('zv').classList.add('show');$('zvImg').onload=()=>{URL.revokeObjectURL(u);zvApply();const im=$('zvImg');$('zvCap').textContent+=' · รูป '+im.naturalWidth+'×'+im.naturalHeight+' จุด'}}catch(e){toast('เปิดรูปไม่ได้ (ไฟล์ถูกย้าย/ลบ?) — กด 🔄 อ่านโฟลเดอร์ใหม่',false)}}
 function fEdit(j){const f=PC.files[j];if(!f)return;const g=PC.groups.find(x=>x.files.indexOf(f)>=0);rvOpen(g?rvSort(g.files.filter(x=>x.st!=='new')):[f],f)}
 
 // ===== จับคู่รูปที่อ่านไม่ออกกับใบปลด 2 ที่ยังไม่มีรูป: เลขบางส่วน (5519??99) · ชื่อ · บ้านเลขที่ · เลขอื่นในรูป · AI เทียบให้ =====
@@ -674,6 +674,26 @@ function mergeInto(mine,base,disk){base=base||{};disk=disk||{};const J=JSON.stri
  Object.keys(mine).forEach(k=>{if(!(k in disk)&&(k in base)&&J(base[k])===J(mine[k]))delete mine[k]});return mine}
 // บอกเครื่องอื่นว่า "ใครกำลังสั่ง AI อ่านในโฟลเดอร์นี้" (ไฟล์เล็กในโฟลเดอร์ อัปเดตทุก 1 นาที · เกิน 3 นาทีไม่อัปเดต = ถือว่าเลิกแล้ว)
 const LOCKN='_กำลังอ่าน (แอปตรวจใบปลด).json';
+// 🗑️ ลบรูป = ย้ายไปโฟลเดอร์ "_รูปที่ลบ" ในโฟลเดอร์หลัก (ไม่ลบทิ้งจริง ลบผิดย้ายกลับเองได้) · แอปไม่อ่าน/ไม่นับรูปในโฟลเดอร์นี้
+const TRASHN='_รูปที่ลบ (แอปตรวจใบปลด)';
+async function delPhoto(f){if(!f||!PC.root)return false;
+ if(S.busy){toast('กำลังอ่านรูปอยู่ — กด ⏹ หยุด ก่อน แล้วค่อยลบ',false);return false}
+ if(!confirm('🗑️ ลบรูปนี้ใช่ไหม?\n\n📁 '+locTxt(f.dirs,f.album,' / ')+'\n🖼️ '+f.name+'\n\nรูปจะถูกย้ายไปไว้ในโฟลเดอร์ "'+TRASHN+'" ในโฟลเดอร์หลัก\nยังไม่หายจริง ถ้าลบผิดย้ายกลับเองได้ · แอปจะไม่นับรูปนี้แล้ว'))return false;
+ try{const tr=await PC.root.getDirectoryHandle(TRASHN,{create:true}),ex=async n=>{try{await tr.getFileHandle(n);return true}catch(e){return false}};
+  let nm=((f.dirs.length?f.dirs.join(' - ')+' - ':'')+f.name).replace(/[\\/:*?"<>|]/g,'_');
+  if(await ex(nm)){const m=nm.match(/^(.*?)(\.[^.]*)?$/);let k=2;while(await ex(m[1]+' ('+k+')'+(m[2]||'')))k++;nm=m[1]+' ('+k+')'+(m[2]||'')}
+  const cp=async()=>{const src=await f.h.getFile(),nh=await tr.getFileHandle(nm,{create:true}),w=await nh.createWritable();await w.write(src);await w.close();await f.dir.removeEntry(f.name)};
+  if(typeof f.h.move==='function'){try{await f.h.move(tr,nm)}catch(e){await cp()}}else await cp();   // ไดรฟ์แชร์บางแบบย้ายข้ามโฟลเดอร์ไม่ได้ = คัดลอกแล้วลบต้นฉบับ
+  const k=mkey(f);if(PC.meta&&PC.meta[k]){delete PC.meta[k];PC.metaDirty=1}
+  PC.log.push([new Date().toLocaleString('th-TH'),f.dirs.join('/')||'.',f.name,'🗑️ '+TRASHN+'/'+nm].join('\t'));
+  PC.files=PC.files.filter(x=>x!==f);PC.groups.forEach(g=>{g.files=g.files.filter(x=>x!==f)});PC.groups=PC.groups.filter(g=>g.files.length);
+  await logFlush();toast('🗑️ ลบรูปแล้ว (ย้ายไปโฟลเดอร์ '+TRASHN+')');return true}
+ catch(e){toast('ลบรูปไม่สำเร็จ: '+String(e&&e.message||e).slice(0,120),false);return false}}
+const afterDel=()=>{if(S.tab==='chk'&&S.res)check();else if(S.tab==='pc')pcDraw()};
+async function zvDel(){if(await delPhoto(ZV.f)){ZV.f=null;zvClose();afterDel()}}
+async function rvDel(){const f=RV.list[RV.i];if(!f)return;if(!await delPhoto(f)){$('rvIn').focus();return}
+ const k=f.name+'|'+f.dirs.join('/');if(RV.pre[k]){URL.revokeObjectURL(RV.pre[k]);delete RV.pre[k]}
+ RV.list.splice(RV.i,1);if(!RV.list.length){rvClose();return}if(RV.i>=RV.list.length)RV.i=RV.list.length-1;rvShow()}
 const devId=()=>{let d=LS('dev');if(!d){d=Math.random().toString(36).slice(2,10);LSset('dev',d)}return d};
 async function lockRead(){const o=PC.root?await readJson(LOCKN):null;PC.lock=o&&o.dev!==devId()&&Date.now()-(+o.at||0)<180000?o:null;return PC.lock}
 async function lockWrite(on,whos){if(!PC.root)return;try{if(on){const h=await PC.root.getFileHandle(LOCKN,{create:true}),w=await h.createWritable();await w.write(JSON.stringify({dev:devId(),who:LS('me')||'ไม่ระบุชื่อ',at:Date.now(),whos:whos||[]}));await w.close()}
@@ -894,7 +914,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-17l';
+const BUILD='2026-12-18a';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
