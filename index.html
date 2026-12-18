@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='283cd7b4e59c';
+window.APP_BUILD='3f02f5c101c9';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180-apple.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -828,7 +828,7 @@ function goP7(n){p7=n;drawTrack()}
  
 let MI_AUTO=null,MIC=[];
 const miBtn=(lab,i)=>`<button type="button" class="btn sc" onclick="miUse(${i})">${lab}</button>`;
-function miUse(i){const a=MIC[i];if(!a)return;if(a.type){mType.value=a.type;rcHintDraw();return}vApply(a.v)}
+function miUse(i){const a=MIC[i];if(!a)return;if(a.type){mType.value=a.type;sdApply();rcHintDraw();return}vApply(a.v)}
 function miFill(v){if(EDIT||!v||window.__miNo)return [];const E={house:mHouse,trip:mTrip,comp:kind!=='phones'?mComp:null},done=[];MI_AUTO=MI_AUTO||{m:digs(mMeter.value),v:{}};
  Object.keys(v).forEach(k=>{const el=E[k];if(el&&v[k]&&!String(el.value).trim()){vSet(el,v[k]);MI_AUTO.v[k]=v[k];done.push(k)}});return done}
  
@@ -939,7 +939,7 @@ function setKind(k){kind=k;kJ.classList.toggle('on',k==='jobs');kP.classList.tog
  fW.style.display=k==='defer'?'none':'block';fD.style.display=(k==='jobs'||k==='mru'||k==='nf')?'block':'none';fNB.style.display=k==='nf'?'block':'none';fP.style.display=(k==='phones'||k==='defer')?'block':'none';
  lblD.textContent=k==='mru'?'วันที่':'วันที่ปฏิบัติงาน';lblM.textContent=k==='mru'&&!EDIT?'MRU (ใส่ได้หลายตัว)':'MRU';mMru.placeholder=k==='mru'&&!EDIT?'เช่น 954 956 978 901 (คั่นด้วยเว้นวรรคหรือจุลภาค)':'MRU';workerBlank(k);mruHintDraw();
   
- if(modal.classList.contains('show')&&!EDIT&&!window.__vOpen&&(SDUSED||iso(mDate)===isoDay(0))){const sd=sdGet(k);if(sd){setDP(mDate,sd);SDUSED=true}else if(SDUSED){setDP(mDate,isoDay(0));SDUSED=false}}
+ sdApply();
  rcHintDraw();try{dateHintDraw()}catch(e){}}
 function mruHintDraw(){const m=mMru.value.trim();
  if(kind==='mru'&&!EDIT){const t=mruTokens(m);mruHint.innerHTML=t.length>1?`จะบันทึก <b>${t.length}</b> MRU: ${t.map(esc).join(' · ')}`:'';return}
@@ -1156,9 +1156,14 @@ const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-x
  
 const SDK='rb_lastdate',SDMS=3*3600e3;let SDUSED=false;
 function sdGet(k){try{const o=JSON.parse(localStorage.getItem(SDK)||'null');if(!o||o.k!==k||o.day!==isoDay(0)||Date.now()-o.t>SDMS)return '';
+ if(k==='jobs'&&o.d!==isoDay(-1))return '';
  const mx=k==='mru'?isoDay(1):isoDay(0);return o.d&&o.d<=mx?o.d:''}catch(e){return ''}}
-function sdSet(k,d){try{if(!d||d===isoDay(0))localStorage.removeItem(SDK);else localStorage.setItem(SDK,JSON.stringify({k,d,day:isoDay(0),t:Date.now()}))}catch(e){}}
-function openM(rec,kd){SAVE_OK={};vPendDrop();if(rec)kind=kd;mTrip.innerHTML='<option value="">— ไม่ระบุ —</option>'+tripOpts().map(t=>`<option>${esc(t)}</option>`).join('');mType.innerHTML=tp().map(t=>`<option>${esc(t)}</option>`).join('');const n=new Date();setDP(mDate,`${n.getFullYear()}-${P(n.getMonth()+1)}-${P(n.getDate())}`);mWorker.innerHTML=wk().map(wkOpt).join('');setDP(mDue,iso(mDate));mruList.innerHTML=mruOpts().map(x=>`<option value="${esc(x)}">`).join('');mComp.innerHTML='<option value="">— ไม่ระบุ —</option>'+compOpts().map(x=>`<option>${esc(x)}</option>`).join('');mComp.value='';mNote.value='';mMru.value='';mNb1.value='';mNb2.value='';mMeter.value='';mHouse.value='';mTrip.value='';mPhone.value='';EDIT=null;mTitle.textContent='บันทึกข้อมูลใหม่';kTabs.style.display='';btnS.textContent='บันทึก';if(rec)fillEdit(rec,kd);setKind(kind);SDUSED=false;if(!rec&&!window.__vOpen){const sd=sdGet(kind);if(sd){setDP(mDate,sd);SDUSED=true}}MI_AUTO=null;if(window.onOpenM)onOpenM(rec,kd);modal.classList.add('show');syncLock();dateHintDraw()}
+ 
+function sdSet(k,d,ty){try{if(!d||d===isoDay(0)||(k==='jobs'&&(!RECON.includes(ty)||d!==isoDay(-1))))localStorage.removeItem(SDK);else localStorage.setItem(SDK,JSON.stringify({k,d,day:isoDay(0),t:Date.now()}))}catch(e){}}
+const sdFor=k=>k==='jobs'&&!RECON.includes(mType.value)?'':sdGet(k);
+function sdApply(){if(!modal.classList.contains('show')||EDIT||window.__vOpen||!(SDUSED||iso(mDate)===isoDay(0)))return;const sd=sdFor(kind);if(sd){setDP(mDate,sd);SDUSED=true}else if(SDUSED){setDP(mDate,isoDay(0));SDUSED=false}try{dateHintDraw()}catch(e){}}
+try{mType.addEventListener('change',()=>{sdApply();try{rcHintDraw()}catch(e){}})}catch(e){}
+function openM(rec,kd){SAVE_OK={};vPendDrop();if(rec)kind=kd;mTrip.innerHTML='<option value="">— ไม่ระบุ —</option>'+tripOpts().map(t=>`<option>${esc(t)}</option>`).join('');mType.innerHTML=tp().map(t=>`<option>${esc(t)}</option>`).join('');const n=new Date();setDP(mDate,`${n.getFullYear()}-${P(n.getMonth()+1)}-${P(n.getDate())}`);mWorker.innerHTML=wk().map(wkOpt).join('');setDP(mDue,iso(mDate));mruList.innerHTML=mruOpts().map(x=>`<option value="${esc(x)}">`).join('');mComp.innerHTML='<option value="">— ไม่ระบุ —</option>'+compOpts().map(x=>`<option>${esc(x)}</option>`).join('');mComp.value='';mNote.value='';mMru.value='';mNb1.value='';mNb2.value='';mMeter.value='';mHouse.value='';mTrip.value='';mPhone.value='';EDIT=null;mTitle.textContent='บันทึกข้อมูลใหม่';kTabs.style.display='';btnS.textContent='บันทึก';if(rec)fillEdit(rec,kd);setKind(kind);SDUSED=false;if(!rec&&!window.__vOpen){const sd=sdFor(kind);if(sd){setDP(mDate,sd);SDUSED=true}}MI_AUTO=null;if(window.onOpenM)onOpenM(rec,kd);modal.classList.add('show');syncLock();dateHintDraw()}
 function wRender(){wlist.innerHTML=wk().map((n,i)=>`<div class="wrow"><span>${esc(NOWK.includes(n)?n+' (ไม่ระบุ)':n)}</span><button class="ic d" title="ลบรายชื่อ" onclick="rmW(${i})">🗑</button></div>`).join('')||'<div class="empty">ยังไม่มีรายชื่อ</div>'}
 const wkOpt=w=>`<option value="${esc(w)}">${esc(NOWK.includes(w)?'ไม่ระบุ ('+w+')':w)}</option>`;    
 function fillW(){const cur=mWorker.value;mWorker.innerHTML=wk().map(wkOpt).join('');workerBlank(kind);if(wk().includes(cur)||cur==='')mWorker.value=cur;filt();draw()}
@@ -1313,6 +1318,14 @@ function reconAsk(d,m,h){const ty=String(d['ประเภทงาน']||'').t
     +(DB._arch&&DB._arch.length?'<div class="dpl">งานปลด/ถอดที่ค้างก่อนเดือนธันวาคมของปี '+esc(DB._arch[0])+' อยู่ในข้อมูลปีเก่าแล้ว — พิมพ์เลขเครื่องในช่องค้นหาเพื่อดู</div>':''),
   alt:cand.map(r=>({t:'ใช้เครื่อง '+g(r,'เครื่องวัดเลขที่')+(g(r,'บ้านเลขที่')?' บ้าน '+g(r,'บ้านเลขที่'):''),f:()=>{mMeter.value=g(r,'เครื่องวัดเลขที่');if(!hnrm(mHouse.value))mHouse.value=g(r,'บ้านเลขที่');rcHintDraw();save()}})),
   yes:'บันทึกตามนี้ (ไม่มีงานปลดในระบบ)',no:'กลับไปแก้',onYes:again(()=>{}),onNo:()=>{SAVE_OK={};try{mMeter.focus()}catch(e){}}});return false}
+ 
+function oldDateAsk(d){const dt=d['วันที่ปฏิบัติงาน'],ty=d['ประเภทงาน'],t=isoDay(0);
+ if(SAVE_OK.olddate||!dt||dt>=t||(RECON.includes(ty)&&dt>=isoDay(-1)))return true;
+ const msg='งาน'+ty+' ลงเป็น'+sayD(dt)+' ซึ่งไม่ใช่วันนี้ ใช่ไหม';
+ if(window.__askVoice){window.__askVoice(msg,'olddate');return false}
+ askBox({title:'📅 ลงงานย้อนหลัง ใช่ไหม?',html:'งาน<b>'+esc(ty)+'</b> เครื่อง <b>'+esc(d['เครื่องวัดเลขที่']||'')+'</b> วันที่ปฏิบัติงาน <b class="warn">'+esc(fmtD(dt))+'</b> ไม่ใช่วันนี้ ('+esc(fmtD(t))+')'+(SDUSED?'<div class="dpl">วันที่นี้แอปใส่ให้จากรายการก่อน</div>':'')+'<div class="dpl">ถ้าเป็นงานวันนี้ กด “ใช้วันนี้”</div>',
+  alt:[{t:'ใช้วันนี้ ('+fmtD(t)+') แล้วบันทึก',f:()=>{setDP(mDate,t);SDUSED=false;try{dateHintDraw()}catch(e){}save()}}],
+  yes:'ใช่ ลงงานของ '+fmtD(dt),no:'กลับไปแก้',onYes:()=>{SAVE_OK.olddate=1;save()},onNo:()=>{SAVE_OK={}}});return false}
 function save(){const m=mMeter.value.trim(),w=mWorker.value;
  if(kind==='mru'){if(!mMru.value.trim()||!w||!iso(mDate)){alert('กรุณากรอก MRU เลือกผู้ปฏิบัติงาน และเลือกวันที่');return}}
  else if(kind==='nf'){if(!m){alert('กรุณากรอกเครื่องวัดเลขที่');return}}
@@ -1330,6 +1343,7 @@ if(kind==='mru'){saveMru(d);return}
  if(!saveChecks(d,null))return;
  if(kind==='defer'&&!SAVE_OK.ddup){const ex=deferDup(d);if(ex)return saveAsk('ddup','⚠️ มีนัดชำระนี้แล้ว',ddupHtml(ex),'บันทึกซ้ำ',ddupMsg(d,ex),'ไม่บันทึกซ้ำ')}    
  if(kind==='nf'&&!SAVE_OK.nfdup){const ex=nfDup(d);if(ex)return saveAsk('nfdup','⚠️ งานไม่พบข้อมูลนี้ลงไปแล้ววันเดียวกัน',dupHtml(ex,'nf'),'บันทึกซ้ำ','งานไม่พบข้อมูลเครื่อง '+m+' ลงไปแล้ววันเดียวกัน'+(dupHM(ex)?' เมื่อ '+dupHM(ex):''),'ไม่บันทึกซ้ำ')}
+ if(kind==='jobs'&&!oldDateAsk(d))return;
  if(kind==='jobs'&&!SAVE_DUP_OK&&!SAVE_OK.dup){const ex=dupFind(d);if(ex){const msg='งาน'+d['ประเภทงาน']+' เครื่อง '+m+(h?' บ้าน '+h:'')+' ลงไปแล้ววันเดียวกัน'+(dupHM(ex)?' เมื่อ '+dupHM(ex):'')+(g(ex,'ผู้ปฏิบัติงาน')?' โดย'+wkName(g(ex,'ผู้ปฏิบัติงาน')):'');
   if(window.__dupVoice){window.__dupVoice(msg);return}return saveAsk('dup','⚠️ งานนี้ลงไปแล้ววันเดียวกัน',dupHtml(ex,'jobs'),'บันทึกซ้ำ',msg,'ไม่บันทึกซ้ำ')}}
  if(kind==='jobs'&&!reconAsk(d,m,h))return;
@@ -1341,7 +1355,7 @@ if(kind==='mru'){saveMru(d);return}
  if(!rec){rec=Object.assign({},d,{'เวลาบันทึก':nowStamp(),_p:1});(DB[kd]=DB[kd]||[]).push(rec)}
  closeM();filt();draw();toast(mergedLocal?'มีรายการนี้อยู่แล้ว · รวมเข้ารายการเดิม · กำลังส่งขึ้น Sheet…':lab+'แล้ว · กำลังส่งขึ้น Sheet…');
  d._at=Date.now();    
- if(kd==='jobs'||kd==='nf')sdSet(kd,d['วันที่ปฏิบัติงาน']);enqueue(opAdd(kd,d,rec,lab))}
+ if(kd==='jobs'||kd==='nf')sdSet(kd,d['วันที่ปฏิบัติงาน'],d['ประเภทงาน']);enqueue(opAdd(kd,d,rec,lab))}
  
  
 let CKBACK=false,CKL=[],CKF=null;
