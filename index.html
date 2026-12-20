@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='a372d7c28ece';
+window.APP_BUILD='9d5bb5bdd739';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180-apple.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -878,6 +878,8 @@ function rcHintDraw(){const el=document.getElementById('rcHint');if(!el)return [
   if(info&&!hnrm(mHouse.value))filled=miFill({house:info.house,trip:kind==='nf'?'':info.trip,comp:kind==='defer'||kind==='nf'?info.comp:''});
   else if(info&&info.house&&!hSame(info.house,mHouse.value)){MIC.push({v:{house:info.house}});out.push('<span class="warn">⚠️ เครื่องนี้เคยลงบ้าน <b>'+esc(info.house)+'</b> ('+esc(info.src||'')+' '+esc(info.date||'')+')</span> '+miBtn('ใช้บ้าน '+esc(info.house),MIC.length-1))}
   if(!info)sim()}
+ if(kind==='defer'&&m.length>=7&&!EDIT){const H=deferHist(m);if(H.length){const ex=deferExt({'เครื่องวัดเลขที่':mMeter.value,'วันที่นัดชำระ':iso(mDue)||'0000-00-00'});
+  out.push((ex?'<span class="warn">':'')+'💳 เครื่องนี้เคยผ่อนผัน '+H.length+' ครั้ง · ล่าสุดนัด '+esc(fmtD(g(H[0],'วันที่นัดชำระ')))+(ex?' (ยังไม่เลยกำหนดนาน — ถ้าลูกค้าขอเลื่อน ตอนบันทึกเลือก “ขยายวันนัดเดิม”)</span>':''))}}    
  if(filled.length)out.push('<span class="okc">✓ เติม'+filled.map(k=>FL[k]).join('/')+'จากข้อมูลเดิมของเครื่องนี้ให้แล้ว — ตรวจอีกครั้ง</span>');
  el.innerHTML=out.join('<br>');return filled}
  
@@ -1276,6 +1278,19 @@ const ddupHtml=ex=>'<div class="askr">ผ่อนผัน · เครื่�
  +'<div class="askr">มีอยู่แล้ว: บันทึกเมื่อ <b>'+esc(g(ex,'เวลาบันทึก')||'-')+'</b>'+(g(ex,'เบอร์โทรศัพท์')?' · เบอร์ '+esc(g(ex,'เบอร์โทรศัพท์')):'')+(g(ex,'MRU')?' · MRU '+esc(g(ex,'MRU')):'')+(g(ex,'หมายเหตุ')?' · หมายเหตุ '+esc(g(ex,'หมายเหตุ')):'')+'</div>'
  +'<div class="dpl">จะเพิ่มเบอร์หรือแก้ข้อมูล → แตะ ✏️ แก้รายการเดิมแทน (บันทึกซ้ำ = นัดเดียวกันขึ้น 2 รายการ)</div>';
 const ddupMsg=(d,ex)=>'ผ่อนผันเครื่อง '+d['เครื่องวัดเลขที่']+' นัดชำระ'+sayD(d['วันที่นัดชำระ'])+' มีอยู่แล้ว'+(dupHM(ex)?' บันทึกเมื่อ '+dupHM(ex):'');
+ 
+ 
+const deferHist=(m,skip)=>{const k=mkey(m);return k?(DB.defer||[]).filter(r=>!g(r,'ซ่อน')&&!r._arch&&g(r,'ID')!==skip&&!(typeof GONE!=='undefined'&&GONE.has(g(r,'ID')))&&mkey(g(r,'เครื่องวัดเลขที่'))===k).sort((x,y)=>dkey(g(y,'วันที่นัดชำระ')).localeCompare(dkey(g(x,'วันที่นัดชำระ')))||pts(g(y,'เวลาบันทึก'))-pts(g(x,'เวลาบันทึก'))):[]};
+const deferExt=(d,skip)=>{const k=dkey(d['วันที่นัดชำระ']),lim=isoDay(-14);return deferHist(d['เครื่องวัดเลขที่'],skip).find(r=>{const x=dkey(g(r,'วันที่นัดชำระ'));return x&&x!==k&&x>=lim})||null};
+const dmy=x=>{const m=dkey(x).match(/^\d{4}-(\d{2})-(\d{2})$/);return m?(+m[2])+'/'+(+m[1]):''};
+function dextAsk(d,ex){const od=g(ex,'วันที่นัดชำระ'),nd=d['วันที่นัดชำระ'],msg='เครื่อง '+d['เครื่องวัดเลขที่']+' มีนัดชำระ'+sayD(od)+'อยู่แล้ว ถ้าเป็นผ่อนผันรอบใหม่ พูดว่ายืนยัน ถ้าลูกค้าขอเลื่อนวันนัด ให้แตะ ขยายวันนัดเดิม บนจอ';
+ if(window.__askVoice){window.__askVoice(msg,'dext');return false}
+ askBox({title:'💳 เครื่องนี้มีนัดชำระอยู่แล้ว',html:'<div class="askr">เครื่อง <b>'+esc(g(ex,'เครื่องวัดเลขที่'))+'</b>'+(g(ex,'บ้านเลขที่')?' · บ้าน <b>'+esc(g(ex,'บ้านเลขที่'))+'</b>':'')+' · นัดเดิม <b>'+esc(fmtD(od))+'</b> (บันทึก '+esc(g(ex,'เวลาบันทึก')||'-')+')</div><div class="askr">ที่กรอก: นัด <b>'+esc(fmtD(nd))+'</b></div><div class="dpl">ลูกค้าขอเลื่อนวัน → <b>ขยายวันนัดเดิม</b> (ไม่เกิดรายการซ้ำ · หมายเหตุบอกว่าขยายจากวันไหน) · ลูกค้ามาผ่อนผันบิลเดือนใหม่ → <b>ผ่อนผันรอบใหม่</b></div>',
+  alt:[{t:'⏩ ขยายวันนัดเดิมเป็น '+fmtD(nd),f:()=>dextDo(d,ex)}],yes:'ผ่อนผันรอบใหม่ (เพิ่มรายการ)',no:'กลับไปแก้',onYes:()=>{SAVE_OK.dext=1;save()},onNo:()=>{SAVE_OK={}}});return false}
+function dextDo(d,ex){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้บันทึกลง Google Sheet');return}
+ const fm=ckFill(d,ex),ch=Object.assign({},fm.fill),od=g(ex,'วันที่นัดชำระ'),add=(d['หมายเหตุ']||'').trim(),old=g(ex,'หมายเหตุ');delete ch['หมายเหตุ'];
+ ch['วันที่นัดชำระ']=d['วันที่นัดชำระ'];ch['หมายเหตุ']=[old,'ขยายจาก '+dmy(od),add&&!old.includes(add)?add:''].filter(Boolean).join(' · ');
+ rowUpd('defer',g(ex,'ID'),ch,true);closeM();filt();draw();toast('ขยายวันนัดเป็น '+fmtD(d['วันที่นัดชำระ'])+' แล้ว (จาก '+fmtD(od)+') · กำลังส่งขึ้น Sheet…')}
 const nfDup=d=>(DB.nf||[]).filter(r=>mkey(g(r,'เครื่องวัดเลขที่'))===mkey(d['เครื่องวัดเลขที่'])&&dkey(g(r,'วันที่ปฏิบัติงาน'))===dkey(d['วันที่ปฏิบัติงาน'])).sort((x,y)=>pts(g(y,'เวลาบันทึก'))-pts(g(x,'เวลาบันทึก')))[0]||null;
  
 const hOdd=h=>{const x=String(h||'').replace(/\s+/g,'');if(/^\d{1,4}(-\d{1,4})+$/.test(x))return false;return /^\d{5,}$/.test(x.replace(/-/g,''))};    
@@ -1348,6 +1363,7 @@ if(EDIT){if(kind==='mru'&&mruTokens(mMru.value).length>1){alert('แก้ไข
 if(kind==='mru'){saveMru(d);return}
  if(!saveChecks(d,null))return;
  if(kind==='defer'&&!SAVE_OK.ddup){const ex=deferDup(d);if(ex)return saveAsk('ddup','⚠️ มีนัดชำระนี้แล้ว',ddupHtml(ex),'บันทึกซ้ำ',ddupMsg(d,ex),'ไม่บันทึกซ้ำ')}    
+ if(kind==='defer'&&!SAVE_OK.dext&&!SAVE_OK.ddup){const ex=deferExt(d);if(ex)return dextAsk(d,ex)}    
  if(kind==='nf'&&!SAVE_OK.nfdup){const ex=nfDup(d);if(ex)return saveAsk('nfdup','⚠️ งานไม่พบข้อมูลนี้ลงไปแล้ววันเดียวกัน',dupHtml(ex,'nf'),'บันทึกซ้ำ','งานไม่พบข้อมูลเครื่อง '+m+' ลงไปแล้ววันเดียวกัน'+(dupHM(ex)?' เมื่อ '+dupHM(ex):''),'ไม่บันทึกซ้ำ')}
  if(kind==='jobs'&&!oldDateAsk(d))return;
  if(kind==='jobs'&&!noWkAsk(d))return;
@@ -1366,7 +1382,7 @@ if(kind==='mru'){saveMru(d);return}
  
  
 let CKBACK=false,CKL=[],CKF=null;
-const CKCAT=[['future','📅 วันที่ยังไม่ถึง (น่าจะเลือกผิดเดือน)'],['house','🏠 บ้านเลขที่ไม่ตรงกันระหว่างงานปลด/ถอด กับ ใส่สาย/ต่อกลับ (เครื่องวัดเดียวกัน)'],['m1','🔢 ใส่สาย/ต่อกลับที่เลขเครื่องวัดอาจพิมพ์ผิด (บ้านเดียวกับงานปลดที่ค้าง แต่เลขต่างกัน 1 ตัว)'],['tc','🧾 ทริป/บริษัทไม่ตรงกับงานปลด (เครื่องวัด+บ้านตรงกัน นับว่าใส่สายแล้ว)'],['meter','🔢 เลขเครื่องวัดผิดรูป (ไม่ใช่ 8 หลัก)'],['hnum','🏠 บ้านเลขที่เป็นเลขยาว (เลขเครื่องวัดผิดช่อง หรือเลขโฉนด)'],['phone','📞 เบอร์โทรผิดรูป / ไม่มีเบอร์ / อาจไม่ใช่เบอร์จริง'],['dup','🔁 งานลงซ้ำ (รายการเก่า)'],['nfdup','❓ งานไม่พบข้อมูลลงซ้ำ (รายการเก่า)'],['ddup','💳 ผ่อนผันลงซ้ำ (เครื่องวัด + วันนัดชำระเดียวกัน)'],['pdup','📞 เบอร์โทรซ้ำ (เครื่องวัด + บ้านเดียวกัน แยกเป็น 2 รายการ)'],['nb','❓ เครื่องใกล้เคียงซ้ำกับเครื่องหลัก']];
+const CKCAT=[['future','📅 วันที่ยังไม่ถึง (น่าจะเลือกผิดเดือน)'],['house','🏠 บ้านเลขที่ไม่ตรงกันระหว่างงานปลด/ถอด กับ ใส่สาย/ต่อกลับ (เครื่องวัดเดียวกัน)'],['m1','🔢 ใส่สาย/ต่อกลับที่เลขเครื่องวัดอาจพิมพ์ผิด (บ้านเดียวกับงานปลดที่ค้าง แต่เลขต่างกัน 1 ตัว)'],['tc','🧾 ทริป/บริษัทไม่ตรงกับงานปลด (เครื่องวัด+บ้านตรงกัน นับว่าใส่สายแล้ว)'],['meter','🔢 เลขเครื่องวัดผิดรูป (ไม่ใช่ 8 หลัก)'],['hnum','🏠 บ้านเลขที่เป็นเลขยาว (เลขเครื่องวัดผิดช่อง หรือเลขโฉนด)'],['phone','📞 เบอร์โทรผิดรูป / ไม่มีเบอร์ / อาจไม่ใช่เบอร์จริง'],['dup','🔁 งานลงซ้ำ (รายการเก่า)'],['nfdup','❓ งานไม่พบข้อมูลลงซ้ำ (รายการเก่า)'],['dext','⏩ ผ่อนผันที่น่าจะเป็นการขอขยายวันนัด (เครื่องเดียวกัน นัดห่างกันไม่เกิน 10 วัน)'],['ddup','💳 ผ่อนผันลงซ้ำ (เครื่องวัด + วันนัดชำระเดียวกัน)'],['pdup','📞 เบอร์โทรซ้ำ (เครื่องวัด + บ้านเดียวกัน แยกเป็น 2 รายการ)'],['nb','❓ เครื่องใกล้เคียงซ้ำกับเครื่องหลัก']];
 const ckDF=kd=>kd==='mru'?'วันที่':'วันที่ปฏิบัติงาน';
 const ckMax=kd=>kd==='mru'?isoDay(1):isoDay(0);
  
@@ -1407,6 +1423,11 @@ function ckFind(){const L=[],add=(cat,kd,r,x)=>L.push(Object.assign({cat,kd,r},x
  const GD=new Map();(DB.defer||[]).forEach(r=>{if(g(r,'ซ่อน'))return;const m=mkey(g(r,'เครื่องวัดเลขที่')),k=dkey(g(r,'วันที่นัดชำระ'));if(m&&k)(GD.get(m+'|'+k)||GD.set(m+'|'+k,[]).get(m+'|'+k)).push(r)});
  GD.forEach(a=>{if(a.length<2)return;a.sort((x,y)=>pts(g(x,'เวลาบันทึก'))-pts(g(y,'เวลาบันทึก')));a.slice(0,-1).forEach(r=>add('ddup','defer',r,{p:a[a.length-1]}))});
   
+ {const GM=new Map();(DB.defer||[]).forEach(r=>{if(g(r,'ซ่อน')||r._arch)return;const m=mkey(g(r,'เครื่องวัดเลขที่')),k=dkey(g(r,'วันที่นัดชำระ'));if(m&&/^\d{4}-\d{2}-\d{2}$/.test(k))(GM.get(m)||GM.set(m,[]).get(m)).push(r)});
+  const dd=(a,b)=>Math.round((Date.parse(dkey(g(b,'วันที่นัดชำระ')))-Date.parse(dkey(g(a,'วันที่นัดชำระ'))))/864e5);
+  GM.forEach(a=>{if(a.length<2)return;const u=[];a.sort((x,y)=>dkey(g(x,'วันที่นัดชำระ')).localeCompare(dkey(g(y,'วันที่นัดชำระ')))||pts(g(y,'เวลาบันทึก'))-pts(g(x,'เวลาบันทึก'))).forEach(r=>{if(!u.length||dkey(g(u[u.length-1],'วันที่นัดชำระ'))!==dkey(g(r,'วันที่นัดชำระ')))u.push(r)});
+   for(let i=0;i<u.length;){let j=i;while(j+1<u.length&&dd(u[j],u[j+1])<=10)j++;if(j>i){const C=u.slice(i,j+1),P=C.reduce((a,b)=>pts(g(b,'เวลาบันทึก'))>pts(g(a,'เวลาบันทึก'))?b:a);C.forEach(r=>{if(r!==P)add('dext','defer',r,{p:P})})}i=j+1}})}    
+  
  const GP=new Map();(DB.phones||[]).forEach(r=>{const m=mkey(g(r,'เครื่องวัดเลขที่'));if(m)(GP.get(m)||GP.set(m,[]).get(m)).push(r)});
  GP.forEach(a=>{if(a.length<2)return;a.sort((x,y)=>pts(g(x,'เวลาบันทึก'))-pts(g(y,'เวลาบันทึก')));a.forEach((r,i)=>{for(let j=a.length-1;j>i;j--)if(hSame(g(a[j],'บ้านเลขที่'),g(r,'บ้านเลขที่'))){add('pdup','phones',r,{p:a[j]});break}})});
  (DB.nf||[]).forEach(r=>{const m=mkey(g(r,'เครื่องวัดเลขที่')),n1=g(r,'เครื่องวัดใกล้เคียง 1'),n2=g(r,'เครื่องวัดใกล้เคียง 2');if(m&&([n1,n2].some(x=>x&&mkey(x)===m)||(n1&&n2&&mkey(n1)===mkey(n2))))add('nb','nf',r)});
@@ -1443,6 +1464,9 @@ function ckDraw(){const b=document.getElementById('ckBody');if(!b)return;CKL=ckF
     acts=ckBtn(i,'tr','ใช้ '+v(p)+(n(p)>1?' ทุกงาน ('+n(p)+')':' กับงานนี้'),1)+ckBtn(i,'tp','ใช้ '+v(r)+(n(r)>1?' ทุกงาน ('+n(r)+')':' กับงาน'+esc(g(p,'ประเภทงาน'))))+ckBtn(i,'edit','แก้เอง')}
    else if(c==='dup'||c==='nfdup'){const df=ckDiff(x.kd,r,p);
     t+='<div class="dpl">ซ้ำกับรายการที่บันทึกเมื่อ '+esc(g(p,'เวลาบันทึก')||'-')+' (ระบบนับรายการล่าสุด)</div><div class="dpl ckg">'+(df.length?'ต่างกันที่ '+df.map(([k,a,b])=>esc(k)+' <b>'+esc(a)+'</b> · รายการล่าสุด <b>'+esc(b)+'</b>').join(' · ')+' — ดูให้แน่ใจก่อนลบ':'✓ ข้อมูลเหมือนรายการล่าสุดทุกช่อง ลบได้เลย')+'</div>';acts=ckBtn(i,'del','ลบรายการนี้')}
+   else if(c==='dext'){const fm=ckFill(r,p),pr=splitL(g(r,'รูป')).length;
+    t+='<div class="dpl">นัดเดิม <b>'+esc(fmtD(g(r,'วันที่นัดชำระ')))+'</b> (บันทึก '+esc(g(r,'เวลาบันทึก')||'-')+') → นัดล่าสุด <b>'+esc(fmtD(g(p,'วันที่นัดชำระ')))+'</b> (บันทึก '+esc(g(p,'เวลาบันทึก')||'-')+')'+(fm.bad.length?' — ข้อมูลขัดกันที่ '+esc(fm.bad.join(' / '))+' ดูให้แน่ใจก่อน':'')+'</div>';
+    acts=pr?'<span class="dpl">มีรูป — แก้เองในรายการ</span>'+ckBtn(i,'edit','แก้',1):(!fm.bad.length?ckBtn(i,'xm','รวม: ใช้นัด '+fmtD(g(p,'วันที่นัดชำระ'))+' (ลบนัดเดิม)',1):'')+ckBtn(i,'edit','แก้')+ckBtn(i,'del','ลบนัดเดิม')}
    else if(c==='ddup'){const df=ckDiff('defer',r,p),fm=ckFill(r,p),nf=Object.keys(fm.fill).length,pr=splitL(g(r,'รูป')).length;
     t+='<div class="dpl">นัดชำระวันเดียวกับรายการที่บันทึกเมื่อ '+esc(g(p,'เวลาบันทึก')||'-')+'</div><div class="dpl ckg">'+(df.length?'ต่างกันที่ '+df.map(([k,a,b])=>esc(k)+' <b>'+esc(a)+'</b> · รายการล่าสุด <b>'+esc(b)+'</b>').join(' · ')
      +(fm.bad.length?' — ข้อมูลขัดกัน ดูให้แน่ใจก่อนลบ':nf?' — แตะ “รวม” เติม'+esc(Object.keys(fm.fill).join(' / '))+'ให้รายการล่าสุด แล้วลบรายการนี้ (ข้อมูลไม่หาย)':''):'✓ ข้อมูลเหมือนรายการล่าสุดทุกช่อง ลบได้เลย')+'</div>';
@@ -1525,6 +1549,11 @@ function ckAct(i,a){const x=CKL[i];if(!x)return;const id=g(x.r,'ID');
   
  if(a==='pd'){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}const v=ckPhRest(g(x.r,x.f),x.b);rowUpd(x.kd,id,{[x.f]:v});filt();draw();ckDraw();toast('ลบเบอร์ '+x.b+' ออกแล้ว'+(v?' · เหลือ '+v:'')+' · กำลังส่งขึ้น Sheet…');return}
   
+ if(a==='xm'){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}const fm=ckFill(x.r,x.p),pid=g(x.p,'ID');if(fm.bad.length)return;
+  const ch=Object.assign({},fm.fill),od=g(x.r,'วันที่นัดชำระ'),pn=g(x.p,'หมายเหตุ'),rn=g(x.r,'หมายเหตุ');delete ch['หมายเหตุ'];
+  ch['หมายเหตุ']=[pn,rn&&!pn.includes(rn)?rn:'','ขยายจาก '+dmy(od)].filter(Boolean).join(' · ');
+  askBox({title:'รวมเป็นการขยายวันนัด',html:'<div class="askr">ใช้นัด <b>'+esc(fmtD(g(x.p,'วันที่นัดชำระ')))+'</b> · หมายเหตุ “'+esc(ch['หมายเหตุ'])+'”'+(Object.keys(fm.fill).filter(k=>k!=='หมายเหตุ').length?' · เติม '+Object.keys(fm.fill).filter(k=>k!=='หมายเหตุ').map(k=>esc(k)+' <b>'+esc(fm.fill[k])+'</b>').join(' · '):'')+'</div><div class="dpl">แล้วลบรายการนัดเดิม '+esc(fmtD(od))+' (ประวัติการแก้ไขเก็บข้อมูลเดิมไว้)</div>',yes:'รวมเลย',no:'ยกเลิก',
+   onYes:()=>{CKHIDE.add(id);rowUpd('defer',pid,ch,true);ckChain('defer',pid,()=>del('defer',id,true));filt();draw();ckDraw();toast('รวมเป็นการขยายวันนัดแล้ว · กำลังส่งขึ้น Sheet…')}});return}
  if(a==='dm'){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}const fm=ckFill(x.r,x.p),pid=g(x.p,'ID');if(fm.bad.length)return;
   askBox({title:'รวมผ่อนผันที่ลงซ้ำ',html:'<div class="askr">เติม '+Object.keys(fm.fill).map(k=>esc(k)+' <b>'+esc(fm.fill[k])+'</b>').join(' · ')+' ให้รายการที่บันทึกเมื่อ '+esc(g(x.p,'เวลาบันทึก')||'-')+'</div><div class="dpl">แล้วลบรายการที่บันทึกเมื่อ '+esc(g(x.r,'เวลาบันทึก')||'-')+' (ประวัติการแก้ไขเก็บข้อมูลเดิมไว้)</div>',yes:'รวมเลย',no:'ยกเลิก',
    onYes:()=>{CKHIDE.add(id);rowUpd('defer',pid,fm.fill,true);ckChain('defer',pid,()=>del('defer',id,true));filt();draw();ckDraw();toast('รวมผ่อนผันที่ลงซ้ำแล้ว · กำลังส่งขึ้น Sheet…')}});return}
