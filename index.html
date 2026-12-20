@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='3210cafa02d9';
+window.APP_BUILD='a372d7c28ece';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180-apple.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -2338,7 +2338,7 @@ function setDraw(st){const ok=(b,y,n)=>`<span class="${b?'ok':'no'}">${b?'✅ '+
  h+='<div class="sh">🛟 สำรองข้อมูล</div>'+row('สำรองอัตโนมัติทุกคืน 02:00',s?ok(s.backup,'ตั้งเวลาแล้ว','ยังไม่ได้กด setupAll ใน Apps Script'):W)
   +row('สำรองล่าสุด',(()=>{const lb=s&&s.lastBackup||'',k=lb&&dkey(lb),n=k?Math.round((Date.parse(isoD(new Date()))-Date.parse(k))/864e5):0;return esc(lb||'-')+(n>=2?' <span class="no">⚠️ ไม่ได้สำรองอัตโนมัติมา '+n+' วัน — เจ้าของระบบเปิดหน้า Apps Script แล้วกด setupAll 1 ครั้ง</span>':'')})(),' <button class="btn" onclick="backupNow_()">สำรองตอนนี้</button>')    
   +row('แยกข้อมูลปีเก่า (คืน 1→2 ม.ค.)',s?(s.rollErr?ok(false,'',esc(s.rollErr)):ok(true,s.lastRoll?'ปกติ · ล่าสุดปี '+esc(s.lastRoll):'ปกติ')):W);    
- h+='<div class="sh">💬 สรุปงานเข้ากลุ่ม LINE</div>'+row('LINE',s?(s.line?(s.lineBound?ok(true,'ผูกแล้ว '+(s.lineN||1)+' กลุ่ม · ส่งทุกวัน '+s.hour+':00 น.')+(s.lineErr?' <span class="no">⚠️ ส่งล่าสุดไม่สำเร็จ: '+esc(s.lineErr)+'</span>':''):ok(false,'','ยังไม่ได้ผูกกลุ่ม')):ok(false,'','ยังไม่ได้ใส่ LINE_TOKEN')):W,
+ h+='<div class="sh">💬 สรุปงานเข้ากลุ่ม LINE</div>'+row('LINE',s?(s.line?(s.lineBound?ok(true,'ผูกแล้ว '+(s.lineN||1)+' กลุ่ม · ส่ง '+s.hour+':00 น. เฉพาะวันทำงาน')+(s.lineSkip?' <span class="no">⚠️ '+esc(s.lineSkip)+'</span>':'')+(s.lineErr?' <span class="no">⚠️ ส่งล่าสุดไม่สำเร็จ: '+esc(s.lineErr)+'</span>':''):ok(false,'','ยังไม่ได้ผูกกลุ่ม')):ok(false,'','ยังไม่ได้ใส่ LINE_TOKEN')):W,
   s&&s.line?(s.lineBound?' <button class="btn" onclick="lineTest_()">ส่งสรุปทดสอบ</button> <button class="btn" onclick="lineGroups()">ดูกลุ่มที่ผูก</button>':'')+' <button class="btn" onclick="lineCode()">'+(s.lineBound?'ผูกเพิ่มอีกกลุ่ม':'ขอรหัสผูกกลุ่ม')+'</button>':'')
   +(s&&s.line&&!s.summary?row('ตั้งเวลาส่งสรุป',ok(false,'','ยังไม่ได้กด setupAll')):'')+'<div id="lineMsg" class="dpl"></div>';
  const part=DB._partial&&!LOADALL;
@@ -2402,9 +2402,11 @@ function lineGroups(){const m=document.getElementById('lineMsg');if(m)m.innerHTM
 function lineGroupsHtml(r){const G=(r&&r.groups)||[],per=G.reduce((a,g)=>a+(g.n||0),0),L=[];
  if(!G.length)return '<span class="warn">ยังไม่ได้ผูกกลุ่ม</span>';
  G.forEach(g=>L.push('<div class="wrow"><span>💬 <b>'+esc(g.name||(g.kind==='user'?'แชตส่วนตัว':'กลุ่ม (ไม่ทราบชื่อ)'))+'</b>'+(g.n?' · '+g.n+' คน':'')+'</span><button type="button" class="btn sc" onclick="lineUnbind(\''+esc(g.id)+'\',\''+esc((g.name||'กลุ่มนี้').replace(/['\\]/g,''))+'\')">เลิกส่ง</button></div>'));
- if(r.quota){const left=Math.max(0,r.quota-(r.used||0)),dn=new Date(),dl=new Date(dn.getFullYear(),dn.getMonth()+1,0).getDate()-dn.getDate()+(dn.getHours()<(r.hour||14)?1:0),need=per*dl;
-  L.push('<div class="dpl">📨 ข้อความฟรีเดือนนี้: ใช้ไป '+(r.used||0)+' จาก '+r.quota+' · สรุป 1 ครั้งใช้ '+per+' ข้อความ (นับตามจำนวนคนในทุกกลุ่ม) · ที่เหลือของเดือนต้องใช้อีกประมาณ '+need+'</div>');
-  if(need>left)L.push('<div class="warn">⚠️ ข้อความฟรีจะไม่พอก่อนสิ้นเดือน (เหลือ '+left+') — ลดกลุ่ม/สมาชิก หรือให้พิมพ์ "สรุป" ในกลุ่มเอง (ตอบกลับฟรี ไม่นับโควตา)</div>')}
+ if(r.quota){const left=Math.max(0,r.quota-(r.used||0)),dn=new Date(),dl=r.wdLeft!=null?r.wdLeft:new Date(dn.getFullYear(),dn.getMonth()+1,0).getDate()-dn.getDate()+(dn.getHours()<(r.hour||14)?1:0),need=per*dl,fit=per?Math.floor(left/per):dl;
+  L.push('<div class="dpl">📨 ข้อความฟรีเดือนนี้: ใช้ไป '+(r.used||0)+' จาก '+r.quota+' · สรุป 1 ครั้งใช้ '+per+' ข้อความ (นับตามจำนวนคนในทุกกลุ่ม) · ส่งอีก '+dl+' วันทำงานของเดือนนี้ ต้องใช้อีกประมาณ '+need+'</div>');
+  if(need>left)L.push('<div class="warn">⚠️ ข้อความฟรีจะไม่พอก่อนสิ้นเดือน (เหลือ '+left+' · ส่งครบทุกกลุ่มได้อีกประมาณ '+fit+' วันทำงาน) — พอเหลือไม่พอ ระบบจะส่งเฉพาะกลุ่มที่คนน้อยก่อน กลุ่มที่ไม่ได้รับพิมพ์ "สรุป" ดูเองได้ (ตอบกลับฟรี ไม่นับโควตา)</div>')}
+ if(r.holidays&&r.holidays.length)L.push('<div class="dpl">🗓️ ไม่ส่งวันหยุดราชการเดือนนี้ (นอกจากเสาร์-อาทิตย์): '+esc(r.holidays.join(', '))+'</div>');
+ if(r.skipMsg)L.push('<div class="warn">⚠️ '+esc(r.skipMsg)+'</div>');
  if(r.err)L.push('<div class="warn">⚠️ ส่งล่าสุดไม่สำเร็จ: '+esc(r.err)+'</div>');
  L.push('<div class="dpl">ผูกเพิ่ม: เชิญบัญชีบริษัทเข้ากลุ่มใหม่ → กด "ผูกเพิ่มอีกกลุ่ม" → พิมพ์รหัสในกลุ่มนั้น · เลิกส่ง: กดปุ่มด้านบน หรือพิมพ์ "เลิกส่งสรุป" ในกลุ่มนั้น</div>');
  return L.join('')}
