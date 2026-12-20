@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='bf769877cde4';
+window.APP_BUILD='a4ede1443d96';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180-apple.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -2386,7 +2386,16 @@ function aiqCopy(){const t=window.__aiqTxt||'',done=ok=>{const m=document.getEle
 function aiqFallback(t){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(e){}x.remove()}
 function vSayTest(){const m=VMUTE;VMUTE=false;vSay('พบ 3 รายการ งานปลด เครื่อง 55121852 บ้าน 24/35 บันทึกแล้ว',null,{force:true});VMUTE=m}    
 function backupNow_(){toast('กำลังสำรองข้อมูล…');callApi('backup',[],r=>{toast(r&&r.skipped?'เพิ่งสำรองไปเมื่อ '+(r.last||'ไม่นานนี้')+' (สำรองซ้ำได้ทุก 10 นาที)':'สำรองแล้ว: '+(r&&r.name||''));if(smodal.classList.contains('show'))openSet()},e=>toast('สำรองไม่ได้: '+(e&&e.message||e),false))}
-function lineCode(){callApi('lineCode',[],r=>{const m=document.getElementById('lineMsg'),t=`พิมพ์ข้อความนี้ในกลุ่ม LINE ที่เชิญบอทไว้ (ใช้ได้ 30 นาที):<br><b style="font-size:20px;color:#7fe3ff">ผูกกลุ่ม ${esc(r&&r.code)}</b>`;if(m)m.innerHTML=t;else toast('รหัสผูกกลุ่ม: '+(r&&r.code))},e=>toast(e&&e.message||e,false))}
+function lineCode(){callApi('lineCode',[],r=>{const m=document.getElementById('lineMsg'),t=`พิมพ์ข้อความนี้ในกลุ่ม LINE ที่เชิญบอทไว้ (ใช้ได้ 30 นาที):<br><b style="font-size:20px;color:#7fe3ff">ผูกกลุ่ม ${esc(r&&r.code)}</b>`+lineSetupHtml(r&&r.setup);if(m)m.innerHTML=t;else toast('รหัสผูกกลุ่ม: '+(r&&r.code))},e=>toast(e&&e.message||e,false))}
+ 
+function lineSetupHtml(s){if(!s)return '';const L=[],ok=t=>L.push('<span class="okc">✅ '+t+'</span>'),no=t=>L.push('<span class="warn">⚠️ '+t+'</span>');
+ if(!s.ok)no(esc(s.why||'ตรวจตั้งค่า LINE ไม่ได้'));
+ else{ok('บัญชีบริษัท: <b>'+esc(s.name||'-')+'</b>'+(s.id?' · ID <b>'+esc(s.id)+'</b> (ใช้ค้นหาตอนเชิญเข้ากลุ่ม)':''));
+  if(s.set===true)ok('ตั้ง Webhook URL ให้แล้ว');else if(s.set==='same')ok('Webhook URL ถูกต้องแล้ว');else no('ตั้ง Webhook URL ไม่ได้ ('+esc(s.setWhy||'')+')');
+  if(!s.active)no('ยังไม่ได้เปิด <b>Use webhook</b> — เข้า developers.line.biz → บัญชีบริษัท → แท็บ Messaging API → เปิด Use webhook (ปุ่ม Verify ขึ้น error ได้ ไม่ต้องสนใจ)');else ok('เปิด Use webhook แล้ว');
+  if(s.mode==='chat')no('บัญชีอยู่ในโหมด <b>แชต</b> — เข้า LINE Official Account Manager → ตั้งค่า → การตอบกลับ → เปิด Webhook / ปิดแชต');
+  L.push('<span class="dpl">ตรวจด้วย: Messaging API → <b>Allow bot to join group chats</b> = Enabled (เพิ่งเปิด = เชิญบัญชีเข้ากลุ่มใหม่) · ปิดข้อความตอบกลับอัตโนมัติ</span>')}
+ return '<div class="dpl" style="margin-top:8px;line-height:1.7">'+L.join('<br>')+'</div>'}
 function lineTest_(){callApi('lineTest',[],()=>toast('ส่งสรุปเข้ากลุ่ม LINE แล้ว'),e=>toast('ส่งไม่ได้: '+(e&&e.message||e),false))}
 function logoutDevice(){if(QUE.length){alert('ยังมีข้อมูลรอส่งขึ้น Sheet '+QUE.length+' รายการ — รอให้ส่งเสร็จก่อนออกจากระบบ');return}
  if(!confirm('ออกจากระบบเครื่องนี้?\nครั้งหน้าต้องใส่รหัสทีมและเลือกชื่อผู้ใช้ใหม่'))return;keySet('');meSet_('');let gone=false;const go_=()=>{if(!gone){gone=true;location.reload()}};cacheClear(go_);setTimeout(go_,1500)}    
