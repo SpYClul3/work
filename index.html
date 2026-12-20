@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='a4ede1443d96';
+window.APP_BUILD='3210cafa02d9';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180-apple.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -352,7 +352,7 @@ window.IMG={side:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgw
 <script>
 (window.__loaded=window.__loaded||[]).push("JS1");
 (function(){var b=document.getElementById('boot');if(b)b.style.display='none'})();
-const CLIENT_VER=29;
+const CLIENT_VER=30;
 const COL=['#1e90ff','#22d36b','#ffb02e','#9b5bff','#22b8ff','#e84aa8','#ff5a6e','#ff8a1e','#18c0a0','#c0d63a'];
 const P=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2338,8 +2338,8 @@ function setDraw(st){const ok=(b,y,n)=>`<span class="${b?'ok':'no'}">${b?'✅ '+
  h+='<div class="sh">🛟 สำรองข้อมูล</div>'+row('สำรองอัตโนมัติทุกคืน 02:00',s?ok(s.backup,'ตั้งเวลาแล้ว','ยังไม่ได้กด setupAll ใน Apps Script'):W)
   +row('สำรองล่าสุด',(()=>{const lb=s&&s.lastBackup||'',k=lb&&dkey(lb),n=k?Math.round((Date.parse(isoD(new Date()))-Date.parse(k))/864e5):0;return esc(lb||'-')+(n>=2?' <span class="no">⚠️ ไม่ได้สำรองอัตโนมัติมา '+n+' วัน — เจ้าของระบบเปิดหน้า Apps Script แล้วกด setupAll 1 ครั้ง</span>':'')})(),' <button class="btn" onclick="backupNow_()">สำรองตอนนี้</button>')    
   +row('แยกข้อมูลปีเก่า (คืน 1→2 ม.ค.)',s?(s.rollErr?ok(false,'',esc(s.rollErr)):ok(true,s.lastRoll?'ปกติ · ล่าสุดปี '+esc(s.lastRoll):'ปกติ')):W);    
- h+='<div class="sh">💬 สรุปงานเข้ากลุ่ม LINE</div>'+row('LINE',s?(s.line?(s.lineBound?ok(true,'ผูกกลุ่มแล้ว · ส่งทุกวัน '+s.hour+':00 น.'):ok(false,'','ยังไม่ได้ผูกกลุ่ม')):ok(false,'','ยังไม่ได้ใส่ LINE_TOKEN')):W,
-  s&&s.line?(s.lineBound?' <button class="btn" onclick="lineTest_()">ส่งสรุปทดสอบ</button>':'')+' <button class="btn" onclick="lineCode()">ขอรหัสผูกกลุ่ม</button>':'')
+ h+='<div class="sh">💬 สรุปงานเข้ากลุ่ม LINE</div>'+row('LINE',s?(s.line?(s.lineBound?ok(true,'ผูกแล้ว '+(s.lineN||1)+' กลุ่ม · ส่งทุกวัน '+s.hour+':00 น.')+(s.lineErr?' <span class="no">⚠️ ส่งล่าสุดไม่สำเร็จ: '+esc(s.lineErr)+'</span>':''):ok(false,'','ยังไม่ได้ผูกกลุ่ม')):ok(false,'','ยังไม่ได้ใส่ LINE_TOKEN')):W,
+  s&&s.line?(s.lineBound?' <button class="btn" onclick="lineTest_()">ส่งสรุปทดสอบ</button> <button class="btn" onclick="lineGroups()">ดูกลุ่มที่ผูก</button>':'')+' <button class="btn" onclick="lineCode()">'+(s.lineBound?'ผูกเพิ่มอีกกลุ่ม':'ขอรหัสผูกกลุ่ม')+'</button>':'')
   +(s&&s.line&&!s.summary?row('ตั้งเวลาส่งสรุป',ok(false,'','ยังไม่ได้กด setupAll')):'')+'<div id="lineMsg" class="dpl"></div>';
  const part=DB._partial&&!LOADALL;
  h+='<div class="sh">📅 ข้อมูลที่โหลด</div>'+row(part?'ย้อนหลัง '+LOAD_M+' เดือน (ตั้งแต่ '+esc(fmtD(DB._cut))+')':'ข้อมูลทั้งหมด',(DB.jobs||[]).length+' งาน',part?' <button class="btn" onclick="closeSet();loadAll()">โหลดทั้งหมด</button>':'');
@@ -2396,7 +2396,19 @@ function lineSetupHtml(s){if(!s)return '';const L=[],ok=t=>L.push('<span class="
   if(s.mode==='chat')no('บัญชีอยู่ในโหมด <b>แชต</b> — เข้า LINE Official Account Manager → ตั้งค่า → การตอบกลับ → เปิด Webhook / ปิดแชต');
   L.push('<span class="dpl">ตรวจด้วย: Messaging API → <b>Allow bot to join group chats</b> = Enabled (เพิ่งเปิด = เชิญบัญชีเข้ากลุ่มใหม่) · ปิดข้อความตอบกลับอัตโนมัติ</span>')}
  return '<div class="dpl" style="margin-top:8px;line-height:1.7">'+L.join('<br>')+'</div>'}
-function lineTest_(){callApi('lineTest',[],()=>toast('ส่งสรุปเข้ากลุ่ม LINE แล้ว'),e=>toast('ส่งไม่ได้: '+(e&&e.message||e),false))}
+function lineTest_(){callApi('lineTest',[],r=>toast('ส่งสรุปเข้ากลุ่ม LINE แล้ว'+(r&&r.sent>1?' '+r.sent+' กลุ่ม':'')+(r&&r.fail?' · ส่งไม่ได้ '+r.fail+' กลุ่ม: '+r.err:''),!(r&&r.fail)),e=>toast('ส่งไม่ได้: '+(e&&e.message||e),false))}
+ 
+function lineGroups(){const m=document.getElementById('lineMsg');if(m)m.innerHTML='<span class="dpl">กำลังโหลดรายชื่อกลุ่ม…</span>';callApi('lineGroups',[],r=>{const el=document.getElementById('lineMsg');if(el)el.innerHTML=lineGroupsHtml(r)},e=>{const el=document.getElementById('lineMsg');if(el)el.innerHTML='<span class="warn">⚠️ '+esc(e&&e.message||e)+'</span>'})}
+function lineGroupsHtml(r){const G=(r&&r.groups)||[],per=G.reduce((a,g)=>a+(g.n||0),0),L=[];
+ if(!G.length)return '<span class="warn">ยังไม่ได้ผูกกลุ่ม</span>';
+ G.forEach(g=>L.push('<div class="wrow"><span>💬 <b>'+esc(g.name||(g.kind==='user'?'แชตส่วนตัว':'กลุ่ม (ไม่ทราบชื่อ)'))+'</b>'+(g.n?' · '+g.n+' คน':'')+'</span><button type="button" class="btn sc" onclick="lineUnbind(\''+esc(g.id)+'\',\''+esc((g.name||'กลุ่มนี้').replace(/['\\]/g,''))+'\')">เลิกส่ง</button></div>'));
+ if(r.quota){const left=Math.max(0,r.quota-(r.used||0)),dn=new Date(),dl=new Date(dn.getFullYear(),dn.getMonth()+1,0).getDate()-dn.getDate()+(dn.getHours()<(r.hour||14)?1:0),need=per*dl;
+  L.push('<div class="dpl">📨 ข้อความฟรีเดือนนี้: ใช้ไป '+(r.used||0)+' จาก '+r.quota+' · สรุป 1 ครั้งใช้ '+per+' ข้อความ (นับตามจำนวนคนในทุกกลุ่ม) · ที่เหลือของเดือนต้องใช้อีกประมาณ '+need+'</div>');
+  if(need>left)L.push('<div class="warn">⚠️ ข้อความฟรีจะไม่พอก่อนสิ้นเดือน (เหลือ '+left+') — ลดกลุ่ม/สมาชิก หรือให้พิมพ์ "สรุป" ในกลุ่มเอง (ตอบกลับฟรี ไม่นับโควตา)</div>')}
+ if(r.err)L.push('<div class="warn">⚠️ ส่งล่าสุดไม่สำเร็จ: '+esc(r.err)+'</div>');
+ L.push('<div class="dpl">ผูกเพิ่ม: เชิญบัญชีบริษัทเข้ากลุ่มใหม่ → กด "ผูกเพิ่มอีกกลุ่ม" → พิมพ์รหัสในกลุ่มนั้น · เลิกส่ง: กดปุ่มด้านบน หรือพิมพ์ "เลิกส่งสรุป" ในกลุ่มนั้น</div>');
+ return L.join('')}
+function lineUnbind(id,nm){askBox({title:'เลิกส่งสรุปเข้ากลุ่ม?',html:'เลิกส่งสรุปงานเข้ากลุ่ม <b>'+esc(nm)+'</b> (กลุ่มอื่นยังได้ตามปกติ)',yes:'เลิกส่งกลุ่มนี้',no:'ไม่ใช่',onYes:()=>callApi('lineUnbind',[id],r=>{toast('เลิกส่งแล้ว'+(r&&r.groups?' · ยังส่งอีก '+r.groups+' กลุ่ม':''));openSet();setTimeout(()=>{try{lineGroups()}catch(e){}},700)},e=>toast(e&&e.message||e,false))})}
 function logoutDevice(){if(QUE.length){alert('ยังมีข้อมูลรอส่งขึ้น Sheet '+QUE.length+' รายการ — รอให้ส่งเสร็จก่อนออกจากระบบ');return}
  if(!confirm('ออกจากระบบเครื่องนี้?\nครั้งหน้าต้องใส่รหัสทีมและเลือกชื่อผู้ใช้ใหม่'))return;keySet('');meSet_('');let gone=false;const go_=()=>{if(!gone){gone=true;location.reload()}};cacheClear(go_);setTimeout(go_,1500)}    
 
