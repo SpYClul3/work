@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='27fa698e2430';
+window.APP_BUILD='98faa6625c32';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180-apple.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -77,7 +77,7 @@ tr:hover td{background:#10246e55}td.hl,th.hl{background:#143a9a66}
 .tab{border:1px solid #2a4aaa;background:#0b1a5a;border-radius:7px;padding:5px 14px;cursor:pointer;color:#cfe0ff}.tab.on{background:#1e6bff;border-color:#2b8cff;color:#fff}
 .pg{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--m);flex-wrap:wrap;gap:8px}
 .pg button{width:32px;height:30px;border:1px solid #2a4aaa;background:#0b1a5a;border-radius:6px;cursor:pointer;margin-left:6px}.pg button.on{background:#1e6bff}
-.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9;padding:12px}.modal.show{display:grid}.ckban{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(255,107,107,.12);border:1px solid #ff6b6b;border-radius:12px;padding:10px 14px;margin:0 0 12px;color:#ffd6d6}.ckban .btn{margin-left:auto}.cks{border:1px solid #2a4aaa;border-radius:10px;margin:8px 0;background:#0b1a5a}.cks>summary{cursor:pointer;padding:10px 12px;font-weight:600;line-height:1.5}.cks .ckn{display:inline-block;background:#ff6b6b;color:#fff;border-radius:999px;padding:0 9px;font-size:13px;margin-left:6px}.ckd{padding:0 12px 8px}.ckr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #1d3a8a;padding:8px 0}.ckt{flex:1 1 260px;min-width:0;line-height:1.55}.cka{display:flex;gap:6px;flex-wrap:wrap}.cka .btn{padding:4px 10px;font-size:13px}.ckx{color:#ffd23f;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9;padding:12px}.modal.show{display:grid}.ckban{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(255,107,107,.12);border:1px solid #ff6b6b;border-radius:12px;padding:10px 14px;margin:0 0 12px;color:#ffd6d6}.ckban .btn{margin-left:auto}.cks{border:1px solid #2a4aaa;border-radius:10px;margin:8px 0;background:#0b1a5a}.cks>summary{cursor:pointer;padding:10px 12px;font-weight:600;line-height:1.5}.cks .ckn{display:inline-block;background:#ff6b6b;color:#fff;border-radius:999px;padding:0 9px;font-size:13px;margin-left:6px}.ckd{padding:0 12px 8px}.ckr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #1d3a8a;padding:8px 0}.ckt{flex:1 1 260px;min-width:0;line-height:1.55}.cka{display:flex;gap:6px;flex-wrap:wrap}.cka .btn{padding:4px 10px;font-size:13px}.ckx{color:#ffd23f;font-weight:700;text-decoration:underline;text-underline-offset:2px}.rqm{color:#ff6b6b;font-weight:700}.reqx{outline:2px solid #ff6b6b!important;outline-offset:1px}
 .modal.ask{z-index:60}.modal.ask .box{width:min(420px,100%);border-color:#ffb020}.modal.ask h3{margin:0 0 10px;color:#ffd27a}.askb{line-height:1.6}.askb .askr{margin:4px 0}.modal.ask .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.modal.ask .btn.f{font-weight:600}
 .box{background:#0a1646;border:1px solid var(--cy);border-radius:14px;padding:18px;width:min(460px,100%);max-height:94vh;overflow:auto;box-shadow:0 0 30px #1e6bff66}
 .box label{display:block;margin:8px 0 3px}.box .ws{display:flex;flex-wrap:wrap;gap:6px}
@@ -811,9 +811,15 @@ const nfV=()=>{const M=dpm();return qFirst('nf',srt((DB.nf||[]).filter(r=>matchF
 function drawNf(){if(typeof t8==='undefined')return;const v=nfV(),[c,a]=pgr(v.length,p8,10,info8,pgs8,'goP8');p8=c;t8.innerHTML=tbl('nf',v.slice(a,a+10),a,true,0,1);qBar(t8,'nf',v.length)}
 function goP8(n){p8=n;drawNf()}
  
-function workerBlank(k){const has=mWorker.options.length&&mWorker.options[0].value==='';
- if(k==='nf'&&!has){mWorker.insertAdjacentHTML('afterbegin','<option value="">— ไม่ระบุ —</option>');if(!EDIT)mWorker.value=''}
- else if(k!=='nf'&&has){const cur=mWorker.value;mWorker.remove(0);if(cur)mWorker.value=cur}}
+ 
+ 
+function workerBlank(k,cur){
+ if(!reqOn()){const has=mWorker.options.length&&mWorker.options[0].value==='';
+  if(k==='nf'&&!has){mWorker.insertAdjacentHTML('afterbegin','<option value="">— ไม่ระบุ —</option>');if(!EDIT)mWorker.value=''}
+  else if(k!=='nf'&&has){const c=mWorker.value;mWorker.remove(0);if(c)mWorker.value=c}reqMark();return}
+ if(cur==null)cur=mWorker.value;const keep=!!EDIT&&NOWK.includes(cur);
+ mWorker.innerHTML='<option value="">'+(k==='nf'?'— ไม่ระบุ —':'— เลือกผู้ปฏิบัติงาน —')+'</option>'+wk().filter(w=>k!=='jobs'||keep||!NOWK.includes(w)).map(wkOpt).join('');
+ mWorker.value=[...mWorker.options].some(o=>o.value===cur)?cur:'';reqMark()}
  
 const TRK={wait:RC_WAIT,done:RC_DONE,end:RC_END};
 const dayN=k=>{const m=String(k||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?Date.UTC(+m[1],m[2]-1,+m[3])/864e5:null};
@@ -1174,10 +1180,10 @@ function sdSet(k,d,ty){try{if(!d||d===isoDay(0)||(k==='jobs'&&(!RECON.includes(t
 const sdFor=k=>k==='jobs'&&!RECON.includes(mType.value)?'':sdGet(k);
 function sdApply(){if(!modal.classList.contains('show')||EDIT||window.__vOpen||!(SDUSED||iso(mDate)===isoDay(0)))return;const sd=sdFor(kind);if(sd){setDP(mDate,sd);SDUSED=true}else if(SDUSED){setDP(mDate,isoDay(0));SDUSED=false}try{dateHintDraw()}catch(e){}}
 try{mType.addEventListener('change',()=>{sdApply();try{rcHintDraw()}catch(e){}})}catch(e){}
-function openM(rec,kd){SAVE_OK={};vPendDrop();if(rec)kind=kd;mTrip.innerHTML='<option value="">— ไม่ระบุ —</option>'+tripOpts().map(t=>`<option>${esc(t)}</option>`).join('');mType.innerHTML=tp().map(t=>`<option>${esc(t)}</option>`).join('');const n=new Date();setDP(mDate,`${n.getFullYear()}-${P(n.getMonth()+1)}-${P(n.getDate())}`);mWorker.innerHTML=wk().map(wkOpt).join('');setDP(mDue,iso(mDate));mruList.innerHTML=mruOpts().map(x=>`<option value="${esc(x)}">`).join('');mComp.innerHTML='<option value="">— ไม่ระบุ —</option>'+compOpts().map(x=>`<option>${esc(x)}</option>`).join('');mComp.value='';mNote.value='';mMru.value='';mNb1.value='';mNb2.value='';mMeter.value='';mHouse.value='';mTrip.value='';mPhone.value='';EDIT=null;mTitle.textContent='บันทึกข้อมูลใหม่';kTabs.style.display='';btnS.textContent='บันทึก';if(rec)fillEdit(rec,kd);setKind(kind);SDUSED=false;if(!rec&&!window.__vOpen){const sd=sdFor(kind);if(sd){setDP(mDate,sd);SDUSED=true}}MI_AUTO=null;if(window.onOpenM)onOpenM(rec,kd);modal.classList.add('show');syncLock();dateHintDraw()}
+function openM(rec,kd){SAVE_OK={};vPendDrop();if(rec)kind=kd;mTrip.innerHTML='<option value="">— ไม่ระบุ —</option>'+tripOpts().map(t=>`<option>${esc(t)}</option>`).join('');mType.innerHTML=tp().map(t=>`<option>${esc(t)}</option>`).join('');const n=new Date();setDP(mDate,`${n.getFullYear()}-${P(n.getMonth()+1)}-${P(n.getDate())}`);mWorker.innerHTML=wk().map(wkOpt).join('');if(reqOn())mWorker.value='';setDP(mDue,iso(mDate));mruList.innerHTML=mruOpts().map(x=>`<option value="${esc(x)}">`).join('');mComp.innerHTML='<option value="">— ไม่ระบุ —</option>'+compOpts().map(x=>`<option>${esc(x)}</option>`).join('');mComp.value='';mNote.value='';mMru.value='';mNb1.value='';mNb2.value='';mMeter.value='';mHouse.value='';mTrip.value='';mPhone.value='';EDIT=null;mTitle.textContent='บันทึกข้อมูลใหม่';kTabs.style.display='';btnS.textContent='บันทึก';if(rec)fillEdit(rec,kd);setKind(kind);SDUSED=false;if(!rec&&!window.__vOpen){const sd=sdFor(kind);if(sd){setDP(mDate,sd);SDUSED=true}}MI_AUTO=null;if(window.onOpenM)onOpenM(rec,kd);modal.classList.add('show');syncLock();dateHintDraw()}
 function wRender(){wlist.innerHTML=wk().map((n,i)=>`<div class="wrow"><span>${esc(NOWK.includes(n)?n+' (ไม่ระบุ)':n)}</span><button class="ic d" title="ลบรายชื่อ" onclick="rmW(${i})">🗑</button></div>`).join('')||'<div class="empty">ยังไม่มีรายชื่อ</div>'}
 const wkOpt=w=>`<option value="${esc(w)}">${esc(NOWK.includes(w)?'ไม่ระบุ ('+w+')':w)}</option>`;    
-function fillW(){const cur=mWorker.value;mWorker.innerHTML=wk().map(wkOpt).join('');workerBlank(kind);if(wk().includes(cur)||cur==='')mWorker.value=cur;filt();draw()}
+function fillW(){const cur=mWorker.value;mWorker.innerHTML=wk().map(wkOpt).join('');workerBlank(kind,cur);if(!reqOn()&&(wk().includes(cur)||cur===''))mWorker.value=cur;filt();draw()}
 function wDone(d){DB=d;wRender();fillW()}
 function openW(){wRender();wmodal.classList.add('show');syncLock()}
 function closeW(){wmodal.classList.remove('show');syncLock();fillW()}
@@ -1351,6 +1357,42 @@ function noWkAsk(d){if(SAVE_OK.nowk||!RECON.includes(d['ประเภทงา
  if(window.__askVoice){window.__askVoice(msg,'nowk');return false}
  askBox({title:'👷 ยังไม่ได้เลือกผู้ปฏิบัติงาน',html:'งาน<b>'+esc(d['ประเภทงาน'])+'</b> เครื่อง <b>'+esc(d['เครื่องวัดเลขที่']||'')+'</b> ผู้ปฏิบัติงานเป็น <b class="warn">ไม่ระบุ</b><div class="dpl">ถ้ารู้ว่าใครทำ กด “เลือกชื่อ” แล้วเลือกจากรายชื่อ</div>',
   yes:'ไม่ทราบ — บันทึกแบบไม่ระบุ',no:'เลือกชื่อ',onYes:()=>{SAVE_OK.nowk=1;save()},onNo:()=>{SAVE_OK={};try{mWorker.focus()}catch(e){}}});return false}
+ 
+ 
+ 
+ 
+ 
+const REQF=[['ผู้ปฏิบัติงาน','mWorker','ผู้ปฏิบัติงาน'],['ทริปงาน','mTrip','ทริป'],['เครื่องวัดเลขที่','mMeter','เลขเครื่องวัด'],['ประเภทงาน','mType','ประเภทงาน'],['บ้านเลขที่','mHouse','บ้านเลขที่'],['บริษัท','mComp','บริษัท']];
+const reqOn=()=>!window.__reqOff;
+const reqEmpty=(k,v)=>{v=String(v==null?'':v).trim();return !v||(k==='ผู้ปฏิบัติงาน'&&NOWK.includes(v))};
+function reqMark(miss){const on=kind==='jobs'&&reqOn();
+ REQF.forEach(([k,id])=>{const el=document.getElementById(id);if(!el)return;const lb=el.previousElementSibling;
+  if(lb&&lb.tagName==='LABEL'){let s=lb.querySelector('.rqm');if(on&&!s){s=document.createElement('b');s.className='rqm';s.textContent=' *';s.title='ต้องกรอก';lb.insertBefore(s,lb.childNodes[1]||null)}if(s)s.style.display=on?'':'none'}
+  const x=!!(on&&miss&&miss.some(r=>r[0]===k));el.classList.toggle('reqx',x);
+  if(x&&!el.__rqx){el.__rqx=1;const off=()=>el.classList.remove('reqx');el.addEventListener('input',off);el.addEventListener('change',off)}})}
+function reqAsk(d,o0){if(!reqOn()||kind!=='jobs')return true;
+ const miss=REQF.filter(([k])=>reqEmpty(k,d[k]));reqMark(miss);if(!miss.length)return true;
+ const hard=o0?miss.filter(([k])=>!reqEmpty(k,g(o0,k))):miss,nm=a=>a.map(r=>r[2]),H=hard.map(r=>r[0]);
+ if(hard.length)return saveBlock('⛔ ยังกรอกไม่ครบ','งาน<b>'+esc(d['ประเภทงาน']||'')+'</b> ต้องกรอกให้ครบทุกช่อง<div class="dpl">ยังขาด: <b class="warn">'+esc(nm(hard).join(' · '))+'</b></div>'
+   +(H.includes('บ้านเลขที่')?'<div class="dpl">บ้านไม่มีเลขที่ → กดปุ่ม [เฝ้าทรัพย์] [ก่อสร้าง] หรือพิมพ์ว่าเป็นอะไร เช่น ไฟสาธารณะ</div>':'')
+   +(H.includes('ผู้ปฏิบัติงาน')?'<div class="dpl">ไม่รู้ว่าใครทำ → ถามทีมก่อนลง</div>':''),'ยังไม่ได้ใส่ '+nm(hard).join(' '),document.getElementById(hard[0][1]));
+ if(SAVE_OK.req)return true;
+ return saveAsk('req','📋 รายการเดิมข้อมูลยังไม่ครบ','รายการนี้ยังขาด: <b class="warn">'+esc(nm(miss).join(' · '))+'</b> (ว่างมาตั้งแต่เดิม)<div class="dpl">ถ้ารู้ข้อมูล กด “กลับไปเติม” · ไม่รู้ = บันทึกที่แก้อย่างอื่นได้ตามเดิม</div>','บันทึกตามนี้','รายการนี้ยังขาด '+nm(miss).join(' '),'กลับไปเติม')}
+ 
+ 
+function tcAsk(d,o0){const ty=String(d['ประเภทงาน']||'').trim();if(!reqOn()||SAVE_OK.tc||!RECON.includes(ty))return true;
+ if(o0&&['เครื่องวัดเลขที่'].concat(TCFLD).every(k=>nrm(g(o0,k))===nrm(d[k]))&&g(o0,'ประเภทงาน')===ty)return true;
+ const M=nrm(d['เครื่องวัดเลขที่']),dt=dkey(d['วันที่ปฏิบัติงาน'])||'9999-99-99',dOf=r=>dkey(g(r,'วันที่ปฏิบัติงาน')||g(r,'เวลาบันทึก'))||'0000-00-00';
+ const disc=(DB.jobs||[]).filter(r=>DISC.includes(g(r,'ประเภทงาน'))&&nrm(g(r,'เครื่องวัดเลขที่'))===M&&dOf(r)<=dt&&sameJob(d,r)).sort(jCmp);
+ const p=disc.filter(r=>rcOf(r)===RC_WAIT).pop()||disc[disc.length-1];if(!p)return true;
+ const df=tcDiff(d,p);if(!df.length)return true;
+ const lab={'ทริปงาน':'ทริป','บริษัท':'บริษัท'},pt=g(p,'ประเภทงาน'),pv=df.map(k=>lab[k]+' '+g(p,k)).join(' · '),mv=df.map(k=>lab[k]+' '+g(d,k)).join(' · ');
+ const put=(el,v)=>{if(![...el.options].some(o=>o.value===v))el.insertAdjacentHTML('beforeend','<option>'+esc(v)+'</option>');el.value=v};
+ const use=()=>df.forEach(k=>put(k==='ทริปงาน'?mTrip:mComp,g(p,k)));
+ const msg='งาน'+pt+'ของเครื่อง '+g(d,'เครื่องวัดเลขที่')+' ลง'+pv+' แต่กรอก'+mv;
+ if(window.__tcVoice){window.__tcVoice(msg,pv,use);return false}
+ askBox({title:'⚠️ ทริป/บริษัทไม่ตรงกับงาน'+esc(pt),html:'เครื่อง <b>'+esc(g(d,'เครื่องวัดเลขที่'))+'</b> มีงาน'+esc(pt)+' '+esc(fmtD(g(p,'วันที่ปฏิบัติงาน')))+' ('+esc(wkName(g(p,'ผู้ปฏิบัติงาน'))||'-')+') <b>'+esc(pv)+'</b><div class="dpl">แต่กรอก <b class="warn">'+esc(mv)+'</b> — ใส่สาย/ต่อกลับ ปกติต้องตรงกับงาน'+esc(pt)+'</div>',
+  alt:[{t:'ใช้ตามงาน'+pt+' ('+pv+')',f:()=>{use();SAVE_OK.tc=1;save()}}],yes:'บันทึกตามที่กรอก',no:'กลับไปแก้',onYes:()=>{SAVE_OK.tc=1;save()},onNo:()=>{SAVE_OK={};try{(df[0]==='ทริปงาน'?mTrip:mComp).focus()}catch(e){}}});return false}
 function oldDateAsk(d){const dt=d['วันที่ปฏิบัติงาน'],ty=d['ประเภทงาน'],t=isoDay(0);
  if(SAVE_OK.olddate||!dt||dt>=t||(RECON.includes(ty)&&dt>=isoDay(-1)))return true;
  const msg='งาน'+ty+' ลงเป็น'+sayD(dt)+' ซึ่งไม่ใช่วันนี้ ใช่ไหม';
@@ -1361,17 +1403,19 @@ function oldDateAsk(d){const dt=d['วันที่ปฏิบัติงา
 function save(){const m=mMeter.value.trim(),w=mWorker.value;
  if(kind==='mru'){if(!mMru.value.trim()||!w||!iso(mDate)){alert('กรุณากรอก MRU เลือกผู้ปฏิบัติงาน และเลือกวันที่');return}}
  else if(kind==='nf'){if(!m){alert('กรุณากรอกเครื่องวัดเลขที่');return}}
- else if(!m||(kind!=='defer'&&!w)||(kind==='defer'&&!iso(mDue))){alert(kind==='defer'?'กรุณาเลือกวันที่นัดชำระและกรอกเครื่องวัดเลขที่':'กรุณากรอกเครื่องวัดเลขที่และเลือกผู้ปฏิบัติงาน');return}
+ else if(!(kind==='jobs'&&reqOn())&&(!m||(kind!=='defer'&&!w)||(kind==='defer'&&!iso(mDue)))){alert(kind==='defer'?'กรุณาเลือกวันที่นัดชำระและกรอกเครื่องวัดเลขที่':'กรุณากรอกเครื่องวัดเลขที่และเลือกผู้ปฏิบัติงาน');return}
  if(kind==='jobs'||kind==='nf'||kind==='mru'){const dt=iso(mDate),mx=dateMax(mDate);if(dt&&mx&&dt>mx){alert('วันที่'+(kind==='mru'?'':'ปฏิบัติงาน')+' '+fmtD(dt)+' ยังไม่ถึง — '+(kind==='mru'?'MRU ลงล่วงหน้าได้ไม่เกินพรุ่งนี้':'เลือกวันที่ใหม่ (งานเมื่อวานกดปุ่ม “เมื่อวาน” ในปฏิทิน)'));return}}    
  const t=mTrip.value.trim(),h=hFmt(mHouse.value),ph=mPhone.value.trim(),mr=mMru.value.trim(),nt=mNote.value.trim();
  const d=kind==='nf'?{'บริษัท':mComp.value,'ทริปงาน':t,'เครื่องวัดเลขที่':m,'บ้านเลขที่':h,'เครื่องวัดใกล้เคียง 1':mNb1.value.trim(),'เครื่องวัดใกล้เคียง 2':mNb2.value.trim(),'ผู้ปฏิบัติงาน':w,'วันที่ปฏิบัติงาน':iso(mDate),'หมายเหตุ':nt}:kind==='mru'?{'บริษัท':mComp.value,'ทริปงาน':t,'MRU':mr,'ผู้ปฏิบัติงาน':w,'วันที่':iso(mDate),'หมายเหตุ':nt}:kind==='jobs'?{'ประเภทงาน':mType.value,'บริษัท':mComp.value,'ทริปงาน':t,'เครื่องวัดเลขที่':m,'บ้านเลขที่':h,'ผู้ปฏิบัติงาน':w,'วันที่ปฏิบัติงาน':iso(mDate),'หมายเหตุ':nt}:kind==='phones'?{'ทริปงาน':t,'เครื่องวัดเลขที่':m,'บ้านเลขที่':h,'เบอร์โทร':ph,'ผู้ปฏิบัติงาน':w,'หมายเหตุ':nt}:{'วันที่นัดชำระ':iso(mDue),'ทริปงาน':t,'เครื่องวัดเลขที่':m,'บ้านเลขที่':h,'MRU':mr,'เบอร์โทรศัพท์':ph,'หมายเหตุ':nt,'บริษัท':mComp.value};
  if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้บันทึกลง Google Sheet');return}
 if(EDIT){if(kind==='mru'&&mruTokens(mMru.value).length>1){alert('แก้ไขได้ทีละ 1 MRU');return}
- const o0=(DB[EDIT.kd]||[]).find(x=>g(x,'ID')===EDIT.id);if(kind!=='mru'&&!saveChecks(d,o0))return;
+ const o0=(DB[EDIT.kd]||[]).find(x=>g(x,'ID')===EDIT.id);if(kind==='jobs'&&!reqAsk(d,o0||{}))return;if(kind!=='mru'&&!saveChecks(d,o0))return;
  if(kind==='defer'&&!SAVE_OK.ddup&&o0&&(mkey(g(o0,'เครื่องวัดเลขที่'))!==mkey(m)||dkey(g(o0,'วันที่นัดชำระ'))!==dkey(d['วันที่นัดชำระ']))){const ex=deferDup(d,EDIT.id);if(ex)return saveAsk('ddup','⚠️ มีนัดชำระนี้แล้ว',ddupHtml(ex),'บันทึกซ้ำ',ddupMsg(d,ex),'ไม่บันทึกซ้ำ')}
- if(kind!=='mru'&&h&&(!o0||hnrm(g(o0,'บ้านเลขที่'))!==hnrm(h))&&!hnumAsk(h))return;    
+ if(kind!=='mru'&&h&&(!o0||hnrm(g(o0,'บ้านเลขที่'))!==hnrm(h))&&!hnumAsk(h))return;
+ if(kind==='jobs'&&!tcAsk(d,o0||{}))return;    
  saveEdit(d);return}
 if(kind==='mru'){saveMru(d);return}
+ if(kind==='jobs'&&!reqAsk(d,null))return;
  if(!saveChecks(d,null))return;
  if(kind==='defer'&&!SAVE_OK.ddup){const ex=deferDup(d);if(ex)return saveAsk('ddup','⚠️ มีนัดชำระนี้แล้ว',ddupHtml(ex),'บันทึกซ้ำ',ddupMsg(d,ex),'ไม่บันทึกซ้ำ')}    
  if(kind==='defer'&&!SAVE_OK.dext&&!SAVE_OK.ddup){const ex=deferExt(d);if(ex)return dextAsk(d,ex)}    
@@ -1381,6 +1425,7 @@ if(kind==='mru'){saveMru(d);return}
  if(kind==='jobs'&&!SAVE_DUP_OK&&!SAVE_OK.dup){const ex=dupFind(d);if(ex){const msg='งาน'+d['ประเภทงาน']+' เครื่อง '+m+(h?' บ้าน '+h:'')+' ลงไปแล้ววันเดียวกัน'+(dupHM(ex)?' เมื่อ '+dupHM(ex):'')+(g(ex,'ผู้ปฏิบัติงาน')?' โดย'+wkName(g(ex,'ผู้ปฏิบัติงาน')):'');
   if(window.__dupVoice){window.__dupVoice(msg);return}return saveAsk('dup','⚠️ งานนี้ลงไปแล้ววันเดียวกัน',dupHtml(ex,'jobs'),'บันทึกซ้ำ',msg,'ไม่บันทึกซ้ำ')}}
  if(kind==='jobs'&&!reconAsk(d,m,h))return;
+ if(kind==='jobs'&&!tcAsk(d,null))return;
  if(kind!=='mru'&&d['บ้านเลขที่']&&!hnumAsk(d['บ้านเลขที่']))return;
  if(kind==='phones'&&!ptripAsk(d,m))return;    
  d.ID=uid();const kd=kind,lab={jobs:'บันทึกงาน',phones:'บันทึกเบอร์โทรศัพท์',defer:'บันทึกผ่อนผันค่าไฟ',mru:'บันทึก MRU',nf:'บันทึกงานไม่พบข้อมูล'}[kd];
@@ -1729,6 +1774,7 @@ const VLETL=Object.entries(VLET).flatMap(([L,ws])=>ws.map(w=>[w,L])).sort((a,b)=
 const VLETRE=new RegExp(VLETL.map(([w])=>vStrip(w).split('').map(c=>c+VTONE).join('')).join('|'),'g');
 function vLetters(s){return String(s||'').replace(VLETRE,m=>{const w=vStrip(m);const h=VLETL.find(([x])=>vStrip(x)===w);return h?h[1]:m})}
  
+const VSPN=/(?:ศิวภัทร|ศิวะภัทร|สิวะพัด|ศิวะพัฒน์|สิวภัทร|ศิวพัทธ์|ศิวะพัด)/,VSPW=new RegExp('บริษัท\\s*('+VSPN.source+')');    
 function vCompRe(c){const L=c.toUpperCase().split('');if(!L.every(x=>/[A-Z0-9]/.test(x)))return null;
  const lat=L.join('[\\s.]*'),th=L.map(x=>/[A-Z]/.test(x)?'(?:'+VLET[x].map(w=>vStrip(w).split('').map(ch=>ch+VTONE).join('')).join('|')+')':x).join('\\s?');
  return new RegExp('(?:^|[^A-Za-z])('+lat+'|'+th+')(?![A-Za-z])','i')}
@@ -1819,12 +1865,14 @@ function vParse(raw,names,ctx){names=(names||[]).slice().sort((a,b)=>b.length-a.
  for(const [w,k] of VKIND)if(t.includes(w)){o.kind=o.kind||k;t=t.replace(w,' ')}
  for(const w of VTYPES)if(t.includes(w)){o.fields.type=w;o.kind=o.kind||'jobs';t=t.replace(w,' ');break}
  for(const c of comps.slice().sort((a,b)=>b.length-a.length)){const re=vCompRe(c);const cm=re&&t.match(re);if(cm){o.fields.comp=c;t=t.replace(cm[1],' ');break}}
+ if(!o.fields.comp&&comps.includes('SP')){const cm=t.match(VSPW);if(cm){o.fields.comp='SP';t=t.replace(cm[1],' ')}}    
   
  const hits=[...t.matchAll(VKRE)].map(m=>({f:VKOF(m[0]),s:m.index,e:m.index+m[0].length}));
  const seg={},free=[t.slice(0,hits.length?hits[0].s:t.length)];
  hits.forEach((h,i)=>{const v=t.slice(h.e,i+1<hits.length?hits[i+1].s:t.length).trim();if(!seg[h.f])seg[h.f]=v});    
  if(seg.trip!==undefined){const v=vFirst(seg.trip,/^\d+/);if(v)o.fields.trip=v}
  if(seg.meter!==undefined){const v=vDigits(seg.meter);if(v)o.fields.meter=v}
+ if(!o.fields.meter&&o.intent==='save'){const nb=[].concat(o.fields.nb||[]),mm=[...t.matchAll(/(?:^|[^\d\/])(\d{8})(?![\d\/])/g)].map(x=>x[1]).filter(x=>!nb.includes(x));if(mm.length===1)o.fields.meter=mm[0]}    
  if(seg.house!==undefined){const v=vFirst(seg.house,/^[0-9][0-9\/\-.]*(?:[ก-ฮ](?=\s|$))?/);if(v)o.fields.house=v.replace(/[.\-]$/,'')}
  if(seg.phone!==undefined){const v=String(seg.phone).replace(/[^\d\s\-]/g,' ').replace(/\D/g,'');if(v)o.fields.phone=v;else if(!o.kind)o.kind='phones'}
  if(seg.mru!==undefined){const c=vLetters(seg.mru).replace(/\b([A-Za-z])\s+(\d)/g,'$1$2').split(/[\s,]+/).filter(x=>/^[0-9A-Za-z]{2,}$/.test(x));if(c.length)o.fields.mru=c;else if(!o.kind)o.kind='mru'}    
@@ -2043,8 +2091,11 @@ function vExec(o,note,quiet){let msg='',sp='',bad=false,listen=false,sg=null;con
   else if(c==='no'&&VPEND&&VPEND.noFn){const p=VPEND;VPEND=null;p.noFn();msg='✅ '+p.noDone;sp=p.noDone}
   else if((c==='no'||c==='close')&&VPEND){const p=VPEND;VPEND=null;if(p.again)SAVE_OK={};msg=sp=p.no||'ยกเลิกแล้ว ไม่ได้ลบ'}
   else if(c==='yes'){const i=VSUG.findIndex(x=>!x.done);if(i>=0){vPick(i);vStat.textContent='คำสั่ง:';vTxt.value=o.heard;vSay('เปลี่ยนให้แล้ว');return o}msg=sp='ไม่มีอะไรให้ยืนยัน'}
-  else if(c==='save'){const vd=VDONE;VDONE='';let dupM='',hsM=null,hnM='',askM=null;window.__dupVoice=x=>{dupM=x};window.__houseVoice=(x,H,h)=>{hsM={x,H,h}};window.__hnumVoice=x=>{hnM=x};window.__askVoice=(x,k)=>{askM={x,k}};const wasOpen=formOn();let w0='';try{w0=wasOpen?vQuiet(()=>save()):''}finally{window.__dupVoice=null;window.__houseVoice=null;window.__hnumVoice=null;window.__askVoice=null}
-   if(hsM){const {H,h}=hsM;VPEND={again:1,fn:()=>{mHouse.value=H;SAVE_OK.rc=1},done:'บันทึกแล้ว ใช้บ้าน '+H,ask:'ใช้บ้านเลขที่ '+H,noFn:()=>{SAVE_OK.rc=1},noDone:'บันทึกแล้ว ใช้บ้าน '+(h||'ตามที่กรอก'),no:'ยกเลิกแล้ว ยังไม่ได้บันทึก'};
+  else if(c==='save'){const vd=VDONE;VDONE='';let dupM='',hsM=null,hnM='',askM=null,tcM=null;window.__tcVoice=(x,pv,use)=>{tcM={x,pv,use}};window.__dupVoice=x=>{dupM=x};window.__houseVoice=(x,H,h)=>{hsM={x,H,h}};window.__hnumVoice=x=>{hnM=x};window.__askVoice=(x,k)=>{askM={x,k}};const wasOpen=formOn();let w0='';try{w0=wasOpen?vQuiet(()=>save()):''}finally{window.__dupVoice=null;window.__houseVoice=null;window.__hnumVoice=null;window.__askVoice=null;window.__tcVoice=null}
+   if(tcM){const {pv,use}=tcM;VPEND={again:1,fn:()=>{use();SAVE_OK.tc=1},done:'บันทึกแล้ว ใช้'+pv,ask:'ใช้'+pv,noFn:()=>{SAVE_OK.tc=1},noDone:'บันทึกแล้ว ตามที่กรอก',no:'ยกเลิกแล้ว ยังไม่ได้บันทึก'};
+    msg='⚠️ '+tcM.x+' — พูดว่า “ใช่” ใช้'+pv+' หรือ “ไม่” ใช้ตามที่กรอก';sp=tcM.x+' จะใช้'+pv+' ไหม พูดว่า ใช่ หรือ ไม่';listen=true;
+    sg=[{g:'p',lab:'ใช้'+pv,fn:()=>vExec({intent:'cmd',cmd:'yes',heard:''})},{g:'p',lab:'ตามที่กรอก',fn:()=>vExec({intent:'cmd',cmd:'no',heard:''})}]}
+   else if(hsM){const {H,h}=hsM;VPEND={again:1,fn:()=>{mHouse.value=H;SAVE_OK.rc=1},done:'บันทึกแล้ว ใช้บ้าน '+H,ask:'ใช้บ้านเลขที่ '+H,noFn:()=>{SAVE_OK.rc=1},noDone:'บันทึกแล้ว ใช้บ้าน '+(h||'ตามที่กรอก'),no:'ยกเลิกแล้ว ยังไม่ได้บันทึก'};
     msg='⚠️ '+hsM.x+' — พูดว่า “ใช่” ใช้บ้าน '+H+' หรือ “ไม่” ใช้ตามที่กรอก';sp=hsM.x+' จะใช้บ้าน '+H+' ไหม พูดว่า ใช่ หรือ ไม่';listen=true;
     sg=[{g:'p',lab:'ใช้บ้าน '+H,fn:()=>vExec({intent:'cmd',cmd:'yes',heard:''})},{g:'p',lab:'ใช้ '+(h||'ตามที่กรอก'),fn:()=>vExec({intent:'cmd',cmd:'no',heard:''})}]}
    else
@@ -2123,7 +2174,7 @@ function vLeft(o,names){let t=vCanon(String(o.heard||'').split(/หมายเ�
  const kill=w=>{if(w)t=t.split(String(w).toLowerCase()).join(' ')};
  names.slice().sort((a,b)=>b.length-a.length).forEach(kill);VST.forEach(x=>kill(x[0]));TYPES.forEach(kill);VTYPES.forEach(kill);VREL.forEach(x=>kill(x[0]));VKIND.forEach(x=>kill(x[0]));VPAGES.forEach(x=>kill(x[0]));VMON.flat().forEach(kill);
  VK.forEach(([f,ws])=>ws.forEach(kill));['เอ็มอาร์ยู','ไม่พบข้อมูล','ผ่อนผัน','ค่าไฟ','ใกล้เคียง'].forEach(kill);
- if(o.fields&&o.fields.comp)kill(o.fields.comp);
+ if(o.fields&&o.fields.comp){kill(o.fields.comp);const re=vCompRe(o.fields.comp);if(re)t=t.replace(new RegExp(re.source,'gi'),' ');if(o.fields.comp==='SP')t=t.replace(new RegExp(VSPN.source,'g'),' ')}    
  return t.replace(VFILL,' ').replace(/[\d\/\-.,:a-z]+/g,' ').replace(/[่้๊๋์็ํ]/g,'').replace(/\s+/g,'').trim()}
 function vSure(o,names){if(o.intent==='cmd'||o.intent==='nav'||o.intent==='me')return true;
  if(o.intent==='search'&&(o.check||o.textQ)&&!VASK.test((o.heard||'').replace(/ไม่ใช่งาน/g,'')))return true;
@@ -2308,7 +2359,7 @@ function pickMe(force){const cur=meGet(),ws=wk();
  uIn.value=cur&&!ws.includes(cur)?cur:'';uCancel.style.display=force===true?'none':'';umodal.classList.add('show')}
 function closeMe(){umodal.classList.remove('show')}
 function setMe(v){v=String(v||'').trim();if(!v){uIn.focus();return}meSet_(v);meShow();closeMe();toast('เครื่องนี้ใช้โดย '+v);if(PINQ.length)setTimeout(pinNext,300);setTimeout(pinQFlush,700)}    
-function meDefault(){const n=meGet();if(n&&[...mWorker.options].some(o=>o.value===n))mWorker.value=n}
+function meDefault(){if(reqOn())return;const n=meGet();if(n&&[...mWorker.options].some(o=>o.value===n))mWorker.value=n}
 let ME_ASKED=false;    
 function onLoaded(){meShow();oldDraw();if(run&&!ME_ASKED&&!window.__noPick){ME_ASKED=true;if(!umodal.classList.contains('show'))pickMe(true)}}
 
