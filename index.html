@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='b388a99c4af0';
+window.APP_BUILD='27fa698e2430';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180-apple.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -2380,7 +2380,7 @@ function setDraw(st){const ok=(b,y,n)=>`<span class="${b?'ok':'no'}">${b?'✅ '+
   +row('แยกข้อมูลปีเก่า (คืน 1→2 ม.ค.)',s?(s.rollErr?ok(false,'',esc(s.rollErr)):ok(true,s.lastRoll?'ปกติ · ล่าสุดปี '+esc(s.lastRoll):'ปกติ')):W);    
  h+='<div class="sh">💬 สรุปงานเข้ากลุ่ม LINE</div>'+row('LINE',s?(s.line?(s.lineBound?ok(true,'ผูกแล้ว '+(s.lineN||1)+' กลุ่ม · ส่ง '+s.hour+':00 น. เฉพาะวันทำงาน')+(s.lineSkip?' <span class="no">⚠️ '+esc(s.lineSkip)+'</span>':'')+(s.lineErr?' <span class="no">⚠️ ส่งล่าสุดไม่สำเร็จ: '+esc(s.lineErr)+'</span>':''):ok(false,'','ยังไม่ได้ผูกกลุ่ม')):ok(false,'','ยังไม่ได้ใส่ LINE_TOKEN')):W,
   s&&s.line?(s.lineBound?' <button class="btn" onclick="lineTest_()">ส่งสรุปทดสอบ</button> <button class="btn" onclick="lineGroups()">ดูกลุ่มที่ผูก</button>':'')+' <button class="btn" onclick="lineCode()">'+(s.lineBound?'ผูกเพิ่มอีกกลุ่ม':'ขอรหัสผูกกลุ่ม')+'</button>':'')
-  +(s&&s.line&&!s.summary?row('ตั้งเวลาส่งสรุป',ok(false,'','ยังไม่ได้กด setupAll')):'')+'<div id="lineMsg" class="dpl"></div>';
+  +(s&&s.line&&!s.summary?row('ตั้งเวลาส่งสรุป',ok(false,'','ยังไม่ได้กด setupAll')):'')+(s&&s.line&&s.lineBound?row('ส่งสรุปล่าสุด',sumLastHtml(s)):'')+'<div id="lineMsg" class="dpl"></div>';
  const part=DB._partial&&!LOADALL;
  h+='<div class="sh">📅 ข้อมูลที่โหลด</div>'+row(part?'ย้อนหลัง '+LOAD_M+' เดือน (ตั้งแต่ '+esc(fmtD(DB._cut))+')':'ข้อมูลทั้งหมด',(DB.jobs||[]).length+' งาน',part?' <button class="btn" onclick="closeSet();loadAll()">โหลดทั้งหมด</button>':'');
  const sa=window.matchMedia&&matchMedia('(display-mode: standalone)').matches;
@@ -2438,6 +2438,12 @@ function lineSetupHtml(s){if(!s)return '';const L=[],ok=t=>L.push('<span class="
  return '<div class="dpl" style="margin-top:8px;line-height:1.7">'+L.join('<br>')+'</div>'}
 function lineTest_(){callApi('lineTest',[],r=>toast('ส่งสรุปเข้ากลุ่ม LINE แล้ว'+(r&&r.sent>1?' '+r.sent+' กลุ่ม':'')+(r&&r.fail?' · ส่งไม่ได้ '+r.fail+' กลุ่ม: '+r.err:''),!(r&&r.fail)),e=>toast('ส่งไม่ได้: '+(e&&e.message||e),false))}
  
+ 
+function sumLastHtml(s){const L=s.sumLast,R={sent:'✅ ส่งแล้ว',fail:'⚠️ ส่งไม่สำเร็จ',error:'⚠️ ส่งไม่สำเร็จ',quota:'⚠️ ไม่ได้ส่ง (ข้อความฟรีไม่พอ)',holiday:'⏭️ วันหยุด ไม่ส่ง',nobind:'⏭️ ยังไม่ได้ผูกกลุ่ม',notoken:'⏭️ ยังไม่ได้ใส่ LINE_TOKEN'};
+ let h=L?esc(L.t||'')+' · '+(R[L.r]||esc(L.r||''))+(L.g?' เข้ากลุ่ม '+esc(L.g):'')+(L.err?' <span class="no">'+esc(L.err)+'</span>':''):'<span class="dpl">ยังไม่มีบันทึก (เริ่มจดตั้งแต่ 21/12)</span>';
+ if(s.sumMiss)h+='<div class="no">⚠️ วันนี้เลย '+s.hour+':00 แล้วแต่ยังไม่ได้ส่ง — ตัวตั้งเวลาอาจไม่ทำงาน: เจ้าของระบบเปิดหน้า Apps Script แล้วกด setupAll 1 ครั้ง · ระหว่างนี้กด "ส่งสรุปทดสอบ" หรือพิมพ์ "สรุป" ในกลุ่ม</div>';
+ if(s.sumHour&&String(s.sumHour)!==String(s.hour))h+='<div class="no">⚠️ ตัวตั้งเวลายังเป็น '+esc(s.sumHour)+':00 (จะย้ายเป็น '+s.hour+':00 เองตอนสำรองตี 2)</div>';
+ return h}
 function lineGroups(){const m=document.getElementById('lineMsg');if(m)m.innerHTML='<span class="dpl">กำลังโหลดรายชื่อกลุ่ม…</span>';callApi('lineGroups',[],r=>{const el=document.getElementById('lineMsg');if(el)el.innerHTML=lineGroupsHtml(r)},e=>{const el=document.getElementById('lineMsg');if(el)el.innerHTML='<span class="warn">⚠️ '+esc(e&&e.message||e)+'</span>'})}
 function lineGroupsHtml(r){const G=(r&&r.groups)||[],per=G.reduce((a,g)=>a+(g.n||0),0),L=[];
  if(!G.length)return '<span class="warn">ยังไม่ได้ผูกกลุ่ม</span>';
