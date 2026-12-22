@@ -786,6 +786,9 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('❌ ' + m); } 
     }
     return o; });
   ok(Object.values(dlt).every(Boolean) && Object.keys(dlt).length === 18, '🗑️ ลบรูปตอนดูรูป (ย้ายไป _รูปที่ลบ · ไม่นับ · ถาม · ชื่อซ้ำ · กำลังอ่านห้ามลบ · จดบันทึก): ' + JSON.stringify(dlt));
+  // เลขเครื่องวัด 8 หลักขึ้นต้น 4400 ได้ (เลขใบสั่งงาน 4400… ยาว 12 หลัก ไม่นับ)
+  const g4 = await pg.evaluate(() => [nums('44006467 440012345678').join(), fromTable([['เครื่องวัดเลขที่'], ['44006467'], ['55190084']]).join(), nums('44006467\n4400 6468').join()]);
+  ok(g4[0] === '44006467' && g4[1] === '44006467,55190084' && g4[2] === '44006467', 'เลขขึ้นต้น 4400 (8 หลัก) ตรวจได้ · ใบสั่งงาน 12 หลักไม่นับ: ' + JSON.stringify(g4));
   ok(!errs.length, 'ไม่มี error ในหน้า: ' + errs.join(' | '));
   await br.close();
   console.log((fail ? '❌' : '✅') + ' page: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);

@@ -580,7 +580,12 @@ ok(v9.meter === '' && v9.sure === false, 'อ่านซ้ำได้ 9 ห�
   T.G._net = (u) => /generativelanguage/.test(u) ? { getResponseCode: () => 429, getContentText: () => '{"error":{"message":"PerDay"}}' } : N;
   const q = post(T.G, { key: K, fn: 'readPhoto', args: { b64s: ['AAAA', 'BBBB'] } });
   ok(!q.ok && /^BATCHOFF/.test(q.error), 'AI หลักหมด = BATCHOFF ให้หน้าแอปอ่านทีละรูป (ตัวสำรองรับทีละรูป): ' + q.error);
-  ok(T.G.VER === 29, 'VER 29');
+  ok(T.G.VER >= 29, 'VER 29+');
+}
+{ const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g';
+  T.G._net = (u, o) => /generativelanguage/.test(u) ? { getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: /digits/.test(o.payload) ? '{"digits":["4","4","0","0","6","4","6","7"],"meter":"44006467","sure":true}' : '{"meter":"44006467","sure":true,"part":"44006467","more":["440012345678"]}' }] } }] }) } : { getResponseCode: () => 404, getContentText: () => '{}' };
+  const a = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA' } }).data, v = post(T.G, { key: K, fn: 'readPhoto', args: { b64: 'AAAA', verify: 1 } }).data;
+  ok(a.meter === '44006467' && a.sure && !a.more.length && v.meter === '44006467' && v.sure && T.G.VER === 30, 'เลขเครื่องวัดขึ้นต้น 4400 (8 หลัก) อ่านได้ · ใบสั่งงาน 12 หลักไม่รับ · VER 30: ' + JSON.stringify([a, v]));
 }
 
 { const T = world(), K = T.G.setup(); T.props.GEMINI_KEY = 'g'; const i1 = post(T.G, { key: K, fn: 'info' }).data; T.props.CENTRAL_NAME = 'บอส'; const i2 = post(T.G, { key: K, fn: 'info' }).data;

@@ -207,7 +207,7 @@ function imgSmall(file,max,q){return new Promise(ok=>{const u=URL.createObjectUR
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
 
 // ---- อ่านเลขจากใบปลด 2 (วาง/พิมพ์ · Excel · CSV · PDF · รูป) ----
-function nums(t){const seen={},out=[];(thDig(t).match(/\d+/g)||[]).forEach(x=>{const m=m8(x);if(/^\d{8}$/.test(m)&&!/^4400/.test(m)&&!seen[m]){seen[m]=1;out.push(m)}});return out}
+function nums(t){const seen={},out=[];(thDig(t).match(/\d+/g)||[]).forEach(x=>{const m=m8(x);if(/^\d{8}$/.test(m)&&!seen[m]){seen[m]=1;out.push(m)}});return out}
 function cnt(){const e=$('inT');if(!e)return;S.inTxt=e.value;const n=nums(e.value).length;$('cntT').textContent=n?'พบเลขเครื่องวัด '+n+' เลข':''}
 function addNums(a){const e=$('inT'),have=nums(e.value),add=a.filter(x=>have.indexOf(x)<0);if(add.length)e.value=(e.value.trim()?e.value.trim()+'\n':'')+add.join('\n');cnt();return add.length}
 function msg(t){const e=$('msg');if(e)e.innerHTML=t}
@@ -218,11 +218,11 @@ function canonWho(v){v=fnClean(v).slice(0,40);const ks={};wk().forEach(w=>ks[w]=
 let LENBAD=[];   // ช่องเลขเครื่องวัดในไฟล์ที่ไม่ใช่ 8 หลัก (ไม่นำมาใช้ · แจ้งให้ดู)
 const MHEAD=/เครื่องวัด|มิเตอร์|มิเตอ|หมายเลขเครื่อง|meter|PEA\s*No/i;
 function fromTable(rows){rows=rows.map(r=>Array.from(r||[],c=>c==null?'':String(c)));let hc=-1,hr=-1;rows.slice(0,40).some((r,i)=>r.some((c,j)=>{if(MHEAD.test(c)&&!/ใกล้เคียง|ยี่ห้อ|ขนาด|ชนิด|แบบ|รุ่น/.test(c)&&c.length<40){hr=i;hc=j;return true}return false}));
- if(hc<0){const cnt={};rows.forEach(r=>r.forEach((c,j)=>{const t=mnum(c);if(/^\d{8}$/.test(t)&&!/^4400/.test(t))cnt[j]=(cnt[j]||0)+1}));const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+ if(hc<0){const cnt={};rows.forEach(r=>r.forEach((c,j)=>{const t=mnum(c);if(/^\d{8}$/.test(t))cnt[j]=(cnt[j]||0)+1}));const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
   if(best!=null&&cnt[best]>=3){hc=+best;hr=rows.findIndex(r=>/^\d{8}$/.test(mnum(r[hc]||'')))-1}}
  if(hc>=0){const H=rows[hr]||[],col=re=>H.findIndex((h,j)=>j!==hc&&re.test(h||'')),cw=col(/พนักงาน|ผู้ปฏิบัติ|ผู้รับผิดชอบ|ช่าง|ผู้ส่ง|ผู้ตัด|ผู้ปลด/),cm=col(/MRU|สายจด/i),ct=col(/ทริป|trip/i),dc=H.map((h,j)=>j!==hc&&/ชื่อ|ที่อยู่|ที่ตั้ง|บ้านเลขที่|ซอย|ถนน|แขวง|เขต|บัญชี|CA|สาย|ทริป/i.test(h||'')&&!/ใกล้เคียง|เครื่องวัด/.test(h)&&j!==cw&&j!==cm&&j!==ct?j:-1).filter(j=>j>=0);
 
-  const got=[],gs={};rows.slice(hr+1).forEach(r=>{const z=mnum(r[hc]||''),ms=nums(r[hc]||'');if(!ms.length&&/^\d{8}$/.test(z)&&!/^4400/.test(z))ms.push(z);const m=ms[0];ms.forEach(x=>{if(!gs[x]){gs[x]=1;got.push(x)}});if(!m){if(z.length>=5&&z.length<=12&&!/^4400/.test(z))LENBAD.push(String(r[hc]).trim().slice(0,20));return}const t=dc.map(j=>String(r[j]==null?'':r[j]).trim()).filter(Boolean).join(' · ').slice(0,140);if(t)S.info[m]=t;
+  const got=[],gs={};rows.slice(hr+1).forEach(r=>{const z=mnum(r[hc]||''),ms=nums(r[hc]||'');if(!ms.length&&/^\d{8}$/.test(z))ms.push(z);const m=ms[0];ms.forEach(x=>{if(!gs[x]){gs[x]=1;got.push(x)}});if(!m){if(z.length>=5&&z.length<=12&&!/^4400/.test(z))LENBAD.push(String(r[hc]).trim().slice(0,20));return}const t=dc.map(j=>String(r[j]==null?'':r[j]).trim()).filter(Boolean).join(' · ').slice(0,140);if(t)S.info[m]=t;
    if(cw>=0&&String(r[cw]||'').trim())S.own[m]=canonWho(r[cw]);if(cm>=0&&String(r[cm]||'').trim())S.mru[m]=String(r[cm]).replace(/\s/g,'').toUpperCase();if(ct>=0&&tIx(r[ct])>=0)S.tripOf[m]=norm(r[ct])});
   return got}
  return nums(rows.map(r=>r.join(' ')).join('\n')).filter(m=>m.length===8)}
@@ -914,7 +914,7 @@ meShow();tab('pc');pcInit();
 if(!api()||!LS('key'))setTimeout(()=>openSet('ครั้งแรก: ใส่ชื่อ รหัสทีม และลิงก์เว็บแอป'),300);else loadInfo();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // แจ้งเมื่อมีแอปรุ่นใหม่ (ไม่ต้องกด Ctrl+F5 เอง) — เปลี่ยน BUILD ทุกครั้งที่แก้หน้านี้
-const BUILD='2026-12-18a';
+const BUILD='2026-12-22a';
 async function upChk(){if(!/^https?:/.test(location.protocol)||$('upBar'))return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
  if(m&&m[1]!==BUILD){const d=document.createElement('div');d.id='upBar';d.className='upb';d.innerHTML='🆕 มีแอปรุ่นใหม่ — <b>กดตรงนี้เพื่อโหลด</b>';d.onclick=()=>{if(S.busy&&!confirm('กำลังอ่านรูปอยู่ ถ้าโหลดใหม่ตอนนี้จะหยุดอ่าน (รูปที่ตั้งชื่อแล้วไม่หาย) โหลดเลยไหม?'))return;location.reload()};document.body.appendChild(d)}}catch(e){}}
 setTimeout(upChk,4000);setInterval(upChk,30*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk()});
