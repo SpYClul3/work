@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b24">
+<meta name="robots" content="noindex,nofollow">
+<title>คัดงานปลด - ใส่สาย - ศิวภัทร ไฟฟ้า เซอร์วิส</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png"><link rel="apple-touch-icon" href="../icon-180-apple.png">
+<style>
+@font-face{font-family:Kanit;font-style:normal;font-weight:400;font-display:swap;src:url(../meter/fonts/kanit-400-thai.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Kanit;font-style:normal;font-weight:400;font-display:swap;src:url(../meter/fonts/kanit-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Kanit;font-style:normal;font-weight:500;font-display:swap;src:url(../meter/fonts/kanit-500-thai.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Kanit;font-style:normal;font-weight:500;font-display:swap;src:url(../meter/fonts/kanit-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Kanit;font-style:normal;font-weight:600;font-display:swap;src:url(../meter/fonts/kanit-600-thai.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Kanit;font-style:normal;font-weight:600;font-display:swap;src:url(../meter/fonts/kanit-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg:#050b24;--b:#1d3a8a;--t:#e8eeff;--m:#a3b4e0;--blue:#1e6bff;--cy:#22b8ff;--go:#5cf29a;--out:#ff9c9c;--chk:#ffd23a;--wait:#8fd0ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}body{background:radial-gradient(1200px 600px at 70% -10%,#1b2a7a55,transparent),var(--bg);color:var(--t);font-family:Kanit,'Noto Sans Thai',Thonburi,Tahoma,sans-serif;font-size:16px;line-height:1.55;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+input,textarea{background:#071437;border:1px solid #2a4aaa;border-radius:9px;padding:8px 10px;min-width:0}
+.wrap{max-width:1280px;margin:0 auto;padding:12px 12px 48px}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--b);border-radius:14px;background:linear-gradient(90deg,#0a1a5a,#2a1a58 70%,#7a3a5a)}
+header img{width:48px;height:48px;border-radius:12px}
+h1{flex:1;font-size:20px;font-weight:600;line-height:1.3}h1 small{display:block;font-size:14px;color:#ffd23a;font-weight:500}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tab,.btn{background:#0f2163;border:1px solid #2a4aaa;border-radius:10px;padding:8px 14px}
+.tab.on,.btn.f{background:#1e5fe0;border-color:#5a9aff;color:#fff;font-weight:500}
+.btn.big{font-size:19px;padding:11px 24px}.btn.sm{padding:4px 11px;font-size:14.5px}
+.card{background:#0a1646;border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.dpl{color:var(--m);font-size:14.5px}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.box{border:1px solid #2a4aaa;border-radius:12px;padding:12px;background:#0b1a5a;display:flex;flex-direction:column;gap:6px;min-width:0}
+.box.drag{border-color:var(--cy);background:#12308a}
+.box h2{font-size:17px;font-weight:600;line-height:1.35}.box .n{font-size:17px}.box .n b{font-size:26px;font-weight:600}
+.box textarea{width:100%;height:170px;font-size:15px;line-height:1.6;white-space:pre;overflow:auto;resize:vertical}
+.bad{color:#ffc4a0}.ms{font-size:14.5px}
+.warn{background:#3a2a05;border:1px solid #a07c18;border-radius:10px;padding:9px 12px;margin:10px 0}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.k{border:1px solid #2a4aaa;border-radius:12px;padding:10px;text-align:center;background:#0b1a5a;color:var(--t);width:100%}
+.k b{display:block;font-size:36px;font-weight:600;line-height:1.15}.k.on{outline:2px solid #fff}
+.go b,.go .hd{color:var(--go)}.out b{color:var(--out)}.chk b{color:var(--chk)}.wait b{color:var(--wait)}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:16px;margin-top:8px}th,td{border-bottom:1px solid #20357a;padding:7px 8px;text-align:left;vertical-align:top}th{color:var(--m);font-weight:500;font-size:14.5px;white-space:nowrap}
+td.m{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}td .nt{display:block;font-size:14px;color:#ffe3a0}
+tr.g td{background:#102470;font-weight:500}
+.empty{color:var(--m);text-align:center;padding:24px}
+#q{font-size:34px;font-weight:600;letter-spacing:3px;text-align:center;width:100%;max-width:440px;padding:10px}
+#v{border-radius:16px;padding:22px;text-align:center;margin-top:12px;border:2px solid #2a4aaa;background:#0b1a5a;min-height:170px}
+#v .t{font-size:40px;font-weight:600;line-height:1.25}#v .d{font-size:19px}
+#v.go{background:#0b3a22;border-color:var(--go)}#v.out{background:#3a0c18;border-color:var(--out)}#v.chk{background:#3a2a05;border-color:var(--chk)}#v.wait{background:#0d2f5a;border-color:var(--wait)}
+.help{line-height:1.8}.help h3{margin:14px 0 4px;font-weight:600}.help ol,.help ul{padding-left:24px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0f2163;border:1px solid #5a9aff;border-radius:10px;padding:9px 16px;z-index:40;display:none;max-width:92vw;text-align:center}#toast.err{background:#5a1020;border-color:#ff8b8b}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}.modal.show{display:flex}
+.modal .in{background:#0a1646;border:1px solid var(--b);border-radius:14px;padding:16px;width:min(440px,100%)}.modal input{width:100%;margin:4px 0 8px}
+#pr{display:none}
+@media(max-width:640px){.sum{grid-template-columns:repeat(2,1fr)}#v .t{font-size:30px}}
+@media print{@page{size:A4;margin:12mm}html,body{background:#fff;color:#000}.wrap,#toast,.modal{display:none!important}#pr{display:block;font-size:12pt}#pr h2{font-size:16pt}#pr h3{font-size:13pt;margin-top:10pt}#pr table{font-size:11.5pt}#pr th,#pr td{border:1px solid #777;color:#000;padding:4px 6px}#pr tr{break-inside:avoid}#pr tr.g td{background:#eee}#pr thead{display:table-header-group}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="../icon-192.png" alt="" onerror="this.remove()"><h1>คัดงานปลด - ใส่สาย<small>ศิวภัทร ไฟฟ้า เซอร์วิส</small></h1></header>
+<nav class="tabs" id="tabs"></nav>
+<main id="body"></main>
+</div>
+<div class="modal" id="kM"><form class="in" onsubmit="keySave(event)"><h2 style="font-size:18px">🔑 รหัสทีม</h2><p class="dpl">ให้ AI อ่านรูป/PDF ต้องใช้รหัสทีมของแอปตรวจรูปใบปลดสาย (ใส่ครั้งเดียว ใช้ร่วมกันทั้งสองแอปในเครื่องนี้)</p>
+<label for="kIn" class="dpl">รหัสทีม</label><input id="kIn" type="password" autocomplete="off"><div class="bad" id="kMsg"></div><div class="row"><button class="btn f">บันทึก</button><button type="button" class="btn" onclick="$('kM').classList.remove('show')">ปิด</button></div></form></div>
+<div id="toast" role="status"></div>
+<div id="pr"></div>
+<script>
+// ===== ลิงก์เซิร์ฟเวอร์ของแอปตรวจรูปใบปลดสาย (ใช้แค่ให้ AI อ่านเลขจากรูป/PDF · ไม่เก็บข้อมูล) =====
+const API_URL='https://script.google.com/macros/s/AKfycbyXrHq_IvbhqxSLWIOAWBakIoUpJaxBIZuW0wcbG6-wd8MxHcsa876XvVYzhYAbik1O/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);return true}catch(e){return false}};
+let TT;function toast(t,bad){const e=$('toast');e.textContent=t;e.className=bad?'err':'';e.style.display='block';clearTimeout(TT);TT=setTimeout(()=>e.style.display='none',bad?5000:2600)}
+
+// ===== เลขเครื่องวัด / บ้านเลขที่ (กฎเดียวกับหน้า "ติดตามใส่สาย" ของแอปหลัก) =====
+const thd=s=>String(s==null?'':s).replace(/[๐-๙]/g,c=>'๐๑๒๓๔๕๖๗๘๙'.indexOf(c));
+const tidy=s=>String(s==null?'':s).replace(/[|\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();
+const m8=d=>d.length>8&&/^0+$/.test(d.slice(0,-8))?d.slice(-8):d;
+const isM=m=>/^\d{8}$/.test(m)&&!/^0{8}$/.test(m);
+const hnrm=s=>thd(s).replace(/\s+/g,'').replace(/^(บ้านเลขที่|เลขที่|บ้าน)/,'').replace(/[.,\-]+$/,'').toUpperCase();
+function hPart(s){const k=hnrm(s);if(!k)return{k:''};const n=k.match(/^\d+(?:[\/\-]\d+)*/);return n?{k,n:n[0]}:{k,p:1,n:(k.match(/\d+/g)||[]).sort((a,b)=>b.length-a.length)[0]||''}}
+function hSame(a,b){const x=hPart(a),y=hPart(b);if(!x.k||!y.k||x.k===y.k)return true;if(x.p&&y.p)return !x.n||!y.n||x.n===y.n;return !!x.n&&x.n===y.n}
+function near1(a,b){if(a===b||a.length!==b.length)return false;const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i]){d.push(i);if(d.length>2)return false}
+ return d.length===1||(d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])}
+const DATE=/(^|[^\d\/\-])\d{1,2}[\/\-]\d{1,2}[\/\-](?:\d{4}|\d{2})(?![\d\/])/g;
+const houseIn=s=>{s=thd(s).replace(/\s*\/\s*/g,'/');const m=s.match(/(?:บ้านเลขที่|เลขที่บ้าน|บ้าน)\s*[:：]?\s*(\d+(?:[\/\-]\d+)*)/);if(m)return m[1];return (s.replace(DATE,'$1 ').match(/(?:^|[^\d\/])(\d{1,5}(?:\/\d+)+)(?![\d\/])/)||[])[1]||''};
+const addrHouse=s=>{const x=thd(s).replace(/\s*\/\s*/g,'/').trim().match(/^(?:บ้านเลขที่|เลขที่)?\s*(\d+(?:[\/\-]\d+)*)/);return x?x[1]:houseIn(s)};
+
+// ===== อ่านรายการ → แถวมาตรฐาน {m เครื่องวัด, h บ้านเลขที่, t ชื่อ/ที่อยู่, trip, mru} · {bad} = เลขไม่ครบ 8 หลัก =====
+const MPFX=/^(37|42|44|47|55|95|96|97)/;
+function parseLine(l){l=thd(l).trim();if(!l)return[];
+ if(l.indexOf('|')>=0){const c=l.split('|').map(x=>x.trim()),m=m8(c[0].replace(/\D/g,''));if(!isM(m))return /\d/.test(c[0])?[{bad:l}]:[];
+  const r={m,h:c[1]||'',t:c[2]||'',trip:'',mru:''};c.slice(3).forEach(x=>{const a=x.match(/^ทริป\s*(\S+)/),b=x.match(/^MRU\s*(\S+)/i);if(a)r.trip=a[1];if(b)r.mru=b[1]});return[r]}
+ const mr=(l.match(/MRU\s*:?\s*([0-9A-Z]{6,12})/i)||[])[1]||'',tr=(l.match(/ทริป(?:งาน)?\s*:?\s*(\d{1,4})/)||[])[1]||'';
+ const b=l.replace(/MRU\s*:?\s*[0-9A-Z]+/ig,' ').replace(/ทริป(?:งาน)?\s*:?\s*\d{1,4}/g,' ');
+ let ms=[...new Set((b.match(/\d+/g)||[]).map(m8).filter(isM))];
+ if(!ms.length)return /^\D{0,20}(\d{6,7}|\d{9})(?!\d)/.test(b)&&!/บัญชี|CA|โทร/i.test(b)?[{bad:l}]:[];
+ let h=houseIn(b);
+ if(ms.length>1&&(h||/[ก-๙a-z]/i.test(b))){const k=ms.filter(x=>MPFX.test(x));ms=[(k.length?k:ms)[0]]}
+ if(ms.length>1)return ms.map(m=>({m,h:'',t:'',trip:tr,mru:mr}));
+ const i=b.indexOf(ms[0]);if(!h)h=(b.slice(i+8).replace(DATE,'$1 ').match(/^[\s,;:.\-]*(\d{1,4})(?![\d\/])/)||[])[1]||'';
+ return[{m:ms[0],h,t:(x=>h&&x.startsWith(h)&&!/^[\d\/]/.test(x.slice(h.length))?x.slice(h.length).trim():x)(tidy(b.slice(i+8).replace(/[,;]+/g,' '))).slice(0,140),trip:tr,mru:mr}]}
+const MHEAD=/เครื่องวัด|มิเตอร์|มิเตอ|หมายเลขเครื่อง|meter/i,MNOT=/ใกล้เคียง|ยี่ห้อ|ขนาด|ชนิด|แบบ|รุ่น|รหัสเครื่องวัด/;
+const T_CUT=/ปลด|ถอด|งดจ่าย|ตัด/,T_CON=/ใส่สาย|ต่อกลับ|ต่อสาย|ต่อไฟ/;
+// box: A = งานปลดที่จ่ายแล้ว, B = งานใส่สาย, C = ปลดจริง · ไฟล์ที่มีคอลัมน์ "ประเภทงาน" ปนกัน จะเอาเฉพาะประเภทที่ตรงช่อง
+function fromRows(rows,box){rows=rows.map(r=>Array.from(r||[],c=>c==null?'':String(c)));let hr=-1,hc=-1;
+ rows.slice(0,40).some((r,i)=>{const j=r.findIndex(c=>c.length<40&&MHEAD.test(c)&&!MNOT.test(c)&&!/\d{8}/.test(thd(c)));if(j<0||r.filter(c=>c.trim()).length<2&&!rows[i+1])return false;hr=i;hc=j;return true});
+ const out=[];let skip=0;
+ if(hr<0){parseText(rows.map(r=>r.filter(c=>c!=='').join('\t')).join('\n'),1).forEach(x=>out.push(x));return{recs:out,skip}}
+ const H=rows[hr],col=re=>H.findIndex((h,j)=>j!==hc&&re.test(h)&&!MHEAD.test(h)),ch=col(/บ้านเลขที่|เลขที่บ้าน|^\s*บ้าน\s*$/),ca=col(/ที่อยู่|สถานที่|ที่ตั้ง/),cm=col(/MRU|สายจด/i),ct=col(/ทริป|trip/i),cy=col(/ประเภท/),
+  ds=H.map((h,j)=>j!==hc&&j!==ch&&/ชื่อ|ที่อยู่|สถานที่|ที่ตั้ง|ซอย|ถนน|แขวง|ผู้ใช้ไฟ/.test(h)?j:-1).filter(j=>j>=0);
+ rows.slice(hr+1).forEach(r=>{const z=thd(r[hc]||'').trim(),m=m8(z.replace(/\.0+$/,'').replace(/\D/g,''));if(!m)return;const ty=cy>=0?r[cy]||'':'';
+  if(ty&&(box==='B'?T_CUT.test(ty)&&!T_CON.test(ty):T_CON.test(ty))){skip++;return}
+  const t=ds.map(j=>tidy(r[j])).filter(Boolean).join(' ').slice(0,140),h=tidy(ch>=0?r[ch]:'')||(ca>=0?addrHouse(r[ca]||''):'');
+  if(!isM(m)){out.push({bad:'? '+tidy(z)+' | '+h+' | '+t});return}
+  out.push({m,h,t,trip:ct>=0?tidy(thd(r[ct])).replace(/\D/g,''):'',mru:cm>=0?tidy(r[cm]).replace(/[\s-]/g,'').toUpperCase():''})});
+ return{recs:out,skip}}
+function parseText(t,noTable,box){const L=String(t||'').split(/\r?\n/);
+ if(!noTable&&L.length>1){const sep=['\t',',',';'].find(s=>L.slice(0,40).some(l=>{const c=l.split(s);return c.length>1&&!/\d{8}/.test(thd(l))&&c.some(x=>x.length<40&&MHEAD.test(x)&&!MNOT.test(x))}));if(sep)return fromRows(csvRows(L.join('\n'),sep),box).recs}
+ const out=[];L.forEach(l=>{const r=parseLine(l),p=out[out.length-1];if(!r.length&&p&&!p.bad&&!p.h&&/(บ้านเลขที่|เลขที่บ้าน)/.test(l))p.h=houseIn(l);r.forEach(x=>out.push(x))});return out}
+function csvRows(t,sep){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"'&&c==='')q=true;else if(x===sep){r.push(c);c=''}else if(x==='\n'){r.push(c);R.push(r);r=[];c=''}else if(x!=='\r')c+=x}r.push(c);R.push(r);return R}
+const toLine=r=>r.bad?(/^\?/.test(r.bad)?r.bad:'? '+tidy(r.bad)):[r.m,tidy(r.h),tidy(r.t),r.trip?'ทริป '+r.trip:'',r.mru?'MRU '+r.mru:''].join(' | ').replace(/(\s\|\s*)+$/,'');
+
+// ===== คัดงาน =====
+// ใส่สาย 1 ใบ → go ต้องไปใส่ · out คัดออก (มีใบปลดที่จ่ายแล้วตรงกัน = สายยังไม่ถูกปลด) · chk ต้องดูเอง
+// หลักปลอดภัย: ปลดจริงแล้ว = ต้องไปใส่เสมอ · ไม่แน่ใจ = ไม่คัดออกเอง
+function uniq(recs){const M=new Map();let dup=0;const bad=[];recs.forEach(r=>{if(r.bad){bad.push(r.bad);return}const o=M.get(r.m);if(!o){M.set(r.m,Object.assign({},r));return}dup++;if(!hSame(o.h,r.h))o.h2=r.h;['h','t','trip','mru'].forEach(k=>{if(!o[k])o[k]=r[k]})});return{M,dup,bad}}
+function sortJobs(A,B,C,dec){dec=dec||{};const a=uniq(A),b=uniq(B),c=uniq(C),rows=[],used=new Set();
+ b.M.forEach(r=>{const x=a.M.get(r.m),k=c.M.get(r.m),o=Object.assign({},r,{st:'go',note:''});if(x){used.add(r.m);if(!o.t)o.t=x.t;if(!o.trip)o.trip=x.trip;if(!o.mru)o.mru=x.mru}if(!o.h&&(x||k))o.h=(x||k).h;
+  if(k){o.note='ปลดสายไปแล้วจริง'+(x?' (มีใบปลดที่จ่ายแล้วด้วย)':'')+(hSame(k.h,r.h)?'':' · บ้านเลขที่ในรายการปลดจริงคือ '+k.h)}
+  else if(x){const h2=r.h2||x.h2;
+   if(h2||!hSame(x.h,r.h)){o.st='chk';o.note=h2?'เครื่องวัดนี้มีบ้านเลขที่มากกว่า 1 แบบ: '+[...new Set([r.h,r.h2,x.h,x.h2].filter(Boolean))].join(' , '):'เครื่องวัดตรง แต่บ้านไม่ตรง: ใบปลด '+x.h+' / ใบใส่สาย '+r.h}
+   else{o.st='out';if(!hnrm(x.h)||!hnrm(r.h))o.note='เทียบจากเครื่องวัดอย่างเดียว (ไม่มีบ้านเลขที่ครบสองใบ)'}}
+  else{const n=[...a.M.values()].filter(y=>!b.M.has(y.m)&&!c.M.has(y.m)&&near1(y.m,r.m)),s=n.find(y=>hnrm(y.h)&&hnrm(r.h)&&hSame(y.h,r.h)),u=n.find(y=>!hnrm(y.h)||!hnrm(r.h));
+   if(s||u){const y=s||u;o.st='chk';o.near=y.m;o.note=(s?'บ้านเลขที่ตรง แต่เครื่องวัดต่างนิดเดียว':'เครื่องวัดต่างนิดเดียว และไม่มีบ้านเลขที่ให้เทียบ')+': ใบปลดคือ '+y.m}
+   else if(c.M.size)o.note='ไม่อยู่ในรายการที่ปลดจริง ควรโทรถามหรือดูหน้างานก่อน'}
+  if(o.st==='chk'){const d=dec[r.m];if(d&&d.w===o.note){o.st=d.s;o.man=1;if(d.s==='out'&&o.near)used.add(o.near);o.note+=' · เลือกเองแล้ว'}else if(o.near)used.add(o.near)}
+  rows.push(o)});
+ a.M.forEach(x=>{if(!used.has(x.m))rows.push(Object.assign({},x,{st:'wait',note:c.M.has(x.m)?'ปลดสายไปแล้วจริง รอใบใส่สาย':''}))});
+ const N={go:0,out:0,chk:0,wait:0};rows.forEach(r=>N[r.st]++);
+ return{rows,N,a,b,c,both:[...a.M.keys()].filter(m=>c.M.has(m)).length}}
+const TRIP=['400','500','600','700','800','900','42','37','100','200','300'];
+const ord=(x,y)=>{const t=v=>{const i=TRIP.indexOf(v);return i<0?99:i};return t(x.trip)-t(y.trip)||x.trip.localeCompare(y.trip)||x.mru.localeCompare(y.mru)||x.h.localeCompare(y.h,'th',{numeric:true})||x.m.localeCompare(y.m)};
+async function unzip(buf){const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('อ่านไฟล์ Excel ไม่ได้ — ถ้าเป็น .xls แบบเก่า ให้บันทึกเป็น .xlsx หรือ .csv ก่อน');
+ const n=v.getUint16(e+10,true),out={},td=new TextDecoder();let p=v.getUint32(e+16,true);
+ for(let k=0;k<n;k++){const meth=v.getUint16(p+10,true),csz=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);let name=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  const nn=name.replace(/^\//,'').toLowerCase();if(!/^xl\/(sharedstrings|worksheets\/sheet\d+)\.xml$/.test(nn))continue;name=nn.replace('sharedstrings','sharedStrings');
+  const s=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),data=u8.subarray(s,s+csz);
+  out[name]=meth===0?td.decode(data):await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+ return out}
+const unXml=s=>String(s).replace(/&#x([0-9a-f]+);/gi,(_,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(_,d)=>String.fromCodePoint(+d)).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+async function xlsx(buf){const z=await unzip(buf),ss=[];(z['xl/sharedStrings.xml']||'').replace(/<si>([\s\S]*?)<\/si>/g,(_,x)=>{ss.push(unXml((x.match(/<t[^>]*>([\s\S]*?)<\/t>/g)||[]).map(t=>t.replace(/<[^>]+>/g,'')).join('')));return ''});
+ let out=[];Object.keys(z).filter(k=>/worksheets/.test(k)).sort().forEach(k=>{const rows={};let rn=0;z[k].replace(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g,(_,ra,rb)=>{const rr=(ra.match(/\br="(\d+)"/)||[])[1];rn=rr?+rr:rn+1;let cn=0;
+  (rb||'').replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,(_,a,body)=>{const r=(a.match(/\br="([A-Z]+)\d+"/)||[]),t=(a.match(/\bt="(\w+)"/)||[])[1];
+   let c=0;if(r[1]){for(const ch of r[1])c=c*26+ch.charCodeAt(0)-64}else c=cn+1;cn=c;if(!body)return '';
+   let val=(body.match(/<v>([\s\S]*?)<\/v>/)||[])[1];if(t==='s')val=ss[+val];else if(t==='inlineStr')val=(body.match(/<t[^>]*>([\s\S]*?)<\/t>/)||[])[1];
+   (rows[rn]=rows[rn]||[])[c-1]=unXml(val==null?'':val);return ''});return ''});
+  out.push(Object.keys(rows).sort((a,b)=>a-b).map(i=>Array.from(rows[i],x=>x==null?'':String(x))))});
+ return out}
+// อ่าน Excel แบบเก่า (.xls): ไฟล์ตาราง HTML ที่ตั้งชื่อเป็น .xls · หรือ .xls จริง (BIFF8 ในไฟล์ CFB)
+function xlsOld(buf){const u8=new Uint8Array(buf),v=new DataView(buf);
+ if(!(u8[0]===0xD0&&u8[1]===0xCF&&u8[2]===0x11&&u8[3]===0xE0)){let t=new TextDecoder().decode(u8);if(/<table/i.test(t))return htmlRows(t);if(/[,\t]/.test(t))return [t.split(/\r?\n/).map(l=>l.split(/[,\t;|]/))];throw new Error('อ่านไฟล์ .xls นี้ไม่ได้ — เปิดแล้วบันทึกเป็น .xlsx หรือ .csv ก่อน')}
+ const ss=1<<v.getUint16(30,true),ms=1<<v.getUint16(32,true),cut=v.getUint32(56,true),sec=i=>512+i*ss;
+ const difat=[];for(let i=0;i<109;i++){const x=v.getUint32(76+i*4,true);if(x<0xFFFFFFFA)difat.push(x)}
+ let dn=v.getUint32(68,true),nd=v.getUint32(72,true);while(nd-->0&&dn<0xFFFFFFFA){const per=ss/4-1;for(let i=0;i<per;i++){const x=v.getUint32(sec(dn)+i*4,true);if(x<0xFFFFFFFA)difat.push(x)}dn=v.getUint32(sec(dn)+per*4,true)}
+ const fat=[];difat.forEach(s=>{for(let i=0;i<ss/4;i++)fat.push(v.getUint32(sec(s)+i*4,true))});
+ const chain=(st,f,sz,rd)=>{const out=[];let s=st,g=0;while(s<0xFFFFFFFA&&g++<1e6){out.push(rd(s));s=f[s]}const r=new Uint8Array(out.reduce((a,b)=>a+b.length,0));let o=0;out.forEach(b=>{r.set(b,o);o+=b.length});return sz!=null?r.subarray(0,sz):r};
+ const big=(st,sz)=>chain(st,fat,sz,s=>u8.subarray(sec(s),sec(s)+ss));
+ const dir=big(v.getUint32(48,true)),dv=new DataView(dir.buffer,dir.byteOffset,dir.byteLength),ents=[];
+ for(let o=0;o+128<=dir.length;o+=128){const nl=dv.getUint16(o+64,true);let nm='';for(let i=0;i<nl/2-1;i++)nm+=String.fromCharCode(dv.getUint16(o+i*2,true));ents.push({nm,type:dir[o+66],st:dv.getUint32(o+116,true),sz:dv.getUint32(o+120,true)})}
+ const wb=ents.find(e=>e.type===2&&/^(workbook|book)$/i.test(e.nm));if(!wb)throw new Error('ไม่พบข้อมูลตารางในไฟล์ .xls');
+ let data;if(wb.sz<cut){const root=ents[0],mstream=big(root.st),mf=[];const mfs=big(v.getUint32(60,true));const mv=new DataView(mfs.buffer,mfs.byteOffset,mfs.byteLength);for(let i=0;i<mfs.length/4;i++)mf.push(mv.getUint32(i*4,true));
+  data=chain(wb.st,mf,wb.sz,s=>mstream.subarray(s*ms,s*ms+ms))}else data=big(wb.st,wb.sz);
+ return biff(data)}
+function htmlRows(t){const d=new DOMParser().parseFromString(t,'text/html');return Array.from(d.querySelectorAll('table')).map(tb=>Array.from(tb.rows).map(r=>Array.from(r.cells).map(c=>c.textContent.trim())))}
+function biff(d){const v=new DataView(d.buffer,d.byteOffset,d.byteLength),sst=[],sheets=[];let cur=null,p=0,lastF=null;
+ const rk=x=>{let n;if(x&2)n=x>>2;else{const b=new DataView(new ArrayBuffer(8));b.setUint32(4,x&0xFFFFFFFC,true);n=b.getFloat64(0,true)}return x&1?n/100:n};
+ const put=(r,c,val)=>{if(!cur)return;(cur[r]=cur[r]||[])[c]=val==null?'':typeof val==='number'?(Number.isInteger(val)?String(val):String(+val.toFixed(6))):String(val)};
+ const str16=(o,lenBytes)=>{const n=lenBytes===1?d[o]:v.getUint16(o,true),fl=d[o+lenBytes];let q=o+lenBytes+1,s='';if(fl&8)q+=2;if(fl&4)q+=4;for(let i=0;i<n;i++){if(fl&1){s+=String.fromCharCode(v.getUint16(q,true));q+=2}else s+=String.fromCharCode(d[q++])}return s};
+ while(p+4<=d.length){const ty=v.getUint16(p,true),ln=v.getUint16(p+2,true),b=p+4;p=b+ln;
+  if(ty===0x0809){const kind=v.getUint16(b+2,true);if(kind===0x10){cur=[];sheets.push(cur)}else cur=null}
+  else if(ty===0x00FC){const segs=[[b,ln]];let q=p;while(q+4<=d.length&&v.getUint16(q,true)===0x003C){const l2=v.getUint16(q+2,true);segs.push([q+4,l2]);q+=4+l2}p=q;readSST(segs)}
+  else if(ty===0x00FD)put(v.getUint16(b,true),v.getUint16(b+2,true),sst[v.getUint32(b+6,true)]);
+  else if(ty===0x0203)put(v.getUint16(b,true),v.getUint16(b+2,true),v.getFloat64(b+6,true));
+  else if(ty===0x027E)put(v.getUint16(b,true),v.getUint16(b+2,true),rk(v.getUint32(b+6,true)));
+  else if(ty===0x00BD){const r=v.getUint16(b,true),c0=v.getUint16(b+2,true),n=(ln-6)/6;for(let i=0;i<n;i++)put(r,c0+i,rk(v.getUint32(b+4+i*6+2,true)))}
+  else if(ty===0x0204)put(v.getUint16(b,true),v.getUint16(b+2,true),str16(b+6,2));
+  else if(ty===0x00D6)put(v.getUint16(b,true),v.getUint16(b+2,true),str16(b+6,2));
+  else if(ty===0x0006){const r=v.getUint16(b,true),c=v.getUint16(b+2,true);if(v.getUint16(b+12,true)===0xFFFF){if(d[b+6]===0)lastF=[r,c]}else put(r,c,v.getFloat64(b+6,true))}
+  else if(ty===0x0207&&lastF){put(lastF[0],lastF[1],str16(b,2));lastF=null}}
+ function readSST(segs){let si=0,o=segs[0][0],end=segs[0][0]+segs[0][1];const n=v.getUint32(o+4,true);o+=8;
+  const nextSeg=()=>{si++;if(si>=segs.length)return false;o=segs[si][0];end=o+segs[si][1];return true};
+  const need=k=>{if(o+k>end&&o>=end)nextSeg()};
+  const skip=k=>{while(k>0){const a=Math.min(k,end-o);o+=a;k-=a;if(k>0&&!nextSeg())return}};
+  for(let i=0;i<n;i++){need(3);if(si>=segs.length)break;const cch=v.getUint16(o,true);let fl=d[o+2];o+=3;let runs=0,ext=0;
+   if(fl&8){need(2);runs=v.getUint16(o,true);o+=2}if(fl&4){need(4);ext=v.getUint32(o,true);o+=4}
+   let s='',left=cch;while(left>0){if(o>=end){if(!nextSeg())break;fl=d[o++]}const w=fl&1?2:1,can=Math.min(left,Math.floor((end-o)/w));
+    for(let k=0;k<can;k++){s+=String.fromCharCode(w===2?v.getUint16(o,true):d[o]);o+=w}left-=can;if(can===0&&left>0&&o<end)o=end}
+   skip(runs*4+ext);sst.push(s)}}
+ return sheets.map(sh=>Array.from(sh,r=>r?Array.from(r,x=>x==null?'':x):[]))}
+const readF=(f,how)=>new Promise((ok,bad)=>{const fr=new FileReader();fr.onerror=()=>bad(new Error('อ่านไฟล์ไม่ได้'));fr.onload=()=>ok(fr.result);fr[how](f)});
+
+// ===== ข้อมูลในเครื่องนี้ (ไม่ส่งไปไหน) =====
+const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},thDay=s=>{const a=s.split('-');return a[2]+'/'+a[1]+'/'+(+a[0]+543)};
+const blank=()=>({A:'',B:'',C:'',dec:{},seen:{},day:day()});
+let D=blank(),R=null,TAB='sort',SHOW='go',BUSY=false,MS={},VOICE=get('so_voice')!=='0';
+try{const x=JSON.parse(get('so_data')||'null');if(x&&typeof x==='object')D=Object.assign(blank(),x)}catch(e){}
+let FULL=false;function save(){const ok=put('so_data',JSON.stringify(D));if(!ok&&!FULL){FULL=true;toast('เครื่องนี้จำข้อมูลไม่ได้ ปิดหน้านี้แล้วรายการจะหาย',true)}}
+const BX={A:['1️⃣ ใบปลดที่จ่ายเงินแล้ว','ใบปลดที่สอบหนี้แล้วพบว่าจ่ายแล้ว และ<b>ยังไม่ได้ปลดสาย</b>'],B:['2️⃣ งานใส่สายที่ออกตอนเย็น','รายการใส่สาย/ต่อกลับทั้งหมดของวันนี้'],C:['3️⃣ บ้านที่ปลดสายไปแล้วจริง (ไม่บังคับ)','กันพลาด: บ้านในช่องนี้จะไม่ถูกคัดออกเด็ดขาด']};
+const NAME={go:'🔌 ต้องไปใส่สาย',chk:'⚠️ ต้องดูเอง',out:'✂️ คัดออก',wait:'⏳ ใบปลดที่ไม่มีงานใส่สาย'};
+const calc=()=>R=sortJobs(parseText(D.A),parseText(D.B),parseText(D.C),D.dec);
+function tab(t){TAB=t;$('tabs').innerHTML=[['sort','🧮 คัดงาน'],['paper','📄 คัดใบกระดาษทีละใบ'],['help','❔ วิธีใช้']].map(x=>`<button type="button" class="tab${x[0]===t?' on':''}" onclick="tab('${x[0]}')">${x[1]}</button>`).join('');calc();({sort:sortDraw,paper:paperDraw,help:helpDraw})[t]()}
+function sortDraw(){$('body').innerHTML=`${(D.A||D.B||D.C)&&D.day!==day()?`<div class="warn" id="old">📅 รายการในช่องเป็นของวันที่ <b>${thDay(D.day)}</b> — ถ้าจะคัดงานวันนี้ ให้ล้างก่อน <button type="button" class="btn sm f" onclick="clearAll()">🗑️ ล้างแล้วเริ่มวันใหม่</button> <button type="button" class="btn sm" onclick="D.day=day();save();sortDraw()">ใช้ต่อ</button></div>`:''}
+<div class="card"><div class="boxes">${Object.keys(BX).map(k=>`<section class="box" id="b${k}" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="drop(event,'${k}')"><h2>${BX[k][0]}</h2><div class="dpl">${BX[k][1]}</div>
+<textarea id="t${k}" aria-label="${BX[k][0]}" spellcheck="false" placeholder="วางจาก Excel / พิมพ์ / ยิงบาร์โค้ด บรรทัดละใบ&#10;เช่น 55190084 12/3" oninput="typed('${k}')" onpaste="paste(event,'${k}')"></textarea>
+<div class="n" id="n${k}"></div><div class="ms" id="m${k}" role="status">${MS[k]||''}</div>
+<div class="row" style="margin-top:auto"><button type="button" class="btn sm" onclick="$('f${k}').click()">📎 ไฟล์ Excel / PDF / รูปใบงาน</button><button type="button" class="btn sm" onclick="clr('${k}')">ล้างช่องนี้</button></div><input type="file" id="f${k}" multiple hidden accept=".xlsx,.xls,.csv,.txt,.pdf,image/*" onchange="readFiles('${k}',this.files);this.value=''"></section>`).join('')}</div>
+<div class="row"><button type="button" class="btn sm" onclick="if(confirm('ล้างรายการทั้ง 3 ช่องเพื่อเริ่มใหม่?'))clearAll()">🗑️ ล้างทั้งหมด</button><span class="dpl">ผลด้านล่างคิดใหม่ให้เองทุกครั้งที่แก้รายการ · ลากไฟล์มาวางในช่องได้</span></div></div><div id="res"></div>`;
+ Object.keys(BX).forEach(k=>$('t'+k).value=D[k]);resDraw()}
+let TY;function typed(k){D[k]=$('t'+k).value;clearTimeout(TY);TY=setTimeout(()=>{D.day=day();save();calc();if(TAB==='sort')resDraw()},250)}
+function addTo(k,recs){const have=new Set(parseText(D[k]).map(r=>r.m).filter(Boolean)),good=recs.filter(r=>r.m),nw=recs.filter(r=>r.bad||!have.has(r.m)),conf=recs.filter(r=>r.m&&have.has(r.m)&&r.h);
+ // เลขซ้ำที่มีบ้านเลขที่ ยังเติมไว้ เพื่อให้จับได้ว่าบ้านไม่ตรงกัน
+ const old=parseText(D[k]),keep=conf.filter(r=>{const o=old.find(z=>z.m===r.m);return !o.h||!hSame(o.h,r.h)});
+ const L=nw.concat(keep).map(toLine);if(L.length)D[k]=(D[k].trim()?D[k].trim()+'\n':'')+L.join('\n')+'\n';D.day=day();save();return{good:good.length,bad:recs.length-good.length,same:good.length-nw.filter(r=>r.m).length}}
+const addMsg=(r,skip)=>`✅ อ่านได้ ${r.good} ใบ${r.same?` (มีอยู่แล้ว ${r.same})`:''}${r.bad?` · <span class="bad">⚠️ เลขไม่ครบ 8 หลัก ${r.bad} แถว</span>`:''}${skip?` · ข้ามงานคนละประเภท ${skip} แถว`:''}`;
+function refresh(k){calc();if(TAB!=='sort')return;$('t'+k).value=D[k];$('m'+k).innerHTML=MS[k]||'';resDraw()}
+function paste(e,k){const t=(e.clipboardData||{getData:()=>''}).getData('text');if(!/\n|\t/.test(t.trim()))return;const el=$('t'+k);if(el.selectionStart!==el.selectionEnd)return;const recs=parseText(t,false,k);if(!recs.length)return;e.preventDefault();D[k]=el.value;MS[k]=addMsg(addTo(k,recs));refresh(k)}
+function clr(k){if(!D[k]||!confirm('ล้างรายการในช่องนี้?'))return;D[k]='';MS[k]='';save();refresh(k)}
+function clearAll(){if(BUSY)return toast('กำลังอ่านไฟล์อยู่ รอสักครู่',true);D=blank();MS={};save();tab('sort')}
+function drop(e,k){e.preventDefault();$('b'+k).classList.remove('drag');readFiles(k,e.dataTransfer.files)}
+async function readFiles(k,list){const fs=[...list];if(!fs.length)return;if(BUSY)return toast('กำลังอ่านไฟล์ก่อนหน้าอยู่ รอสักครู่',true);BUSY=true;const er=[],sum={good:0,bad:0,same:0};let skip=0,ai=0;
+ for(let i=0;i<fs.length;i++){MS[k]='⏳ กำลังอ่าน '+esc(fs[i].name)+(fs.length>1?` (${i+1}/${fs.length})`:'');if($('m'+k))$('m'+k).innerHTML=MS[k];
+  try{const r=await oneFile(fs[i],k);if(!r.recs.length)throw new Error(r.skip?'มีแต่งานคนละประเภท ('+r.skip+' แถว)':'ไม่พบเลขเครื่องวัด');const a=addTo(k,r.recs);sum.good+=a.good;sum.bad+=a.bad;sum.same+=a.same;skip+=r.skip||0;ai+=r.ai||0}catch(x){er.push(esc(fs[i].name)+': '+esc(x&&x.message||x))}}
+ BUSY=false;MS[k]=(sum.good||sum.bad?addMsg(sum,skip):'')+(ai?'<br>🤖 AI อ่านจากรูป/PDF — นับจำนวนใบจริงเทียบกับจำนวนนี้ทุกครั้ง':'')+(er.length?'<br><span class="bad">⚠️ '+er.join('<br>⚠️ ')+'</span>':'');refresh(k)}
+async function oneFile(f,k){const nm=f.name.toLowerCase(),join=sh=>sh.map(r=>fromRows(r,k)).reduce((a,b)=>({recs:a.recs.concat(b.recs),skip:a.skip+b.skip}),{recs:[],skip:0});
+ if(/\.xlsx?$/.test(nm)){const b=await readF(f,'readAsArrayBuffer'),u=new Uint8Array(b);return join(u[0]===0x50&&u[1]===0x4B?await xlsx(b):xlsOld(b))}
+ if(/\.(csv|txt)$/.test(nm)){const b=await readF(f,'readAsArrayBuffer');let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('windows-874').decode(b)}t=t.replace(/^\ufeff/,'');const L=t.split(/\r?\n/).slice(0,40),sep=['\t',',',';','|'].find(s=>L.some(l=>l.split(s).length>1&&MHEAD.test(l)));return sep?fromRows(csvRows(t,sep),k):{recs:parseText(t,1),skip:0}}
+ const pdf=/\.pdf$/.test(nm)||f.type==='application/pdf',img=/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/.test(nm);if(!pdf&&!img)throw new Error('ไม่รู้จักไฟล์ชนิดนี้');if(pdf&&f.size>10e6)throw new Error('PDF ใหญ่เกิน 10 MB');
+ const d=pdf?await readF(f,'readAsDataURL'):await imgSmall(f,2400,.9);if(!d)throw new Error('เปิดรูปไม่ได้');const r=await call('readList',{b64:d,mime:pdf?'application/pdf':'image/jpeg'}),I=r.info||{},U=r.mru||{};
+ return{ai:1,skip:0,recs:(r.meters||[]).map(m=>{const p=String(I[m]||'').split(' · '),ad=p[p.length-1];return{m,h:addrHouse(ad),t:tidy(p.join(' ')),trip:'',mru:U[m]||''}})}}
+function imgSmall(file,max,q){return new Promise(ok=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
+// รหัสทีม + บัตรเครื่อง ใช้ร่วมกับแอปตรวจรูปใบปลดสาย (sp_…)
+async function call(fn,args){if(!get('sp_key')){askKey('');throw new Error('ใส่รหัสทีมก่อน แล้วเลือกไฟล์ใหม่อีกครั้ง')}
+ let j;try{const r=await fetch(get('sp_api')||API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:get('sp_key'),tok:get('sp_tok'),fn,args,who:get('sp_me')||'แอปคัดงาน'})});j=await r.json()}catch(e){throw new Error('ต่ออินเทอร์เน็ตหรือเซิร์ฟเวอร์ไม่ได้')}
+ if(j.tok)put('sp_tok',j.tok);if(!j.ok){if(j.badKey||j.noKey)askKey(j.error||'รหัสทีมไม่ถูกต้อง');throw new Error(j.error||'ผิดพลาด')}return j.data}
+function askKey(m){$('kMsg').textContent=m;$('kM').classList.add('show');$('kIn').focus()}
+function keySave(e){e.preventDefault();const v=$('kIn').value.trim();if(!v){$('kMsg').textContent='ยังไม่ได้ใส่รหัส';return}put('sp_key',v);$('kIn').value='';$('kM').classList.remove('show');toast('บันทึกแล้ว เลือกไฟล์ใหม่อีกครั้ง')}
+
+const list=s=>R.rows.filter(r=>r.st===s).sort(ord);
+function rowsHtml(L,act,pr){let g=null;const tr=L.some(r=>r.trip),cs=(pr?6:5)+(act?1:0);return L.map((r,i)=>{let h='';const t=r.trip?'ทริป '+r.trip:'ไม่ระบุทริป';if(tr&&t!==g){g=t;h=`<tr class="g"><td colspan="${cs}">${esc(t)} · ${L.filter(x=>x.trip===r.trip).length} ราย</td></tr>`}
+ return h+`<tr>${pr?'<td>☐</td>':''}<td>${i+1}</td><td class="m">${esc(r.m)}</td><td>${esc(r.h||'-')}</td><td>${esc(r.t)}${r.note?`<span class="nt">${esc(r.note)}</span>`:''}</td><td>${esc(r.mru)}</td>${act?`<td>${act(r)}</td>`:''}</tr>`}).join('')}
+const thead=(act,pr)=>`<thead><tr>${pr?'<th>เสร็จ</th>':''}<th>ลำดับ</th><th>เครื่องวัดเลขที่</th><th>บ้านเลขที่</th><th>ชื่อ / ที่อยู่ / หมายเหตุ</th><th>MRU</th>${act?'<th></th>':''}</tr></thead>`;
+function resDraw(){const e=$('res');if(!e)return;const N=R.N,B={A:R.a,B:R.b,C:R.c};
+ Object.keys(BX).forEach(k=>{const x=B[k];$('n'+k).innerHTML=`<b>${x.M.size}</b> ใบ${x.dup?` · <span class="bad">ซ้ำ ${x.dup}</span>`:''}${x.bad.length?`<div class="bad" style="font-size:14.5px">⚠️ เลขไม่ครบ 8 หลัก ${x.bad.length} แถว ยังไม่ถูกนำมาคัด: ${esc(x.bad.slice(0,4).map(s=>s.replace(/^\?\s*/,'').split('|')[0].trim().slice(0,30)).join(', '))}${x.bad.length>4?' …':''} — แก้เลขในช่องด้านบน</div>`:''}`});
+ if(!R.b.M.size){e.innerHTML=`<div class="card empty">ใส่รายการช่อง 1 และช่อง 2 แล้วผลจะขึ้นตรงนี้</div>`;return}
+ const act=r=>r.st==='chk'?`<button type="button" class="btn sm" onclick="dec('${r.m}','out')">✂️ ใบเดียวกัน คัดออก</button> <button type="button" class="btn sm f" onclick="dec('${r.m}','go')">🔌 ต้องไปใส่สาย</button>`:r.man?`<button type="button" class="btn sm" onclick="dec('${r.m}')">↩️ เลือกใหม่</button>`:'',L=list(SHOW),nb=R.b.bad.length+R.a.bad.length+R.c.bad.length;
+ e.innerHTML=`<div class="card">${nb?`<div class="warn">⚠️ ยังมี <b>${nb}</b> แถวที่เลขเครื่องวัดไม่ครบ 8 หลัก — แก้ให้ครบก่อนใช้ผลนี้ ไม่งั้นอาจตกบ้านที่ต้องไปใส่สาย</div>`:''}${!R.a.M.size?'<div class="warn">ช่อง 1 ยังว่าง จึงยังไม่มีงานไหนถูกคัดออก</div>':''}${R.both?`<div class="warn">มี <b>${R.both}</b> เครื่องอยู่ทั้งช่อง 1 และช่อง 3 (ปลดจริงแล้ว) — แอปจะไม่คัดออก</div>`:''}
+<div>งานใส่สาย <b>${R.b.M.size}</b> ใบ = ต้องไปใส่ ${N.go} + ต้องดูเอง ${N.chk} + คัดออก ${N.out}</div>
+<div class="sum">${['go','chk','out','wait'].map(s=>`<button type="button" class="k ${s}${SHOW===s?' on':''}" aria-pressed="${SHOW===s}" onclick="SHOW='${s}';resDraw()"><b>${N[s]}</b>${NAME[s]}</button>`).join('')}</div>
+${N.chk?`<div class="warn">ยังมี <b>${N.chk}</b> ใบที่แอปไม่กล้าตัดสินเอง กดกล่อง "ต้องดูเอง" แล้วเลือกทีละใบ (ถ้ายังไม่เลือก จะพิมพ์/ส่งแยกไว้ท้ายรายการ)</div>`:''}
+<div class="row"><button type="button" class="btn f" onclick="prn()">🖨️ พิมพ์งานที่ต้องไปใส่</button><button type="button" class="btn" onclick="copy()">📋 คัดลอกข้อความ</button><button type="button" class="btn" onclick="line()">💬 ส่งเข้า LINE</button><button type="button" class="btn" onclick="csv()">📊 ไฟล์ Excel (ผลทั้งหมด)</button></div>
+${L.length?`<div class="sc"><table>${thead(1)}<tbody>${rowsHtml(L,act)}</tbody></table></div>`:`<div class="empty">ไม่มีรายการในกลุ่ม ${NAME[SHOW]}</div>`}</div>`}
+function dec(m,s){const r=R.rows.find(x=>x.m===m&&x.st!=='wait');if(!r)return;if(s)D.dec[m]={s,w:r.note.replace(/ · เลือกเองแล้ว$/,'')};else delete D.dec[m];save();calc();if(TAB==='sort')resDraw()}
+
+// ===== ส่งออก =====
+const today=()=>thDay(day());
+function text(){const f=(r,i)=>`${i+1}. ${r.m}${r.h?' บ้าน '+r.h:''}${r.t?' '+r.t:''}${r.trip?' ทริป '+r.trip:''}`,g=list('go'),c=list('chk');return `🔌 งานที่ต้องไปใส่สาย ${today()}\nรวม ${g.length} ราย\n`+g.map(f).join('\n')+(c.length?`\n\n⚠️ ต้องดูเองก่อน ${c.length} ราย\n`+c.map((r,i)=>f(r,i)+' — '+r.note).join('\n'):'')}
+async function copy(m){const t=text();try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast(typeof m==='string'?m:'คัดลอกแล้ว')}
+function line(){const u='https://line.me/R/share?text='+encodeURIComponent(text());if(u.length>6000){copy('รายการยาว: คัดลอกให้แล้ว เปิด LINE แล้วกดวางได้เลย');return}window.open(u,'_blank','noopener')}
+function csv(){const q=c=>{c=String(c==null?'':c).replace(/^[=+\-@]/,"'$&");return '"'+c.replace(/"/g,'""')+'"'},R0=[['ผลคัด','เครื่องวัดเลขที่','บ้านเลขที่','ชื่อ / ที่อยู่','ทริป','MRU','หมายเหตุ'].map(q)];
+ // ="…" กัน Excel ตัด 0 ข้างหน้า และกันแปลงบ้านเลขที่ 12/3 เป็นวันที่
+ const tx=v=>v?'"=""'+String(v).replace(/"/g,'')+'"""':'""';['go','chk','out','wait'].forEach(s=>list(s).forEach(r=>R0.push([q(NAME[s].replace(/^\S+ /,'')),tx(r.m),tx(r.h),q(r.t),q(r.trip),tx(r.mru),q(r.note)])));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+R0.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));a.download='คัดงานใส่สาย '+today().replace(/\//g,'-')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function prn(){const g=list('go'),c=list('chk'),t=L=>`<table>${thead(0,1)}<tbody>${rowsHtml(L,0,1)}</tbody></table>`;$('pr').innerHTML=`<h2>งานที่ต้องไปใส่สาย วันที่ ${today()} — ${g.length} ราย</h2>${g.length?t(g):''}${c.length?`<h3>ต้องตรวจสอบก่อน ${c.length} ราย</h3>${t(c)}`:''}`;window.print()}
+
+// ===== คัดใบกระดาษทีละใบ =====
+const VT={go:['ต้องไปใส่สาย','เก็บใบนี้ไว้'],out:['คัดออก','จ่ายแล้ว ยังไม่ได้ปลด ไม่ต้องไป'],chk:['ต้องดูเอง','วางแยกกองไว้ก่อน'],wait:['ไม่มีงานใส่สาย','ใบปลดนี้ยังไม่มีคู่']};
+function paperDraw(){$('body').innerHTML=`<div class="card">${R.b.M.size?`<p>หยิบใบงานทีละใบ <b>ยิงบาร์โค้ด</b> หรือ<b>พิมพ์เลขเครื่องวัด 4 ตัวท้าย</b>แล้วกด Enter — แอปบอกว่าใบนี้ลงกองไหน</p>
+<div class="row"><input id="q" aria-label="เลขเครื่องวัด" autocomplete="off" inputmode="numeric" placeholder="เลขเครื่องวัด" onkeydown="if(event.key==='Enter'){event.preventDefault();look()}"><button type="button" class="btn f big" onclick="look()">ดูผล</button><label><input type="checkbox" ${VOICE?'checked':''} onchange="VOICE=this.checked;put('so_voice',VOICE?'':'0')"> 🔊 พูดบอกผล</label></div><div id="v" role="status"><div class="d" style="padding-top:44px">รอเลขใบแรก</div></div><div id="left"></div>`:'<div class="empty">ใส่รายการงานใส่สายในหน้า 🧮 คัดงาน ก่อน</div>'}</div>`;if($('q')){$('q').focus();leftDraw()}}
+function find(s){const d=thd(s).replace(/\D/g,''),z=m8(d);if(z.length===8)return R.rows.filter(r=>r.m===z);if(d.length>8){const w=R.rows.filter(r=>d.indexOf(r.m)>=0);return w.length===1?w:[]}return d.length>=4?R.rows.filter(r=>r.m.endsWith(d)):null}
+function look(m){const q=$('q'),s=m||q.value,h=find(s),v=$('v');q.value='';q.focus();
+ if(h===null){v.className='';v.innerHTML='<div class="d">พิมพ์อย่างน้อย 4 ตัวท้าย</div>';return}
+ if(!h.length){v.className='chk';v.innerHTML=`<div class="t">ไม่พบ ${esc(s)}</div><div class="d">ไม่อยู่ในรายการ ตรวจเลขอีกครั้ง</div>`;say('ไม่พบเลขนี้');return}
+ if(h.length>1){v.className='';v.innerHTML='<div class="d">ลงท้ายเหมือนกันหลายใบ เลือกใบที่ตรง</div><div class="row" style="justify-content:center">'+h.map(r=>`<button type="button" class="btn big" onclick="look('${r.m}')">${r.m} · บ้าน ${esc(r.h||'-')}</button>`).join('')+'</div>';say('มีหลายใบ');return}
+ const r=h[0],t=VT[r.st];D.seen[r.m]=1;save();v.className=r.st;v.innerHTML=`<div class="t">${NAME[r.st].split(' ')[0]} ${t[0]}</div><div class="d"><b>${r.m}</b> · บ้าน ${esc(r.h||'-')} ${esc(r.t)}</div><div class="d">${esc(r.note||t[1])}</div>`;say(t[0]);leftDraw()}
+function leftDraw(){const g=list('go').concat(list('chk')),n=g.filter(r=>!D.seen[r.m]);$('left').innerHTML=`<div class="row">ใบที่ต้องไปใส่/ต้องดูเอง หยิบแล้ว <b>${g.length-n.length}</b> จาก <b>${g.length}</b> ใบ <button type="button" class="btn sm" onclick="D.seen={};save();paperDraw()">เริ่มนับใหม่</button></div>${n.length&&n.length<g.length?`<details><summary>ยังไม่ได้หยิบ ${n.length} ใบ</summary><div>${n.map(r=>r.m+' บ้าน '+esc(r.h||'-')).join('<br>')}</div></details>`:g.length&&!n.length?'<div>✅ ครบทุกใบแล้ว</div>':''}`}
+function say(t){if(!VOICE||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';u.rate=1.15;speechSynthesis.speak(u)}
+
+function helpDraw(){$('body').innerHTML=`<div class="card help"><h3>ใช้ทุกเย็น 3 ขั้น</h3><ol><li>ช่อง 1 ใส่ใบปลดที่สอบหนี้แล้วจ่ายเงินแล้ว <b>เฉพาะใบที่ยังไม่ได้ปลดสาย</b> (ใส่สะสมระหว่างวันได้ เครื่องนี้จำไว้ให้)</li><li>ช่อง 2 ใส่งานใส่สายที่ออกตอนเย็น</li><li>ดูผลด้านล่าง → พิมพ์ / ส่ง LINE ให้ทีมไปใส่สาย</li></ol>
+<h3>แอปคัดอย่างไร</h3><ul><li>เครื่องวัดตรง + บ้านเลขที่ตรง = ✂️ คัดออก</li><li>งานใส่สายที่เหลือ = 🔌 ต้องไปใส่สาย</li><li>เครื่องวัดตรงแต่บ้านไม่ตรง หรือบ้านตรงแต่เลขต่างนิดเดียว = ⚠️ ต้องดูเอง</li><li>มีเลขเครื่องวัดแต่ไม่มีบ้านเลขที่ = เทียบจากเครื่องวัดอย่างเดียว และเขียนหมายเหตุไว้</li><li>อยู่ในช่อง 3 (ปลดจริงแล้ว) = ต้องไปใส่เสมอ</li></ul>
+<h3>ใส่รายการได้ 4 วิธี</h3><ul><li><b>คัดลอกจาก Excel / Google Sheet</b> รวมหัวตารางมาวาง (แม่นที่สุด)</li><li><b>ไฟล์</b> Excel หรือ CSV ลากมาวางในช่องได้</li><li><b>เครื่องยิงบาร์โค้ด</b> คลิกในช่องแล้วยิงทีละใบ (บาร์โค้ดต้องเป็นเลขเครื่องวัด)</li><li><b>รูปถ่าย / PDF</b> ให้ AI อ่าน ใช้รหัสทีม นับจำนวนใบเทียบทุกครั้ง</li></ul>
+<h3>ข้อมูลอยู่ที่ไหน</h3><p>รายการเก็บในเครื่องนี้เท่านั้น เปลี่ยนเครื่องจะไม่เห็น · ถ้าใช้รูป/PDF เฉพาะไฟล์นั้นจะส่งไปให้ AI อ่าน · จบงานกด 🗑️ ล้างทั้งหมด</p></div>`}
+window.addEventListener('beforeunload',e=>{if(BUSY){e.preventDefault();e.returnValue=''}});
+tab('sort');
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
