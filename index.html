@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='98faa6625c32';
+window.APP_BUILD='c6a9d1abddf6';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180-apple.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -352,7 +352,7 @@ window.IMG={side:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgw
 <script>
 (window.__loaded=window.__loaded||[]).push("JS1");
 (function(){var b=document.getElementById('boot');if(b)b.style.display='none'})();
-const CLIENT_VER=30;
+const CLIENT_VER=31;
 const COL=['#1e90ff','#22d36b','#ffb02e','#9b5bff','#22b8ff','#e84aa8','#ff5a6e','#ff8a1e','#18c0a0','#c0d63a'];
 const P=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -591,6 +591,8 @@ function houseMismatch(d){if(!RECON.includes(String(d['ประเภทงา�
 let SAVE_HOUSE_OK=false;
 const DEF=['แจ็ค','บาส','เดียร์','ไมค์','เชษ','ก๊อต','เนส','เปรี้ยว'];
 const wk=()=>{const a=DB.workers.filter(r=>g(r,'สถานะ')==='ใช้งาน').map(r=>g(r,'ชื่อ')).filter(Boolean);return a.length?a:DEF};
+ 
+const WKLOG='ผู้บันทึก',wkL=()=>(DB.workers||[]).filter(r=>g(r,'สถานะ')===WKLOG).map(r=>g(r,'ชื่อ')).filter(Boolean),wkU=()=>{const a=wk();return a.concat(wkL().filter(n=>!a.includes(n)))};
 const fw=()=>[...new Set([...wk(),...DB.jobs.map(r=>g(r,'ผู้ปฏิบัติงาน')),...(DB.mru||[]).map(r=>g(r,'ผู้ปฏิบัติงาน')),...(DB.nf||[]).map(r=>g(r,'ผู้ปฏิบัติงาน')),...DB.phones.flatMap(r=>splitL(g(r,'ผู้ปฏิบัติงาน')))])].filter(Boolean);
 const dpm=()=>{const m=Object.create(null);DB.defer.filter(r=>!g(r,'ซ่อน')).forEach(r=>{const k=g(r,'เครื่องวัดเลขที่'),v=g(r,'วันที่นัดชำระ');if(!(k in m)||pts(fmtD(v))>=pts(fmtD(m[k])))m[k]=v});return m};
 const stOf=v=>{const t=pts(fmtD(v));if(!t)return'';const n=new Date();return t<new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime()?'ครบกำหนด':'ยังไม่ครบกำหนด'};
@@ -900,7 +902,7 @@ function rcHintDraw(){const el=document.getElementById('rcHint');if(!el)return [
  
 function dateHintDraw(){const el=document.getElementById('dateHint');if(!el)return;const d=iso(mDate),t=isoDay(0);
  if(!['jobs','nf','mru'].includes(kind)||!d||d===t){el.innerHTML='';return}
- const lab=d===isoDay(-1)?'เมื่อวาน':d===isoDay(1)?'พรุ่งนี้':fmtD(d);
+ const lab=d===isoDay(-1)?'เมื่อวาน':d===isoDay(1)?'พรุ่งนี้':'วัน'+['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][new Date(d+'T12:00:00').getDay()];    
  el.innerHTML='<span class="warn">📅 ลงงานของ<b>'+esc(lab)+'</b> ('+esc(fmtD(d))+')'+(SDUSED?' — ใช้วันเดียวกับรายการก่อน':'')+'</span> <button type="button" class="btn sc" onclick="setDP(mDate,isoDay(0));SDUSED=false;dateHintDraw();rcHintDraw()">เปลี่ยนเป็นวันนี้</button>'}
 function drawHomeDefer(){document.getElementById('t5').innerHTML=tbl('defer',deferSorted().slice(0,6),0,false)}
 function placeBanner(){const b=document.getElementById('mside'),home=document.getElementById('vHome');if(!b||!home)return;
@@ -1079,10 +1081,10 @@ function opUpd(kd,id,ch,quiet){
 function opDel(kd,id){
  return{t:'del',kd,id,desc:{t:'del',kd,id},go:r=>r.deleteRow(kd,(window.REMAP||{})[id]||id),apply:()=>GONE.add(id),
   ok:()=>{GONE.delete(id);toast('ลบรายการสำเร็จ')},fail:m=>{if(/ไม่มี ID/.test(String(m))){GONE.delete(id);load(true)}}}}
-function applyW(k,n){if(k==='add')DB.workers=(DB.workers||[]).filter(r=>g(r,'ชื่อ')!==n).concat({'ชื่อ':n,'สถานะ':'ใช้งาน'});else DB.workers=(DB.workers||[]).map(r=>g(r,'ชื่อ')===n?Object.assign({},r,{'สถานะ':'ลบ'}):r)}
-function opW(k,n){
- return{t:'w',desc:{t:'w',k,name:n},go:r=>k==='add'?r.addWorker(n):r.removeWorker(n),apply:()=>applyW(k,n),
-  ok:()=>toast((k==='add'?'เพิ่มรายชื่อ “':'ลบรายชื่อ “')+n+'” สำเร็จ'),fail:()=>{}}}
+function applyW(k,n,role){if(k==='add'||k==='role')DB.workers=(DB.workers||[]).filter(r=>g(r,'ชื่อ')!==n).concat({'ชื่อ':n,'สถานะ':k==='role'?role:'ใช้งาน'});else DB.workers=(DB.workers||[]).map(r=>g(r,'ชื่อ')===n?Object.assign({},r,{'สถานะ':'ลบ'}):r)}
+function opW(k,n,role){
+ return{t:'w',desc:{t:'w',k,name:n,role},go:r=>k==='add'?r.addWorker(n):k==='role'?r.addWorker(n,role):r.removeWorker(n),apply:()=>applyW(k,n,role),
+  ok:()=>toast((k==='add'?'เพิ่มรายชื่อ “':k==='role'?(role===WKLOG?'ตั้งเป็นผู้บันทึก “':'ย้ายเป็นช่าง “'):'ลบรายชื่อ “')+n+'” สำเร็จ'),fail:()=>{}}}
  
 function restoreQ(){let arr=[];try{arr=JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){}
  if(!Array.isArray(arr)||!arr.length)return;let n=0,held=0;const phs=[];
@@ -1091,7 +1093,7 @@ function restoreQ(){let arr=[];try{arr=JSON.parse(localStorage.getItem(QK)||'[]'
   if(x.t==='add'&&x.d){put(x.kd,x.d);o=opAdd(x.kd,x.d,x.d,x.lab||'บันทึก')}
   else if(x.t==='addm'&&Array.isArray(x.list)&&x.list.length){x.list.forEach(d=>put('mru',d));o=opAddM(x.list,x.txt||'')}
   else if(x.t==='upd'&&x.ch){o=opUpd(x.kd,x.id,x.ch);if(x.at)o.desc.at=x.at;o.apply();if(x.at&&Date.now()-x.at>12*3600e3){o.hold=1;held++}}    
-  else if(x.t==='w'&&x.name){o=opW(x.k,x.name);o.apply()}
+  else if(x.t==='w'&&x.name){o=opW(x.k,x.name,x.role);o.apply()}
   else if(x.t==='del'&&x.id){o=opDel(x.kd,x.id);o.apply()}
   else if(x.t==='photo'&&x.pk&&x.id){phs.push(x);n++}
   if(o){o.f=1;o.tries=0;QUE.push(o);n++}}catch(e){}});
@@ -1172,16 +1174,24 @@ const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-x
  
  
 const SDK='rb_lastdate',SDMS=3*3600e3;let SDUSED=false;
+ 
+const SDBACK=7,sdOkJ=d=>!!d&&d>=isoDay(-SDBACK)&&d<isoDay(0);
 function sdGet(k){try{const o=JSON.parse(localStorage.getItem(SDK)||'null');if(!o||o.k!==k||o.day!==isoDay(0)||Date.now()-o.t>SDMS)return '';
- if(k==='jobs'&&o.d!==isoDay(-1))return '';
+ if(k==='jobs'&&!sdOkJ(o.d))return '';
  const mx=k==='mru'?isoDay(1):isoDay(0);return o.d&&o.d<=mx?o.d:''}catch(e){return ''}}
  
-function sdSet(k,d,ty){try{if(!d||d===isoDay(0)||(k==='jobs'&&(!RECON.includes(ty)||d!==isoDay(-1))))localStorage.removeItem(SDK);else localStorage.setItem(SDK,JSON.stringify({k,d,day:isoDay(0),t:Date.now()}))}catch(e){}}
+function sdSet(k,d,ty){try{if(!d||d===isoDay(0)||(k==='jobs'&&(!RECON.includes(ty)||!sdOkJ(d))))localStorage.removeItem(SDK);else localStorage.setItem(SDK,JSON.stringify({k,d,day:isoDay(0),t:Date.now()}))}catch(e){}}
 const sdFor=k=>k==='jobs'&&!RECON.includes(mType.value)?'':sdGet(k);
 function sdApply(){if(!modal.classList.contains('show')||EDIT||window.__vOpen||!(SDUSED||iso(mDate)===isoDay(0)))return;const sd=sdFor(kind);if(sd){setDP(mDate,sd);SDUSED=true}else if(SDUSED){setDP(mDate,isoDay(0));SDUSED=false}try{dateHintDraw()}catch(e){}}
 try{mType.addEventListener('change',()=>{sdApply();try{rcHintDraw()}catch(e){}})}catch(e){}
-function openM(rec,kd){SAVE_OK={};vPendDrop();if(rec)kind=kd;mTrip.innerHTML='<option value="">— ไม่ระบุ —</option>'+tripOpts().map(t=>`<option>${esc(t)}</option>`).join('');mType.innerHTML=tp().map(t=>`<option>${esc(t)}</option>`).join('');const n=new Date();setDP(mDate,`${n.getFullYear()}-${P(n.getMonth()+1)}-${P(n.getDate())}`);mWorker.innerHTML=wk().map(wkOpt).join('');if(reqOn())mWorker.value='';setDP(mDue,iso(mDate));mruList.innerHTML=mruOpts().map(x=>`<option value="${esc(x)}">`).join('');mComp.innerHTML='<option value="">— ไม่ระบุ —</option>'+compOpts().map(x=>`<option>${esc(x)}</option>`).join('');mComp.value='';mNote.value='';mMru.value='';mNb1.value='';mNb2.value='';mMeter.value='';mHouse.value='';mTrip.value='';mPhone.value='';EDIT=null;mTitle.textContent='บันทึกข้อมูลใหม่';kTabs.style.display='';btnS.textContent='บันทึก';if(rec)fillEdit(rec,kd);setKind(kind);SDUSED=false;if(!rec&&!window.__vOpen){const sd=sdFor(kind);if(sd){setDP(mDate,sd);SDUSED=true}}MI_AUTO=null;if(window.onOpenM)onOpenM(rec,kd);modal.classList.add('show');syncLock();dateHintDraw()}
-function wRender(){wlist.innerHTML=wk().map((n,i)=>`<div class="wrow"><span>${esc(NOWK.includes(n)?n+' (ไม่ระบุ)':n)}</span><button class="ic d" title="ลบรายชื่อ" onclick="rmW(${i})">🗑</button></div>`).join('')||'<div class="empty">ยังไม่มีรายชื่อ</div>'}
+function openM(rec,kd){SAVE_OK={};vPendDrop();if(rec)kind=kd;mTrip.innerHTML='<option value="">— ไม่ระบุ —</option>'+tripOpts().map(t=>`<option>${esc(t)}</option>`).join('');mType.innerHTML=tp().map(t=>`<option>${esc(t)}</option>`).join('');const n=new Date();setDP(mDate,`${n.getFullYear()}-${P(n.getMonth()+1)}-${P(n.getDate())}`);mWorker.innerHTML=wk().map(wkOpt).join('');if(reqOn())mWorker.value='';setDP(mDue,iso(mDate));mruList.innerHTML=mruOpts().map(x=>`<option value="${esc(x)}">`).join('');mComp.innerHTML='<option value="">— ไม่ระบุ —</option>'+compOpts().map(x=>`<option>${esc(x)}</option>`).join('');mComp.value='';mNote.value='';mMru.value='';mNb1.value='';mNb2.value='';mMeter.value='';mHouse.value='';mTrip.value='';mPhone.value='';EDIT=null;mTitle.textContent='บันทึกข้อมูลใหม่';kTabs.style.display='';btnS.textContent='บันทึก';if(rec)fillEdit(rec,kd);setKind(kind);SDUSED=false;if(!rec&&!window.__vOpen){const sd=sdFor(kind);if(sd){setDP(mDate,sd);SDUSED=true}}MI_AUTO=null;TRIP_AUTO=false;if(window.onOpenM)onOpenM(rec,kd);modal.classList.add('show');syncLock();dateHintDraw()}
+ 
+let WLA=[];
+function wRender(){const T=wk();WLA=T.map(n=>[n,0]).concat(wkL().filter(n=>!T.includes(n)).map(n=>[n,1]));
+ wlist.innerHTML=WLA.map(([n,lg],i)=>`<div class="wrow"><span>${esc(NOWK.includes(n)?n+' (ไม่ระบุ)':n)}${lg?' <span class="dpl">📝 ผู้บันทึก (ไม่ใช่ช่าง)</span>':''}</span>${NOWK.includes(n)?'':`<button class="btn" style="padding:2px 8px;font-size:12px;margin-left:auto" title="${lg?'ย้ายกลับเป็นช่าง (เลือกเป็นผู้ปฏิบัติงานได้)':'คนนี้ไม่ออกงาน (ลงงานแทนช่าง) — ไม่ให้เลือกเป็นผู้ปฏิบัติงาน แต่ยังเลือกชื่อตอนเปิดแอปได้'}" onclick="roleW(${i})">${lg?'👷 เป็นช่าง':'📝 ผู้บันทึก'}</button>`}<button class="ic d" title="ลบรายชื่อ" onclick="rmW(${i})">🗑</button></div>`).join('')||'<div class="empty">ยังไม่มีรายชื่อ</div>'}
+function roleW(i){const it=WLA[i];if(!it)return;const n=it[0],to=it[1]?'ใช้งาน':WKLOG;
+ if(!confirm(it[1]?'ย้าย “'+n+'” กลับเป็นช่าง (เลือกเป็นผู้ปฏิบัติงานได้)?':'ตั้ง “'+n+'” เป็นผู้บันทึก (ไม่ใช่ช่าง)?\nจะไม่อยู่ในตัวเลือกผู้ปฏิบัติงานของฟอร์ม แต่ยังเลือกชื่อตอนเปิดแอปได้ · งานเดิมไม่เปลี่ยน'))return;
+ applyW('role',n,to);wRender();fillW();if(!run)return;toast((to===WKLOG?'ตั้ง “'+n+'” เป็นผู้บันทึก':'ย้าย “'+n+'” เป็นช่าง')+' · กำลังส่งขึ้น Sheet…');enqueue(opW('role',n,to))}
 const wkOpt=w=>`<option value="${esc(w)}">${esc(NOWK.includes(w)?'ไม่ระบุ ('+w+')':w)}</option>`;    
 function fillW(){const cur=mWorker.value;mWorker.innerHTML=wk().map(wkOpt).join('');workerBlank(kind,cur);if(!reqOn()&&(wk().includes(cur)||cur===''))mWorker.value=cur;filt();draw()}
 function wDone(d){DB=d;wRender();fillW()}
@@ -1191,8 +1201,8 @@ function addW(){const n=wNew.value.trim();if(!n)return;if(wk().includes(n)&&DB.w
  if(!run){DB.workers=wk().filter(x=>x!==n).map(x=>({'ชื่อ':x,'สถานะ':'ใช้งาน'})).concat({'ชื่อ':n,'สถานะ':'ใช้งาน'});wNew.value='';wRender();fillW();return}
  applyW('add',n);wNew.value='';wRender();fillW();toast('เพิ่มรายชื่อ “'+n+'” แล้ว · กำลังส่งขึ้น Sheet…');
  enqueue(opW('add',n))}
-function rmW(i){const n=wk()[i];if(!n||!confirm('ลบ “'+n+'” ออกจากรายชื่อ? (งานเดิมที่บันทึกไว้ไม่หาย)'))return;
- if(!run){DB.workers=wk().filter(x=>x!==n).map(x=>({'ชื่อ':x,'สถานะ':'ใช้งาน'}));wRender();fillW();return}
+function rmW(i){const n=(WLA[i]||[])[0];if(!n||!confirm('ลบ “'+n+'” ออกจากรายชื่อ? (งานเดิมที่บันทึกไว้ไม่หาย)'))return;
+ if(!run){applyW('rm',n);wRender();fillW();return}
  applyW('rm',n);wRender();fillW();toast('ลบรายชื่อ “'+n+'” แล้ว · กำลังส่งขึ้น Sheet…');
  enqueue(opW('rm',n))}
 function closeM(){EDIT=null;SAVE_OK={};vPendDrop();modal.classList.remove('show');dpk.style.display='none';syncLock();if(CKBACK){CKBACK=false;setTimeout(ckOpen,60)}}    
@@ -1393,8 +1403,62 @@ function tcAsk(d,o0){const ty=String(d['ประเภทงาน']||'').trim(
  if(window.__tcVoice){window.__tcVoice(msg,pv,use);return false}
  askBox({title:'⚠️ ทริป/บริษัทไม่ตรงกับงาน'+esc(pt),html:'เครื่อง <b>'+esc(g(d,'เครื่องวัดเลขที่'))+'</b> มีงาน'+esc(pt)+' '+esc(fmtD(g(p,'วันที่ปฏิบัติงาน')))+' ('+esc(wkName(g(p,'ผู้ปฏิบัติงาน'))||'-')+') <b>'+esc(pv)+'</b><div class="dpl">แต่กรอก <b class="warn">'+esc(mv)+'</b> — ใส่สาย/ต่อกลับ ปกติต้องตรงกับงาน'+esc(pt)+'</div>',
   alt:[{t:'ใช้ตามงาน'+pt+' ('+pv+')',f:()=>{use();SAVE_OK.tc=1;save()}}],yes:'บันทึกตามที่กรอก',no:'กลับไปแก้',onYes:()=>{SAVE_OK.tc=1;save()},onNo:()=>{SAVE_OK={};try{(df[0]==='ทริปงาน'?mTrip:mComp).focus()}catch(e){}}});return false}
+ 
+const RCTK='rb_rctoday';
+function rcTodayAsk(d){const dt=d['วันที่ปฏิบัติงาน'],ty=d['ประเภทงาน'],t=isoDay(0);
+ if(!reqOn()||SAVE_OK.rctoday||!RECON.includes(ty)||dt!==t)return true;
+ try{const o=JSON.parse(localStorage.getItem(RCTK)||'null');if(o&&o.day===t&&Date.now()-o.t<SDMS)return true}catch(e){}
+ const msg='งาน'+ty+' ลงเป็นวันนี้ '+sayD(t)+' ใช่ไหม ปกติใส่สายลงของวันก่อน';
+ if(window.__askVoice){window.__askVoice(msg,'rctoday');return false}
+ askBox({title:'📅 '+ty+'ของวันนี้ ใช่ไหม?',html:'งาน<b>'+esc(ty)+'</b> เครื่อง <b>'+esc(d['เครื่องวัดเลขที่']||'')+'</b> วันที่ปฏิบัติงาน <b class="warn">วันนี้ '+esc(fmtD(t))+'</b><div class="dpl">ปกติใส่สาย/ต่อกลับลงของวันก่อน — ถ้าเป็นงานวันอื่น กด “กลับไปเลือกวันที่”</div>',
+  yes:'ใช่ ของวันนี้',no:'กลับไปเลือกวันที่',onYes:()=>{SAVE_OK.rctoday=1;try{localStorage.setItem(RCTK,JSON.stringify({day:t,t:Date.now()}))}catch(e){}save()},onNo:()=>{SAVE_OK={};setTimeout(()=>{try{openDP(mDate)}catch(e){}},80)}});return false}
+ 
+function discOf(d){const M=nrm(d['เครื่องวัดเลขที่']),dt=dkey(d['วันที่ปฏิบัติงาน'])||'9999-99-99',dOf=r=>dkey(g(r,'วันที่ปฏิบัติงาน')||g(r,'เวลาบันทึก'))||'0000-00-00';
+ return M?(DB.jobs||[]).filter(r=>DISC.includes(g(r,'ประเภทงาน'))&&nrm(g(r,'เครื่องวัดเลขที่'))===M&&dOf(r)<=dt&&sameJob(d,r)&&!(EDIT&&g(r,'ID')===EDIT.id)).sort(jCmp):[]}
+const same3=(o0,d,ty)=>!!o0&&['เครื่องวัดเลขที่','บ้านเลขที่','วันที่ปฏิบัติงาน'].every(k=>nrm(g(o0,k))===nrm(d[k]))&&g(o0,'ประเภทงาน')===ty;
+ 
+function rcDupAsk(d,o0){const ty=String(d['ประเภทงาน']||'').trim();if(!reqOn()||SAVE_OK.rcdup||!RECON.includes(ty)||same3(o0,d,ty))return true;
+ const L=discOf(d);if(!L.length||L.some(r=>rcOf(r)===RC_WAIT))return true;
+ const p=L[L.length-1],x=rcMap().get(p)||{},q=x.by;if(x.st!==RC_DONE||!q||(EDIT&&g(q,'ID')===EDIT.id))return true;
+ const pt=g(p,'ประเภทงาน'),qt=g(q,'ประเภทงาน'),msg='งาน'+pt+'ของเครื่อง '+d['เครื่องวัดเลขที่']+' '+qt+'ไปแล้ว'+sayD(g(q,'วันที่ปฏิบัติงาน'))+' ลงซ้ำหรือเปล่า';
+ return saveAsk('rcdup','⚠️ งาน'+pt+'นี้'+qt+'ไปแล้ว','เครื่อง <b>'+esc(d['เครื่องวัดเลขที่'])+'</b> งาน'+esc(pt)+' '+esc(fmtD(g(p,'วันที่ปฏิบัติงาน')))+' ('+esc(wkName(g(p,'ผู้ปฏิบัติงาน'))||'-')+')'
+   +'<div class="dpl">'+esc(qt)+'ไปแล้ว <b>'+esc(fmtD(g(q,'วันที่ปฏิบัติงาน')))+'</b> ('+esc(wkName(g(q,'ผู้ปฏิบัติงาน'))||'-')+') บันทึกเมื่อ '+esc(g(q,'เวลาบันทึก')||'-')+'</div><div class="dpl">ลงซ้ำหรือเปล่า? ถ้าเป็นการ'+esc(ty)+'ครั้งใหม่ (มีการปลดรอบใหม่ที่ยังไม่ได้ลง) กด “บันทึก (เป็นงานใหม่)”</div>',
+   'บันทึก (เป็นงานใหม่)',msg,'ไม่บันทึกซ้ำ')}
+ 
+function pDupAsk(d,o0){const ty=String(d['ประเภทงาน']||'').trim();if(!reqOn()||SAVE_OK.dpend||ty!=='ปลด'||same3(o0,d,ty))return true;
+ const dt=dkey(d['วันที่ปฏิบัติงาน']),p=discOf(d).filter(r=>rcOf(r)===RC_WAIT&&dkey(g(r,'วันที่ปฏิบัติงาน'))!==dt).pop();if(!p)return true;
+ const msg='เครื่อง '+d['เครื่องวัดเลขที่']+' มีงาน'+g(p,'ประเภทงาน')+'ค้างอยู่ตั้งแต่'+sayD(g(p,'วันที่ปฏิบัติงาน'))+' ยังไม่ได้ใส่สาย ปลดซ้ำใช่ไหม';
+ if(window.__askVoice){window.__askVoice(msg,'dpend');return false}
+ const to=t=>()=>{mType.value=t;save()};
+ askBox({title:'⚠️ เครื่องนี้มีงานปลดค้างอยู่แล้ว',html:'เครื่อง <b>'+esc(d['เครื่องวัดเลขที่'])+'</b> บ้าน <b>'+esc(g(p,'บ้านเลขที่')||'(ว่าง)')+'</b> งาน'+esc(g(p,'ประเภทงาน'))+' <b>'+esc(fmtD(g(p,'วันที่ปฏิบัติงาน')))+'</b> ('+esc(wkName(g(p,'ผู้ปฏิบัติงาน'))||'-')+') ยังไม่ได้ใส่สาย<div class="dpl">ปลดซ้ำ หรือจริง ๆ เป็นงานใส่สาย/ถอด?</div>',
+  alt:[{t:'เปลี่ยนเป็นใส่สาย แล้วบันทึก',f:to('ใส่สาย')},{t:'เปลี่ยนเป็นถอด แล้วบันทึก',f:to('ถอด')}],yes:'บันทึกปลดซ้ำ',no:'กลับไปแก้',onYes:()=>{SAVE_OK.dpend=1;save()},onNo:()=>{SAVE_OK={}}});return false}
+ 
+ 
+ 
+function tripOf(m){const M=mkey(m);if(!M)return null;if(/^42\d{6}$/.test(M))return {t:'42',pfx:1};
+ const all=[];[['jobs','งาน'],['phones','เบอร์โทร'],['defer','ผ่อนผัน'],['nf','งานไม่พบข้อมูล']].forEach(([k,lab])=>(DB[k]||[]).forEach(r=>{if(r._arch||r._f||(EDIT&&g(r,'ID')===EDIT.id))return;if(mkey(g(r,'เครื่องวัดเลขที่'))===M&&g(r,'ทริปงาน'))all.push([r,lab])}));
+ if(!all.length)return null;all.sort((a,b)=>(pts(g(a[0],'เวลาบันทึก'))||0)-(pts(g(b[0],'เวลาบันทึก'))||0));const [r,lab]=all[all.length-1],t=g(r,'ทริปงาน');
+ return {t,r,lab,n:all.filter(x=>g(x[0],'ทริปงาน')===t).length}}
+function tripAsk(d,o0){if(!reqOn()||SAVE_OK.trip||kind!=='jobs')return true;
+ const m=d['เครื่องวัดเลขที่'],t=String(d['ทริปงาน']||'').trim();if(!m||!t)return true;
+ if(o0&&mkey(g(o0,'เครื่องวัดเลขที่'))===mkey(m)&&g(o0,'ทริปงาน')===t)return true;
+ if(RECON.includes(d['ประเภทงาน'])&&discOf(d).length)return true;
+ const e=tripOf(m);if(!e||e.t===t)return true;
+ const when=e.pfx?'':(e.lab==='งาน'?g(e.r,'ประเภทงาน')+' '+fmtD(g(e.r,'วันที่ปฏิบัติงาน')):e.lab+' '+String(g(e.r,'เวลาบันทึก')).split(',')[0]),
+  why=e.pfx?'เครื่องที่ขึ้นต้น 42 เป็นทริป 42 ทุกงาน':'เครื่องนี้เคยลงทริป '+e.t+' (ล่าสุด '+when+(e.n>1?' · ทั้งหมด '+e.n+' รายการ':'')+')';
+ const use=()=>{if(![...mTrip.options].some(o=>o.value===e.t))mTrip.insertAdjacentHTML('beforeend','<option>'+esc(e.t)+'</option>');mTrip.value=e.t};
+ if(window.__tcVoice){window.__tcVoice(why+' แต่กรอกทริป '+t,'ทริป '+e.t,use,'trip');return false}
+ askBox({title:'⚠️ ทริปไม่ตรงกับเครื่องนี้',html:'เครื่อง <b>'+esc(m)+'</b> — '+esc(why)+'<div class="dpl">แต่กรอก <b class="warn">ทริป '+esc(t)+'</b></div>',
+  alt:[{t:'ใช้ทริป '+e.t+' แล้วบันทึก',f:()=>{use();SAVE_OK.trip=1;save()}}],yes:'บันทึกตามที่กรอก (ทริป '+t+')',no:'กลับไปแก้',onYes:()=>{SAVE_OK.trip=1;save()},onNo:()=>{SAVE_OK={};try{mTrip.focus()}catch(e){}}});return false}
+ 
+let TRIP_AUTO=false;
+function tripAuto(){if(!reqOn()||EDIT||!['jobs','phones','defer','nf'].includes(kind))return;const M=mkey(mMeter.value);
+ if(/^42\d{6}$/.test(M)){if(!mTrip.value){if(![...mTrip.options].some(o=>o.value==='42'))mTrip.insertAdjacentHTML('beforeend','<option>42</option>');mTrip.value='42';TRIP_AUTO=true;try{mTrip.classList.remove('reqx')}catch(e){}}}
+ else if(TRIP_AUTO&&mTrip.value==='42'){mTrip.value='';TRIP_AUTO=false}}
+try{mMeter.addEventListener('input',tripAuto);mMeter.addEventListener('change',tripAuto)}catch(e){}
 function oldDateAsk(d){const dt=d['วันที่ปฏิบัติงาน'],ty=d['ประเภทงาน'],t=isoDay(0);
  if(SAVE_OK.olddate||!dt||dt>=t||(RECON.includes(ty)&&dt>=isoDay(-1)))return true;
+ if(reqOn()&&RECON.includes(ty)&&dt===sdGet('jobs'))return true;    
  const msg='งาน'+ty+' ลงเป็น'+sayD(dt)+' ซึ่งไม่ใช่วันนี้ ใช่ไหม';
  if(window.__askVoice){window.__askVoice(msg,'olddate');return false}
  askBox({title:'📅 ลงงานย้อนหลัง ใช่ไหม?',html:'งาน<b>'+esc(ty)+'</b> เครื่อง <b>'+esc(d['เครื่องวัดเลขที่']||'')+'</b> วันที่ปฏิบัติงาน <b class="warn">'+esc(fmtD(dt))+'</b> ไม่ใช่วันนี้ ('+esc(fmtD(t))+')'+(SDUSED?'<div class="dpl">วันที่นี้แอปใส่ให้จากรายการก่อน</div>':'')+'<div class="dpl">ถ้าเป็นงานวันนี้ กด “ใช้วันนี้”</div>',
@@ -1412,7 +1476,8 @@ if(EDIT){if(kind==='mru'&&mruTokens(mMru.value).length>1){alert('แก้ไข
  const o0=(DB[EDIT.kd]||[]).find(x=>g(x,'ID')===EDIT.id);if(kind==='jobs'&&!reqAsk(d,o0||{}))return;if(kind!=='mru'&&!saveChecks(d,o0))return;
  if(kind==='defer'&&!SAVE_OK.ddup&&o0&&(mkey(g(o0,'เครื่องวัดเลขที่'))!==mkey(m)||dkey(g(o0,'วันที่นัดชำระ'))!==dkey(d['วันที่นัดชำระ']))){const ex=deferDup(d,EDIT.id);if(ex)return saveAsk('ddup','⚠️ มีนัดชำระนี้แล้ว',ddupHtml(ex),'บันทึกซ้ำ',ddupMsg(d,ex),'ไม่บันทึกซ้ำ')}
  if(kind!=='mru'&&h&&(!o0||hnrm(g(o0,'บ้านเลขที่'))!==hnrm(h))&&!hnumAsk(h))return;
- if(kind==='jobs'&&!tcAsk(d,o0||{}))return;    
+ if(kind==='jobs'&&!tcAsk(d,o0||{}))return;
+ if(kind==='jobs'&&(!pDupAsk(d,o0||{})||!rcDupAsk(d,o0||{})||!tripAsk(d,o0||{})))return;    
  saveEdit(d);return}
 if(kind==='mru'){saveMru(d);return}
  if(kind==='jobs'&&!reqAsk(d,null))return;
@@ -1421,11 +1486,15 @@ if(kind==='mru'){saveMru(d);return}
  if(kind==='defer'&&!SAVE_OK.dext&&!SAVE_OK.ddup){const ex=deferExt(d);if(ex)return dextAsk(d,ex)}    
  if(kind==='nf'&&!SAVE_OK.nfdup){const ex=nfDup(d);if(ex)return saveAsk('nfdup','⚠️ งานไม่พบข้อมูลนี้ลงไปแล้ววันเดียวกัน',dupHtml(ex,'nf'),'บันทึกซ้ำ','งานไม่พบข้อมูลเครื่อง '+m+' ลงไปแล้ววันเดียวกัน'+(dupHM(ex)?' เมื่อ '+dupHM(ex):''),'ไม่บันทึกซ้ำ')}
  if(kind==='jobs'&&!oldDateAsk(d))return;
+ if(kind==='jobs'&&!rcTodayAsk(d))return;
  if(kind==='jobs'&&!noWkAsk(d))return;
  if(kind==='jobs'&&!SAVE_DUP_OK&&!SAVE_OK.dup){const ex=dupFind(d);if(ex){const msg='งาน'+d['ประเภทงาน']+' เครื่อง '+m+(h?' บ้าน '+h:'')+' ลงไปแล้ววันเดียวกัน'+(dupHM(ex)?' เมื่อ '+dupHM(ex):'')+(g(ex,'ผู้ปฏิบัติงาน')?' โดย'+wkName(g(ex,'ผู้ปฏิบัติงาน')):'');
   if(window.__dupVoice){window.__dupVoice(msg);return}return saveAsk('dup','⚠️ งานนี้ลงไปแล้ววันเดียวกัน',dupHtml(ex,'jobs'),'บันทึกซ้ำ',msg,'ไม่บันทึกซ้ำ')}}
+ if(kind==='jobs'&&!pDupAsk(d,null))return;
  if(kind==='jobs'&&!reconAsk(d,m,h))return;
  if(kind==='jobs'&&!tcAsk(d,null))return;
+ if(kind==='jobs'&&!rcDupAsk(d,null))return;
+ if(kind==='jobs'&&!tripAsk(d,null))return;
  if(kind!=='mru'&&d['บ้านเลขที่']&&!hnumAsk(d['บ้านเลขที่']))return;
  if(kind==='phones'&&!ptripAsk(d,m))return;    
  d.ID=uid();const kd=kind,lab={jobs:'บันทึกงาน',phones:'บันทึกเบอร์โทรศัพท์',defer:'บันทึกผ่อนผันค่าไฟ',mru:'บันทึก MRU',nf:'บันทึกงานไม่พบข้อมูล'}[kd];
@@ -1438,7 +1507,7 @@ if(kind==='mru'){saveMru(d);return}
  
  
 let CKBACK=false,CKL=[],CKF=null;
-const CKCAT=[['future','📅 วันที่ยังไม่ถึง (น่าจะเลือกผิดเดือน)'],['house','🏠 บ้านเลขที่ไม่ตรงกันระหว่างงานปลด/ถอด กับ ใส่สาย/ต่อกลับ (เครื่องวัดเดียวกัน)'],['m1','🔢 ใส่สาย/ต่อกลับที่เลขเครื่องวัดอาจพิมพ์ผิด (บ้านเดียวกับงานปลดที่ค้าง แต่เลขต่างกัน 1 ตัว)'],['tc','🧾 ทริป/บริษัทไม่ตรงกับงานปลด (เครื่องวัด+บ้านตรงกัน นับว่าใส่สายแล้ว)'],['meter','🔢 เลขเครื่องวัดผิดรูป (ไม่ใช่ 8 หลัก)'],['hnum','🏠 บ้านเลขที่เป็นเลขยาว (เลขเครื่องวัดผิดช่อง หรือเลขโฉนด)'],['phone','📞 เบอร์โทรผิดรูป / ไม่มีเบอร์ / อาจไม่ใช่เบอร์จริง'],['dup','🔁 งานลงซ้ำ (รายการเก่า)'],['nfdup','❓ งานไม่พบข้อมูลลงซ้ำ (รายการเก่า)'],['dext','⏩ ผ่อนผันที่น่าจะเป็นการขอขยายวันนัด (เครื่องเดียวกัน นัดเดือนเดียวกัน ห่างกันไม่เกิน 10 วัน)'],['ddup','💳 ผ่อนผันลงซ้ำ (เครื่องวัด + วันนัดชำระเดียวกัน)'],['pdup','📞 เบอร์โทรซ้ำ (เครื่องวัด + บ้านเดียวกัน แยกเป็น 2 รายการ)'],['nb','❓ เครื่องใกล้เคียงซ้ำกับเครื่องหลัก']];
+const CKCAT=[['future','📅 วันที่ยังไม่ถึง (น่าจะเลือกผิดเดือน)'],['house','🏠 บ้านเลขที่ไม่ตรงกันระหว่างงานปลด/ถอด กับ ใส่สาย/ต่อกลับ (เครื่องวัดเดียวกัน)'],['m1','🔢 ใส่สาย/ต่อกลับที่เลขเครื่องวัดอาจพิมพ์ผิด (บ้านเดียวกับงานปลดที่ค้าง แต่เลขต่างกัน 1 ตัว)'],['tc','🧾 ทริป/บริษัทไม่ตรงกับงานปลด (เครื่องวัด+บ้านตรงกัน นับว่าใส่สายแล้ว)'],['meter','🔢 เลขเครื่องวัดผิดรูป (ไม่ใช่ 8 หลัก)'],['hnum','🏠 บ้านเลขที่เป็นเลขยาว (เลขเครื่องวัดผิดช่อง หรือเลขโฉนด)'],['phone','📞 เบอร์โทรผิดรูป / ไม่มีเบอร์ / อาจไม่ใช่เบอร์จริง'],['dup','🔁 งานลงซ้ำ (รายการเก่า)'],['rcdup','🔁 ใส่สาย/ต่อกลับซ้ำ (งานปลดเดียวกันลงใส่สาย 2 ครั้ง ต่างวัน)'],['nfdup','❓ งานไม่พบข้อมูลลงซ้ำ (รายการเก่า)'],['dext','⏩ ผ่อนผันที่น่าจะเป็นการขอขยายวันนัด (เครื่องเดียวกัน นัดเดือนเดียวกัน ห่างกันไม่เกิน 10 วัน)'],['ddup','💳 ผ่อนผันลงซ้ำ (เครื่องวัด + วันนัดชำระเดียวกัน)'],['pdup','📞 เบอร์โทรซ้ำ (เครื่องวัด + บ้านเดียวกัน แยกเป็น 2 รายการ)'],['nb','❓ เครื่องใกล้เคียงซ้ำกับเครื่องหลัก']];
 const ckDF=kd=>kd==='mru'?'วันที่':'วันที่ปฏิบัติงาน';
 const ckMax=kd=>kd==='mru'?isoDay(1):isoDay(0);
  
@@ -1473,6 +1542,7 @@ function ckFind(){const L=[],add=(cat,kd,r,x)=>L.push(Object.assign({cat,kd,r},x
   if(s.bad.length)return add('phone',kd,r,{b:s.bad[0],f,why:'bad'});const mi=m7.length===7&&s.ok.find(t=>digs(t).includes(m7));if(mi)return add('phone',kd,r,{b:mi,f,why:'meter'});
   if(kd==='phones'&&!s.ok.length)add('phone',kd,r,{b:'',f,why:'none'})}));
  const I=dupInfo();(DB.jobs||[]).forEach(r=>{if(I.old.has(r))add('dup','jobs',r,{p:I.last.get(r)})});
+ (DB.jobs||[]).forEach(r=>{if(r._arch||!RECON.includes(g(r,'ประเภทงาน'))||I.old.has(r))return;const x=rcMap().get(r),y=x&&x.dj&&rcMap().get(x.dj);if(y&&y.by&&y.by!==r&&!I.old.has(y.by))add('rcdup','jobs',r,{p:y.by,d:x.dj})});    
  const G=new Map();(DB.nf||[]).forEach(r=>{const k=mkey(g(r,'เครื่องวัดเลขที่'))+'|'+dkey(g(r,'วันที่ปฏิบัติงาน'));if(!k.startsWith('|'))(G.get(k)||G.set(k,[]).get(k)).push(r)});
  G.forEach(a=>{if(a.length<2)return;a.sort((x,y)=>pts(g(x,'เวลาบันทึก'))-pts(g(y,'เวลาบันทึก')));a.slice(0,-1).forEach(r=>add('nfdup','nf',r,{p:a[a.length-1]}))});
   
@@ -1517,6 +1587,8 @@ function ckDraw(){const b=document.getElementById('ckBody');if(!b)return;CKL=ckF
    else if(c==='tc'){const G=ckTcGrp(x),n=w=>G.filter(j=>x.ks.some(k=>nrm(g(j,k))!==nrm(g(w,k)))).length,v=w=>x.ks.map(k=>(k==='ทริปงาน'?'ทริป ':'บริษัท ')+esc(g(w,k))).join(' · ');
     t+='<div class="dpl">งาน'+esc(g(p,'ประเภทงาน'))+' '+esc(fmtD(g(p,'วันที่ปฏิบัติงาน')))+' ('+esc(wkName(g(p,'ผู้ปฏิบัติงาน'))||'-')+') ลง <b>'+v(p)+'</b> · งานนี้ลง <b>'+v(r)+'</b></div>';
     acts=ckBtn(i,'tr','ใช้ '+v(p)+(n(p)>1?' ทุกงาน ('+n(p)+')':' กับงานนี้'),1)+ckBtn(i,'tp','ใช้ '+v(r)+(n(r)>1?' ทุกงาน ('+n(r)+')':' กับงาน'+esc(g(p,'ประเภทงาน'))))+ckBtn(i,'edit','แก้เอง')}
+   else if(c==='rcdup'){const d0=x.d;t+='<div class="dpl">งาน'+esc(g(d0,'ประเภทงาน'))+' '+esc(fmtD(g(d0,'วันที่ปฏิบัติงาน')))+' ('+esc(wkName(g(d0,'ผู้ปฏิบัติงาน'))||'-')+') '+esc(g(p,'ประเภทงาน'))+'ไปแล้ว <b>'+esc(fmtD(g(p,'วันที่ปฏิบัติงาน')))+'</b> ('+esc(wkName(g(p,'ผู้ปฏิบัติงาน'))||'-')+' · บันทึก '+esc(g(p,'เวลาบันทึก')||'-')+')</div><div class="dpl ckg">รายการนี้บันทึก '+esc(g(r,'เวลาบันทึก')||'-')+' — ลงซ้ำ ลบรายการที่วันที่ไม่ตรงความจริง · ถ้าเป็นการปลดรอบใหม่ที่ยังไม่ได้ลง ให้ลงงานปลดเพิ่ม</div>';
+    acts=ckBtn(i,'del','ลบรายการนี้ ('+esc(fmtD(g(r,'วันที่ปฏิบัติงาน')))+')',1)+ckBtn(i,'delp','ลบรายการแรก ('+esc(fmtD(g(p,'วันที่ปฏิบัติงาน')))+')')+ckBtn(i,'edit','แก้เอง')}
    else if(c==='dup'||c==='nfdup'){const df=ckDiff(x.kd,r,p);
     t+='<div class="dpl">ซ้ำกับรายการที่บันทึกเมื่อ '+esc(g(p,'เวลาบันทึก')||'-')+' (ระบบนับรายการล่าสุด)</div><div class="dpl ckg">'+(df.length?'ต่างกันที่ '+df.map(([k,a,b])=>esc(k)+' <b>'+esc(a)+'</b> · รายการล่าสุด <b>'+esc(b)+'</b>').join(' · ')+' — ดูให้แน่ใจก่อนลบ':'✓ ข้อมูลเหมือนรายการล่าสุดทุกช่อง ลบได้เลย')+'</div>';acts=ckBtn(i,'del','ลบรายการนี้')}
    else if(c==='dext'){const fm=ckFill(r,p),pr=splitL(g(r,'รูป')).length;
@@ -1618,7 +1690,8 @@ function ckAct(i,a){const x=CKL[i];if(!x)return;const id=g(x.r,'ID');
   const sid=g(M.S,'ID'),vid=g(M.V,'ID'),trip=ch['ทริปงาน']||g(M.S,'ทริปงาน');
   askBox({title:'รวมเบอร์โทรเป็นรายการเดียว',html:'<div class="askr">เครื่อง <b>'+esc(g(M.S,'เครื่องวัดเลขที่'))+'</b>'+(g(M.S,'บ้านเลขที่')||ch['บ้านเลขที่']?' บ้าน <b>'+esc(ch['บ้านเลขที่']||g(M.S,'บ้านเลขที่'))+'</b>':'')+(trip?' · ทริป <b>'+esc(trip)+'</b>':'')+'</div><div class="askr">เบอร์ <b>'+esc(M.ph)+'</b>'+(M.wk?' · '+esc(M.wk):'')+'</div><div class="dpl">แล้วลบรายการที่บันทึกเมื่อ '+esc(g(M.V,'เวลาบันทึก')||'-')+' (ประวัติการแก้ไขเก็บข้อมูลเดิมไว้)</div>',yes:'รวมเลย',no:'ยกเลิก',
    onYes:()=>{CKHIDE.add(vid);if(Object.keys(ch).length){rowUpd('phones',sid,ch,true);ckChain('phones',sid,()=>del('phones',vid,true))}else del('phones',vid,true);filt();draw();ckDraw();toast('รวมเบอร์โทรเป็นรายการเดียวแล้ว · กำลังส่งขึ้น Sheet…')}});return}
- if(a==='del'){const n=(DB[x.kd]||[]).length;del(x.kd,id);if((DB[x.kd]||[]).length<n)ckDraw()}}
+ if(a==='del'){const n=(DB[x.kd]||[]).length;del(x.kd,id);if((DB[x.kd]||[]).length<n)ckDraw();return}
+ if(a==='delp'&&x.p){const n=(DB[x.kd]||[]).length;del(x.kd,g(x.p,'ID'));if((DB[x.kd]||[]).length<n)ckDraw()}}
 function ckFixAll(){if(!run){alert('โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet');return}const a=ckFind().filter(x=>x.cat==='future');if(!a.length)return;
  const grp=new Map();a.forEach(x=>{const k=fmtD(g(x.r,ckDF(x.kd)))+' → '+fmtD(x.sug);grp.set(k,(grp.get(k)||0)+1)});
  askBox({title:'แก้วันที่ '+a.length+' รายการ',html:[...grp].map(([k,n])=>'<div class="askr">'+esc(k)+' · <b>'+n+'</b> รายการ</div>').join('')+'<div class="dpl">ส่งขึ้น Sheet ทีละรายการ และบันทึกในประวัติการแก้ไข</div>',yes:'เปลี่ยนทั้งหมด',no:'ยกเลิก',
@@ -2091,8 +2164,8 @@ function vExec(o,note,quiet){let msg='',sp='',bad=false,listen=false,sg=null;con
   else if(c==='no'&&VPEND&&VPEND.noFn){const p=VPEND;VPEND=null;p.noFn();msg='✅ '+p.noDone;sp=p.noDone}
   else if((c==='no'||c==='close')&&VPEND){const p=VPEND;VPEND=null;if(p.again)SAVE_OK={};msg=sp=p.no||'ยกเลิกแล้ว ไม่ได้ลบ'}
   else if(c==='yes'){const i=VSUG.findIndex(x=>!x.done);if(i>=0){vPick(i);vStat.textContent='คำสั่ง:';vTxt.value=o.heard;vSay('เปลี่ยนให้แล้ว');return o}msg=sp='ไม่มีอะไรให้ยืนยัน'}
-  else if(c==='save'){const vd=VDONE;VDONE='';let dupM='',hsM=null,hnM='',askM=null,tcM=null;window.__tcVoice=(x,pv,use)=>{tcM={x,pv,use}};window.__dupVoice=x=>{dupM=x};window.__houseVoice=(x,H,h)=>{hsM={x,H,h}};window.__hnumVoice=x=>{hnM=x};window.__askVoice=(x,k)=>{askM={x,k}};const wasOpen=formOn();let w0='';try{w0=wasOpen?vQuiet(()=>save()):''}finally{window.__dupVoice=null;window.__houseVoice=null;window.__hnumVoice=null;window.__askVoice=null;window.__tcVoice=null}
-   if(tcM){const {pv,use}=tcM;VPEND={again:1,fn:()=>{use();SAVE_OK.tc=1},done:'บันทึกแล้ว ใช้'+pv,ask:'ใช้'+pv,noFn:()=>{SAVE_OK.tc=1},noDone:'บันทึกแล้ว ตามที่กรอก',no:'ยกเลิกแล้ว ยังไม่ได้บันทึก'};
+  else if(c==='save'){const vd=VDONE;VDONE='';let dupM='',hsM=null,hnM='',askM=null,tcM=null;window.__tcVoice=(x,pv,use,k)=>{tcM={x,pv,use,k:k||'tc'}};window.__dupVoice=x=>{dupM=x};window.__houseVoice=(x,H,h)=>{hsM={x,H,h}};window.__hnumVoice=x=>{hnM=x};window.__askVoice=(x,k)=>{askM={x,k}};const wasOpen=formOn();let w0='';try{w0=wasOpen?vQuiet(()=>save()):''}finally{window.__dupVoice=null;window.__houseVoice=null;window.__hnumVoice=null;window.__askVoice=null;window.__tcVoice=null}
+   if(tcM){const {pv,use,k}=tcM;VPEND={again:1,fn:()=>{use();SAVE_OK[k]=1},done:'บันทึกแล้ว ใช้'+pv,ask:'ใช้'+pv,noFn:()=>{SAVE_OK[k]=1},noDone:'บันทึกแล้ว ตามที่กรอก',no:'ยกเลิกแล้ว ยังไม่ได้บันทึก'};
     msg='⚠️ '+tcM.x+' — พูดว่า “ใช่” ใช้'+pv+' หรือ “ไม่” ใช้ตามที่กรอก';sp=tcM.x+' จะใช้'+pv+' ไหม พูดว่า ใช่ หรือ ไม่';listen=true;
     sg=[{g:'p',lab:'ใช้'+pv,fn:()=>vExec({intent:'cmd',cmd:'yes',heard:''})},{g:'p',lab:'ตามที่กรอก',fn:()=>vExec({intent:'cmd',cmd:'no',heard:''})}]}
    else if(hsM){const {H,h}=hsM;VPEND={again:1,fn:()=>{mHouse.value=H;SAVE_OK.rc=1},done:'บันทึกแล้ว ใช้บ้าน '+H,ask:'ใช้บ้านเลขที่ '+H,noFn:()=>{SAVE_OK.rc=1},noDone:'บันทึกแล้ว ใช้บ้าน '+(h||'ตามที่กรอก'),no:'ยกเลิกแล้ว ยังไม่ได้บันทึก'};
@@ -2354,8 +2427,8 @@ vTxt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();vDo()
  
 function meSet_(v){window.__me=v;try{if(v)localStorage.setItem('rb_me',v);else localStorage.removeItem('rb_me')}catch(e){}}
 function meShow(){const n=meGet(),a=document.getElementById('meSide'),b=document.getElementById('meChip');if(a)a.textContent=n||'ยังไม่ได้เลือกผู้ใช้';if(b)b.textContent=n||'เลือกผู้ใช้'}
-function pickMe(force){const cur=meGet(),ws=wk();
- uList.innerHTML=(cur?`<button type="button" class="on cont" onclick="setMe(meGet())">▶ ใช้ต่อ: ${esc(cur)}</button>`:'')+(ws.length?ws.filter(n=>n!==cur).map(n=>`<button type="button" onclick="setMe(wk()[${ws.indexOf(n)}])">${esc(n)}</button>`).join(''):'<div class="dpl">ยังไม่มีรายชื่อผู้ปฏิบัติงาน — พิมพ์ชื่อด้านล่าง</div>');
+function pickMe(force){const cur=meGet(),ws=wkU();
+ uList.innerHTML=(cur?`<button type="button" class="on cont" onclick="setMe(meGet())">▶ ใช้ต่อ: ${esc(cur)}</button>`:'')+(ws.length?ws.filter(n=>n!==cur).map(n=>`<button type="button" onclick="setMe(wkU()[${ws.indexOf(n)}])">${esc(n)}</button>`).join(''):'<div class="dpl">ยังไม่มีรายชื่อผู้ปฏิบัติงาน — พิมพ์ชื่อด้านล่าง</div>');
  uIn.value=cur&&!ws.includes(cur)?cur:'';uCancel.style.display=force===true?'none':'';umodal.classList.add('show')}
 function closeMe(){umodal.classList.remove('show')}
 function setMe(v){v=String(v||'').trim();if(!v){uIn.focus();return}meSet_(v);meShow();closeMe();toast('เครื่องนี้ใช้โดย '+v);if(PINQ.length)setTimeout(pinNext,300);setTimeout(pinQFlush,700)}    
