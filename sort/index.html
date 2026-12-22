@@ -208,27 +208,34 @@ function biff(d){const v=new DataView(d.buffer,d.byteOffset,d.byteLength),sst=[]
 const readF=(f,how)=>new Promise((ok,bad)=>{const fr=new FileReader();fr.onerror=()=>bad(new Error('อ่านไฟล์ไม่ได้'));fr.onload=()=>ok(fr.result);fr[how](f)});
 
 // ===== ข้อมูลในเครื่องนี้ (ไม่ส่งไปไหน) =====
-const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},thDay=s=>{const a=s.split('-');return a[2]+'/'+a[1]+'/'+(+a[0]+543)};
+// วันทำงานเปลี่ยนตอนตี 4 (งานเย็นที่ลากเลยเที่ยงคืนยังเป็นวันเดิม)
+const day=()=>{const d=new Date(Date.now()-4*36e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},thDay=s=>{const a=s.split('-');return a[2]+'/'+a[1]+'/'+(+a[0]+543)};
 const blank=()=>({A:'',B:'',C:'',dec:{},seen:{},day:day()});
 let D=blank(),R=null,TAB='sort',SHOW='go',BUSY=false,MS={},VOICE=get('so_voice')!=='0';
 try{const x=JSON.parse(get('so_data')||'null');if(x&&typeof x==='object')D=Object.assign(blank(),x)}catch(e){}
+// วันต่อวัน: ขึ้นวันใหม่ = เริ่มว่างเอง · เก็บของวันก่อนไว้ 1 ชุด เปิดย้อนดูได้
+const has=x=>!!(x&&(x.A||x.B||x.C)),prev=()=>{try{const x=JSON.parse(get('so_prev')||'null');return has(x)?x:null}catch(e){return null}};
+function roll(force){if(BUSY||(!force&&(D.day===day()||D.keep===day())))return false;if(has(D)){delete D.keep;put('so_prev',JSON.stringify(D))}D=blank();MS={};save();return true}
+function newDay(force){if(roll(force)){tab('sort');toast('เริ่มรายการของวันนี้')}}
+function openPrev(){const x=prev();if(!x||has(D))return;D=Object.assign(blank(),x,{keep:day()});MS={};save();tab('sort')}
 let FULL=false;function save(){const ok=put('so_data',JSON.stringify(D));if(!ok&&!FULL){FULL=true;toast('เครื่องนี้จำข้อมูลไม่ได้ ปิดหน้านี้แล้วรายการจะหาย',true)}}
 const BX={A:['1️⃣ ใบปลดที่จ่ายเงินแล้ว','ใบปลดที่สอบหนี้แล้วพบว่าจ่ายแล้ว และ<b>ยังไม่ได้ปลดสาย</b>'],B:['2️⃣ งานใส่สายที่ออกตอนเย็น','รายการใส่สาย/ต่อกลับทั้งหมดของวันนี้'],C:['3️⃣ บ้านที่ปลดสายไปแล้วจริง (ไม่บังคับ)','กันพลาด: บ้านในช่องนี้จะไม่ถูกคัดออกเด็ดขาด']};
 const NAME={go:'🔌 ต้องไปใส่สาย',chk:'⚠️ ต้องดูเอง',out:'✂️ คัดออก',wait:'⏳ ใบปลดที่ไม่มีงานใส่สาย'};
 const calc=()=>R=sortJobs(parseText(D.A),parseText(D.B),parseText(D.C),D.dec);
 function tab(t){TAB=t;$('tabs').innerHTML=[['sort','🧮 คัดงาน'],['paper','📄 คัดใบกระดาษทีละใบ'],['help','❔ วิธีใช้']].map(x=>`<button type="button" class="tab${x[0]===t?' on':''}" onclick="tab('${x[0]}')">${x[1]}</button>`).join('');calc();({sort:sortDraw,paper:paperDraw,help:helpDraw})[t]()}
-function sortDraw(){$('body').innerHTML=`${(D.A||D.B||D.C)&&D.day!==day()?`<div class="warn" id="old">📅 รายการในช่องเป็นของวันที่ <b>${thDay(D.day)}</b> — ถ้าจะคัดงานวันนี้ ให้ล้างก่อน <button type="button" class="btn sm f" onclick="clearAll()">🗑️ ล้างแล้วเริ่มวันใหม่</button> <button type="button" class="btn sm" onclick="D.day=day();save();sortDraw()">ใช้ต่อ</button></div>`:''}
+function dayBar(){const p=prev();return D.day!==day()?`<div class="warn">📅 กำลังเปิดรายการของวันที่ <b>${thDay(D.day)}</b> <button type="button" class="btn sm f" onclick="newDay(1)">กลับไปวันนี้</button></div>`:`<div class="row" style="margin:0 0 10px"><b>📅 งานวันที่ ${thDay(day())}</b>${p&&!has(D)?`<button type="button" class="btn sm" onclick="openPrev()">ดูของวันที่ ${thDay(p.day)}</button>`:''}</div>`}
+function sortDraw(){$('body').innerHTML=`<div id="dayBar">${dayBar()}</div>
 <div class="card"><div class="boxes">${Object.keys(BX).map(k=>`<section class="box" id="b${k}" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="drop(event,'${k}')"><h2>${BX[k][0]}</h2><div class="dpl">${BX[k][1]}</div>
 <textarea id="t${k}" aria-label="${BX[k][0]}" spellcheck="false" placeholder="วางจาก Excel / พิมพ์ / ยิงบาร์โค้ด บรรทัดละใบ&#10;เช่น 55190084 12/3" oninput="typed('${k}')" onpaste="paste(event,'${k}')"></textarea>
 <div class="n" id="n${k}"></div><div class="ms" id="m${k}" role="status">${MS[k]||''}</div>
 <div class="row" style="margin-top:auto"><button type="button" class="btn sm" onclick="$('f${k}').click()">📎 ไฟล์ Excel / PDF / รูปใบงาน</button><button type="button" class="btn sm" onclick="clr('${k}')">ล้างช่องนี้</button></div><input type="file" id="f${k}" multiple hidden accept=".xlsx,.xls,.csv,.txt,.pdf,image/*" onchange="readFiles('${k}',this.files);this.value=''"></section>`).join('')}</div>
 <div class="row"><button type="button" class="btn sm" onclick="if(confirm('ล้างรายการทั้ง 3 ช่องเพื่อเริ่มใหม่?'))clearAll()">🗑️ ล้างทั้งหมด</button><span class="dpl">ผลด้านล่างคิดใหม่ให้เองทุกครั้งที่แก้รายการ · ลากไฟล์มาวางในช่องได้</span></div></div><div id="res"></div>`;
  Object.keys(BX).forEach(k=>$('t'+k).value=D[k]);resDraw()}
-let TY;function typed(k){D[k]=$('t'+k).value;clearTimeout(TY);TY=setTimeout(()=>{D.day=day();save();calc();if(TAB==='sort')resDraw()},250)}
+let TY;function typed(k){D[k]=$('t'+k).value;clearTimeout(TY);TY=setTimeout(()=>{save();calc();if(TAB==='sort')resDraw()},250)}
 function addTo(k,recs){const have=new Set(parseText(D[k]).map(r=>r.m).filter(Boolean)),good=recs.filter(r=>r.m),nw=recs.filter(r=>r.bad||!have.has(r.m)),conf=recs.filter(r=>r.m&&have.has(r.m)&&r.h);
  // เลขซ้ำที่มีบ้านเลขที่ ยังเติมไว้ เพื่อให้จับได้ว่าบ้านไม่ตรงกัน
  const old=parseText(D[k]),keep=conf.filter(r=>{const o=old.find(z=>z.m===r.m);return !o.h||!hSame(o.h,r.h)});
- const L=nw.concat(keep).map(toLine);if(L.length)D[k]=(D[k].trim()?D[k].trim()+'\n':'')+L.join('\n')+'\n';D.day=day();save();return{good:good.length,bad:recs.length-good.length,same:good.length-nw.filter(r=>r.m).length}}
+ const L=nw.concat(keep).map(toLine);if(L.length)D[k]=(D[k].trim()?D[k].trim()+'\n':'')+L.join('\n')+'\n';save();return{good:good.length,bad:recs.length-good.length,same:good.length-nw.filter(r=>r.m).length}}
 const addMsg=(r,skip)=>`✅ อ่านได้ ${r.good} ใบ${r.same?` (มีอยู่แล้ว ${r.same})`:''}${r.bad?` · <span class="bad">⚠️ เลขไม่ครบ 8 หลัก ${r.bad} แถว</span>`:''}${skip?` · ข้ามงานคนละประเภท ${skip} แถว`:''}`;
 function refresh(k){calc();if(TAB!=='sort')return;$('t'+k).value=D[k];$('m'+k).innerHTML=MS[k]||'';resDraw()}
 function paste(e,k){const t=(e.clipboardData||{getData:()=>''}).getData('text');if(!/\n|\t/.test(t.trim()))return;const el=$('t'+k);if(el.selectionStart!==el.selectionEnd)return;const recs=parseText(t,false,k);if(!recs.length)return;e.preventDefault();D[k]=el.value;MS[k]=addMsg(addTo(k,recs));refresh(k)}
@@ -257,7 +264,7 @@ const list=s=>R.rows.filter(r=>r.st===s).sort(ord);
 function rowsHtml(L,act,pr){let g=null;const tr=L.some(r=>r.trip),cs=(pr?6:5)+(act?1:0);return L.map((r,i)=>{let h='';const t=r.trip?'ทริป '+r.trip:'ไม่ระบุทริป';if(tr&&t!==g){g=t;h=`<tr class="g"><td colspan="${cs}">${esc(t)} · ${L.filter(x=>x.trip===r.trip).length} ราย</td></tr>`}
  return h+`<tr>${pr?'<td>☐</td>':''}<td>${i+1}</td><td class="m">${esc(r.m)}</td><td>${esc(r.h||'-')}</td><td>${esc(r.t)}${r.note?`<span class="nt">${esc(r.note)}</span>`:''}</td><td>${esc(r.mru)}</td>${act?`<td>${act(r)}</td>`:''}</tr>`}).join('')}
 const thead=(act,pr)=>`<thead><tr>${pr?'<th>เสร็จ</th>':''}<th>ลำดับ</th><th>เครื่องวัดเลขที่</th><th>บ้านเลขที่</th><th>ชื่อ / ที่อยู่ / หมายเหตุ</th><th>MRU</th>${act?'<th></th>':''}</tr></thead>`;
-function resDraw(){const e=$('res');if(!e)return;const N=R.N,B={A:R.a,B:R.b,C:R.c};
+function resDraw(){const e=$('res');if(!e)return;$('dayBar').innerHTML=dayBar();const N=R.N,B={A:R.a,B:R.b,C:R.c};
  Object.keys(BX).forEach(k=>{const x=B[k];$('n'+k).innerHTML=`<b>${x.M.size}</b> ใบ${x.dup?` · <span class="bad">ซ้ำ ${x.dup}</span>`:''}${x.bad.length?`<div class="bad" style="font-size:14.5px">⚠️ เลขไม่ครบ 8 หลัก ${x.bad.length} แถว ยังไม่ถูกนำมาคัด: ${esc(x.bad.slice(0,4).map(s=>s.replace(/^\?\s*/,'').split('|')[0].trim().slice(0,30)).join(', '))}${x.bad.length>4?' …':''} — แก้เลขในช่องด้านบน</div>`:''}`});
  if(!R.b.M.size){e.innerHTML=`<div class="card empty">ใส่รายการช่อง 1 และช่อง 2 แล้วผลจะขึ้นตรงนี้</div>`;return}
  const act=r=>r.st==='chk'?`<button type="button" class="btn sm" onclick="dec('${r.m}','out')">✂️ ใบเดียวกัน คัดออก</button> <button type="button" class="btn sm f" onclick="dec('${r.m}','go')">🔌 ต้องไปใส่สาย</button>`:r.man?`<button type="button" class="btn sm" onclick="dec('${r.m}')">↩️ เลือกใหม่</button>`:'',L=list(SHOW),nb=R.b.bad.length+R.a.bad.length+R.c.bad.length;
@@ -270,7 +277,7 @@ ${L.length?`<div class="sc"><table>${thead(1)}<tbody>${rowsHtml(L,act)}</tbody><
 function dec(m,s){const r=R.rows.find(x=>x.m===m&&x.st!=='wait');if(!r)return;if(s)D.dec[m]={s,w:r.note.replace(/ · เลือกเองแล้ว$/,'')};else delete D.dec[m];save();calc();if(TAB==='sort')resDraw()}
 
 // ===== ส่งออก =====
-const today=()=>thDay(day());
+const today=()=>thDay(D.day);
 function text(){const f=(r,i)=>`${i+1}. ${r.m}${r.h?' บ้าน '+r.h:''}${r.t?' '+r.t:''}${r.trip?' ทริป '+r.trip:''}`,g=list('go'),c=list('chk');return `🔌 งานที่ต้องไปใส่สาย ${today()}\nรวม ${g.length} ราย\n`+g.map(f).join('\n')+(c.length?`\n\n⚠️ ต้องดูเองก่อน ${c.length} ราย\n`+c.map((r,i)=>f(r,i)+' — '+r.note).join('\n'):'')}
 async function copy(m){const t=text();try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast(typeof m==='string'?m:'คัดลอกแล้ว')}
 function line(){const u='https://line.me/R/share?text='+encodeURIComponent(text());if(u.length>6000){copy('รายการยาว: คัดลอกให้แล้ว เปิด LINE แล้วกดวางได้เลย');return}window.open(u,'_blank','noopener')}
@@ -296,9 +303,10 @@ function say(t){if(!VOICE||!('speechSynthesis' in window))return;speechSynthesis
 function helpDraw(){$('body').innerHTML=`<div class="card help"><h3>ใช้ทุกเย็น 3 ขั้น</h3><ol><li>ช่อง 1 ใส่ใบปลดที่สอบหนี้แล้วจ่ายเงินแล้ว <b>เฉพาะใบที่ยังไม่ได้ปลดสาย</b> (ใส่สะสมระหว่างวันได้ เครื่องนี้จำไว้ให้)</li><li>ช่อง 2 ใส่งานใส่สายที่ออกตอนเย็น</li><li>ดูผลด้านล่าง → พิมพ์ / ส่ง LINE ให้ทีมไปใส่สาย</li></ol>
 <h3>แอปคัดอย่างไร</h3><ul><li>เครื่องวัดตรง + บ้านเลขที่ตรง = ✂️ คัดออก</li><li>งานใส่สายที่เหลือ = 🔌 ต้องไปใส่สาย</li><li>เครื่องวัดตรงแต่บ้านไม่ตรง หรือบ้านตรงแต่เลขต่างนิดเดียว = ⚠️ ต้องดูเอง</li><li>มีเลขเครื่องวัดแต่ไม่มีบ้านเลขที่ = เทียบจากเครื่องวัดอย่างเดียว และเขียนหมายเหตุไว้</li><li>อยู่ในช่อง 3 (ปลดจริงแล้ว) = ต้องไปใส่เสมอ</li></ul>
 <h3>ใส่รายการได้ 4 วิธี</h3><ul><li><b>คัดลอกจาก Excel / Google Sheet</b> รวมหัวตารางมาวาง (แม่นที่สุด)</li><li><b>ไฟล์</b> Excel หรือ CSV ลากมาวางในช่องได้</li><li><b>เครื่องยิงบาร์โค้ด</b> คลิกในช่องแล้วยิงทีละใบ (บาร์โค้ดต้องเป็นเลขเครื่องวัด)</li><li><b>รูปถ่าย / PDF</b> ให้ AI อ่าน ใช้รหัสทีม นับจำนวนใบเทียบทุกครั้ง</li></ul>
-<h3>ข้อมูลอยู่ที่ไหน</h3><p>รายการเก็บในเครื่องนี้เท่านั้น เปลี่ยนเครื่องจะไม่เห็น · ถ้าใช้รูป/PDF เฉพาะไฟล์นั้นจะส่งไปให้ AI อ่าน · จบงานกด 🗑️ ล้างทั้งหมด</p></div>`}
+<h3>ข้อมูลอยู่ที่ไหน</h3><p>รายการเก็บในเครื่องนี้เท่านั้น เปลี่ยนเครื่องจะไม่เห็น · ถ้าใช้รูป/PDF เฉพาะไฟล์นั้นจะส่งไปให้ AI อ่าน</p><h3>ทำวันต่อวัน</h3><p>ขึ้นวันใหม่ (ตี 4) แอปเริ่มรายการว่างให้เอง ไม่ต้องกดล้าง · เก็บของวันก่อนหน้าไว้ 1 วัน กดดูย้อนหลังได้ตอนที่วันนี้ยังไม่ได้ใส่รายการ</p></div>`}
 window.addEventListener('beforeunload',e=>{if(BUSY){e.preventDefault();e.returnValue=''}});
-tab('sort');
+roll();tab('sort');
+setInterval(()=>newDay(),60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

@@ -73,7 +73,14 @@ const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ' ได
   await pg.setInputFiles('#fB', png); await pg.waitForSelector('#kM.show'); ok(!calls.length, 'ไม่มีรหัส ไม่ส่งรูป');
   await pg.fill('#kIn', '123456'); await pg.click('#kM button.f'); await pg.setInputFiles('#fB', png); await pg.waitForFunction(() => /AI อ่าน/.test($('mB').textContent));
   eq(await pg.inputValue('#tB'), '55190084 | 12/3 | นายก 12/3 ซ.สุขุมวิท 5 |  | MRU 77420016\n42060452\n', 'AI อ่านรูป');
-  await pg.evaluate(() => { D.day = '2026-1-1'; save(); }); await pg.reload(); ok(await pg.isVisible('#old'), 'เตือนรายการวันเก่า');
+  // วันต่อวัน
+  await pg.evaluate(() => { D.day = '2026-1-1'; save(); }); await pg.reload();
+  ok(await pg.inputValue('#tB') === '' && /ดูของวันที่ 1\/1\/2569/.test(await pg.textContent('#dayBar')), 'วันใหม่เริ่มว่าง มีปุ่มดูวันก่อน');
+  await pg.click('#dayBar button'); ok(/55190084/.test(await pg.inputValue('#tB')) && /กำลังเปิดรายการของวันที่ 1\/1\/2569/.test(await pg.textContent('#dayBar')), 'เปิดของวันก่อน');
+  eq(await pg.evaluate(() => { newDay(); return [D.day, /1\/1\/2569/.test(text())]; }), ['2026-1-1', true], 'เปิดของเก่าอยู่ ไม่โดนล้างเอง และพิมพ์ลงวันที่เดิม');
+  await pg.click('#dayBar button'); ok(await pg.inputValue('#tB') === '' && await pg.evaluate(() => D.day === day() && prev().day === '2026-1-1'), 'กลับไปวันนี้');
+  await pg.fill('#tA', '55190084 1'); await pg.waitForTimeout(400); ok(!(await pg.$('#dayBar button')), 'ใส่งานวันนี้แล้ว ไม่มีปุ่มทับ');
+  eq(await pg.evaluate(() => { const o = Date.now, t = h => new Date(2026, 11, 23, h).getTime(); D.day = '2026-12-22'; Date.now = () => t(1); newDay(); const a = !!D.A; Date.now = () => t(5); newDay(); const b = D.day; Date.now = o; return [a, b, D.A]; }), [true, '2026-12-23', ''], 'ตี 1 ยังเป็นวันเดิม · ตี 5 ขึ้นวันใหม่แม้เปิดหน้าค้าง');
 
   // รายการใหญ่
   const ms = await pg.evaluate(() => { const a = [], b = []; for (let i = 0; i < 2000; i++) { a.push({ m: String(55000000 + i * 7), h: String(i), t: '', trip: '', mru: '' }); b.push({ m: String(55000000 + i * 11), h: String(i), t: '', trip: '', mru: '' }) } const t = performance.now(); sortJobs(a, b, []); return performance.now() - t; }); console.log('2000x2000', Math.round(ms) + ' ms'); ok(ms < 3000, 'เร็วพอ');
