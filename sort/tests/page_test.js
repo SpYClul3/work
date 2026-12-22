@@ -58,6 +58,7 @@ const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ' ได
   const dl = pg.waitForEvent('download'); await pg.click('text=📊 ไฟล์ Excel'); const csv = fs.readFileSync(await (await dl).path(), 'utf8'); ok(/ต้องไปใส่สาย","=""04400099""/.test(csv), 'CSV เก็บ 0 หน้า');
   await pg.evaluate(() => { window.print = () => { }; prn(); }); ok(/04400099/.test(await pg.textContent('#pr')) && !/55190084/.test(await pg.textContent('#pr')), 'พิมพ์เฉพาะที่ต้องไป');
 
+  ok(/ใบปลดที่ไม่มีใบใส่สายออก/.test(await pg.textContent('.k.wait')), 'ชื่อกลุ่มใบปลดไม่มีคู่');
   // คัดกระดาษ
   await pg.click('text=📄 คัดใบกระดาษ');
   const q = async t => { await pg.fill('#q', t); await pg.press('#q', 'Enter'); return pg.getAttribute('#v', 'class'); };
