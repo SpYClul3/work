@@ -52,13 +52,14 @@ const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ' ได
   ok(/1<\/b> แถวที่เลขเครื่องวัดไม่ครบ/.test(await pg.innerHTML('#res')), 'เตือนแถวเสีย');
   await paste('B', '55190084 88\n55190090 6'); ok(/^.*55190084 \| 88$/m.test(await pg.inputValue('#tB')), 'เลขซ้ำบ้านใหม่ต้องไม่หายเงียบ');
   await pg.fill('#tB', (await pg.inputValue('#tB')).replace(/55190084 \| 88\n/, '')); await pg.waitForTimeout(400);
-  await pg.click('.k.chk'); await pg.click('text=✂️ ใบเดียวกัน คัดออก');
+  await pg.click('.k.chk'); await pg.click('text=🆓 ใบเดียวกัน เป็นงานฟรี');
   await pg.reload(); eq(await pg.$$eval('.k b', e => e.map(x => x.textContent)), ['1', '0', '2', '0'], 'จำผลหลังโหลดใหม่');
   ok(!(await pg.$('#res td b')), 'ไม่รัน HTML จากข้อมูล');
   const dl = pg.waitForEvent('download'); await pg.click('text=📊 ไฟล์ Excel'); const csv = fs.readFileSync(await (await dl).path(), 'utf8'); ok(/ต้องไปใส่สาย","=""04400099""/.test(csv), 'CSV เก็บ 0 หน้า');
   await pg.evaluate(() => { window.print = () => { }; prn(); }); ok(/04400099/.test(await pg.textContent('#pr')) && !/55190084/.test(await pg.textContent('#pr')), 'พิมพ์เฉพาะที่ต้องไป');
 
   ok(/ใบปลดที่ไม่มีใบใส่สายออก/.test(await pg.textContent('.k.wait')), 'ชื่อกลุ่มใบปลดไม่มีคู่');
+  ok(/งานฟรี/.test(await pg.textContent('.k.out')) && !/คัดออก/.test(await pg.textContent('body > .wrap')), 'ใช้คำว่า งานฟรี');
   // คัดกระดาษ
   await pg.click('text=📄 คัดใบกระดาษ');
   const q = async t => { await pg.fill('#q', t); await pg.press('#q', 'Enter'); return pg.getAttribute('#v', 'class'); };
