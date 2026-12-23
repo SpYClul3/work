@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ใบบันทึกการให้บริการ</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#e4e4e2">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ใบบริการ">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180-apple.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e4e4e2;--pan:#fff;--line:#777;--ink:#111;--dim:#4a4a4a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Sarabun,sans-serif;overflow-x:clip}
+h2,button,.k{font-family:Sarabun,sans-serif;font-weight:600}h2{font-size:21px;line-height:1.3;margin:0 0 10px}
+main{max-width:1160px;margin:auto;padding:20px 16px 90px;display:flex;flex-direction:column;gap:16px}
+button,input,textarea{font-size:16px;color:inherit;border:1px solid var(--line);border-radius:3px;background:#fff;min-height:46px;padding:9px 13px;width:100%}
+input,textarea{font-family:Sarabun,sans-serif}textarea{resize:vertical;display:block}
+button{cursor:pointer;width:auto;background:transparent}.go{background:#111;border-color:#111;color:#fff}
+button:disabled,fieldset:disabled{opacity:.5;cursor:not-allowed}:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+label{display:block;font-size:15px;color:var(--dim)}label>*{margin-top:3px;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+section{background:var(--pan);border:1px solid #bbb;padding:16px}.dim{color:var(--dim)}p{margin:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+#nav{justify-content:space-between}#nav b{font:700 23px Sarabun,sans-serif}#nav button{width:50px;background:#fff}
+#top{display:grid;gap:12px}#info{justify-content:space-between;flex-wrap:nowrap}#info button{flex:none;background:#fff}
+.grid{display:grid;gap:16px;align-items:start}@media(min-width:860px){.grid{grid-template-columns:1fr 1fr}#out{order:-1}#top,#first{order:-2}#look{display:none}}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+#cal span{font-size:14px;color:var(--dim)}#cal button{padding:0;min-height:48px;width:100%;line-height:1.1}
+#cal .w{background:#d0d0d0}#cal .s{outline:3px solid #111;outline-offset:0}#cal .t div{font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-bottom:3px}
+#cal small{display:block;font-size:13px}
+</style>
+<div id="top"><div id="nav" class="row"><button id="prev" aria-label="เดือนก่อน">‹</button><b id="mon"></b><button id="next" aria-label="เดือนถัดไป">›</button></div>
+<div id="info" class="row"><p id="state" class="dim" role="status">กำลังโหลดข้อมูล…</p><button id="look">ดูใบ</button></div></div>
+<section id="first" hidden><h2>เปิดครั้งแรกในเครื่องนี้</h2><p>ถ้ามีไฟล์ย้ายข้อมูลหรือไฟล์สำรอง ให้นำเข้าก่อน โลโก้ ชื่อบริษัท และงานเดิมจะกลับมาครบ ถ้าไม่มี เริ่มกรอกได้เลย</p>
+<div class="row" style="margin-top:12px"><button class="go" id="inA">นำเข้าไฟล์</button><button id="skip">เริ่มใหม่</button></div></section>
+<div class="grid">
+<section><h2>แตะเลือกวัน</h2><div id="cal"></div><p id="sum" class="k" style="margin-top:12px"></p></section>
+<section>
+<style>
+fieldset{border:0;padding:0;margin:0;display:grid;gap:12px}#msg{color:#a3120a}#msg:empty{display:none}
+#jobs article{border-bottom:1px solid #bbb;padding:0 0 12px;margin:0 0 12px;display:grid;gap:3px}#jobs p{overflow-wrap:anywhere;white-space:pre-line}#jobs .row{margin-top:5px}#jobs button{min-height:44px}
+</style>
+<h2 id="dayT"></h2>
+<div id="jobs"></div>
+<div id="closed"><p id="closedT" style="margin-bottom:12px"></p><button id="open" class="go">วันนี้มีงาน เปิดให้กรอก</button></div>
+<form id="f"><fieldset id="fs">
+<p id="formT" class="k"></p>
+<div id="say">
+<style>
+#say{display:grid;gap:10px;justify-items:start}#talkB{display:flex;align-items:center;gap:8px}#talkB svg{flex:none}
+#talkBox{display:grid;gap:10px;width:100%;background:#f1f1ef;border:1px solid #bbb;padding:12px}#tmsg:empty{display:none}#tmsg{font-weight:600}#save2[hidden]+#fill{background:#111;border-color:#111;color:#fff}
+</style>
+<button type="button" id="talkB"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="talkT">พูดเพื่อกรอก</span></button>
+<div id="talkBox" hidden><p id="hint"></p>
+<label>พูดรวดเดียว เช่น สี่ทุ่มครึ่งถึงตีห้า บางนาไปรังสิต ส่งเอกสาร<textarea id="talk" rows="3" maxlength="600"></textarea></label>
+<p id="tmsg" role="status"></p>
+<div class="row"><button class="go" id="save2" hidden>บันทึกเลย</button><button type="button" id="fill">เติมลงช่อง</button><button type="button" id="talkX">ปิด</button></div></div>
+</div>
+<div class="two"><label>เวลาที่เริ่มให้บริการ<input id="start" type="time" required></label><label>เวลาสิ้นสุด<input id="end" type="time" required></label></div>
+<label>สถานที่/เส้นทางที่ให้บริการ<input id="place" required maxlength="200" list="places"></label><datalist id="places"></datalist>
+<label>รายละเอียดการให้บริการ<textarea id="detail" rows="3" required maxlength="500"></textarea></label>
+<label>หมายเหตุ (ไม่บังคับ)<input id="note" maxlength="200"></label>
+<p id="msg" role="alert"></p>
+<div class="row"><button class="go" id="save">บันทึก</button><button type="button" id="cancel" hidden>ยกเลิกแก้ไข</button><button type="button" id="close">ยกเลิกวันทำงาน</button></div>
+</fieldset></form></section></div>
+<div id="out">
+<style>
+#out{display:grid;gap:12px;scroll-margin-top:12px}
+#paper{overflow-x:auto;display:grid;gap:12px;justify-content:start}#paper canvas{display:block;border:1px solid #bbb;background:#fff;cursor:pointer}
+#head{display:grid;gap:12px}@media(min-width:620px){#head{grid-template-columns:1fr 1fr}}
+</style>
+<div id="paper" tabindex="0" role="group" aria-label="ใบบันทึกของเดือนนี้"></div>
+<div class="row"><button class="go" id="w1">ดาวน์โหลด Word</button><button class="go" id="w2">ดาวน์โหลด PDF</button><button id="zoom" style="background:#fff">ขยายใบ</button></div>
+<p id="wmsg" class="dim" role="status">แตะแถวในใบเพื่อแก้ไขงานนั้น</p>
+<section><h2>ข้อความที่พิมพ์ลงบนใบ</h2><div id="head"><label>ชื่อบริษัท (บรรทัดบนสุด)<input id="company" maxlength="80" autocomplete="off"></label><label>สำนัก<input id="office" maxlength="60" autocomplete="off"></label><label>ชื่อผู้ให้บริการ<input id="name" maxlength="60" autocomplete="off"></label><label>ชื่อผู้ตรวจรับการให้บริการ<input id="checker" maxlength="60" autocomplete="off"></label></div>
+<div class="row" style="margin-top:12px"><button id="logoPick">เลือกโลโก้</button><button id="logoDel" hidden>เอาโลโก้ออก</button></div>
+<p id="hmsg" class="dim" role="status" style="margin-top:10px">ชื่อจะพิมพ์ในวงเล็บใต้ช่องลงชื่อ ช่องที่เว้นว่างจะเป็นเส้นให้เขียนเอง</p></section>
+<section><h2>สำรองและย้ายข้อมูล</h2><p>ข้อมูลเก็บในเครื่องนี้เท่านั้น ไม่ได้อยู่บนเว็บ ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องข้อมูลจะหาย ควรสำรองไว้เดือนละครั้ง</p>
+<div class="row" style="margin-top:12px"><button id="bk">ดาวน์โหลดไฟล์สำรอง</button><button id="inB">นำเข้าไฟล์</button></div>
+<p id="bmsg" class="dim" role="status" style="margin-top:10px"></p></section>
+<input type="file" id="inFile" hidden><input type="file" id="logoFile" accept="image/*" hidden>
+</div></main>
+<style>#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:#111;color:#fff;border-radius:3px;padding:10px 14px;justify-content:space-between}#toast button{border-color:#fff}</style>
+<div id="toast" class="row" role="status" hidden><span>ลบรายการแล้ว</span><button id="undo">เอากลับมา</button></div>
+<script src="lib/jszip.min.js"></script><script src="font.js"></script><script src="platform.js"></script><script src="form.js"></script><script src="voice.js"></script>
+<script>{
+const $=i=>document.getElementById(i),F=['start','end','place','detail','note'],HF=['company','office','name','checker'],
+M='มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split(' '),
+D='อาทิตย์ จันทร์ อังคาร พุธ พฤหัสบดี ศุกร์ เสาร์'.split(' '),two=n=>String(n).padStart(2,'0'),
+iso=d=>`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`,today=()=>iso(new Date()),
+el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e},
+mins=e=>{const m=s=>{const[a,b]=String(s||'0:0').split(':');return a*60+ +b};let d=m(e.end)-m(e.start);return d<0?d+1440:d},
+hrs=m=>`${Math.floor(m/60)}:${two(m%60)}`;
+let db=null,down=null,sel=today(),ym=sel.slice(0,7),edit=null,busy=false,rows=[],days=new Set(),got={},unsub=[],last=null,tt,headOK=false,dirty=false,zoom=false,logo=null,logo64='',inked=false,saving=Promise.resolve();
+const label=()=>`${M[ym.slice(5)-1]} ${+ym.slice(0,4)+543}`,ready=()=>db&&got.e&&got.d,
+isWork=d=>days.has(d)||rows.some(r=>r.date===d),
+sorted=()=>[...rows].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)),
+thDate=d=>`${d.slice(8)}/${d.slice(5,7)}/${String(+d.slice(0,4)+543).slice(2)}`,
+snap=()=>{try{localStorage.setItem('borikan:draft',JSON.stringify({at:Date.now(),sel,ym,edit,v:F.map(k=>$(k).value),t:$('talk').value}))}catch{}},
+draft=()=>{try{const s=JSON.parse(localStorage.getItem('borikan:draft'));return s&&Date.now()-s.at<432e5&&(s.v.some(Boolean)||s.t)?s:null}catch{return null}};
+
+// ---- ใบ
+const sheet=()=>({pages:WordForm.paginate(sorted().map(r=>({...r,date:thDate(r.date)})),WordForm.lineCount),month:label(),...Object.fromEntries(HF.map(k=>[k,$(k).value.trim()]))});
+function paper(){
+ const box=$('paper'),W=box.clientWidth;if(!W||!inked)return;
+ const small=W<760,w=small&&!zoom?W:small?860:Math.min(W,1160),real=window.devicePixelRatio||1,dpr=Math.min(3,Math.max(2,real)),o={...sheet(),mark:edit,snap:real<1.5?2:1},k=w*dpr/297;
+ while(box.children.length>o.pages.length)box.lastChild.remove();
+ while(box.children.length<o.pages.length){const c=el('canvas');c.setAttribute('role','img');box.append(c)}
+ o.pages.forEach((g,i)=>{const c=box.children[i],cw=Math.round(297*k),ch=Math.round(210*k);
+  if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}c.style.width=w+'px';
+  const hit=WordForm.paint(c.getContext('2d'),k,g,o,logo);
+  c.setAttribute('aria-label',`ใบเดือน ${o.month} หน้า ${i+1} จาก ${o.pages.length} มี ${g.rows.length} งาน`);
+  c.onclick=e=>{const b=c.getBoundingClientRect(),fx=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height*210;
+   if(small&&!zoom){zoom=true;paper();box.scrollLeft=fx*860-W/2;return}
+   const h=hit.find(h=>y>=h.y0&&y<h.y1),r=h&&rows.find(r=>r.id===h.id);if(r)startEdit(r)}});
+ $('zoom').hidden=!small;$('zoom').textContent=zoom?'ย่อให้เห็นทั้งใบ':'ขยายใบ';
+}
+// ---- หน้าจอ
+function draw(){
+ $('mon').textContent=label();
+ const[y,m]=ym.split('-').map(Number),n=new Date(y,m,0).getDate(),c=$('cal');c.replaceChildren(...'อา จ อ พ พฤ ศ ส'.split(' ').map(t=>el('span',{textContent:t})));
+ for(let i=1;i<=n;i++){const d=`${ym}-${two(i)}`,k=rows.filter(r=>r.date===d).length,w=isWork(d),
+  b=el('button',{type:'button',className:(w?'w ':'')+(d===sel?'s ':'')+(d===today()?'t':''),onclick:()=>{if(busy)return;if(edit)stop();sel=d;$('msg').textContent='';snap();draw()}},el('div',{textContent:i}));
+  if(w)b.append(el('small',{textContent:k?k+' งาน':'เปิด'}));b.setAttribute('aria-pressed',d===sel);b.setAttribute('aria-label',`${i} ${M[m-1]}${w?` วันทำงาน ${k} งาน`:''}`);
+  if(i===1)b.style.gridColumnStart=new Date(y,m-1,1).getDay()+1;c.append(b)}
+ const wd=new Set([...days,...rows.map(r=>r.date)]).size;
+ $('sum').textContent=`วันทำงาน ${wd} วัน · ${rows.length} งาน · รวม ${hrs(rows.reduce((a,r)=>a+mins(r),0))} ชม.`;
+ const sd=new Date(+sel.slice(0,4),sel.slice(5,7)-1,+sel.slice(8)),w=isWork(sel),mine=sorted().filter(r=>r.date===sel);
+ $('dayT').textContent=`วัน${D[sd.getDay()]}ที่ ${+sel.slice(8)} ${M[sd.getMonth()]}`;
+ $('jobs').replaceChildren(...mine.filter(r=>r.id!==edit).map(r=>el('article',{},
+  el('p',{className:'k',textContent:`${r.start}–${r.end} (${hrs(mins(r))} ชม.)`}),el('p',{textContent:r.place}),el('p',{className:'dim',textContent:r.detail+(r.note?`\nหมายเหตุ: ${r.note}`:'')}),
+  el('div',{className:'row'},el('button',{type:'button',textContent:'แก้ไข',disabled:busy,onclick:()=>startEdit(r)}),
+   el('button',{type:'button',textContent:'คัดลอก',disabled:busy,onclick:()=>{talkOff();edit=null;F.forEach(k=>$(k).value=r[k]||'');draw();snap();$('msg').textContent='คัดลอกแล้ว เลือกวันในปฏิทิน แล้วกดบันทึก'}}),
+   el('button',{type:'button',textContent:'ลบ',disabled:busy,onclick:()=>del(r)})))));
+ $('formT').textContent=edit?'แก้ไขงาน':mine.length?'เพิ่มงานของวันนี้':'';$('formT').hidden=!edit&&!mine.length;
+ $('closed').hidden=w;$('f').hidden=!w;$('closedT').textContent=F.some(k=>$(k).value.trim())?'วันที่เลือกยังไม่ได้ตั้งเป็นวันทำงาน ข้อมูลที่กรอกไว้ยังอยู่ เปิดก่อนแล้วกดบันทึก':'วันที่เลือกยังไม่ได้ตั้งเป็นวันทำงาน จึงยังกรอกไม่ได้';$('open').textContent=`${sel===today()?'วันนี้':`วันที่ ${+sel.slice(8)} `}มีงาน เปิดให้กรอก`;$('open').disabled=!ready()||busy;$('fs').disabled=!ready()||busy;
+ $('cancel').hidden=!edit;$('close').hidden=!!edit||mine.length>0;$('save').textContent=edit?'บันทึกการแก้ไข':'บันทึก';
+ $('places').replaceChildren(...[...new Set(rows.map(r=>r.place))].map(v=>el('option',{value:v})));
+ $('w1').disabled=$('w2').disabled=!down||!got.e;paper();
+}
+function startEdit(r){if(busy)return;talkOff();edit=r.id;sel=r.date;$('msg').textContent='';F.forEach(k=>$(k).value=r[k]||'');draw();snap();$('dayT').scrollIntoView({block:'start'})}
+function stop(){edit=null;F.forEach(k=>$(k).value='');talkOff();snap()}
+async function run(fn,m){if(busy)return false;busy=true;draw();try{await fn();return true}catch(e){console.error(e);$('msg').textContent=$('state').textContent=m;return false}finally{busy=false;draw()}}
+const FAIL='บันทึกไม่สำเร็จ ข้อมูลที่กรอกยังอยู่ ลองกดอีกครั้ง',clean=({id,...o})=>o;
+async function del(r){if(await run(()=>db.doc('entries/'+r.id).delete(),'ลบไม่สำเร็จ ลองอีกครั้ง')){if(edit===r.id)stop();last=r;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,8000);draw()}}
+$('undo').onclick=async()=>{if(last&&await run(()=>db.doc('entries/'+last.id).set(clean(last)),'เอากลับไม่สำเร็จ ลองอีกครั้ง'))$('toast').hidden=true};
+$('open').onclick=()=>run(async()=>{const d=sel;await db.doc('workdays/'+d).set({ym:d.slice(0,7)});if(d.startsWith(ym))days.add(d)},'เปิดวันทำงานไม่สำเร็จ ลองอีกครั้ง');
+$('close').onclick=()=>run(async()=>{const d=sel;await db.doc('workdays/'+d).delete();days.delete(d)},'ยกเลิกไม่สำเร็จ ลองอีกครั้ง');
+$('cancel').onclick=()=>{stop();$('msg').textContent='';draw()};
+$('look').onclick=()=>$('out').scrollIntoView({block:'start'});
+$('zoom').onclick=()=>{zoom=!zoom;paper()};
+$('f').onsubmit=async ev=>{ev.preventDefault();$('msg').textContent='';if(!ready()||!isWork(sel))return;
+ const o={date:sel,ym};F.forEach(k=>o[k]=$(k).value.trim());
+ if(!o.place||!o.detail)return $('msg').textContent='กรอกสถานที่และรายละเอียดก่อน';
+ if(o.start===o.end)return $('msg').textContent='เวลาเริ่มกับเวลาสิ้นสุดเหมือนกัน';
+ const id=edit||Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ if(await run(async()=>{await db.doc('entries/'+id).set(o);if(!days.has(o.date))await db.doc('workdays/'+o.date).set({ym:o.ym})},FAIL)){stop();$('state').textContent='บันทึกแล้ว';draw()}};
+$('f').oninput=()=>{tell('');$('save2').hidden=true;snap()};
+function month(k){if(busy)return;const d=new Date(+ym.slice(0,4),ym.slice(5)-1+k,1);if(edit)stop();ym=iso(d).slice(0,7);sel=today().startsWith(ym)?today():ym+'-01';snap();watch()}
+$('prev').onclick=()=>month(-1);$('next').onclick=()=>month(1);
+const okText=()=>Store.bad()?'ข้อมูลเดิมในเครื่องเปิดไม่ได้ เก็บสำเนาไว้แล้ว ให้นำเข้าไฟล์สำรองล่าสุด':`ข้อมูลเก็บในเครื่องนี้${Store.count().entries>4&&Date.now()-Store.lastBackup()>35*864e5?' · ควรสำรองข้อมูลได้แล้ว':''}`;
+function watch(){unsub.forEach(u=>typeof u==='function'&&u());unsub=[];rows=[];days=new Set();got={};draw();if(!db)return;
+ const my=ym;$('state').textContent='กำลังโหลดข้อมูล…';
+ const t=setTimeout(()=>{if(my===ym&&!ready())$('state').textContent='โหลดข้อมูลช้ากว่าปกติ ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'},10000);
+ const on=(c,k,fn)=>unsub.push(db.collection(c).where('ym','==',my).onSnapshot(s=>{if(my!==ym)return;fn(s.docs);if(!s.metadata?.fromCache)got[k]=1;if(ready()){clearTimeout(t);if(/กำลังโหลด/.test($('state').textContent))$('state').textContent=okText()}draw()},e=>{console.error(e);clearTimeout(t);$('state').textContent='โหลดข้อมูลไม่สำเร็จ เปิดหน้านี้ใหม่อีกครั้ง'}));
+ on('entries','e',a=>rows=a.map(d=>({...d.data(),id:d.id})));on('workdays','d',a=>days=new Set(a.map(d=>d.id)));
+}
+// ---- พูดเพื่อกรอก: Chrome ฟังให้เลย เบราว์เซอร์ที่ฟังไม่ได้ใช้ไมค์บนแป้นพิมพ์แทน
+const V=(()=>{try{return Voice}catch{return null}})(),KB=matchMedia('(pointer:coarse)').matches?'แตะไมค์บนแป้นพิมพ์ แล้วพูดเวลา สถานที่ และงานที่ทำ':'พิมพ์เวลา สถานที่ และงานที่ทำเป็นประโยคเดียว';let mic=null,heard='';
+const tell=t=>$('tmsg').textContent=t,hint=t=>$('hint').textContent=t;
+function talkOn(){$('talkBox').hidden=false;$('talkB').hidden=!mic;if(!mic)hint(KB)}
+function talkOff(){if(mic?.active())mic.stop().catch(()=>{});$('talk').value=heard='';tell('');$('save2').hidden=true;$('talkBox').hidden=true;$('talkB').hidden=!V;$('talkT').textContent='พูดเพื่อกรอก'}
+function fillIn(){
+ const t=$('talk').value.trim();if(!t)return tell('ยังไม่มีข้อความ พูดหรือพิมพ์ก่อน');
+ const r=V.parse(t,{today:today(),month:ym}),moved=r.date&&r.date!==sel&&!edit;
+ if(!F.some(k=>r[k]))return tell('ยังจับเวลา สถานที่ หรืองานไม่ได้ ลองพูดใหม่ตามตัวอย่าง');
+ for(const k of F)if(r[k])$(k).value=r[k].slice(0,k==='detail'?500:200);
+ if(moved){sel=r.date;if(sel.slice(0,7)!==ym){ym=sel.slice(0,7);watch()}}
+ const miss=[['start','เวลาเริ่ม'],['end','เวลาสิ้นสุด'],['place','สถานที่'],['detail','รายละเอียด']].filter(([k])=>!$(k).value.trim()).map(x=>x[1]);
+ tell(`${moved?`เปลี่ยนเป็นวันที่ ${+sel.slice(8)} ${M[sel.slice(5,7)-1]} ตามที่พูด · `:''}${$('start').value||'?'}–${$('end').value||'?'} · ${$('place').value||'?'} · ${$('detail').value||'?'}${$('note').value?` · หมายเหตุ ${$('note').value}`:''}${miss.length?` · ยังขาด${miss.join(' ')}`:''}`);
+ $('save2').hidden=miss.length>0;snap();draw();
+}
+function micEnd(why){
+ if(why==='stopped'||why==='viewer_stopped'){hint('ตรวจข้อความ แก้ได้ หรือกดพูดต่อ');if($('talk').value.trim())fillIn();return}
+ if(why==='unavailable'||why==='not_granted'){mic=null;$('talkB').hidden=!$('talkBox').hidden;hint(why==='unavailable'?'หน้านี้ยังฟังภาษาไทยเองไม่ได้ในเครื่องนี้ ใช้ไมค์บนแป้นพิมพ์หรือพิมพ์แทน':'ยังไม่ได้อนุญาตให้ใช้ไมค์ เปิดได้ที่การตั้งค่าเว็บไซต์ของเบราว์เซอร์ หรือใช้ไมค์บนแป้นพิมพ์');return}
+ hint({no_speech:'ไม่ได้ยินเสียง กดพูดอีกครั้ง หรือพิมพ์แทน',no_mic:'หาไมค์ไม่เจอ ตรวจไมค์ของเครื่อง หรือพิมพ์แทน',upstream_error:'แปลงเสียงไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วกดพูดอีกครั้ง หรือพิมพ์แทน'}[why]||'กดพูดเพื่อเริ่มใหม่ หรือพิมพ์แทน');
+}
+$('talkB').onclick=()=>{talkOn();if(!mic){$('talk').focus();return}
+ if(mic.active()){mic.stop().catch(()=>{});return}
+ heard=$('talk').value.trim();tell('');$('save2').hidden=true;mic.start({language:'th'}).catch(e=>{if(e?.code!=='stopped')micEnd(e?.code)})};
+$('fill').onclick=fillIn;$('talkX').onclick=()=>{talkOff();snap()};
+Platform.use('dictation').then(d=>{if(!V||typeof d?.onState!=='function')return;mic=d;$('talkB').hidden=false;hint('กดพูดเพื่อกรอกเพื่อเริ่มฟัง หรือพิมพ์แทน');
+ d.onState(({state,reason})=>{const on=state!=='idle';$('talkT').textContent=on?'หยุดฟัง':$('talk').value.trim()?'พูดต่อ':'พูดเพื่อกรอก';$('talkB').classList.toggle('go',on);
+  if(on)hint(state==='listening'?'กำลังฟัง พูดเวลา สถานที่ และงานที่ทำ พูดจบแล้วเงียบ ระบบจะหยุดเอง':state==='starting'?'กำลังเปิดไมค์…':'กำลังเก็บคำสุดท้าย…');else micEnd(reason)});
+ d.onFinal(({text})=>{heard=(heard+text).trimStart();$('talk').value=heard;snap()});
+ d.onPartial(({text})=>{$('talk').value=(heard+(text&&heard&&!/^\s/.test(text)?' ':'')+text).trimStart()});
+}).catch(e=>console.error(e));
+$('talkB').hidden=!V;
+// ---- ข้อความบนใบ: จำไว้ใช้ทุกเดือน
+function saveHead(){if(!db||!headOK||!dirty)return;dirty=false;snap();const v=Object.fromEntries(HF.map(k=>[k,$(k).value.trim()]));
+ saving=saving.then(()=>db.doc('settings/form').set(v)).then(()=>$('hmsg').textContent='จำไว้ใช้เดือนต่อไปแล้ว',e=>{console.error(e);dirty=true;$('hmsg').textContent='จำข้อความไม่สำเร็จ แต่ยังทำไฟล์ได้'})}
+for(const i of HF){$(i).oninput=()=>{dirty=true;snap();paper()};$(i).onchange=saveHead}
+// ---- ไฟล์
+const file=(ext,make)=>async()=>{const b=[$('w1'),$('w2')];b.forEach(x=>x.disabled=true);$('wmsg').textContent='กำลังทำไฟล์…';
+ try{await fontReady;await down.save({filename:`บันทึกการให้บริการ ${label()}.${ext}`,data:await make(sheet())});$('wmsg').textContent='ดาวน์โหลดแล้ว ดูในโฟลเดอร์ดาวน์โหลดของเครื่อง'}
+ catch(e){console.error(e);$('wmsg').textContent='ทำไฟล์ไม่สำเร็จ กดอีกครั้งได้'}
+ finally{b.forEach(x=>x.disabled=!down||!got.e)}};
+$('w1').onclick=file('docx',o=>WordForm.build(JSZip,{...o,font:ASSETS.font,logo:logo64},'blob'));
+$('w2').onclick=file('pdf',o=>WordForm.pdf(o,logo));
+// ---- ฟอนต์และโลโก้ของใบ
+const fontReady=(async()=>{try{const f=new FontFace('THS',Uint8Array.from(atob(ASSETS.font),c=>c.charCodeAt(0)).buffer);await f.load();document.fonts.add(f)}catch(e){console.error(e)}inked=true;paper()})();
+const picture=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('เปิดรูปไม่ได้'));i.src=src});
+async function loadHead(){
+ const q=await db.doc('settings/form').get(),l=await db.doc('settings/logo').get();
+ if(!dirty)HF.forEach(k=>$(k).value=q.exists?q.data()[k]||'':'');
+ logo64=l.exists?l.data().png:'';logo=null;if(logo64)try{logo=await picture('data:image/png;base64,'+logo64)}catch(e){console.error(e);logo64=''}
+ $('logoDel').hidden=!logo;$('logoPick').textContent=logo?'เปลี่ยนโลโก้':'เลือกโลโก้';paper();
+}
+$('logoPick').onclick=()=>$('logoFile').click();
+$('logoDel').onclick=async()=>{await db.doc('settings/logo').delete();loadHead()};
+$('logoFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);
+ try{const i=await picture(u),c=el('canvas',{width:1168,height:552}),g=c.getContext('2d'),k=Math.min(1168/i.width,552/i.height);g.fillStyle='#fff';g.fillRect(0,0,1168,552);g.imageSmoothingQuality='high';
+  g.drawImage(i,1168-i.width*k,(552-i.height*k)/2,i.width*k,i.height*k);await db.doc('settings/logo').set({png:c.toDataURL('image/png').split(',')[1]});await loadHead();$('hmsg').textContent='ใส่โลโก้แล้ว'}
+ catch(x){console.error(x);$('hmsg').textContent='ใส่โลโก้ไม่สำเร็จ ลองรูปอื่น'}finally{URL.revokeObjectURL(u)}};
+// ---- สำรอง / นำเข้า
+const seen=()=>{try{return!!localStorage.getItem('borikan:started')}catch{return true}},started=()=>{try{localStorage.setItem('borikan:started','1')}catch{}$('first').hidden=true};
+function backupText(){const t=Store.lastBackup();$('bmsg').textContent=t?`สำรองล่าสุด ${thDate(iso(new Date(t)))}`:'ยังไม่เคยสำรอง'}
+$('bk').onclick=async()=>{try{await down.save({filename:`สำรองใบบริการ ${thDate(today()).replace(/\//g,'-')}.json`,data:new Blob([Store.export()],{type:'application/json'})});Store.markBackup();backupText()}catch(e){console.error(e);$('bmsg').textContent='สำรองไม่สำเร็จ กดอีกครั้งได้'}};
+$('inA').onclick=$('inB').onclick=()=>$('inFile').click();$('skip').onclick=started;
+$('inFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const r=Store.import(await f.text());started();dirty=false;if(r.last&&r.last.slice(0,7)!==ym){ym=r.last.slice(0,7);sel=today().startsWith(ym)?today():r.last}
+  watch();await loadHead();const m=`นำเข้าแล้ว ${r.entries} งาน ${r.workdays} วันทำงาน${r.skip?` ข้ามรายการที่ไม่ถูกรูปแบบ ${r.skip} รายการ`:''}`;$('bmsg').textContent=$('state').textContent=m}
+ catch(x){console.error(x);$('bmsg').textContent=$('state').textContent=`นำเข้าไม่สำเร็จ: ${x.message}`}};
+let pw=0;const size=new ResizeObserver(()=>{const w=$('paper').clientWidth;if(w!==pw){pw=w;paper()}});size.observe($('out'));
+async function start(s){if(s?.sel){sel=s.sel;ym=s.ym;edit=s.edit;F.forEach((k,i)=>$(k).value=s.v?.[i]||'');if(s.t){$('talk').value=s.t;talkOn()}}draw();
+ Platform.use('downloads').then(d=>{down=d;if(!d)$('wmsg').textContent='หน้านี้ดาวน์โหลดไฟล์ไม่ได้ในมุมมองนี้';draw()});
+ db=await Platform.use('db');
+ try{localStorage.setItem('borikan:test','1');localStorage.removeItem('borikan:test')}catch{$('state').textContent='เบราว์เซอร์นี้ไม่ให้เก็บข้อมูล เช่น โหมดไม่ระบุตัวตน งานที่กรอกจะไม่ถูกบันทึก';return}
+ watch();await loadHead();headOK=true;saveHead();backupText();
+ const c=Store.count();$('first').hidden=seen()||c.entries>0||c.workdays>0||!!logo||HF.some(k=>$(k).value);
+}
+start(draft());
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
