@@ -6,14 +6,19 @@ let pass=0,fail=0;const ok=(c,m)=>{c?pass++:(fail++,console.log('❌ '+m))},eq=(
  const srv=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]).replace(/^\/borikan/,''));if(f.endsWith(path.sep))f+='index.html';
   fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});r.end(b)})}).listen(0);
  const url=`http://localhost:${srv.address().port}/borikan/`,br=await chromium.launch({env:{...process.env,LANG:'C.UTF-8',LC_ALL:'C.UTF-8'}}),errs=[];
- const open=async(opt={})=>{const cx=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,acceptDownloads:true,...opt}),p=await cx.newPage();
-  p.on('pageerror',e=>errs.push(String(e)));p.setDefaultTimeout(8000);await cx.route('**/fonts.g*',r=>r.abort());
+ const open=async(opt={},block)=>{const cx=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,acceptDownloads:true,...opt}),p=await cx.newPage();
+  p.on('pageerror',e=>errs.push(String(e)));p.setDefaultTimeout(8000);await cx.route('**/fonts.g*',r=>r.abort());if(block)await cx.route(block,r=>r.abort());
   await p.clock.install({time:new Date('2026-12-23T22:45:00+07:00')});
   await p.addInitScript(()=>{window.said=['สี่ทุ่มครึ่งถึงตีห้า บางนาไปรังสิต ส่งเอกสาร'];
    window.SpeechRecognition=window.webkitSpeechRecognition=class{start(){window.lang=this.lang;const t=window.said.shift();setTimeout(()=>{if(t==='deny'){this.onerror({error:'not-allowed'});this.onend();return}
     this.onstart();if(!t){this.onerror({error:'no-speech'});this.onend();return}this.onresult({results:[[{transcript:t.slice(0,8)}]]});this.onresult({results:[[{transcript:t}]]});this.onend()},20)}stop(){}}});
   await p.goto(url);await p.waitForTimeout(500);return p};
  const store=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('borikan:data')||'null'));
+ // สัดส่วนจุดเข้มในกรอบโลโก้ของใบ (บนหน้าจอ และในไฟล์ PDF)
+ const ink=p=>p.evaluate(()=>{const c=document.querySelector('#paper canvas'),k=c.width/297,d=c.getContext('2d').getImageData(253.2*k,10.1*k,30.5*k,14.4*k).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]<200)n++;return n*4/d.length});
+ const pdfInk=b=>{const s=b.toString('latin1'),w=+/\/Width (\d+)/.exec(s)[1],h=+/\/Height (\d+)/.exec(s)[1],i=s.indexOf('stream\n',s.indexOf('/Width'))+7,g=require('zlib').inflateSync(b.subarray(i,s.indexOf('endstream',i))),k=w/297;ok(g.length===w*h,'ขนาดภาพใน PDF');
+  let n=0,t=0;for(let y=Math.round(10.1*k);y<24.5*k;y++)for(let x=Math.round(253.2*k);x<283.7*k;x++,t++)if(g[y*w+x]<200)n++;return n/t};
+ const get=async(sel,x=p)=>{const[w]=await Promise.all([x.waitForEvent('download'),x.click(sel)]);return{name:w.suggestedFilename(),body:fs.readFileSync(await w.path())}},JSZip=require('../lib/jszip.min.js');
  // เปิดครั้งแรก
  let p=await open();ok(await p.isVisible('#first'),'เห็นกล่องเปิดครั้งแรก');ok(!await p.isVisible('#f'),'วันที่ยังไม่เปิดต้องกรอกไม่ได้');
  await p.click('#skip');ok(!await p.isVisible('#first'),'กดเริ่มใหม่แล้วกล่องหาย');
@@ -27,8 +32,7 @@ let pass=0,fail=0;const ok=(c,m)=>{c?pass++:(fail++,console.log('❌ '+m))},eq=(
  // ข้อความหัวใบ โลโก้ และไฟล์
  await p.fill('#company','บริษัททดสอบ จำกัด');await p.fill('#name','นายทดสอบ ระบบ');await p.locator('#name').blur();
  await p.setInputFiles('#logoFile',path.join(ROOT,'icon-192.png'));await p.waitForTimeout(400);d=await store(p);eq([d.settings.form.company,d.settings.form.name],['บริษัททดสอบ จำกัด','นายทดสอบ ระบบ'],'จำข้อความหัวใบ');ok(d.settings.logo.png.startsWith('iVBOR'),'เก็บโลโก้');
- const get=async(sel)=>{const[w]=await Promise.all([p.waitForEvent('download'),p.click(sel)]);return{name:w.suggestedFilename(),body:fs.readFileSync(await w.path())}};
- let f=await get('#w1');eq(f.name,'บันทึกการให้บริการ ธันวาคม 2569.docx','ชื่อไฟล์ Word');const z=await require('../lib/jszip.min.js').loadAsync(f.body),x=await z.file('word/document.xml').async('string');
+ let f=await get('#w1');eq(f.name,'บันทึกการให้บริการ ธันวาคม 2569.docx','ชื่อไฟล์ Word');const z=await JSZip.loadAsync(f.body),x=await z.file('word/document.xml').async('string');
  ok(x.includes('บริษัททดสอบ จำกัด')&&x.includes('บางนาไปรังสิต')&&x.includes('นายทดสอบ ระบบ'),'ข้อความใน Word');ok(z.file('word/media/logo.png')&&z.file('word/fonts/font1.odttf'),'โลโก้และฟอนต์ใน Word');
  f=await get('#w2');ok(f.body.subarray(0,5).toString()==='%PDF-'&&f.body.length>3e4,'ไฟล์ PDF');
  // สำรอง แล้วนำเข้าในอีกเครื่อง
@@ -49,6 +53,22 @@ let pass=0,fail=0;const ok=(c,m)=>{c?pass++:(fail++,console.log('❌ '+m))},eq=(
  ok(/1 งาน/.test(await p.textContent('#sum')),'เปิดได้ตอนไม่มีเน็ต');ok(await p.locator('#paper canvas').count()===1,'ใบแสดงตอนไม่มีเน็ต');
  // ข้อมูลในเครื่องเสีย: ไม่ทิ้งของเดิม
  const r=await open();await r.evaluate(()=>localStorage.setItem('borikan:data','{เสีย'));await r.reload();await r.waitForTimeout(500);ok(/เปิดไม่ได้/.test(await r.textContent('#state')),'บอกว่าข้อมูลเดิมเปิดไม่ได้');ok(await r.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('borikan:bad:')&&localStorage[k]==='{เสีย')),'เก็บสำเนาของเสียไว้');
+ // หัวใบที่ใส่มาให้: เปิดครั้งแรกมีโลโก้และชื่อบริษัทเลย ทั้งบนใบ Word และ PDF
+ const n=await open(),B=await n.evaluate(()=>window.BRAND||{});ok(B.company&&await n.inputValue('#company')===B.company,'เปิดครั้งแรกมีชื่อบริษัท');ok(await ink(n)>.2,'เปิดครั้งแรกมีโลโก้บนใบ');
+ let g=await JSZip.loadAsync((await get('#w1',n)).body);ok(B.company&&(await g.file('word/document.xml').async('string')).includes(B.company),'Word มีชื่อบริษัท');eq(await g.file('word/media/logo.png')?.async('base64')??'ไม่มีโลโก้',B.logo||'(ไม่มี BRAND.logo)','Word มีโลโก้');
+ ok(pdfInk((await get('#w2',n)).body)>.2,'PDF มีโลโก้');
+ await n.evaluate(()=>navigator.serviceWorker.ready.then(()=>1));await n.context().setOffline(true);await n.reload();await n.waitForTimeout(700);ok(await ink(n)>.2,'เปิดครั้งที่สองตอนไม่มีเน็ต โลโก้ยังขึ้น');
+ // เครื่องที่เคยกรอกไว้ก่อนมีหัวใบมาให้: เติมเฉพาะที่ว่าง
+ const u=await open();await u.evaluate(()=>localStorage.setItem('borikan:data',JSON.stringify({entries:{},workdays:{},settings:{form:{company:'',office:'สำนักเดิม',name:'ชื่อเดิม',checker:''}}})));await u.reload();await u.waitForTimeout(500);
+ eq([await u.inputValue('#company'),await u.inputValue('#office'),await u.inputValue('#name')],[B.company||'(ไม่มี BRAND.company)','สำนักเดิม','ชื่อเดิม'],'เครื่องเดิมได้ชื่อบริษัท ชื่อคนอยู่ครบ');ok(await ink(u)>.2,'เครื่องเดิมได้โลโก้');
+ await u.fill('#company','');await u.locator('#company').blur();await u.waitForTimeout(100);eq(await u.inputValue('#company'),B.company||'(ไม่มี BRAND.company)','ลบชื่อบริษัทจนว่าง กลับเป็นชื่อที่ใส่มาให้');
+ // เอาโลโก้ออกได้ จำไว้ ติดไปกับไฟล์สำรอง และกลับมาใช้ของเดิมได้
+ const del=async()=>{if(await u.isVisible('#logoDel'))await u.click('#logoDel');await u.waitForTimeout(300)};
+ await del();ok(await ink(u)===0&&await u.isVisible('#logoDel'),'เอาโลโก้ออก');await u.reload();await u.waitForTimeout(500);ok(await ink(u)===0&&await u.textContent('#logoDel')==='ใช้โลโก้เดิม','เปิดใหม่แล้วยังไม่มีโลโก้');
+ const v=await open();await v.setInputFiles('#inFile',{name:'c.json',mimeType:'application/json',buffer:Buffer.from(await u.evaluate(()=>Store.export()))});await v.waitForTimeout(400);ok(await ink(v)===0&&await v.textContent('#logoDel')==='ใช้โลโก้เดิม','นำเข้าไฟล์สำรองแล้วยังไม่มีโลโก้ตามเดิม');
+ await del();ok(await ink(u)>.2,'กดใช้โลโก้เดิมแล้วกลับมา');
+ // ไฟล์หัวใบโหลดไม่ได้ แอปยังใช้งานได้
+ const w=await open({},'**/brand.js');await w.click('#skip');await w.click('#open');ok(await w.isVisible('#f')&&await w.locator('#paper canvas').count()===1,'ไม่มีไฟล์หัวใบก็ยังกรอกได้');
  eq(await p.evaluate(()=>document.documentElement.scrollWidth),390,'ไม่ล้นจอมือถือ');eq(errs,[],'ไม่มีข้อผิดพลาดในหน้า');
  await br.close();srv.close();console.log(`ผ่าน ${pass} ไม่ผ่าน ${fail}`);process.exit(fail?1:0);
 })();

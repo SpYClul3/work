@@ -60,7 +60,7 @@ function clean(j){
  for(const id of Object.keys(isObj(j.workdays)?j.workdays:{}))isDate(id)?o.workdays[id]={ym:id.slice(0,7)}:skip++;
  const f=isObj(j.settings)&&j.settings.form,l=isObj(j.settings)&&j.settings.logo;
  if(isObj(f)){const v={};for(const k of['company','office','name','checker'])if(str(f[k],80))v[k]=str(f[k],80);if(Object.keys(v).length)o.settings.form=v}
- if(isObj(l)&&isPng(l.png))o.settings.logo={png:l.png};
+ if(isObj(l)&&(l.png===''||isPng(l.png)))o.settings.logo={png:l.png};
  return{data:o,skip};
 }
 window.Store={
