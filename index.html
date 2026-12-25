@@ -3,7 +3,7 @@
 <script>
 // ===== ตั้งค่า: วางลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec) ไว้ระหว่างเครื่องหมาย ' ' ด้านล่าง =====
 window.API_URL='https://script.google.com/macros/s/AKfycbxs0znzUTCe8hDx1ufrDRUptqWw0-dH6Gq_E4UYd2Qztc1apwbnt233NTkP9rPuOhCVLw/exec';
-window.APP_BUILD='c3fece1941f9';
+window.APP_BUILD='2d13b07b3ebb';
 </script>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180-apple.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon-16.png"><meta name="theme-color" content="#050b24"><meta name="apple-mobile-web-app-title" content="บันทึกงาน">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -2515,7 +2515,7 @@ function setDraw(st){const ok=(b,y,n)=>`<span class="${b?'ok':'no'}">${b?'✅ '+
  if(PINBOX){pinShow();const i=document.getElementById('pinDel');if(i)i.value=pdv}}    
  
  
-const MRUDEF=[['77KD','37'],['7737','37'],['77PM','100'],['77A2','42'],['7742','42']];
+const MRUDEF=[['77KD','37'],['7737','37'],['77A2','42'],['7742','42']];
 function mruRules(){return Array.isArray(DB._mrut)&&DB._mrut.length?DB._mrut:MRUDEF}
  
 function mruTrip(mru){const s=String(mru||'').replace(/[\s-]/g,'').toUpperCase();if(s.length<7)return '';const hit=mruRules().find(x=>String(x[0]).toUpperCase()===s.slice(0,4));if(hit)return String(hit[1]);
