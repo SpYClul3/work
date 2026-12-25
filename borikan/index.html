@@ -31,7 +31,7 @@ section{background:var(--pan);border:1px solid #bbb;padding:16px}.dim{color:var(
 </style>
 <div id="top"><div id="nav" class="row"><button id="prev" aria-label="เดือนก่อน">‹</button><b id="mon"></b><button id="next" aria-label="เดือนถัดไป">›</button></div>
 <div id="info" class="row"><p id="state" class="dim" role="status">กำลังโหลดข้อมูล…</p><button id="look">ดูใบ</button></div></div>
-<section id="first" hidden><h2>เปิดครั้งแรกในเครื่องนี้</h2><p>ถ้ามีไฟล์ย้ายข้อมูลหรือไฟล์สำรอง ให้นำเข้าก่อน โลโก้ ชื่อบริษัท และงานเดิมจะกลับมาครบ ถ้าไม่มี เริ่มกรอกได้เลย</p>
+<section id="first" hidden><h2>เปิดครั้งแรกในเครื่องนี้</h2><p>ถ้ามีไฟล์ย้ายข้อมูลหรือไฟล์สำรอง ให้นำเข้าก่อน งานเดิมจะกลับมาครบ ถ้าไม่มี เริ่มกรอกได้เลย</p>
 <div class="row" style="margin-top:12px"><button class="go" id="inA">นำเข้าไฟล์</button><button id="skip">เริ่มใหม่</button></div></section>
 <div class="grid">
 <section><h2>แตะเลือกวัน</h2><div id="cal"></div><p id="sum" class="k" style="margin-top:12px"></p></section>
@@ -82,7 +82,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:12px}#msg{color:#a3120a}#m
 </div></main>
 <style>#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:#111;color:#fff;border-radius:3px;padding:10px 14px;justify-content:space-between}#toast button{border-color:#fff}</style>
 <div id="toast" class="row" role="status" hidden><span>ลบรายการแล้ว</span><button id="undo">เอากลับมา</button></div>
-<script src="lib/jszip.min.js"></script><script src="font.js"></script><script src="platform.js"></script><script src="form.js"></script><script src="voice.js"></script>
+<script src="lib/jszip.min.js"></script><script src="font.js"></script><script src="brand.js"></script><script src="platform.js"></script><script src="form.js"></script><script src="voice.js"></script>
 <script>{
 const $=i=>document.getElementById(i),F=['start','end','place','detail','note'],HF=['company','office','name','checker'],
 M='มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split(' '),
@@ -91,7 +91,8 @@ iso=d=>`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`,today=()=
 el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e},
 mins=e=>{const m=s=>{const[a,b]=String(s||'0:0').split(':');return a*60+ +b};let d=m(e.end)-m(e.start);return d<0?d+1440:d},
 hrs=m=>`${Math.floor(m/60)}:${two(m%60)}`;
-let db=null,down=null,sel=today(),ym=sel.slice(0,7),edit=null,busy=false,rows=[],days=new Set(),got={},unsub=[],last=null,tt,headOK=false,dirty=false,zoom=false,logo=null,logo64='',inked=false,saving=Promise.resolve();
+const BR={company:'',logo:'',...window.BRAND}; // หัวใบที่ใส่มาให้ใน brand.js ใช้เมื่อเครื่องนี้ยังไม่ได้ตั้งเอง
+let db=null,down=null,sel=today(),ym=sel.slice(0,7),edit=null,busy=false,rows=[],days=new Set(),got={},unsub=[],last=null,tt,headOK=false,dirty=false,zoom=false,logo=null,logo64='',ownHead=false,ownLogo=false,inked=false,saving=Promise.resolve();
 const label=()=>`${M[ym.slice(5)-1]} ${+ym.slice(0,4)+543}`,ready=()=>db&&got.e&&got.d,
 isWork=d=>days.has(d)||rows.some(r=>r.date===d),
 sorted=()=>[...rows].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)),
@@ -197,7 +198,7 @@ Platform.use('dictation').then(d=>{if(!V||typeof d?.onState!=='function')return;
 }).catch(e=>console.error(e));
 $('talkB').hidden=!V;
 // ---- ข้อความบนใบ: จำไว้ใช้ทุกเดือน
-function saveHead(){if(!db||!headOK||!dirty)return;dirty=false;snap();const v=Object.fromEntries(HF.map(k=>[k,$(k).value.trim()]));
+function saveHead(){if(!db||!headOK||!dirty)return;dirty=false;snap();if(!$('company').value.trim()){$('company').value=BR.company;paper()}const v=Object.fromEntries(HF.map(k=>[k,$(k).value.trim()]));
  saving=saving.then(()=>db.doc('settings/form').set(v)).then(()=>$('hmsg').textContent='จำไว้ใช้เดือนต่อไปแล้ว',e=>{console.error(e);dirty=true;$('hmsg').textContent='จำข้อความไม่สำเร็จ แต่ยังทำไฟล์ได้'})}
 for(const i of HF){$(i).oninput=()=>{dirty=true;snap();paper()};$(i).onchange=saveHead}
 // ---- ไฟล์
@@ -212,12 +213,13 @@ const fontReady=(async()=>{try{const f=new FontFace('THS',Uint8Array.from(atob(A
 const picture=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('เปิดรูปไม่ได้'));i.src=src});
 async function loadHead(){
  const q=await db.doc('settings/form').get(),l=await db.doc('settings/logo').get();
- if(!dirty)HF.forEach(k=>$(k).value=q.exists?q.data()[k]||'':'');
- logo64=l.exists?l.data().png:'';logo=null;if(logo64)try{logo=await picture('data:image/png;base64,'+logo64)}catch(e){console.error(e);logo64=''}
- $('logoDel').hidden=!logo;$('logoPick').textContent=logo?'เปลี่ยนโลโก้':'เลือกโลโก้';paper();
+ if(!dirty)HF.forEach(k=>$(k).value=(q.exists&&q.data()[k])||(k==='company'?BR.company:''));
+ ownHead=q.exists||l.exists;ownLogo=l.exists&&l.data().png!==BR.logo;
+ logo64=l.exists?l.data().png:BR.logo;logo=null;if(logo64)try{logo=await picture('data:image/png;base64,'+logo64)}catch(e){console.error(e);logo64=''}
+ $('logoDel').hidden=!logo&&!ownLogo;$('logoDel').textContent=ownLogo?'ใช้โลโก้เดิม':'เอาโลโก้ออก';$('logoPick').textContent=logo?'เปลี่ยนโลโก้':'เลือกโลโก้';paper();
 }
 $('logoPick').onclick=()=>$('logoFile').click();
-$('logoDel').onclick=async()=>{await db.doc('settings/logo').delete();loadHead()};
+$('logoDel').onclick=async()=>{const d=db.doc('settings/logo');await(ownLogo?d.delete():d.set({png:''}));loadHead()};
 $('logoFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);
  try{const i=await picture(u),c=el('canvas',{width:1168,height:552}),g=c.getContext('2d'),k=Math.min(1168/i.width,552/i.height);g.fillStyle='#fff';g.fillRect(0,0,1168,552);g.imageSmoothingQuality='high';
   g.drawImage(i,1168-i.width*k,(552-i.height*k)/2,i.width*k,i.height*k);await db.doc('settings/logo').set({png:c.toDataURL('image/png').split(',')[1]});await loadHead();$('hmsg').textContent='ใส่โลโก้แล้ว'}
@@ -237,7 +239,7 @@ async function start(s){if(s?.sel){sel=s.sel;ym=s.ym;edit=s.edit;F.forEach((k,i)
  db=await Platform.use('db');
  try{localStorage.setItem('borikan:test','1');localStorage.removeItem('borikan:test')}catch{$('state').textContent='เบราว์เซอร์นี้ไม่ให้เก็บข้อมูล เช่น โหมดไม่ระบุตัวตน งานที่กรอกจะไม่ถูกบันทึก';return}
  watch();await loadHead();headOK=true;saveHead();backupText();
- const c=Store.count();$('first').hidden=seen()||c.entries>0||c.workdays>0||!!logo||HF.some(k=>$(k).value);
+ const c=Store.count();$('first').hidden=seen()||c.entries>0||c.workdays>0||ownHead;
 }
 start(draft());
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
